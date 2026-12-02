@@ -11,6 +11,7 @@ user to act on their device; neither reads nor logs credential values.
 from __future__ import annotations
 
 from playwright.async_api import Page, TimeoutError
+from scitex_browser.debugging import capture_debug_artifacts_async
 
 __all__ = ["UniMelbMFAMixin"]
 
@@ -176,6 +177,7 @@ class UniMelbMFAMixin:
 
         except Exception as e:
             self.logger.error(f"Duo authentication handling failed: {e}")
+            await capture_debug_artifacts_async(page, label="sso_duo_failed")
             return False
 
 
