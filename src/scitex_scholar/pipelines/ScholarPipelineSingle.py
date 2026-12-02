@@ -38,11 +38,23 @@ class ScholarPipelineSingle(PipelineStepsMixin, PipelineHelpersMixin):
     """Orchestrates full paper acquisition pipeline."""
 
     def __init__(
-        self, browser_mode: str = "interactive", chrome_profile: str = "system"
+        self,
+        browser_mode: str = "interactive",
+        chrome_profile: str = "system",
+        institutional_access: bool = True,
     ):
+        """
+        Args:
+            browser_mode: Browser mode ('interactive' or 'stealth').
+            chrome_profile: Chrome profile used by the browser steps.
+            institutional_access: False skips the SSO-dependent steps (browser
+                setup, PDF URL discovery, PDF download) so no login can be
+                triggered; metadata, extraction and linking still run.
+        """
         self.name = self.__class__.__name__
         self.browser_mode = browser_mode
         self.chrome_profile = chrome_profile
+        self.institutional_access = institutional_access
 
     async def process_single_paper(
         self,
@@ -98,6 +110,11 @@ class ScholarPipelineSingle(PipelineStepsMixin, PipelineHelpersMixin):
                     pdf_supples=pdf_supples or [],
                     attachments=attachments or [],
                     force=force,
+                )
+            elif not self.institutional_access:
+                logger.info(
+                    f"{self.name}: Skipping PDF acquisition "
+                    "(institutional SSO unavailable)"
                 )
             else:
                 (

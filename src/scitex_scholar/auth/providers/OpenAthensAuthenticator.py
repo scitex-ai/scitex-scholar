@@ -276,7 +276,9 @@ class OpenAthensAuthenticator(BaseAuthenticator):
             return False
 
         if self.session_manager.is_session_expired():
-            logger.warning("OpenAthens session expired")
+            # INFO, not WARNING: callers decide what an expired session means
+            # (a batch import warns once and skips SSO-dependent steps).
+            logger.info("OpenAthens session expired")
             return False
 
         expiry = self.session_manager.get_session_async_expiry()

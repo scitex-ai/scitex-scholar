@@ -30,8 +30,12 @@ from ._library_db import (
     library_db_lookup,
 )
 from ._library_shared import default_library_root as _default_library_root
-from ._scaffolding import CONTEXT_SETTINGS, _CategorizedGroup
-from ._scaffolding import spec_command_kwargs, spec_group_kwargs
+from ._scaffolding import (
+    CONTEXT_SETTINGS,
+    _CategorizedGroup,
+    spec_command_kwargs,
+    spec_group_kwargs,
+)
 
 try:  # SpecGroup is the spec-built base (audit §4b); before it existed,
     # the sectioned plain-click base below was the fallback.
@@ -218,8 +222,7 @@ def _library_materialize_options(f):
         "Replace a library-symlink with a bib-filtered real directory.",
         examples=(
             (
-                "{prog} library materialize .scitex/scholar/library "
-                "--bib refs.bib",
+                "{prog} library materialize .scitex/scholar/library --bib refs.bib",
                 "Materialize, keeping only refs.bib DOIs.",
             ),
         ),
@@ -407,7 +410,9 @@ def library_zotero():
     help="Proceed without confirmation (required for a non-dry-run import).",
 )
 @click.option(
-    "--db", default=None, help="Path to the Zotero database file (auto-detect if omitted)."
+    "--db",
+    default=None,
+    help="Path to the Zotero database file (auto-detect if omitted).",
 )
 def library_zotero_import(
     project, collection, tags, match_all, include_pdfs, limit, dry_run, yes, db
@@ -1039,13 +1044,10 @@ def _project_papers(library_root: Path, project: str):
 
 
 def _bibtex_escape(s: str) -> str:
-    return (
-        str(s)
-        .replace("\\", "\\\\")
-        .replace("{", "\\{")
-        .replace("}", "\\}")
-        .replace("\n", " ")
-        .strip()
+    from scitex_scholar._bibtex_text import escape_unbalanced_braces
+
+    return escape_unbalanced_braces(
+        str(s).replace("\\", "\\\\").replace("\n", " ").strip()
     )
 
 

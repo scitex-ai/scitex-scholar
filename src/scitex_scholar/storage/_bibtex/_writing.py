@@ -9,6 +9,7 @@ from typing import TYPE_CHECKING, Any, Dict, List, Optional, Union
 
 import scitex_logging as logging
 
+from ..._bibtex_text import escape_unbalanced_braces
 from ._comments import sanitize_bibtex_comments
 
 if TYPE_CHECKING:
@@ -118,25 +119,11 @@ class BibTeXWritingMixin:
         else:
             paper_list = papers
 
-        # Convert each paper to BibTeX entry
-        entries = []
-        for paper in paper_list:
-            entry = self.paper_to_bibtex_entry(paper)
-            entries.append(entry)
-
-        # Generate BibTeX content
-        bibtex_lines = []
-        for entry in entries:
-            entry_type = entry["entry_type"]
-            key = entry["key"]
-            fields = entry["fields"]
-
-            bibtex_lines.append(f"@{entry_type}{{{key},")
-            for field, value in fields.items():
-                # Escape special characters in BibTeX
-                value = str(value).replace("{", "\\{").replace("}", "\\}")
-                bibtex_lines.append(f"  {field} = {{{value}}},")
-            bibtex_lines.append("}\n")
+        # Convert each paper to a BibTeX entry and render it
+        bibtex_lines = [
+            self._format_bibtex_entry(self.paper_to_bibtex_entry(paper))
+            for paper in paper_list
+        ]
 
         bibtex_content = sanitize_bibtex_comments("\n".join(bibtex_lines))
 
@@ -303,8 +290,9 @@ class BibTeXWritingMixin:
 
         lines.append(f"@{entry_type}{{{key},")
         for field, value in fields.items():
-            # Escape special characters in BibTeX
-            value = str(value).replace("{", "\\{").replace("}", "\\}")
+            # Values are BibTeX source: keep {DNA}-style case protection and
+            # existing escapes; escape only braces that would break the field.
+            value = escape_unbalanced_braces(value)
             lines.append(f"  {field} = {{{value}}},")
         lines.append("}\n")
 

@@ -35,6 +35,13 @@ from .providers.ShibbolethAuthenticator import ShibbolethAuthenticator
 
 logger = logging.getLogger(__name__)
 
+SESSION_AUTHENTICATED = "authenticated"
+SESSION_NOT_CONFIGURED = "not_configured"
+SESSION_LOGIN_REQUIRED = "login_required"
+
+# Default for the provider emails: "not passed, read the environment".
+_FROM_ENV: Any = object()
+
 
 class ScholarAuthManager:
     """
@@ -46,19 +53,32 @@ class ScholarAuthManager:
 
     def __init__(
         self,
-        email_openathens: Optional[str] = os.getenv("SCITEX_SCHOLAR_OPENATHENS_EMAIL"),
-        email_ezproxy: Optional[str] = os.getenv("SCITEX_SCHOLAR_EZPROXY_EMAIL"),
-        email_shibboleth: Optional[str] = os.getenv("SCITEX_SCHOLAR_SHIBBOLETH_EMAIL"),
+        email_openathens: Optional[str] = _FROM_ENV,
+        email_ezproxy: Optional[str] = _FROM_ENV,
+        email_shibboleth: Optional[str] = _FROM_ENV,
         config: Optional[ScholarConfig] = None,
     ):
         """Initialize the authentication manager.
 
         Args:
-            email_openathens: User's institutional email for OpenAthens authentication
-            email_ezproxy: User's institutional email for EZProxy authentication
-            email_shibboleth: User's institutional email for Shibboleth authentication
+            email_openathens: User's institutional email for OpenAthens
+                authentication. Omitted: read SCITEX_SCHOLAR_OPENATHENS_EMAIL
+                when the manager is created. None: provider disabled.
+            email_ezproxy: Same, for EZProxy (SCITEX_SCHOLAR_EZPROXY_EMAIL).
+            email_shibboleth: Same, for Shibboleth
+                (SCITEX_SCHOLAR_SHIBBOLETH_EMAIL).
             config: ScholarConfig instance (creates new if None)
         """
+        # Read the environment per instance, not once at import time: a
+        # default argument of os.getenv(...) froze whatever environment the
+        # importing process happened to have.
+        if email_openathens is _FROM_ENV:
+            email_openathens = os.getenv("SCITEX_SCHOLAR_OPENATHENS_EMAIL")
+        if email_ezproxy is _FROM_ENV:
+            email_ezproxy = os.getenv("SCITEX_SCHOLAR_EZPROXY_EMAIL")
+        if email_shibboleth is _FROM_ENV:
+            email_shibboleth = os.getenv("SCITEX_SCHOLAR_SHIBBOLETH_EMAIL")
+
         # Initialize config
         self.name = self.__class__.__name__
         self.config = config or ScholarConfig()
@@ -112,6 +132,27 @@ class ScholarAuthManager:
             return True
 
         raise AuthenticationError("Authentication not ensured")
+
+    async def session_state_async(self) -> str:
+        """Report the institutional session state without ever logging in.
+
+        Batch callers (BibTeX import, enrichment) use this instead of
+        :meth:`ensure_authenticate_async`, which falls through to an
+        interactive or credential-driven SSO login when the cached session is
+        missing or expired.
+
+        Returns
+        -------
+            One of :data:`SESSION_AUTHENTICATED` (a cached session is valid),
+            :data:`SESSION_NOT_CONFIGURED` (no provider configured: open-access
+            only) or :data:`SESSION_LOGIN_REQUIRED` (a provider is configured
+            but only an SSO login would give access).
+        """
+        if not self.providers:
+            return SESSION_NOT_CONFIGURED
+        if await self.is_authenticate_async(verify_live=False):
+            return SESSION_AUTHENTICATED
+        return SESSION_LOGIN_REQUIRED
 
     async def is_authenticate_async(self, verify_live: bool = True) -> bool:
         """Check if authenticate_async with any provider."""
