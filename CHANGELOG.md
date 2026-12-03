@@ -7,6 +7,8 @@ this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.29.6] - 2026-12-03
+
 ### Fixed
 
 - One BibTeX field encoder for the whole package
@@ -49,8 +51,12 @@ this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - The University of Melbourne SSO automator no longer logs the login name
   and no longer captures a debug screenshot/HTML of the page right after the
   password is filled in. Its MFA steps moved to `auth/sso/_unimelb_mfa.py`.
-
 - Test infrastructure: subprocess coverage is now configured declaratively via coverage.py's `patch = ["subprocess"]`; `tests/conftest.py` no longer writes a `.pth` hook into site-packages or overwrites caller-owned `COVERAGE_PROCESS_START` / `COVERAGE_FILE`.
+
+## [1.29.5] - 2026-11-26
+
+### Fixed
+
 - Library tab: selecting a project whose library folder does not exist yet (a
   project created on the Hub before its first save, #312) listed the whole
   library, i.e. other projects' papers. A selected project now lists only the
