@@ -15,8 +15,8 @@ this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   braces in LaTeX. Field values are BibTeX source: balanced braces and
   existing escapes are now written as read, and only a brace with no partner
   is escaped (`escape_unbalanced_braces`). Re-merging a merged file is
-  stable. Literal `\{...\}` braces additionally need scitex-io's loader to
-  keep them escaped on read.
+  stable. Requires scitex-io >= 0.7.1, whose loader keeps literal `\{...\}`
+  escaped and no longer drops values nested two or more levels deep.
 - `bibtex import` no longer aborts, or starts an institutional SSO login,
   when a provider is configured but its session is missing or expired. The
   import reads the cached session state only (`ScholarAuthManager.
