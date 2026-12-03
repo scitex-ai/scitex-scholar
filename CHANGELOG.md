@@ -7,7 +7,7 @@ this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
-## [1.29.6] - 2026-12-03
+## [1.29.7] - 2026-12-03
 
 ### Fixed
 
@@ -29,6 +29,17 @@ this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   Crossref- and journal-shaped entries. Requires scitex-io >= 0.7.2.
 - `library export --format bibtex` no longer crashes when stored authors are
   name dicts (`{"family", "given"}`); they are written as `Family, Given`.
+
+### Changed
+
+- `_cli/library.py` (1965 lines) is split into focused `_cli/_library_*.py`
+  modules with no behaviour change (#323); `scitex_scholar._cli.library`
+  still re-exports every name.
+
+## [1.29.6] - 2026-12-03
+
+### Fixed
+
 - BibTeX output (project `combined.bib`, `bibtex import` output, exports)
   escaped every brace in every field, so a protected title word such as
   `{XScientist}` or `{DNA}` came out as `\{XScientist\}` and printed literal
