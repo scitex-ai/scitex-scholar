@@ -42,7 +42,6 @@ from ._library_db import (
     library_db_lookup,
 )
 from ._library_export import (
-    _bibtex_escape,
     _export_bibtex,
     _export_flat_pdfs,
     _export_tarball,
@@ -103,7 +102,6 @@ __all__ = [
 # Names defined here before the split, re-exported so every existing
 # ``from scitex_scholar._cli.library import <name>`` keeps working.
 _REEXPORTED = (
-    _bibtex_escape,
     _do_dematerialize,
     _do_link_project_tree,
     _do_materialize,
