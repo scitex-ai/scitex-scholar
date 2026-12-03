@@ -17,7 +17,7 @@ from __future__ import annotations
 import re
 from typing import Dict, List
 
-from ._bibtex_text import _escape_plain_text
+from ._bibtex_text import encode_bibtex_field
 
 # ── Type mappings ───────────────────────────────────────────────
 
@@ -146,44 +146,50 @@ def paper_normalize(data: dict) -> dict:
 def to_bibtex(paper: dict) -> str:
     """Format a standard paper dict as a BibTeX entry.
 
-    Bibliographic text fields are plain text: TeX special characters are
-    escaped once, including already emitted safe escapes. Unicode remains
-    Unicode. Abstracts are limited to 500 normalized input characters before
-    escaping. Citation keys, identifiers and URLs are preserved verbatim;
-    this formatter does not validate or rewrite their syntax.
+    Field values go through :func:`encode_bibtex_field`, the package's single
+    BibTeX encoder: a bare ``&``/``%``/``#`` is escaped, TeX markup is kept,
+    and identifiers/URLs are verbatim. Text fields are whitespace-normalized
+    and abstracts limited to 500 characters before encoding.
     """
     doc_type = paper.get("document_type", "article")
     entry_type = DOC_TYPE_TO_BIBTEX.get(doc_type, "article")
     key = paper.get("cite_key") or generate_cite_key(paper)
 
+    def text(field, value, limit=None):
+        value = re.sub(r"\s+", " ", str(value or "")).strip()
+        if limit is not None and len(value) > limit:
+            value = value[:limit] + "..."
+        return encode_bibtex_field(field, value)
+
     lines = [f"@{entry_type}{{{key},"]
 
-    title = _escape_plain_text(paper.get("title") or "")
+    title = text("title", paper.get("title"))
     if title:
         lines.append(f"  title = {{{title}}},")
 
-    authors = _escape_plain_text(paper.get("authors_str") or "")
+    authors = text("author", paper.get("authors_str"))
     lines.append(f"  author = {{{authors or 'Unknown'}}},")
 
-    journal = _escape_plain_text(paper.get("journal") or "")
+    journal = text("journal", paper.get("journal"))
     if journal:
         lines.append(f"  journal = {{{journal}}},")
     if paper.get("year"):
-        lines.append(f"  year = {{{_escape_plain_text(str(paper['year']))}}},")
+        lines.append(f"  year = {{{text('year', paper['year'])}}},")
     for field in ("volume", "number", "pages"):
         if paper.get(field):
-            lines.append(f"  {field} = {{{_escape_plain_text(str(paper[field]))}}},")
+            lines.append(f"  {field} = {{{text(field, paper[field])}}},")
     if paper.get("doi"):
-        lines.append(f"  doi = {{{paper['doi']}}},")
+        lines.append(f"  doi = {{{encode_bibtex_field('doi', paper['doi'])}}},")
     if paper.get("pmid"):
-        lines.append(f"  pmid = {{{paper['pmid']}}},")
+        lines.append(f"  pmid = {{{encode_bibtex_field('pmid', paper['pmid'])}}},")
     if paper.get("arxiv_id"):
-        lines.append(f"  eprint = {{{paper['arxiv_id']}}},")
+        eprint = encode_bibtex_field("eprint", paper["arxiv_id"])
+        lines.append(f"  eprint = {{{eprint}}},")
         lines.append("  archivePrefix = {arXiv},")
     if paper.get("url"):
-        lines.append(f"  url = {{{paper['url']}}},")
+        lines.append(f"  url = {{{encode_bibtex_field('url', paper['url'])}}},")
     if paper.get("abstract"):
-        abstract = _escape_plain_text(paper["abstract"], limit=500)
+        abstract = text("abstract", paper["abstract"], limit=500)
         lines.append(f"  abstract = {{{abstract}}},")
 
     if lines[-1].endswith(","):

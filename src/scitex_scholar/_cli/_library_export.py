@@ -52,15 +52,22 @@ def _project_papers(library_root: Path, project: str):
         yield entry_dir.name, entry_dir, data
 
 
-def _bibtex_escape(s: str) -> str:
-    from scitex_scholar._bibtex_text import escape_unbalanced_braces
-
-    return escape_unbalanced_braces(
-        str(s).replace("\\", "\\\\").replace("\n", " ").strip()
-    )
+def _author_name(author) -> str:
+    """One BibTeX author: a stored string as is, a name dict as `Family, Given`."""
+    if isinstance(author, dict):
+        family = author.get("family") or author.get("last") or ""
+        given = author.get("given") or author.get("first") or ""
+        if family and given:
+            return f"{family}, {given}"
+        return family or given or author.get("name") or ""
+    return str(author)
 
 
 def _metadata_to_bibtex(paper_id: str, data: dict) -> str:
+    # Values go through the package's single BibTeX encoder; stored titles and
+    # authors keep their markup ({DNA}, {\'e}, \&), so nothing is doubled.
+    from scitex_scholar._bibtex_text import bibtex_field_line
+
     md = data.get("metadata", {}) or {}
     basic = md.get("basic", {}) or {}
     pub = md.get("publication", {}) or {}
@@ -85,7 +92,9 @@ def _metadata_to_bibtex(paper_id: str, data: dict) -> str:
     fields = {
         "title": basic.get("title"),
         "author": (
-            " and ".join(authors) if isinstance(authors, list) and authors else None
+            " and ".join(filter(None, map(_author_name, authors)))
+            if isinstance(authors, list) and authors
+            else None
         ),
         "year": year,
         "journal": pub.get("journal") or basic.get("venue"),
@@ -100,7 +109,7 @@ def _metadata_to_bibtex(paper_id: str, data: dict) -> str:
     for k, v in fields.items():
         if v in (None, "", []):
             continue
-        lines.append(f"  {k} = {{{_bibtex_escape(v)}}},")
+        lines.append(bibtex_field_line(k, v))
     lines.append("}")
     return "\n".join(lines)
 

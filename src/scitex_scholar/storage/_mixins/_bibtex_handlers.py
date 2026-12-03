@@ -14,7 +14,7 @@ from typing import Any, Dict, Optional
 
 import scitex_logging as logging
 
-from ..._bibtex_text import escape_unbalanced_braces
+from ..._bibtex_text import encode_bibtex_field
 
 logger = logging.getLogger(__name__)
 
@@ -112,7 +112,7 @@ class BibtexHandlersMixin:
             if value:
                 if isinstance(value, list):
                     value = " and ".join(str(val_) for val_ in value)
-                value_escaped = escape_unbalanced_braces(value)
+                value_escaped = encode_bibtex_field(bibtex_field, value)
                 bibtex += f"  {bibtex_field} = {{{value_escaped}}},\n"
 
                 source_field = f"{meta_field}_source"

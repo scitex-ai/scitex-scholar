@@ -463,24 +463,20 @@ def to_bibtex(works: Union[List[UnifiedWork], UnifiedSearchResult]) -> str:
         year = w.year or "nodate"
         key = f"{first_author}{year}_{i + 1}" if first_author else f"paper_{i + 1}"
 
-        lines = [f"@article{{{key},"]
+        from scitex_scholar._bibtex_text import encode_bibtex_field
 
-        if w.title:
-            lines.append(f"  title = {{{w.title}}},")
-        if w.authors:
-            lines.append(f"  author = {{{' and '.join(w.authors)}}},")
-        if w.year:
-            lines.append(f"  year = {{{w.year}}},")
-        if w.journal:
-            lines.append(f"  journal = {{{w.journal}}},")
-        if w.doi:
-            lines.append(f"  doi = {{{w.doi}}},")
-        if w.abstract:
-            # Escape special LaTeX chars
-            abstract = (
-                w.abstract.replace("&", r"\&").replace("%", r"\%").replace("$", r"\$")
-            )
-            lines.append(f"  abstract = {{{abstract}}},")
+        lines = [f"@article{{{key},"]
+        fields = {
+            "title": w.title,
+            "author": " and ".join(w.authors) if w.authors else None,
+            "year": w.year,
+            "journal": w.journal,
+            "doi": w.doi,
+            "abstract": w.abstract,
+        }
+        for name, value in fields.items():
+            if value:
+                lines.append(f"  {name} = {{{encode_bibtex_field(name, value)}}},")
 
         lines.append("}")
         entries.append("\n".join(lines))
