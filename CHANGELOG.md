@@ -9,6 +9,29 @@ this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Fixed
 
+- BibTeX output (project `combined.bib`, `bibtex import` output, exports)
+  escaped every brace in every field, so a protected title word such as
+  `{XScientist}` or `{DNA}` came out as `\{XScientist\}` and printed literal
+  braces in LaTeX. Field values are BibTeX source: balanced braces and
+  existing escapes are now written as read, and only a brace with no partner
+  is escaped (`escape_unbalanced_braces`). Re-merging a merged file is
+  stable. Requires scitex-io >= 0.7.1, whose loader keeps literal `\{...\}`
+  escaped and no longer drops values nested two or more levels deep.
+- `bibtex import` no longer aborts, or starts an institutional SSO login,
+  when a provider is configured but its session is missing or expired. The
+  import reads the cached session state only (`ScholarAuthManager.
+  session_state_async`), warns once, skips the SSO-dependent steps (browser,
+  PDF URL discovery, PDF download) and finishes with metadata enrichment.
+  Entries that cannot be enriched are kept as read instead of being dropped,
+  enriched entries keep their citation key, entry type and brace-protected
+  title, and only the processed file is linked into the project bibliography
+  (linking the input as well put every key in it twice).
+- `ScholarAuthManager()` read the provider email variables once, at import
+  time; it now reads them when the manager is created.
+- The University of Melbourne SSO automator no longer logs the login name
+  and no longer captures a debug screenshot/HTML of the page right after the
+  password is filled in. Its MFA steps moved to `auth/sso/_unimelb_mfa.py`.
+
 - Test infrastructure: subprocess coverage is now configured declaratively via coverage.py's `patch = ["subprocess"]`; `tests/conftest.py` no longer writes a `.pth` hook into site-packages or overwrites caller-owned `COVERAGE_PROCESS_START` / `COVERAGE_FILE`.
 - Library tab: selecting a project whose library folder does not exist yet (a
   project created on the Hub before its first save, #312) listed the whole

@@ -29,16 +29,48 @@ IO:
 
 import asyncio
 from pathlib import Path
-from typing import Optional, Union
+from typing import List, Optional, Union
 
 import scitex_logging as logging
-
 from scitex_session import INJECTED, session
-from scitex_scholar.core import Papers
+
+from scitex_scholar.core import Paper, Papers
 from scitex_scholar.pipelines.ScholarPipelineParallel import ScholarPipelineParallel
 from scitex_scholar.storage import BibTeXHandler
 
 logger = logging.getLogger(__name__)
+
+
+def _metadata_pending(paper: Paper) -> bool:
+    """True when the single pipeline found no metadata for ``paper``.
+
+    ``_step_04_resolve_metadata`` marks that case with a placeholder title
+    whose engine list is ``["pending"]``.
+    """
+    return "pending" in (paper.metadata.basic.title_engines or [])
+
+
+def _title_text(title: Optional[str]) -> str:
+    """Compare titles as words, ignoring case-protecting braces and case."""
+    return " ".join((title or "").replace("{", "").replace("}", "").split()).casefold()
+
+
+def _carry_input_identity(source: Paper, processed: Paper) -> Paper:
+    """Keep what the user's BibTeX entry owns on the enriched paper.
+
+    The citation key and entry type are what the manuscript cites, and the
+    input title carries the author's case protection ({DNA}); a metadata
+    engine returns the same title as plain text. Enrichment adds fields, it
+    does not rename the entry or strip its braces.
+    """
+    for attr in ("_bibtex_key", "_bibtex_entry_type", "_original_bibtex_fields"):
+        if hasattr(source, attr):
+            setattr(processed, attr, getattr(source, attr))
+    source_title = source.metadata.basic.title
+    if _title_text(source_title) == _title_text(processed.metadata.basic.title):
+        processed.metadata.basic.title = source_title
+    return processed
+
 
 """Functions & Classes"""
 
@@ -75,6 +107,38 @@ class ScholarPipelineBibTeX:
             f"{self.name}: Initialized with {num_workers} workers, mode={browser_mode}"
         )
 
+    async def _process_keeping_inputs_async(
+        self, papers: List[Paper], project: Optional[str]
+    ) -> List[Paper]:
+        """Process every entry; keep the input entry where processing failed.
+
+        An import must finish with the metadata it has: an entry whose
+        lookup failed (no DOI found, metadata still pending, a worker error)
+        is written back as it was read, not dropped from the output.
+        """
+        indexed = [
+            (index, query)
+            for index, paper in enumerate(papers)
+            if (query := self.parallel_pipeline.query_for(paper))
+        ]
+        aligned = await self.parallel_pipeline.process_papers_aligned_async(
+            doi_or_title_list=[query for _, query in indexed],
+            project=project,
+        )
+        results = list(papers)
+        n_kept = len(papers) - len(indexed)
+        for (index, _), processed in zip(indexed, aligned):
+            if processed is None or _metadata_pending(processed):
+                n_kept += 1
+                continue
+            results[index] = _carry_input_identity(papers[index], processed)
+        if n_kept:
+            logger.info(
+                f"{self.name}: Kept the input metadata for {n_kept}/{len(papers)} "
+                "entries that could not be enriched"
+            )
+        return results
+
     async def process_bibtex_file_async(
         self,
         bibtex_path: Union[str, Path],
@@ -109,13 +173,7 @@ class ScholarPipelineBibTeX:
         logger.info(f"{self.name}: Loaded {len(papers)} papers from BibTeX")
 
         # Step 2: Process papers in parallel using ScholarPipelineParallel
-        papers_collection = Papers(papers, project=project)
-        processed_papers = (
-            await self.parallel_pipeline.process_papers_from_collection_async(
-                papers=papers_collection,
-                project=project,
-            )
-        )
+        processed_papers = await self._process_keeping_inputs_async(papers, project)
 
         # Step 3: Save enriched BibTeX with processing results
         if output_bibtex_path is None:
@@ -148,10 +206,13 @@ class ScholarPipelineBibTeX:
                 config = ScholarConfig()
                 bib_handler = BibTeXHandler(project=project, config=config)
 
-                # Setup bibliography with original and processed files
+                # The processed file holds every input entry (enriched, or as
+                # read when enrichment failed) under its original key, so it
+                # alone is linked: linking the input too would put each key
+                # in the project bibliography twice.
                 bib_handler.setup_project_bibliography(
                     project=project,
-                    bibtex_files=[bibtex_path, output_bibtex_path],
+                    bibtex_files=[output_bibtex_path],
                 )
 
                 logger.success(f"{self.name}: Updated project bibliography: {project}")
@@ -190,13 +251,7 @@ class ScholarPipelineBibTeX:
         logger.info(f"{self.name}: Loaded {len(papers)} papers from BibTeX text")
 
         # Step 2: Process papers in parallel
-        papers_collection = Papers(papers, project=project)
-        processed_papers = (
-            await self.parallel_pipeline.process_papers_from_collection_async(
-                papers=papers_collection,
-                project=project,
-            )
-        )
+        processed_papers = await self._process_keeping_inputs_async(papers, project)
 
         # Step 3: Save enriched BibTeX if path provided
         processed_collection = Papers(processed_papers, project=project)

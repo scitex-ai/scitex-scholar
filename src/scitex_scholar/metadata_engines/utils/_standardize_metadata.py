@@ -235,7 +235,9 @@ def to_bibtex_entry(metadata, key=None):
     def _add_bibtex_field(lines, field_name, value):
         """Add BibTeX field if value exists."""
         if value:
-            escaped_value = str(value).replace("{", r"\{").replace("}", r"\}")
+            from scitex_scholar._bibtex_text import escape_unbalanced_braces
+
+            escaped_value = escape_unbalanced_braces(value)
             lines.append(f"  {field_name} = {{{escaped_value}}},")
 
     def _add_bibtex_authors(lines, authors):

@@ -7,7 +7,8 @@ Functionalities:
   - Distributes DOI/title queries across N workers (default: 4)
   - Each worker uses ScholarPipelineSingle with dedicated chrome profile
   - Supports resumable processing (skips completed papers)
-  - Pre-authenticates once before spawning workers
+  - Checks the cached institutional session once before spawning workers
+    (never logs in; skips SSO-dependent steps when a login is required)
 
 Dependencies:
   - packages:
@@ -31,9 +32,13 @@ from typing import TYPE_CHECKING, List, Optional
 
 import scitex_logging as logging
 from scitex_browser.core import ChromeProfileManager
-
 from scitex_session import INJECTED, session
+
 from scitex_scholar.auth import ScholarAuthManager
+from scitex_scholar.auth.ScholarAuthManager import (
+    SESSION_AUTHENTICATED,
+    SESSION_NOT_CONFIGURED,
+)
 from scitex_scholar.core import Paper
 
 if TYPE_CHECKING:
@@ -70,34 +75,38 @@ class ScholarPipelineParallel:
             f"{self.name}: Initialized with {num_workers} workers, mode={browser_mode}"
         )
 
-    async def _verify_authentication_async(self) -> bool:
-        """Pre-verify authentication once before spawning workers.
+    async def _resolve_institutional_access_async(self) -> bool:
+        """Decide once, before spawning workers, whether SSO steps may run.
+
+        A batch never logs in: it reads the cached session state only, so it
+        cannot prompt for, fill in or otherwise handle credentials. When a
+        provider is configured but its session is missing or expired, the
+        SSO-dependent steps (browser, PDF URLs, PDF download) are skipped for
+        every paper with a single warning, and metadata enrichment continues.
 
         Returns
         -------
-            True if authenticated, False otherwise
+            True when the browser steps run (valid session, or no provider
+            configured so access is anonymous); False when they are skipped.
         """
-        logger.info(f"{self.name}: Verifying authentication...")
-        auth_manager = ScholarAuthManager()
-
-        try:
-            await auth_manager.ensure_authenticate_async()
-            is_authenticated = await auth_manager.is_authenticate_async(
-                verify_live=True
+        state = await ScholarAuthManager().session_state_async()
+        if state == SESSION_AUTHENTICATED:
+            logger.success(f"{self.name}: Institutional session is valid")
+            return True
+        if state == SESSION_NOT_CONFIGURED:
+            logger.info(
+                f"{self.name}: No institutional provider configured; "
+                "PDF steps run anonymously (open access only)"
             )
-
-            if is_authenticated:
-                logger.success(f"{self.name}: Authentication verified")
-                return True
-            else:
-                logger.error(
-                    f"{self.name}: Authentication failed - workers will not have access"
-                )
-                return False
-
-        except Exception as e:
-            logger.error(f"{self.name}: Authentication verification failed: {e}")
-            return False
+            return True
+        logger.warning(
+            f"{self.name}: Institutional SSO login required (no valid cached "
+            "session). Skipping SSO-dependent steps (PDF URL discovery and "
+            "download) for this import; metadata enrichment continues. To "
+            "fetch PDFs later, log in with `scitex-scholar auth login` and "
+            "re-run the import."
+        )
+        return False
 
     def _prepare_worker_profiles(self, num_workers: int = None) -> List[str]:
         """Prepare chrome profiles for each worker by syncing from base profile.
@@ -154,6 +163,7 @@ class ScholarPipelineParallel:
         project: Optional[str],
         worker_id: int,
         worker_profile: str,
+        institutional_access: bool = True,
     ) -> Optional[Paper]:
         """Process a single paper using a dedicated worker.
 
@@ -162,6 +172,7 @@ class ScholarPipelineParallel:
             project: Project name for symlinking
             worker_id: Worker ID for logging
             worker_profile: Chrome profile name for this worker
+            institutional_access: False skips the SSO-dependent steps
 
         Returns
         -------
@@ -176,6 +187,7 @@ class ScholarPipelineParallel:
             pipeline = ScholarPipelineSingle(
                 browser_mode=self.browser_mode,
                 chrome_profile=worker_profile,
+                institutional_access=institutional_access,
             )
 
             # Process paper using single pipeline
@@ -211,6 +223,29 @@ class ScholarPipelineParallel:
         -------
             List of successfully processed Paper objects
         """
+        aligned = await self.process_papers_aligned_async(
+            doi_or_title_list=doi_or_title_list, project=project
+        )
+        return [paper for paper in aligned if paper is not None]
+
+    async def process_papers_aligned_async(
+        self,
+        doi_or_title_list: List[str],
+        project: Optional[str] = None,
+    ) -> List[Optional[Paper]]:
+        """Process papers in parallel, keeping one result slot per query.
+
+        Args:
+            doi_or_title_list: List of DOI or title strings
+            project: Project name for symlinking (optional)
+
+        Returns
+        -------
+            A list aligned with ``doi_or_title_list``: the processed Paper, or
+            None where that query failed. A caller holding the input records
+            (a BibTeX import) uses the alignment to keep the metadata it
+            already has for the queries that failed.
+        """
         if not doi_or_title_list:
             logger.warning(f"{self.name}: Empty input list, nothing to process")
             return []
@@ -224,16 +259,16 @@ class ScholarPipelineParallel:
             f"{self.name}: Starting parallel processing of {total} papers with {effective_workers} workers"
         )
 
-        # Step 1: Verify authentication once
-        authenticated = await self._verify_authentication_async()
-        if not authenticated:
-            logger.error(
-                f"{self.name}: Authentication failed - aborting parallel processing"
-            )
-            return []
+        # Step 1: Decide once whether SSO-dependent steps run (never logs in)
+        institutional_access = await self._resolve_institutional_access_async()
 
-        # Step 2: Prepare worker profiles (only as many as needed)
-        worker_profiles = self._prepare_worker_profiles(num_workers=effective_workers)
+        # Step 2: Prepare worker profiles -- only the browser steps use them
+        if institutional_access:
+            worker_profiles = self._prepare_worker_profiles(
+                num_workers=effective_workers
+            )
+        else:
+            worker_profiles = [self.base_chrome_profile] * effective_workers
 
         # Step 3: Create task queue with semaphore for concurrency control
         semaphore = asyncio.Semaphore(effective_workers)
@@ -243,7 +278,7 @@ class ScholarPipelineParallel:
         ) -> Optional[Paper]:
             """Process one paper with semaphore control."""
             async with semaphore:
-                worker_id = index % self.num_workers
+                worker_id = index % effective_workers
                 worker_profile = worker_profiles[worker_id]
 
                 logger.info(
@@ -255,6 +290,7 @@ class ScholarPipelineParallel:
                     project=project,
                     worker_id=worker_id,
                     worker_profile=worker_profile,
+                    institutional_access=institutional_access,
                 )
 
         # Step 4: Create tasks for all papers
@@ -266,27 +302,34 @@ class ScholarPipelineParallel:
         # Step 5: Process with controlled parallelism
         results = await asyncio.gather(*tasks, return_exceptions=True)
 
-        # Step 6: Filter successful results
-        processed_papers = []
+        # Step 6: Normalise failures to None, keeping one slot per query
+        aligned: List[Optional[Paper]] = []
         errors = 0
         for i, result in enumerate(results):
             if isinstance(result, Exception):
                 logger.error(f"{self.name}: Paper {i + 1} raised exception: {result}")
                 errors += 1
-            elif result is not None:
-                processed_papers.append(result)
+                aligned.append(None)
+            else:
+                aligned.append(result)
+        n_ok = sum(1 for paper in aligned if paper is not None)
 
         # Summary
         logger.info(f"\n{'=' * 60}")
         logger.info(f"{self.name}: Parallel Processing Complete")
         logger.info(f"  Total: {total}")
-        logger.info(f"  Successful: {len(processed_papers)}")
-        logger.info(f"  Failed: {total - len(processed_papers)}")
+        logger.info(f"  Successful: {n_ok}")
+        logger.info(f"  Failed: {total - n_ok}")
         logger.info(f"  Errors: {errors}")
-        logger.info(f"  Workers: {self.num_workers}")
+        logger.info(f"  Workers: {effective_workers}")
         logger.info(f"{'=' * 60}\n")
 
-        return processed_papers
+        return aligned
+
+    @staticmethod
+    def query_for(paper: Paper) -> Optional[str]:
+        """Return the query used to process ``paper``: its DOI, else its title."""
+        return paper.metadata.id.doi or paper.metadata.basic.title or None
 
     async def process_papers_from_collection_async(
         self,
@@ -306,10 +349,9 @@ class ScholarPipelineParallel:
         # Extract DOIs or titles from papers
         doi_or_title_list = []
         for paper in papers:
-            if paper.metadata.id.doi:
-                doi_or_title_list.append(paper.metadata.id.doi)
-            elif paper.metadata.basic.title:
-                doi_or_title_list.append(paper.metadata.basic.title)
+            query = self.query_for(paper)
+            if query:
+                doi_or_title_list.append(query)
             else:
                 logger.warning(f"{self.name}: Paper has no DOI or title, skipping")
 

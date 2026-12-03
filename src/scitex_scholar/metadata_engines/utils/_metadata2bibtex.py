@@ -7,6 +7,8 @@ from __future__ import annotations
 
 import os
 
+from scitex_scholar._bibtex_text import escape_unbalanced_braces
+
 __FILE__ = __file__
 __DIR__ = os.path.dirname(__FILE__)
 # ----------------------------------------
@@ -67,10 +69,7 @@ def _add_bibtex_field(lines, field_name, value):
     """Add BibTeX field if value exists."""
     if value:
         escaped_value = (
-            str(value)
-            .replace("\\", r"\\")
-            .replace("{", r"\{")
-            .replace("}", r"\}")
+            escape_unbalanced_braces(str(value).replace("\\", r"\\"))
             .replace("_", r"\_")
             .replace("&", r"\&")
             .replace("%", r"\%")
