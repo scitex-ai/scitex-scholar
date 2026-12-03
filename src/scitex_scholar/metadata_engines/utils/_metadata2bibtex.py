@@ -7,7 +7,7 @@ from __future__ import annotations
 
 import os
 
-from scitex_scholar._bibtex_text import escape_unbalanced_braces
+from scitex_scholar._bibtex_text import encode_bibtex_field
 
 __FILE__ = __file__
 __DIR__ = os.path.dirname(__FILE__)
@@ -68,26 +68,19 @@ def _determine_entry_type(metadata):
 def _add_bibtex_field(lines, field_name, value):
     """Add BibTeX field if value exists."""
     if value:
-        escaped_value = (
-            escape_unbalanced_braces(str(value).replace("\\", r"\\"))
-            .replace("_", r"\_")
-            .replace("&", r"\&")
-            .replace("%", r"\%")
-        )
-        lines.append(f"  {field_name} = {{{escaped_value}}},")
+        lines.append(f"  {field_name} = {{{encode_bibtex_field(field_name, value)}}},")
 
 
 def _add_bibtex_authors(lines, authors):
     """Add authors field to BibTeX."""
     if authors:
-        authors_str = " and ".join(authors)
-        lines.append(f"  author = {{{authors_str}}},")
+        _add_bibtex_field(lines, "author", " and ".join(authors))
 
 
 def _add_bibtex_arxiv(lines, arxiv_id):
     """Add arXiv-specific fields."""
     if arxiv_id:
-        lines.append(f"  eprint = {{{arxiv_id}}},")
+        lines.append(f"  eprint = {{{encode_bibtex_field('eprint', arxiv_id)}}},")
         lines.append("  archivePrefix = {arXiv},")
 
 

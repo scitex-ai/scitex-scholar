@@ -294,22 +294,17 @@ class ZoteroLinker:
             key = f"{first_author}{year}"
 
             # Build BibTeX entry
+            from scitex_scholar._bibtex_text import bibtex_field_line
+
             lines = [f"@article{{{key},"]
-            lines.append(f"  title = {{{zotero_item.get('title', '')}}},")
-
-            if authors:
-                authors_str = " and ".join(authors)
-                lines.append(f"  author = {{{authors_str}}},")
-
-            if paper.metadata.basic.year:
-                lines.append(f"  year = {{{paper.metadata.basic.year}}},")
-
-            if paper.metadata.publication.journal:
-                lines.append(f"  journal = {{{paper.metadata.publication.journal}}},")
-
-            if paper.metadata.id.doi:
-                lines.append(f"  doi = {{{paper.metadata.id.doi}}},")
-
+            lines.append(bibtex_field_line("title", zotero_item.get("title", "")))
+            optional = {
+                "author": " and ".join(authors) if authors else None,
+                "year": paper.metadata.basic.year,
+                "journal": paper.metadata.publication.journal,
+                "doi": paper.metadata.id.doi,
+            }
+            lines += [bibtex_field_line(k, v) for k, v in optional.items() if v]
             lines.append("}")
 
             return "\n".join(lines)

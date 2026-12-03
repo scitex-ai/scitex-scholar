@@ -421,17 +421,17 @@ class BaseLinker(ABC):
             year = paper.metadata.basic.year or "NoYear"
             key = f"{first_author}{year}"
 
+            from scitex_scholar._bibtex_text import bibtex_field_line
+
+            fields = {
+                "title": paper.metadata.basic.title,
+                "author": " and ".join(authors) if authors else None,
+                "year": paper.metadata.basic.year,
+                "journal": paper.metadata.publication.journal,
+                "doi": paper.metadata.id.doi,
+            }
             lines = [f"@article{{{key},"]
-            if paper.metadata.basic.title:
-                lines.append(f"  title = {{{paper.metadata.basic.title}}},")
-            if authors:
-                lines.append("  author = {" + " and ".join(authors) + "},")
-            if paper.metadata.basic.year:
-                lines.append(f"  year = {{{paper.metadata.basic.year}}},")
-            if paper.metadata.publication.journal:
-                lines.append(f"  journal = {{{paper.metadata.publication.journal}}},")
-            if paper.metadata.id.doi:
-                lines.append(f"  doi = {{{paper.metadata.id.doi}}},")
+            lines += [bibtex_field_line(k, v) for k, v in fields.items() if v]
             lines.append("}")
 
             return "\n".join(lines)

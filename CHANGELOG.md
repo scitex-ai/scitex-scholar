@@ -7,6 +7,35 @@ this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.29.7] - 2026-12-03
+
+### Fixed
+
+- One BibTeX field encoder for the whole package
+  (`_bibtex_text.encode_bibtex_field`), used by every writer: project
+  `combined.bib` / `bibtex import` output, `library export`, `to_bibtex`,
+  the metadata-to-BibTeX converters, the local-DB export and the
+  Zotero/integration citation formatters. Values are treated as BibTeX
+  source: only a bare `&`, `%` or `#` and an unpaired brace are escaped;
+  accents (`{\'e}`), `\&`, `--` ranges, `~`, inline math and case-protecting
+  braces are written as read, and `url`/`doi`/`eprint`/`file`/`pdf` are
+  verbatim. `library export` and `metadata2bibtex` no longer double
+  backslashes (which turned `{\'e}` into a TeX line break and `\&` into
+  `\\&`); `to_bibtex` no longer escapes `$`, `_`, `~`, `^` or `\`.
+- A paper read from BibTeX keeps every field it was read with, byte for
+  byte; enrichment only adds the fields the entry did not have (it used to
+  overwrite `author`, `journal` and `url` with the engine's plain text).
+  load -> enrich -> merge -> write is covered by a round-trip test on arXiv-,
+  Crossref- and journal-shaped entries. Requires scitex-io >= 0.7.2.
+- `library export --format bibtex` no longer crashes when stored authors are
+  name dicts (`{"family", "given"}`); they are written as `Family, Given`.
+
+### Changed
+
+- `_cli/library.py` (1965 lines) is split into focused `_cli/_library_*.py`
+  modules with no behaviour change (#323); `scitex_scholar._cli.library`
+  still re-exports every name.
+
 ## [1.29.6] - 2026-12-03
 
 ### Fixed
