@@ -1,4 +1,9 @@
-"""BibTeX plain text must typeset literally, without changing identifiers."""
+"""to_bibtex uses the package's one BibTeX field encoder.
+
+A bare ``&``, ``%`` or ``#`` is escaped; TeX markup (math, ``_`` inside it,
+ties, accents, case-protecting braces, ``--`` ranges) is kept, and identifiers
+and URLs are written verbatim. Encoding is idempotent.
+"""
 
 import pytest
 
@@ -10,13 +15,12 @@ from scitex_scholar.formatting import to_bibtex, to_ris
     [
         ("A & B", r"A \& B"),
         ("50%", r"50\%"),
-        ("value_1", r"value\_1"),
         ("#topic", r"\#topic"),
-        ("$value", r"\$value"),
-        ("{literal}", r"\{literal\}"),
-        ("x~y", r"x\textasciitilde{}y"),
-        ("x^y", r"x\textasciicircum{}y"),
-        (r"x\path", r"x\textbackslash{}path"),
+        (r"$x_1$ bounds", r"$x_1$ bounds"),
+        ("{DNA} repair", "{DNA} repair"),
+        ("pp.~1--10", "pp.~1--10"),
+        (r"Ren{\'e} M{\"u}ller", r"Ren{\'e} M{\"u}ller"),
+        ("unclosed { brace", r"unclosed \{ brace"),
         ("[literal] café", "[literal] café"),
     ],
 )
@@ -56,7 +60,7 @@ def test_bibtex_escapes_each_plain_text_field_and_keeps_identifiers_urls():
             "@article{owned:fixture,",
             r"author = {A\&B Lab}",
             r"journal = {Computing in Science \& Engineering}",
-            r"volume = {x\_1}",
+            "volume = {x_1}",
             r"number = {\#2}",
             r"pages = {50\%}",
             "year = {2020}",

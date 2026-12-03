@@ -9,7 +9,7 @@ from typing import TYPE_CHECKING, Any, Dict, List, Optional, Union
 
 import scitex_logging as logging
 
-from ..._bibtex_text import escape_unbalanced_braces
+from ..._bibtex_text import encode_bibtex_field
 from ._comments import sanitize_bibtex_comments
 
 if TYPE_CHECKING:
@@ -91,11 +91,13 @@ class BibTeXWritingMixin:
             if pdf_url:
                 fields["url"] = pdf_url if isinstance(pdf_url, str) else str(pdf_url)
 
-        # Include original BibTeX fields if they exist
+        # A paper read from BibTeX keeps every field it was read with, as
+        # written: the source text carries markup (`{DNA}`, `{\'e}`, `\&`,
+        # `1--10`, `~`, multi-line author lists) that the metadata model
+        # normalises away. Metadata (enrichment) only adds the fields the
+        # source did not have.
         if hasattr(paper, "_original_bibtex_fields"):
-            for k, v in paper._original_bibtex_fields.items():
-                if k not in fields:  # Don't override updated fields
-                    fields[k] = v
+            fields.update(paper._original_bibtex_fields)
 
         return {"entry_type": entry_type, "key": key, "fields": fields}
 
@@ -290,9 +292,7 @@ class BibTeXWritingMixin:
 
         lines.append(f"@{entry_type}{{{key},")
         for field, value in fields.items():
-            # Values are BibTeX source: keep {DNA}-style case protection and
-            # existing escapes; escape only braces that would break the field.
-            value = escape_unbalanced_braces(value)
+            value = encode_bibtex_field(field, value)
             lines.append(f"  {field} = {{{value}}},")
         lines.append("}\n")
 
