@@ -126,7 +126,9 @@ def _enrich_impact_factor(self, paper: Paper) -> None:
 - Parallel processing using multiple browser profiles
 - Each worker runs `ScholarPipelineSingle`
 - Inherits impact factor integration from single pipeline
-- Pre-authentication before spawning workers
+- Checks the cached institutional session once before spawning workers; it
+  never logs in. When a login would be required, the PDF steps are skipped
+  with one warning and metadata enrichment continues
 
 #### `ScholarPipelineBibTeX`
 **Location**: `/src/scitex/scholar/pipelines/ScholarPipelineBibTeX.py`

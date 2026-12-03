@@ -1,6 +1,7 @@
 """Behavioral tests for scitex_scholar.auth.ScholarAuthManager."""
 
 import asyncio
+import os
 
 import pytest
 
@@ -67,6 +68,7 @@ class TestEnsureAuthenticateAsyncNoProvidersConfigured:
         ensure_authenticate_async anonymous-fallback path."""
         # Arrange
         from scitex_logging import AuthenticationError
+
         from scitex_scholar.auth.ScholarAuthManager import ScholarAuthManager
 
         manager = ScholarAuthManager(
@@ -83,6 +85,7 @@ class TestEnsureAuthenticateAsyncNoProvidersConfigured:
         broken/expired institutional login)."""
         # Arrange
         from scitex_logging import AuthenticationError
+
         from scitex_scholar.auth.ScholarAuthManager import ScholarAuthManager
 
         manager = ScholarAuthManager(
@@ -93,5 +96,120 @@ class TestEnsureAuthenticateAsyncNoProvidersConfigured:
         # Assert
         with pytest.raises(AuthenticationError):
             asyncio.run(manager.ensure_authenticate_async())
+
+
+class _LoginRefusingAuthenticator(_FakeFailingAuthenticator):
+    """Expired session whose login must never be attempted by a batch."""
+
+    def __init__(self, valid_session: bool = False):
+        super().__init__()
+        self.valid_session = valid_session
+        self.login_attempts = 0
+
+    async def is_authenticate_async(self, verify_live: bool = False) -> bool:
+        return self.valid_session
+
+    async def authenticate_async(self, **kwargs) -> dict:
+        self.login_attempts += 1
+        return {}
+
+
+def _manager_with(provider=None, **emails):
+    from scitex_scholar.auth.ScholarAuthManager import ScholarAuthManager
+
+    emails = {
+        "email_openathens": None,
+        "email_ezproxy": None,
+        "email_shibboleth": None,
+        **emails,
+    }
+    manager = ScholarAuthManager(**emails)
+    if provider is not None:
+        manager._register_provider("openathens", provider)
+    return manager
+
+
+class TestSessionStateAsync:
+    """Batch callers read the session state; they never trigger a login."""
+
+    def test_no_provider_is_not_configured(self):
+        # Arrange
+        manager = _manager_with()
+        # Act
+        state = asyncio.run(manager.session_state_async())
+        # Assert
+        assert state == "not_configured"
+
+    def test_expired_session_is_login_required(self):
+        # Arrange
+        manager = _manager_with(_LoginRefusingAuthenticator())
+        # Act
+        state = asyncio.run(manager.session_state_async())
+        # Assert
+        assert state == "login_required"
+
+    def test_expired_session_check_attempts_no_login(self):
+        # Arrange
+        provider = _LoginRefusingAuthenticator()
+        manager = _manager_with(provider)
+        # Act
+        asyncio.run(manager.session_state_async())
+        # Assert
+        assert provider.login_attempts == 0
+
+    def test_valid_cached_session_is_authenticated(self):
+        # Arrange
+        manager = _manager_with(_LoginRefusingAuthenticator(valid_session=True))
+        # Act
+        state = asyncio.run(manager.session_state_async())
+        # Assert
+        assert state == "authenticated"
+
+
+@pytest.fixture
+def openathens_email_in_env(tmp_path):
+    """Set the OpenAthens email in the real process environment, then restore."""
+    values = {
+        "SCITEX_DIR": str(tmp_path),
+        "SCITEX_SCHOLAR_OPENATHENS_EMAIL": "a@uni.example.edu",
+        "SCITEX_SCHOLAR_EZPROXY_EMAIL": None,
+        "SCITEX_SCHOLAR_SHIBBOLETH_EMAIL": None,
+    }
+    saved = {name: os.environ.get(name) for name in values}
+    for name, value in values.items():
+        if value is None:
+            os.environ.pop(name, None)
+        else:
+            os.environ[name] = value
+    yield
+    for name, value in saved.items():
+        if value is None:
+            os.environ.pop(name, None)
+        else:
+            os.environ[name] = value
+
+
+class TestProviderEmailsReadPerInstance:
+    """The provider email is read when the manager is built, not at import."""
+
+    def test_email_set_after_import_registers_the_provider(
+        self, openathens_email_in_env
+    ):
+        # Arrange
+        from scitex_scholar.auth.ScholarAuthManager import ScholarAuthManager
+
+        # Act
+        manager = ScholarAuthManager()
+        # Assert
+        assert manager.list_providers() == ["openathens"]
+
+    def test_explicit_none_disables_the_provider(self, openathens_email_in_env):
+        # Arrange
+        explicit = {"email_openathens": None}
+        # Act
+        manager = _manager_with(**explicit)
+        # Assert
+        assert manager.list_providers() == []
+
 
 # EOF
