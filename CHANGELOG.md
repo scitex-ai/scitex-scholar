@@ -7,6 +7,8 @@ this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.29.8] - 2026-12-06
+
 ### Added
 
 - `scitex-scholar bibtex enrich --bibtex BIB [--project P] [--output OUT]`:
@@ -16,6 +18,8 @@ this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   run it on a server without breaking the manuscript's cite keys. The
   Writer <-> Scholar project-collection contract is documented in the
   library-management skill.
+
+## [1.29.7] - 2026-12-03
 
 ### Fixed
 
@@ -37,6 +41,17 @@ this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   Crossref- and journal-shaped entries. Requires scitex-io >= 0.7.2.
 - `library export --format bibtex` no longer crashes when stored authors are
   name dicts (`{"family", "given"}`); they are written as `Family, Given`.
+
+### Changed
+
+- `_cli/library.py` (1965 lines) is split into focused `_cli/_library_*.py`
+  modules with no behaviour change (#323); `scitex_scholar._cli.library`
+  still re-exports every name.
+
+## [1.29.6] - 2026-12-03
+
+### Fixed
+
 - BibTeX output (project `combined.bib`, `bibtex import` output, exports)
   escaped every brace in every field, so a protected title word such as
   `{XScientist}` or `{DNA}` came out as `\{XScientist\}` and printed literal
@@ -59,8 +74,12 @@ this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - The University of Melbourne SSO automator no longer logs the login name
   and no longer captures a debug screenshot/HTML of the page right after the
   password is filled in. Its MFA steps moved to `auth/sso/_unimelb_mfa.py`.
-
 - Test infrastructure: subprocess coverage is now configured declaratively via coverage.py's `patch = ["subprocess"]`; `tests/conftest.py` no longer writes a `.pth` hook into site-packages or overwrites caller-owned `COVERAGE_PROCESS_START` / `COVERAGE_FILE`.
+
+## [1.29.5] - 2026-11-26
+
+### Fixed
+
 - Library tab: selecting a project whose library folder does not exist yet (a
   project created on the Hub before its first save, #312) listed the whole
   library, i.e. other projects' papers. A selected project now lists only the
