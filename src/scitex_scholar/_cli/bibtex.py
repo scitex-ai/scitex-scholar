@@ -136,6 +136,67 @@ def _do_bibtex_import(
     sys.exit(rc)
 
 
+@bibtex.command(
+    "enrich",
+    **spec_command_kwargs(
+        "Resolve every entry's metadata into the library (no browser, no PDFs).",
+        examples=(
+            (
+                "{prog} bibtex enrich --bibtex refs.bib --project demo",
+                "Add abstracts, DOIs and impact factors to the demo collection.",
+            ),
+        ),
+    ),
+)
+@click.option(
+    "--bibtex",
+    "bibtex_path",
+    required=True,
+    type=click.Path(dir_okay=False, path_type=Path),
+    help="Path to BibTeX file (read only; never rewritten).",
+)
+@click.option("--project", default=None, help="Library collection to file into.")
+@click.option(
+    "--output",
+    default=None,
+    type=click.Path(dir_okay=False, path_type=Path),
+    help="Also write the enriched entries to this BibTeX file.",
+)
+@click.option("--dry-run", is_flag=True)
+def bibtex_enrich(bibtex_path, project, output, dry_run):
+    """Resolve a BibTeX file's papers into the library, metadata only.
+
+    Unlike ``bibtex import`` this never launches a browser or downloads
+    PDFs, so it suits servers and editors (e.g. scitex-writer's Enrich
+    button). The input file is never rewritten, so its cite keys stay
+    valid. Messages name the file as given, never an absolute path.
+
+    \b
+    Example:
+      $ scitex-scholar bibtex enrich --bibtex refs.bib --project demo
+    """
+    bibtex_path = Path(bibtex_path)
+    if dry_run:
+        click.echo(f"DRY RUN: would enrich {bibtex_path} (project={project!r})")
+        return
+    if not bibtex_path.is_file():
+        raise click.ClickException(f"BibTeX file not found: {bibtex_path}")
+    from ..core.Scholar import Scholar
+
+    scholar = Scholar(project=project) if project else Scholar()
+    papers = scholar.load_bibtex(bibtex_path)
+    enriched = scholar.enrich_papers(papers)
+    saved = scholar.save_papers_to_library(enriched)
+    if output is not None:
+        scholar.save_papers_as_bibtex(enriched, output)
+    with_doi = sum(1 for p in enriched if p.metadata.id.doi)
+    click.echo(
+        f"Enriched {len(enriched)} entries ({with_doi} with DOI); "
+        f"saved {len(saved)} to the library"
+        + (f" collection '{project}'." if project else ".")
+    )
+
+
 async def _run_bibtex_import_async(
     *, bibtex_path, project, output, num_workers, browser_mode, chrome_profile
 ) -> int:

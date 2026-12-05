@@ -73,6 +73,18 @@ scholar_add_papers_to_project(project, dois=[...] | bibtex_path=...)
 scholar_get_library_status()
 ```
 
+### Project collections and the Writer bibliography
+
+Saving a paper in the Scholar web app with a project selected
+(`?project=owner/slug`) files it as `<library>/<slug>/<id> -> ../MASTER/<id>`.
+That collection is the contract with scitex-writer: Writer's Cite panel lists
+it and, when a paper is cited, appends its BibTeX entry to the manuscript's
+`00_shared/bib_files/bibliography.bib`. Scholar never writes into a project tree.
+
+`scitex-scholar bibtex enrich --bibtex refs.bib --project <slug>` resolves a
+bib file's papers into the collection with metadata only (no browser, no PDFs;
+the bib is not rewritten). Use `bibtex import` when PDFs should be fetched too.
+
 ## metadata.json
 
 Each primary entry stores:

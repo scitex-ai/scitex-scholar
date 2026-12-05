@@ -46,6 +46,7 @@ list-tools`, `library db list`, `library db lookup`, `library db audit`,
 | `paper`                     | `fetch`                                         | Fetch one paper (DOI/title; supports `--pdf-main`)     |
 | `paper`                     | `fetch-batch`                                   | Fetch many papers in parallel                          |
 | `bibtex`                    | `import`                                        | Import & enrich every entry in a `.bib` file           |
+| `bibtex`                    | `enrich --bibtex BIB [--project P]`             | Metadata-only enrich into the library (no browser)     |
 | `pdf`                       | `highlight`                                     | Overlay semantic highlights on a PDF                   |
 | `library`                   | `list [PROJECT]`                                | List projects + counts; with PROJECT, per-paper detail |
 | `library`                   | `open-urls PROJECT [--watch]`                   | Open paper URLs in browser; auto-import downloads      |

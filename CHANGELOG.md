@@ -7,6 +7,18 @@ this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.29.8] - 2026-12-06
+
+### Added
+
+- `scitex-scholar bibtex enrich --bibtex BIB [--project P] [--output OUT]`:
+  metadata-only enrichment of a BibTeX file's papers into the library (and
+  the project collection `P`). No browser, no PDF download, and the input
+  file is never rewritten, so editors (scitex-writer's Enrich button) can
+  run it on a server without breaking the manuscript's cite keys. The
+  Writer <-> Scholar project-collection contract is documented in the
+  library-management skill.
+
 ## [1.29.7] - 2026-12-03
 
 ### Fixed
