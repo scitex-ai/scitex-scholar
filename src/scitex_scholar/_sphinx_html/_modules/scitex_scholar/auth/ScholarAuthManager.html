@@ -282,6 +282,7 @@
 <li class="toctree-l2"><a class="reference internal" href="../../../api/auth.html#scitex_scholar.auth.ScholarAuthManager"><code class="docutils literal notranslate"><span class="pre">ScholarAuthManager</span></code></a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../api/auth.html#scitex_scholar.auth.ScholarAuthManager.__init__"><code class="docutils literal notranslate"><span class="pre">ScholarAuthManager.__init__()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../api/auth.html#scitex_scholar.auth.ScholarAuthManager.ensure_authenticate_async"><code class="docutils literal notranslate"><span class="pre">ScholarAuthManager.ensure_authenticate_async()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/auth.html#scitex_scholar.auth.ScholarAuthManager.session_state_async"><code class="docutils literal notranslate"><span class="pre">ScholarAuthManager.session_state_async()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../api/auth.html#scitex_scholar.auth.ScholarAuthManager.is_authenticate_async"><code class="docutils literal notranslate"><span class="pre">ScholarAuthManager.is_authenticate_async()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../api/auth.html#scitex_scholar.auth.ScholarAuthManager.authenticate_async"><code class="docutils literal notranslate"><span class="pre">ScholarAuthManager.authenticate_async()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../api/auth.html#scitex_scholar.auth.ScholarAuthManager.get_auth_headers_async"><code class="docutils literal notranslate"><span class="pre">ScholarAuthManager.get_auth_headers_async()</span></code></a></li>
@@ -541,6 +542,13 @@
 
 <span class="n">logger</span> <span class="o">=</span> <span class="n">logging</span><span class="o">.</span><span class="n">getLogger</span><span class="p">(</span><span class="vm">__name__</span><span class="p">)</span>
 
+<span class="n">SESSION_AUTHENTICATED</span> <span class="o">=</span> <span class="s2">"authenticated"</span>
+<span class="n">SESSION_NOT_CONFIGURED</span> <span class="o">=</span> <span class="s2">"not_configured"</span>
+<span class="n">SESSION_LOGIN_REQUIRED</span> <span class="o">=</span> <span class="s2">"login_required"</span>
+
+<span class="c1"># Default for the provider emails: "not passed, read the environment".</span>
+<span class="n">_FROM_ENV</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="nb">object</span><span class="p">()</span>
+
 
 <div class="viewcode-block" id="ScholarAuthManager">
 <a class="viewcode-back" href="../../../api/index.html#scitex_scholar.auth.ScholarAuthManager">[docs]</a>
@@ -556,19 +564,32 @@
 <a class="viewcode-back" href="../../../api/index.html#scitex_scholar.auth.ScholarAuthManager.__init__">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
         <span class="bp">self</span><span class="p">,</span>
-        <span class="n">email_openathens</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">getenv</span><span class="p">(</span><span class="s2">"SCITEX_SCHOLAR_OPENATHENS_EMAIL"</span><span class="p">),</span>
-        <span class="n">email_ezproxy</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">getenv</span><span class="p">(</span><span class="s2">"SCITEX_SCHOLAR_EZPROXY_EMAIL"</span><span class="p">),</span>
-        <span class="n">email_shibboleth</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">getenv</span><span class="p">(</span><span class="s2">"SCITEX_SCHOLAR_SHIBBOLETH_EMAIL"</span><span class="p">),</span>
+        <span class="n">email_openathens</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="n">_FROM_ENV</span><span class="p">,</span>
+        <span class="n">email_ezproxy</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="n">_FROM_ENV</span><span class="p">,</span>
+        <span class="n">email_shibboleth</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="n">_FROM_ENV</span><span class="p">,</span>
         <span class="n">config</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">ScholarConfig</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
     <span class="p">):</span>
 <span class="w">        </span><span class="sd">"""Initialize the authentication manager.</span>
 
 <span class="sd">        Args:</span>
-<span class="sd">            email_openathens: User's institutional email for OpenAthens authentication</span>
-<span class="sd">            email_ezproxy: User's institutional email for EZProxy authentication</span>
-<span class="sd">            email_shibboleth: User's institutional email for Shibboleth authentication</span>
+<span class="sd">            email_openathens: User's institutional email for OpenAthens</span>
+<span class="sd">                authentication. Omitted: read SCITEX_SCHOLAR_OPENATHENS_EMAIL</span>
+<span class="sd">                when the manager is created. None: provider disabled.</span>
+<span class="sd">            email_ezproxy: Same, for EZProxy (SCITEX_SCHOLAR_EZPROXY_EMAIL).</span>
+<span class="sd">            email_shibboleth: Same, for Shibboleth</span>
+<span class="sd">                (SCITEX_SCHOLAR_SHIBBOLETH_EMAIL).</span>
 <span class="sd">            config: ScholarConfig instance (creates new if None)</span>
 <span class="sd">        """</span>
+        <span class="c1"># Read the environment per instance, not once at import time: a</span>
+        <span class="c1"># default argument of os.getenv(...) froze whatever environment the</span>
+        <span class="c1"># importing process happened to have.</span>
+        <span class="k">if</span> <span class="n">email_openathens</span> <span class="ow">is</span> <span class="n">_FROM_ENV</span><span class="p">:</span>
+            <span class="n">email_openathens</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">getenv</span><span class="p">(</span><span class="s2">"SCITEX_SCHOLAR_OPENATHENS_EMAIL"</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">email_ezproxy</span> <span class="ow">is</span> <span class="n">_FROM_ENV</span><span class="p">:</span>
+            <span class="n">email_ezproxy</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">getenv</span><span class="p">(</span><span class="s2">"SCITEX_SCHOLAR_EZPROXY_EMAIL"</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">email_shibboleth</span> <span class="ow">is</span> <span class="n">_FROM_ENV</span><span class="p">:</span>
+            <span class="n">email_shibboleth</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">getenv</span><span class="p">(</span><span class="s2">"SCITEX_SCHOLAR_SHIBBOLETH_EMAIL"</span><span class="p">)</span>
+
         <span class="c1"># Initialize config</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">name</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="vm">__class__</span><span class="o">.</span><span class="vm">__name__</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">config</span> <span class="o">=</span> <span class="n">config</span> <span class="ow">or</span> <span class="n">ScholarConfig</span><span class="p">()</span>
@@ -625,6 +646,30 @@
             <span class="k">return</span> <span class="kc">True</span>
 
         <span class="k">raise</span> <span class="n">AuthenticationError</span><span class="p">(</span><span class="s2">"Authentication not ensured"</span><span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="ScholarAuthManager.session_state_async">
+<a class="viewcode-back" href="../../../api/index.html#scitex_scholar.auth.ScholarAuthManager.session_state_async">[docs]</a>
+    <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">session_state_async</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Report the institutional session state without ever logging in.</span>
+
+<span class="sd">        Batch callers (BibTeX import, enrichment) use this instead of</span>
+<span class="sd">        :meth:`ensure_authenticate_async`, which falls through to an</span>
+<span class="sd">        interactive or credential-driven SSO login when the cached session is</span>
+<span class="sd">        missing or expired.</span>
+
+<span class="sd">        Returns</span>
+<span class="sd">        -------</span>
+<span class="sd">            One of :data:`SESSION_AUTHENTICATED` (a cached session is valid),</span>
+<span class="sd">            :data:`SESSION_NOT_CONFIGURED` (no provider configured: open-access</span>
+<span class="sd">            only) or :data:`SESSION_LOGIN_REQUIRED` (a provider is configured</span>
+<span class="sd">            but only an SSO login would give access).</span>
+<span class="sd">        """</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">providers</span><span class="p">:</span>
+            <span class="k">return</span> <span class="n">SESSION_NOT_CONFIGURED</span>
+        <span class="k">if</span> <span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">is_authenticate_async</span><span class="p">(</span><span class="n">verify_live</span><span class="o">=</span><span class="kc">False</span><span class="p">):</span>
+            <span class="k">return</span> <span class="n">SESSION_AUTHENTICATED</span>
+        <span class="k">return</span> <span class="n">SESSION_LOGIN_REQUIRED</span></div>
 
 
 <div class="viewcode-block" id="ScholarAuthManager.is_authenticate_async">
