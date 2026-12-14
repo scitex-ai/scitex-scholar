@@ -8,7 +8,7 @@ from __future__ import annotations
 import datetime as _dt
 import difflib
 import re
-from typing import Optional
+from typing import Callable, Optional
 
 from ._model import (
     HALLUCINATED,
@@ -71,8 +71,14 @@ def classify(
     resolved: Optional[ResolvedRef],
     *,
     min_confidence: float = 0.8,
+    similarity: Optional[Callable[[Optional[str], Optional[str]], float]] = None,
 ) -> CiteStatus:
     """Assign a verification status to one cite key.
+
+    ``similarity`` scores the bib title against the resolved one (default
+    :func:`title_similarity`). A caller that owns a title normaliser shared
+    with other checks (scitex-writer passes scitex-clew's) injects it here,
+    so every check reads the same title the same way.
 
     - stub          : placeholder entry (no real metadata to check)
     - verified      : resolver hit AND title matches >= min_confidence
@@ -90,7 +96,7 @@ def classify(
         )
 
     if resolved is not None:
-        sim = title_similarity(bib_title, resolved.title)
+        sim = (similarity or title_similarity)(bib_title, resolved.title)
         if not resolved.identifier_based:
             # Title/author/year fuzzy search only (no doi/arxiv/corpus_id).
             # CrossRef/OpenAlex's title index is not stable across identical

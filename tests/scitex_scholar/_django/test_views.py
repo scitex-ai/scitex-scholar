@@ -310,7 +310,10 @@ def test_numeric_param_errors_do_not_echo_the_value(endpoint, path, params):
     resp = endpoint(RequestFactory().get(path, params))
     # Assert
     garbage_key = next(k for k in params if k not in ("doi", "q"))
-    assert resp.status_code == 400 and params[garbage_key][:100] not in resp.content.decode()
+    assert (
+        resp.status_code == 400
+        and params[garbage_key][:100] not in resp.content.decode()
+    )
 
 
 @override_settings(SCITEX_SCHOLAR_CROSSREF_API_URL=None)
@@ -402,8 +405,9 @@ def test_graph_health_configured_paragraph_is_translated_in_japanese():
 
     request = RequestFactory().get("/api/graph/health")
     # Act
-    with translation.override("ja"), override_settings(
-        SCITEX_SCHOLAR_CROSSREF_API_URL="http://127.0.0.1:1"
+    with (
+        translation.override("ja"),
+        override_settings(SCITEX_SCHOLAR_CROSSREF_API_URL="http://127.0.0.1:1"),
     ):
         body = json.loads(views.graph_health(request).content)
     # Assert — status envelope plus the JA paragraph in one comparison.
@@ -452,7 +456,11 @@ def test_initial_load_checks_configuration_without_probing():
     """The initial-load path asks the server for CONFIGURATION only."""
     # Arrange
     script = (
-        Path(views.__file__).parent / "static" / "scholar" / "js" / "graph"
+        Path(views.__file__).parent
+        / "static"
+        / "scholar"
+        / "js"
+        / "graph"
         / "citation-graph.js"
     ).read_text()
     # Act
@@ -465,11 +473,15 @@ def test_live_probe_is_bound_to_opening_the_graph_tab():
     """The backend is asked when the feature is opened, not on every load."""
     # Arrange
     script = (
-        Path(views.__file__).parent / "static" / "scholar" / "js" / "graph"
+        Path(views.__file__).parent
+        / "static"
+        / "scholar"
+        / "js"
+        / "graph"
         / "citation-graph.js"
     ).read_text()
     # Act
-    lazy = 'bindLazyHealthProbe' in script and '?probe=1' in script
+    lazy = "bindLazyHealthProbe" in script and "?probe=1" in script
     # Assert
     assert lazy
 
@@ -563,10 +575,7 @@ def test_status_strip_sits_at_right_edge():
     """
     # Arrange
     template = (
-        Path(views.__file__).parent
-        / "templates"
-        / "scholar"
-        / "workspace_content.html"
+        Path(views.__file__).parent / "templates" / "scholar" / "workspace_content.html"
     ).read_text()
     # Act
     placed = (
@@ -589,10 +598,7 @@ def test_status_strip_has_no_shared_expander():
     """
     # Arrange
     template = (
-        Path(views.__file__).parent
-        / "templates"
-        / "scholar"
-        / "workspace_content.html"
+        Path(views.__file__).parent / "templates" / "scholar" / "workspace_content.html"
     ).read_text()
     # Act
     per_tab = (
@@ -609,7 +615,9 @@ def test_status_strip_is_collapsible():
     # Arrange
     base = Path(views.__file__).parent
     template = (base / "templates" / "scholar" / "workspace_content.html").read_text()
-    css = (base / "static" / "scholar" / "css" / "_partials" / "_sidebar.css").read_text()
+    css = (
+        base / "static" / "scholar" / "css" / "_partials" / "_sidebar.css"
+    ).read_text()
     script = (base / "static" / "scholar" / "js" / "app.js").read_text()
     # Act
     collapsible = (
@@ -665,10 +673,7 @@ def test_header_links_sdk_ssot_stylesheet():
     """
     # Arrange
     assets = (
-        Path(views.__file__).parent
-        / "templates"
-        / "scholar"
-        / "workspace_assets.html"
+        Path(views.__file__).parent / "templates" / "scholar" / "workspace_assets.html"
     ).read_text()
     # Act
     linked = "scitex_sdk/ui/css/app/app-header.css" in assets
@@ -688,11 +693,7 @@ def test_header_does_not_redefine_the_row():
         / "_layout.css"
     ).read_text()
     # Act -- a bare shared-sheet selector (not the scoped exception below).
-    lines = [
-        line
-        for line in layout.splitlines()
-        if ".scholar-app-header" not in line
-    ]
+    lines = [line for line in layout.splitlines() if ".scholar-app-header" not in line]
     redefined = re.search(r"\.stx-app-header[\w-]*\s*\{", "\n".join(lines))
     # Assert
     assert redefined is None
@@ -702,10 +703,7 @@ def test_header_shows_leaf_version_without_subtitle():
     """Title + leaf version via the shared AppHeader mount, no subtitle element."""
     # Arrange
     template = (
-        Path(views.__file__).parent
-        / "templates"
-        / "scholar"
-        / "workspace_content.html"
+        Path(views.__file__).parent / "templates" / "scholar" / "workspace_content.html"
     ).read_text()
     # Act
     shaped = (
@@ -726,7 +724,9 @@ def test_header_version_matches_installed_package():
     # Act
     html = views.index(request).content.decode()
     # Assert — the badge renders client-side; the server contract is the attr.
-    assert ('data-app-version="' + importlib.metadata.version("scitex-scholar") + '"') in html
+    assert (
+        'data-app-version="' + importlib.metadata.version("scitex-scholar") + '"'
+    ) in html
 
 
 def test_saved_graphs_roundtrip_through_list(tmp_path):
@@ -743,7 +743,9 @@ def test_saved_graphs_roundtrip_through_list(tmp_path):
         saved = views.graphs_save(
             rf.post(
                 "/api/graphs/save",
-                data=_json.dumps({"name": "g", "seed_doi": "10.1038/s41586-020-2008-3"}),
+                data=_json.dumps(
+                    {"name": "g", "seed_doi": "10.1038/s41586-020-2008-3"}
+                ),
                 content_type="application/json",
             )
         )
@@ -799,7 +801,11 @@ def test_saved_graphs_reject_overlong_name_and_doi(tmp_path):
         )
         listed = _json.loads(views.graphs_list(rf.get("/api/graphs/list")).content)
     # Assert
-    assert (long_name.status_code, long_doi.status_code, listed["graphs"]) == (400, 400, [])
+    assert (long_name.status_code, long_doi.status_code, listed["graphs"]) == (
+        400,
+        400,
+        [],
+    )
 
 
 def test_saved_graphs_reject_missing_recipe(tmp_path):
@@ -829,7 +835,11 @@ def test_client_distinguishes_configured_from_ready():
     """`configured` must render as its own state, never as available."""
     # Arrange
     script = (
-        Path(views.__file__).parent / "static" / "scholar" / "js" / "graph"
+        Path(views.__file__).parent
+        / "static"
+        / "scholar"
+        / "js"
+        / "graph"
         / "citation-graph.js"
     ).read_text()
     # Act
@@ -849,7 +859,11 @@ def test_graph_client_escapes_third_party_fields_in_html_templates():
     """
     # Arrange
     script = (
-        Path(views.__file__).parent / "static" / "scholar" / "js" / "graph"
+        Path(views.__file__).parent
+        / "static"
+        / "scholar"
+        / "js"
+        / "graph"
         / "citation-graph.js"
     ).read_text()
     # Act — ${...} interpolations inside the four innerHTML render sites
@@ -931,11 +945,21 @@ def test_search_clamps_max_results_to_1000():
     seen = {}
 
     class _StubEngine:
-        async def search(self, query, mode=None, max_results=20, sources=None, filters=None, on_progress=None):
+        async def search(
+            self,
+            query,
+            mode=None,
+            max_results=20,
+            sources=None,
+            filters=None,
+            on_progress=None,
+        ):
             seen["max_results"] = max_results
             return {"results": [], "metadata": {}}
 
-    request = RequestFactory().get("/api/search?q=hippocampus&max_results=5000&no_cache=true")
+    request = RequestFactory().get(
+        "/api/search?q=hippocampus&max_results=5000&no_cache=true"
+    )
     # Act
     views.search(request, _engine=_StubEngine())
     # Assert
@@ -958,7 +982,15 @@ def test_search_rejects_overlong_q_param():
     # into the engines and the cache key. The stub engine proves the
     # request reaches execution (200) instead of failing closed (400).
     class _StubEngine:
-        async def search(self, query, mode=None, max_results=20, sources=None, filters=None, on_progress=None):
+        async def search(
+            self,
+            query,
+            mode=None,
+            max_results=20,
+            sources=None,
+            filters=None,
+            on_progress=None,
+        ):
             return {"results": [], "metadata": {}}
 
     rf = RequestFactory()
@@ -973,7 +1005,15 @@ def test_search_strips_jats_markup_from_abstracts():
     # Arrange — EuropePMC/PMC abstracts arrive with raw JATS XML tags
     # (e.g. <jats:p>); the leaf must serve plain text (CCT 2759/2760).
     class _StubEngine:
-        async def search(self, query, mode=None, max_results=20, sources=None, filters=None, on_progress=None):
+        async def search(
+            self,
+            query,
+            mode=None,
+            max_results=20,
+            sources=None,
+            filters=None,
+            on_progress=None,
+        ):
             return {
                 "results": [
                     {
@@ -1041,7 +1081,15 @@ def _prime_search_cache_as_alice():
     req_alice.user = SimpleNamespace(username="alice", is_authenticated=True)
 
     class _UserEngine:
-        async def search(self, query, mode=None, max_results=20, sources=None, filters=None, on_progress=None):
+        async def search(
+            self,
+            query,
+            mode=None,
+            max_results=20,
+            sources=None,
+            filters=None,
+            on_progress=None,
+        ):
             return {"results": [], "metadata": {"served_user": "alice"}}
 
     body_alice = json.loads(views.search(req_alice, _engine=_UserEngine()).content)
@@ -1061,7 +1109,10 @@ def test_search_cache_serves_owner_their_own_payload():
     req_again.user = SimpleNamespace(username="alice", is_authenticated=True)
     body_again = json.loads(views.search(req_again, _engine=engine()).content)
     # Assert
-    assert body_again["metadata"].get("served_user") == "alice" and body_again["metadata"].get("cached") is True
+    assert (
+        body_again["metadata"].get("served_user") == "alice"
+        and body_again["metadata"].get("cached") is True
+    )
 
 
 def test_search_cache_does_not_serve_alice_payload_to_bob():
@@ -1074,7 +1125,10 @@ def test_search_cache_does_not_serve_alice_payload_to_bob():
     req_bob.user = SimpleNamespace(username="bob", is_authenticated=True)
     body_bob = json.loads(views.search(req_bob, _engine=engine()).content)
     # Assert — bob is never served alice's cached payload.
-    assert body_bob["metadata"].get("served_user") != "alice" or body_bob["metadata"].get("cached") is not True
+    assert (
+        body_bob["metadata"].get("served_user") != "alice"
+        or body_bob["metadata"].get("cached") is not True
+    )
 
 
 def test_search_cache_does_not_serve_alice_payload_to_anonymous():
@@ -1090,7 +1144,10 @@ def test_search_cache_does_not_serve_alice_payload_to_anonymous():
     req_anon.user = _Anon()
     body_anon = json.loads(views.search(req_anon, _engine=engine()).content)
     # Assert — anonymous is never served alice's cached payload.
-    assert body_anon["metadata"].get("served_user") != "alice" or body_anon["metadata"].get("cached") is not True
+    assert (
+        body_anon["metadata"].get("served_user") != "alice"
+        or body_anon["metadata"].get("cached") is not True
+    )
 
 
 def test_result_cache_stays_bounded():
@@ -1155,7 +1212,15 @@ def test_gui_search_response_carries_the_serving_tier():
     # Arrange -- a hand-rolled engine so the assertion is about the view's
     # pass-through, not about a live query (injected, not patched: PA-306).
     class _TieredEngine:
-        async def search(self, query, mode=None, max_results=20, sources=None, filters=None, on_progress=None):
+        async def search(
+            self,
+            query,
+            mode=None,
+            max_results=20,
+            sources=None,
+            filters=None,
+            on_progress=None,
+        ):
             return {
                 "results": [],
                 "metadata": {"source_tier": "primary", "source_tier_reason": ""},
@@ -1314,9 +1379,7 @@ SHADOWED_TOKENS = [
 ]
 
 
-TEMPLATE = (
-    Path(views.__file__).parent / "templates" / "scholar" / "scholar.html"
-)
+TEMPLATE = Path(views.__file__).parent / "templates" / "scholar" / "scholar.html"
 
 
 CSS_ENTRY = CSS_DIR / "scholar.css"
@@ -1357,14 +1420,13 @@ def _scholar_template_source(template: Path) -> str:
     """Read the real wrapper, canonical workspace body and asset stages."""
     source = template.read_text()
     head_include = (
-        '{% include "scholar/workspace_assets.html" '
-        'with scholar_asset_stage="head" %}'
+        '{% include "scholar/workspace_assets.html" with scholar_asset_stage="head" %}'
     )
     if head_include in source:
         assets = template.with_name("workspace_assets.html").read_text()
-        head, scripts = assets.split(
-            '{% if scholar_asset_stage == "head" %}', 1
-        )[1].split('{% elif scholar_asset_stage == "scripts" %}', 1)
+        head, scripts = assets.split('{% if scholar_asset_stage == "head" %}', 1)[
+            1
+        ].split('{% elif scholar_asset_stage == "scripts" %}', 1)
         scripts = scripts.split("{% endif %}", 1)[0]
         source = source.replace(head_include, head).replace(
             '{% include "scholar/workspace_assets.html" '
@@ -1375,6 +1437,7 @@ def _scholar_template_source(template: Path) -> str:
         '{% include "scholar/workspace_content.html" %}',
         template.with_name("workspace_content.html").read_text(),
     )
+
 
 def _scholar_css() -> str:
     """Everything that can reference a token, as the browser would see it.
@@ -1393,7 +1456,12 @@ def _theme_css() -> str:
 
     path = (
         Path(scitex_sdk.ui.__file__).parent
-        / "static" / "scitex_sdk" / "ui" / "css" / "shell" / "theme.css"
+        / "static"
+        / "scitex_sdk"
+        / "ui"
+        / "css"
+        / "shell"
+        / "theme.css"
     )
     # Resolved, not read: theme.css is a leaf TODAY. colors.css was a leaf
     # too until 0.16.0 split it into a barrel, at which point every
@@ -1635,7 +1703,11 @@ if _marker:
 print("IMPORTED", views.APP_NAME)
 """
 
-_HOST_APPS = ["django.contrib.contenttypes", "django.contrib.staticfiles", "scitex_sdk.ui"]
+_HOST_APPS = [
+    "django.contrib.contenttypes",
+    "django.contrib.staticfiles",
+    "scitex_sdk.ui",
+]
 
 
 def _import_views_in_host(installed_apps, setup=True):
@@ -1667,7 +1739,11 @@ def _import_views_in_host(installed_apps, setup=True):
     env.pop("DJANGO_SETTINGS_MODULE", None)
     code = _HOST_TEMPLATE.format(installed_apps=list(installed_apps), setup=setup)
     return subprocess.run(
-        [sys.executable, "-c", code], env=env, capture_output=True, text=True, timeout=120
+        [sys.executable, "-c", code],
+        env=env,
+        capture_output=True,
+        text=True,
+        timeout=120,
     )
 
 
@@ -1678,7 +1754,9 @@ def test_views_refuse_to_import_when_host_omits_our_app():
     # Act
     result = _import_views_in_host(host_apps)
     # Assert
-    assert (result.returncode != 0 and views.APP_CONFIG_PATH in result.stderr), result.stderr[-800:]
+    assert result.returncode != 0 and views.APP_CONFIG_PATH in result.stderr, (
+        result.stderr[-800:]
+    )
 
 
 def test_views_refusal_names_installed_apps_as_the_place_to_fix():
@@ -1749,7 +1827,10 @@ def test_api_url_honours_the_deprecated_bare_setting_for_one_release():
     # Arrange
     from django.test import override_settings
 
-    with override_settings(SCITEX_SCHOLAR_CROSSREF_API_URL=None, CROSSREF_API_URL="http://bare.example:3333"):
+    with override_settings(
+        SCITEX_SCHOLAR_CROSSREF_API_URL=None,
+        CROSSREF_API_URL="http://bare.example:3333",
+    ):
         # Act
         resolved = views._api_url()
     # Assert
@@ -1761,7 +1842,10 @@ def test_api_url_prefers_the_namespaced_setting_when_both_are_set():
     # Arrange
     from django.test import override_settings
 
-    with override_settings(SCITEX_SCHOLAR_CROSSREF_API_URL="http://ns.example:3333", CROSSREF_API_URL="http://bare.example:3333"):
+    with override_settings(
+        SCITEX_SCHOLAR_CROSSREF_API_URL="http://ns.example:3333",
+        CROSSREF_API_URL="http://bare.example:3333",
+    ):
         # Act
         resolved = views._api_url()
     # Assert
@@ -1777,13 +1861,21 @@ def test_api_url_warns_when_the_deprecated_bare_setting_is_used(caplog):
 
     views._warned_deprecated_setting = False
     caplog.set_level(logging.WARNING, logger=views.__name__)
-    with override_settings(SCITEX_SCHOLAR_CROSSREF_API_URL=None, CROSSREF_API_URL="http://bare.example:3333"):
+    with override_settings(
+        SCITEX_SCHOLAR_CROSSREF_API_URL=None,
+        CROSSREF_API_URL="http://bare.example:3333",
+    ):
         # Act
         views._api_url()
     # Assert
     assert all(
         token in caplog.text
-        for token in ("CROSSREF_API_URL", "SCITEX_SCHOLAR_CROSSREF_API_URL", "deprecated", views._CROSSREF_ALIAS_REMOVAL)
+        for token in (
+            "CROSSREF_API_URL",
+            "SCITEX_SCHOLAR_CROSSREF_API_URL",
+            "deprecated",
+            views._CROSSREF_ALIAS_REMOVAL,
+        )
     ), caplog.text
 
 
@@ -1793,7 +1885,10 @@ def test_standalone_settings_define_only_the_namespaced_name():
     from django.conf import settings
 
     # Act
-    defined = (hasattr(settings, "SCITEX_SCHOLAR_CROSSREF_API_URL"), hasattr(settings, "CROSSREF_API_URL"))
+    defined = (
+        hasattr(settings, "SCITEX_SCHOLAR_CROSSREF_API_URL"),
+        hasattr(settings, "CROSSREF_API_URL"),
+    )
     # Assert
     assert defined == (True, False)
 
@@ -1850,7 +1945,9 @@ def test_unconfigured_graph_route_says_what_to_do_next(view_name, path, params):
     assert required_keys <= set(body), body
 
 
-@pytest.mark.parametrize("view_name,path,params", GRAPH_BUILD_ROUTES_THAT_NEED_AN_ENDPOINT)
+@pytest.mark.parametrize(
+    "view_name,path,params", GRAPH_BUILD_ROUTES_THAT_NEED_AN_ENDPOINT
+)
 def test_unconfigured_graph_route_still_answers_503(view_name, path, params):
     """A user-initiated BUILD action that cannot run is truthfully a 5xx.
 
@@ -1907,11 +2004,16 @@ def test_template_does_not_render_the_crossref_endpoint_url():
 def test_configured_template_states_configured_without_leaking_the_url():
     # Arrange — a configured endpoint: the UI must say "Configured" but must
     # NOT print the address (item 3: server infrastructure is not user-facing).
-    with override_settings(SCITEX_SCHOLAR_CROSSREF_API_URL="http://crossref-local.internal:3000"):
+    with override_settings(
+        SCITEX_SCHOLAR_CROSSREF_API_URL="http://crossref-local.internal:3000"
+    ):
         # Act
         configured_body = _compass_index_body()
     # Assert
-    assert "Configured" in configured_body and "crossref-local.internal" not in configured_body
+    assert (
+        "Configured" in configured_body
+        and "crossref-local.internal" not in configured_body
+    )
 
 
 def test_graph_health_endpoint_does_not_leak_api_url():
@@ -1953,13 +2055,17 @@ def test_health_endpoint_does_not_leak_api_url():
     # graph_health leak fixed above and the library_root list payload).
     # No JS or template reads this key (grep-verified); `api_available`
     # already answers the configured question without the address.
-    with override_settings(SCITEX_SCHOLAR_CROSSREF_API_URL="http://crossref-local.internal:3000"):
+    with override_settings(
+        SCITEX_SCHOLAR_CROSSREF_API_URL="http://crossref-local.internal:3000"
+    ):
         request = RequestFactory().get("/api/health")
         response = views.health(request)
     # Act
     body = json.loads(response.content)
     # Assert — state without the address.
-    no_leak = "api_url" not in body and "crossref-local.internal" not in json.dumps(body)
+    no_leak = "api_url" not in body and "crossref-local.internal" not in json.dumps(
+        body
+    )
     keeps_state = body.get("status") == "ok" and body.get("api_available") is True
     assert no_leak and keeps_state, body
 
@@ -2027,7 +2133,9 @@ def test_host_subprocess_inherits_an_existing_pythonpath(tmp_path):
     # test -- the child would lose django. Prepending keeps the layered deps and
     # adds the marker. The child then imports the marker (via SCITEX_TEST_MARKER),
     # so "the child sees what was already on PYTHONPATH" is asserted, not assumed.
-    os.environ["PYTHONPATH"] = f"{tmp_path}{os.pathsep}{prior}" if prior else str(tmp_path)
+    os.environ["PYTHONPATH"] = (
+        f"{tmp_path}{os.pathsep}{prior}" if prior else str(tmp_path)
+    )
     os.environ["SCITEX_TEST_MARKER"] = "pythonpath_marker"
     try:
         # Act
@@ -2059,8 +2167,12 @@ def test_host_subprocess_inherits_an_existing_pythonpath(tmp_path):
 #   L345 Each search result with a DOI offers "Build citation graph".
 # ---------------------------------------------------------------------------
 
-COMPASS_CSS_DIR = Path(views.__file__).parent / "static" / "scholar" / "css" / "_partials"
-COMPASS_SEARCH_JS = Path(views.__file__).parent / "static" / "scholar" / "js" / "search.js"
+COMPASS_CSS_DIR = (
+    Path(views.__file__).parent / "static" / "scholar" / "css" / "_partials"
+)
+COMPASS_SEARCH_JS = (
+    Path(views.__file__).parent / "static" / "scholar" / "js" / "search.js"
+)
 COMPASS_TEMPLATE = TEMPLATE
 
 
@@ -2075,7 +2187,11 @@ def test_search_results_header_carries_pipeline_stepper():
     body = _compass_index_body()
     # Act
     stepper = 'id="searchStepper"' in body
-    phases = ('id="searchStep1"' in body, 'id="searchStep2"' in body, 'id="searchStep3"' in body)
+    phases = (
+        'id="searchStep1"' in body,
+        'id="searchStep2"' in body,
+        'id="searchStep3"' in body,
+    )
     timer = 'id="searchTimer"' in body
     # Assert
     assert (stepper, all(phases), timer) == (True, True, True)
@@ -2102,9 +2218,18 @@ def test_search_results_dropdown_offers_up_to_1000():
     # unrelated AI auto-accept interval select, so a body-wide check is
     # vacuous for this option.
     select = body.split('id="searchMaxResults"')[1].split("</select>")[0]
-    options = ('value="200"' in select, 'value="500"' in select, 'value="1000"' in select, 'value="50" selected' in select)
+    options = (
+        'value="200"' in select,
+        'value="500"' in select,
+        'value="1000"' in select,
+        'value="50" selected' in select,
+    )
     js = COMPASS_SEARCH_JS.read_text()
-    lifecycle = ("stepperSearching()" in js, "stepperDone(" in js, "stepperReset()" in js)
+    lifecycle = (
+        "stepperSearching()" in js,
+        "stepperDone(" in js,
+        "stepperReset()" in js,
+    )
     # Assert
     assert (all(options), all(lifecycle)) == (True, True)
 
@@ -2113,9 +2238,7 @@ def test_search_is_the_default_selected_tab():
     # Arrange
     body = _compass_index_body()
     # Act
-    search_selected = (
-        'aria-selected="true" aria-controls="tab-search"' in body
-    )
+    search_selected = 'aria-selected="true" aria-controls="tab-search"' in body
     search_panel_active = 'id="tab-search" class="tab-panel active"' in body
     # Assert
     assert search_selected and search_panel_active
@@ -2167,6 +2290,7 @@ def _query_syntax_controls():
     toggle = parser.controls["searchSyntaxToggle"]
     return panel, toggle
 
+
 def test_query_syntax_panel_is_initially_hidden():
     # Arrange
     panel, toggle = _query_syntax_controls()
@@ -2192,7 +2316,6 @@ def test_query_syntax_toggle_targets_panel():
     valid = toggle["aria-controls"] == panel["id"]
     # Assert
     assert valid
-
 
 
 def test_ignore_cache_and_source_are_wired_to_the_api():
@@ -2228,17 +2351,22 @@ def test_search_and_library_content_share_one_container_class():
     # .citation-graph-container. This pins that shared-wrapper contract for
     # BOTH tabs, not just the placeholder.
     tpl = _scholar_template_source(COMPASS_TEMPLATE)
+
     # Act
     def _panel_wraps_container(panel_id: str) -> bool:
         start = tpl.index(f'id="{panel_id}"')
         # next panel boundary (or end of file)
-        nxt = [tpl.index(f'id="tab-{t}"') for t in ("search", "library", "graph")
-               if f'id="tab-{t}"' != panel_id and tpl.find(f'id="tab-{t}"') > start]
+        nxt = [
+            tpl.index(f'id="tab-{t}"')
+            for t in ("search", "library", "graph")
+            if f'id="tab-{t}"' != panel_id and tpl.find(f'id="tab-{t}"') > start
+        ]
         end = min(nxt) if nxt else len(tpl)
         region = tpl[start:end]
         return "citation-graph-container" in region
-    search_wraps = _panel_wraps_container('tab-search')
-    library_wraps = _panel_wraps_container('tab-library')
+
+    search_wraps = _panel_wraps_container("tab-search")
+    library_wraps = _panel_wraps_container("tab-library")
     # Assert
     assert search_wraps and library_wraps
 
@@ -2267,11 +2395,11 @@ def test_search_input_uses_shared_two_line_height():
     token_declared = "--scholar-search-height" in base_css
     token_referenced = "min-height: var(--scholar-search-height)" in forms_css
     no_raw_fallback = "var(--input-height, 44px)" not in forms_css
-    shared_row_height = (
-        forms_css.count("min-height: var(--scholar-search-height)") >= 3
-    )
+    shared_row_height = forms_css.count("min-height: var(--scholar-search-height)") >= 3
     # Assert
-    assert (token_declared, token_referenced, no_raw_fallback, shared_row_height) == (True,) * 4
+    assert (token_declared, token_referenced, no_raw_fallback, shared_row_height) == (
+        True,
+    ) * 4
 
 
 # --- item 94: the search placeholder must tell the user WHAT to type --------
@@ -2289,8 +2417,8 @@ def test_search_placeholder_is_clear_and_example_driven():
     # Arrange
     body = _compass_index_body()
     # Act
-    has_example = 'e.g. hippocampus' in body
-    no_generic = 'Enter keywords' not in body
+    has_example = "e.g. hippocampus" in body
+    no_generic = "Enter keywords" not in body
     # Assert -- the placeholder models a concrete query and the generic
     # "Enter keywords…" label is gone.
     assert has_example and no_generic
@@ -2413,10 +2541,7 @@ def test_tabs_link_sdk_ssot_stylesheet():
     """
     # Arrange
     assets = (
-        Path(views.__file__).parent
-        / "templates"
-        / "scholar"
-        / "workspace_assets.html"
+        Path(views.__file__).parent / "templates" / "scholar" / "workspace_assets.html"
     ).read_text()
     # Act
     linked = "scitex_sdk/ui/css/app/content-tabs.css" in assets
@@ -2494,10 +2619,7 @@ def test_tablist_matches_the_sdk_markup_contract():
     contracted = (
         'class="stx-content-tabs" role="tablist"' in body,
         body.count('aria-selected="true"') == 1,
-        all(
-            f'aria-controls="tab-{t}"' in body
-            for t in ("search", "library", "graph")
-        ),
+        all(f'aria-controls="tab-{t}"' in body for t in ("search", "library", "graph")),
         'aria-controls="tab-search" tabindex="0"' in body,
         'aria-controls="tab-library" tabindex="-1"' in body,
         'aria-controls="tab-graph" tabindex="-1"' in body,
@@ -2530,7 +2652,7 @@ def test_tab_producer_drives_selection_through_aria():
     app_js = (COMPASS_SEARCH_JS.parent / "app.js").read_text()
     # Act
     produces = (
-        ".stx-content-tabs__tab" in app_js and 'aria-selected' in app_js,
+        ".stx-content-tabs__tab" in app_js and "aria-selected" in app_js,
         "ArrowRight" in app_js and "ArrowLeft" in app_js,
     )
     forked = ".tab-btn" in app_js or "dataset.tab" in app_js
@@ -2567,7 +2689,9 @@ def test_layout_css_collapses_to_one_column_on_mobile():
     layout_css = (COMPASS_CSS_DIR / "_layout.css").read_text()
     # Act
     has_breakpoint = "@media (max-width: 768px)" in layout_css
-    stacks_container = ".app-container" in layout_css and "flex-direction: column" in layout_css
+    stacks_container = (
+        ".app-container" in layout_css and "flex-direction: column" in layout_css
+    )
     hides_sidebar = ".app-sidebar" in layout_css and "display: none" in layout_css
     # Assert
     assert has_breakpoint and stacks_container and hides_sidebar
@@ -2580,7 +2704,9 @@ def test_search_form_row_stacks_on_mobile():
     layout_css = (COMPASS_CSS_DIR / "_layout.css").read_text()
     # Act
     in_mobile_block = "@media (max-width: 768px)" in layout_css
-    stacks_form_row = ".form-row" in layout_css and "flex-direction: column" in layout_css
+    stacks_form_row = (
+        ".form-row" in layout_css and "flex-direction: column" in layout_css
+    )
     input_can_shrink = "min-width: 0" in layout_css
     # Assert
     assert in_mobile_block and stacks_form_row and input_can_shrink
@@ -2607,7 +2733,8 @@ def test_search_input_button_stack_vertically_on_mobile():
     # The .btn-build (and, post-#95, .btn-primary) inside the wrapper must
     # go full-width inside the block.
     button_rule = re.search(
-        r"\.input-wrapper\s+\.btn-build(?:\s*,\s*\.input-wrapper\s+\.btn-primary)?\s*{[^}]*width:\s*100%[^}]*}", block
+        r"\.input-wrapper\s+\.btn-build(?:\s*,\s*\.input-wrapper\s+\.btn-primary)?\s*{[^}]*width:\s*100%[^}]*}",
+        block,
     )
     # Assert
     assert in_mobile and wrapper_rule and button_rule
@@ -2637,8 +2764,7 @@ def test_containers_are_square_only_buttons_badges_textareas_rounded():
         ".graph-library-seed__item",
     ]
     rounded = [
-        re.search(re.escape(sel) + r"\s*\{[^}]*border-radius", css)
-        for sel in square
+        re.search(re.escape(sel) + r"\s*\{[^}]*border-radius", css) for sel in square
     ]
     # Assert
     assert (all(r is None for r in rounded), ".graph-saved-list__item" not in css) == (
@@ -2711,10 +2837,15 @@ def _library_env(root: Path):
             os.environ["SCITEX_SCHOLAR_LIBRARY_ROOT"] = old_root
 
 
-def _seed_library(root: Path, paper_id: str = "PID1",
-                  doi: str = "10.1/example", title: str = "A paper",
-                  year: int = 2024, abstract: str = None,
-                  authors: list = None) -> Path:
+def _seed_library(
+    root: Path,
+    paper_id: str = "PID1",
+    doi: str = "10.1/example",
+    title: str = "A paper",
+    year: int = 2024,
+    abstract: str = None,
+    authors: list = None,
+) -> Path:
     """Create one master entry; return its metadata.json path."""
     entry = root / "MASTER" / paper_id
     entry.mkdir(parents=True, exist_ok=True)
@@ -2806,7 +2937,9 @@ def test_library_enrich_404_for_unknown_paper(tmp_path):
         _seed_library(tmp_path, paper_id="KNOWN")
         rf = RequestFactory()
         # Act
-        resp = views.library_enrich(rf.post("/api/library/enrich", {"paper_id": "MISSING"}))
+        resp = views.library_enrich(
+            rf.post("/api/library/enrich", {"paper_id": "MISSING"})
+        )
         # Assert
         assert resp.status_code == 404
 
@@ -2840,7 +2973,12 @@ def test_library_enrich_traversal_leaves_planted_record_untouched(tmp_path):
         planted = outside / "metadata.json"
         planted.write_text(
             _json.dumps(
-                {"metadata": {"id": {"doi": "10.9/outside"}, "basic": {"title": "Outside", "year": 2024}}}
+                {
+                    "metadata": {
+                        "id": {"doi": "10.9/outside"},
+                        "basic": {"title": "Outside", "year": 2024},
+                    }
+                }
             )
         )
         before = planted.read_text()
@@ -2939,7 +3077,13 @@ def test_library_enrich_success_does_not_echo_paper_id(tmp_path):
         data = _json.loads(resp.content)
     # Assert — state + server-computed enrichment only; the caller-known
     # handle stays client-side.
-    assert resp.status_code == 200 and "paper_id" not in data and "ENRICH7" not in resp.content.decode() and data["ok"] is True and data["title"] == "A paper"
+    assert (
+        resp.status_code == 200
+        and "paper_id" not in data
+        and "ENRICH7" not in resp.content.decode()
+        and data["ok"] is True
+        and data["title"] == "A paper"
+    )
 
 
 @pytest.mark.parametrize("evil", ("../escape", "a/b", "..", "."))
@@ -2971,6 +3115,7 @@ def test_enrichment_is_a_contextual_library_action_not_a_tab():
 def test_library_api_routes_are_registered():
     # Arrange
     from django.urls import resolve
+
     # Act
     listed = resolve("/api/library").func.__name__
     enriched = resolve("/api/library/enrich").func.__name__
@@ -3008,22 +3153,32 @@ _SAMPLE_BIB = (
 def test_library_export_bibtex_round_trips_the_library(tmp_path):
     # Arrange
     with _library_env(tmp_path):
-        _seed_library(tmp_path, paper_id="XP1", doi="10.2/exported",
-                      title="Exported Paper Title", year=2021)
+        _seed_library(
+            tmp_path,
+            paper_id="XP1",
+            doi="10.2/exported",
+            title="Exported Paper Title",
+            year=2021,
+        )
         rf = RequestFactory()
     # Act
     with _library_env(tmp_path):
         resp = views.library_export(rf.get("/api/library/export", {"format": "bibtex"}))
         body = resp.content.decode()
     # Assert
-    assert resp.status_code == 200 and "Exported Paper Title" in body and "10.2/exported" in body
+    assert (
+        resp.status_code == 200
+        and "Exported Paper Title" in body
+        and "10.2/exported" in body
+    )
 
 
 def test_library_export_ris_format(tmp_path):
     # Arrange
     with _library_env(tmp_path):
-        _seed_library(tmp_path, paper_id="XR1", doi="10.3/ris",
-                      title="RIS Paper Title", year=2020)
+        _seed_library(
+            tmp_path, paper_id="XR1", doi="10.3/ris", title="RIS Paper Title", year=2020
+        )
         rf = RequestFactory()
     # Act
     with _library_env(tmp_path):
@@ -3038,7 +3193,9 @@ def test_library_export_rejects_unsupported_format(tmp_path):
     rf = RequestFactory()
     # Act
     with _library_env(tmp_path):
-        resp = views.library_export(rf.get("/api/library/export", {"format": "csljson"}))
+        resp = views.library_export(
+            rf.get("/api/library/export", {"format": "csljson"})
+        )
     # Assert
     assert resp.status_code == 400
 
@@ -3048,13 +3205,21 @@ def test_library_import_bibtex_makes_paper_visible(tmp_path):
     with _library_env(tmp_path):
         rf = RequestFactory()
         # Act — import a BibTeX entry, then list the library.
-        imported = _json.loads(views.library_import(rf.post(
-            "/api/library/import", {"format": "bibtex", "bibtex": _SAMPLE_BIB}
-        )).content)
+        imported = _json.loads(
+            views.library_import(
+                rf.post(
+                    "/api/library/import", {"format": "bibtex", "bibtex": _SAMPLE_BIB}
+                )
+            ).content
+        )
         listed = _json.loads(views.library_list(rf.get("/api/library")).content)
         titles = [p.get("title") for p in listed["papers"]]
     # Assert — the imported paper is parsed, persisted, and listed.
-    assert imported["ok"] is True and imported["imported"] == 1 and "Imported Paper Title" in titles
+    assert (
+        imported["ok"] is True
+        and imported["imported"] == 1
+        and "Imported Paper Title" in titles
+    )
 
 
 def test_library_import_success_does_not_echo_paper_ids(tmp_path):
@@ -3066,11 +3231,17 @@ def test_library_import_success_does_not_echo_paper_ids(tmp_path):
     with _library_env(tmp_path):
         rf = RequestFactory()
         # Act
-        body = _json.loads(views.library_import(rf.post(
-            "/api/library/import", {"format": "bibtex", "bibtex": _SAMPLE_BIB}
-        )).content)
+        body = _json.loads(
+            views.library_import(
+                rf.post(
+                    "/api/library/import", {"format": "bibtex", "bibtex": _SAMPLE_BIB}
+                )
+            ).content
+        )
     # Assert — state only: the count stays (toast needs it), the ids go.
-    assert body.get("ok") is True and body.get("imported") == 1 and "paper_ids" not in body
+    assert (
+        body.get("ok") is True and body.get("imported") == 1 and "paper_ids" not in body
+    )
 
 
 def test_library_import_rejects_oversized_batch(tmp_path):
@@ -3083,9 +3254,9 @@ def test_library_import_rejects_oversized_batch(tmp_path):
     rf = RequestFactory()
     # Act
     with _library_env(tmp_path):
-        resp = views.library_import(rf.post(
-            "/api/library/import", {"format": "bibtex", "bibtex": big_bib}
-        ))
+        resp = views.library_import(
+            rf.post("/api/library/import", {"format": "bibtex", "bibtex": big_bib})
+        )
     # Assert — fail closed before any write.
     assert resp.status_code == 400
 
@@ -3095,7 +3266,9 @@ def test_library_import_requires_bibtex_body(tmp_path):
     rf = RequestFactory()
     # Act
     with _library_env(tmp_path):
-        resp = views.library_import(rf.post("/api/library/import", {"format": "bibtex"}))
+        resp = views.library_import(
+            rf.post("/api/library/import", {"format": "bibtex"})
+        )
     # Assert
     assert resp.status_code == 400
 
@@ -3105,8 +3278,9 @@ def test_library_import_rejects_unsupported_format(tmp_path):
     rf = RequestFactory()
     # Act
     with _library_env(tmp_path):
-        resp = views.library_import(rf.post("/api/library/import",
-                                            {"format": "ris", "bibtex": _SAMPLE_BIB}))
+        resp = views.library_import(
+            rf.post("/api/library/import", {"format": "ris", "bibtex": _SAMPLE_BIB})
+        )
     # Assert
     assert resp.status_code == 400
 
@@ -3114,13 +3288,17 @@ def test_library_import_rejects_unsupported_format(tmp_path):
 def test_library_import_rejects_oversized_bibtex_text(tmp_path):
     # Arrange — one giant entry: the slice-13 entry-count cap never engages
     # (a single entry parses whole), so raw text size is the remaining sink.
-    giant_bib = "@article{giant,\n title = {" + "A" * (views._MAX_IMPORT_TEXT_CHARS + 1) + "},\n year = {2024}\n}\n"
+    giant_bib = (
+        "@article{giant,\n title = {"
+        + "A" * (views._MAX_IMPORT_TEXT_CHARS + 1)
+        + "},\n year = {2024}\n}\n"
+    )
     rf = RequestFactory()
     # Act
     with _library_env(tmp_path):
-        resp = views.library_import(rf.post(
-            "/api/library/import", {"format": "bibtex", "bibtex": giant_bib}
-        ))
+        resp = views.library_import(
+            rf.post("/api/library/import", {"format": "bibtex", "bibtex": giant_bib})
+        )
         master = tmp_path / "MASTER"
         writes = list(master.rglob("metadata.json")) if master.exists() else []
     # Assert — fail closed before any parse or write.
@@ -3135,9 +3313,9 @@ def test_library_import_format_error_does_not_echo_the_value(tmp_path):
     garbage = "x" * 100000
     # Act
     with _library_env(tmp_path):
-        resp = views.library_import(rf.post(
-            "/api/library/import", {"format": garbage, "bibtex": _SAMPLE_BIB}
-        ))
+        resp = views.library_import(
+            rf.post("/api/library/import", {"format": garbage, "bibtex": _SAMPLE_BIB})
+        )
         body = resp.content.decode()
     # Assert
     assert resp.status_code == 400 and garbage[:100] not in body
@@ -3182,8 +3360,14 @@ _AUTHORS = ["Jane Importer", "John Second"]
 def test_library_export_carries_authors_in_every_format(tmp_path):
     # Arrange
     with _library_env(tmp_path):
-        _seed_library(tmp_path, paper_id="AUTH1", doi="10.4/authors",
-                      title="Authored Paper", year=2022, authors=list(_AUTHORS))
+        _seed_library(
+            tmp_path,
+            paper_id="AUTH1",
+            doi="10.4/authors",
+            title="Authored Paper",
+            year=2022,
+            authors=list(_AUTHORS),
+        )
         rf = RequestFactory()
     # Act
     out = {}
@@ -3217,7 +3401,9 @@ def test_library_import_parses_payloads_as_content_not_paths(tmp_path):
                 rf.post("/api/library/import", {"format": "bibtex", "bibtex": bib})
             )
             results.append(_json.loads(resp.content))
-        blob = _json.dumps(_json.loads(views.library_list(rf.get("/api/library")).content))
+        blob = _json.dumps(
+            _json.loads(views.library_list(rf.get("/api/library")).content)
+        )
     # Assert -- all three parsed as content, 3 papers total, and the secret
     # server file was never read into the import.
     assert (
@@ -3256,14 +3442,27 @@ def test_library_isolated_between_two_mounted_users(tmp_path):
     # Bound roots drive both save (PaperIO at root/MASTER) and read (collect_rows),
     # so no global env is needed -- this is the real mounted-user flow.
     views.library_import(
-        _req("/api/library/import",
-             {"format": "bibtex",
-              "bibtex": "@article{aa,\n title={A only},\n doi={10.a/1}\n}\n"},
-             user_root=root_a))
-    a_papers = _json.loads(views.library_list(_req("/api/library", user_root=root_a)).content)["papers"]
-    a_exp = views.library_export(_req("/api/library/export?format=bibtex", user_root=root_a)).content.decode()
-    b_papers = _json.loads(views.library_list(_req("/api/library", user_root=root_b)).content)["papers"]
-    b_exp = views.library_export(_req("/api/library/export?format=bibtex", user_root=root_b)).content.decode()
+        _req(
+            "/api/library/import",
+            {
+                "format": "bibtex",
+                "bibtex": "@article{aa,\n title={A only},\n doi={10.a/1}\n}\n",
+            },
+            user_root=root_a,
+        )
+    )
+    a_papers = _json.loads(
+        views.library_list(_req("/api/library", user_root=root_a)).content
+    )["papers"]
+    a_exp = views.library_export(
+        _req("/api/library/export?format=bibtex", user_root=root_a)
+    ).content.decode()
+    b_papers = _json.loads(
+        views.library_list(_req("/api/library", user_root=root_b)).content
+    )["papers"]
+    b_exp = views.library_export(
+        _req("/api/library/export?format=bibtex", user_root=root_b)
+    ).content.decode()
     # Assert -- user A's paper is invisible to user B (list + export isolation).
     a_has = any(p["title"] == "A only" for p in a_papers)
     b_has = any(p["title"] == "A only" for p in b_papers)
@@ -3318,8 +3517,10 @@ def test_library_import_is_csrf_protected_but_token_path_works(tmp_path):
     mw = list(_s.MIDDLEWARE)
     if "django.middleware.csrf.CsrfViewMiddleware" not in mw:
         if "django.middleware.security.SecurityMiddleware" in mw:
-            mw.insert(mw.index("django.middleware.security.SecurityMiddleware") + 1,
-                      "django.middleware.csrf.CsrfViewMiddleware")
+            mw.insert(
+                mw.index("django.middleware.security.SecurityMiddleware") + 1,
+                "django.middleware.csrf.CsrfViewMiddleware",
+            )
         else:
             mw.insert(0, "django.middleware.csrf.CsrfViewMiddleware")
 
@@ -3490,7 +3691,8 @@ def test_pwa_manifest_icons_exist_on_disk():
     # Act -- every icon src named in the manifest must exist on disk, plus the
     # iOS apple-touch-icon; one combined assertion (STX-TQ007).
     missing = [
-        i["src"] for i in manifest.get("icons", [])
+        i["src"]
+        for i in manifest.get("icons", [])
         if not (COMPASS_PWA_DIR / i["src"]).exists()
     ]
     apple_ok = (COMPASS_PWA_DIR / "apple-touch-icon.png").exists()
@@ -3622,22 +3824,30 @@ def test_ja_catalog_translates_every_msgid():
     # Proper nouns / format labels that stay in Latin in Japanese UI (translating
     # them would be wrong, not a missed translation).
     proper_nouns = {
-        "Scholar", "SciTeX Scholar", "DOI", "CrossRef API",
-        "BibTeX (.bib)", "RIS (.ris)", "EndNote (.enw)", "CSV (.csv)",
-        "Zotero", "Connected Papers",
+        "Scholar",
+        "SciTeX Scholar",
+        "DOI",
+        "CrossRef API",
+        "BibTeX (.bib)",
+        "RIS (.ris)",
+        "EndNote (.enw)",
+        "CSV (.csv)",
+        "Zotero",
+        "Connected Papers",
     }
     # Act
     po = po_path.read_text(encoding="utf-8")
-    pairs = re.findall(r'^msgid "((?:[^"\\]|\\.)*)"\nmsgstr "((?:[^"\\]|\\.)*)"', po, re.M)
+    pairs = re.findall(
+        r'^msgid "((?:[^"\\]|\\.)*)"\nmsgstr "((?:[^"\\]|\\.)*)"', po, re.M
+    )
     untranslated = [
-        (i, m) for i, m in pairs
+        (i, m)
+        for i, m in pairs
         if i != "" and i not in proper_nouns and (m == "" or m == i)
     ]
     # Assert -- at least one msgid (the Details strip title, known JA) and zero
     # untranslated (proper nouns excluded by the explicit list above).
-    assert (
-        any("詳細" in m for _, m in pairs) and not untranslated
-    )
+    assert any("詳細" in m for _, m in pairs) and not untranslated
 
 
 def test_ja_compiled_mo_exists_at_app_locale_path():
@@ -3660,7 +3870,12 @@ def test_ja_compiled_mo_exists_at_app_locale_path():
 
 _PROJECT_SELECTOR_CSS = (
     Path(scitex_sdk.ui.__file__).parent
-    / "static" / "scitex_sdk" / "ui" / "css" / "app" / "project-selector.css"
+    / "static"
+    / "scitex_sdk"
+    / "ui"
+    / "css"
+    / "app"
+    / "project-selector.css"
 )
 
 
@@ -3768,7 +3983,9 @@ def test_scoped_view_legacy_post_id_still_remembers(tmp_path):
     # Arrange -- legacy POST {id} keeps working under the scoped view.
     (tmp_path / "Alpha").mkdir()
     request = RequestFactory().post(
-        "/api/projects", data=json.dumps({"id": "Alpha"}), content_type="application/json"
+        "/api/projects",
+        data=json.dumps({"id": "Alpha"}),
+        content_type="application/json",
     )
     # Act
     with _project_root_env(tmp_path), override_settings(SCITEX_PROJECT_PROVIDER=""):
@@ -3867,9 +4084,7 @@ def _rendered_user_scope_header(request, tmp_path):
     # Arrange -- Scholar is user-scoped. The genuine shared picker still renders
     # once when the same header is explicitly rendered for project scope.
     (tmp_path / "Alpha").mkdir()
-    manifest = json.loads(
-        (Path(views.__file__).parent / "manifest.json").read_text()
-    )
+    manifest = json.loads((Path(views.__file__).parent / "manifest.json").read_text())
     http_request = RequestFactory().get(f"/{request.param}")
     settings_override = override_settings(
         SCITEX_PROJECT_PROVIDER="", SCITEX_PROJECT_PROVIDER_URL="/api/projects"
@@ -3880,7 +4095,11 @@ def _rendered_user_scope_header(request, tmp_path):
         html = response.content.decode()
         project_html = render_to_string(
             "scholar/scholar.html",
-            {"app_scope": "project", "current_project": "Alpha", "current_scope": "project"},
+            {
+                "app_scope": "project",
+                "current_project": "Alpha",
+                "current_scope": "project",
+            },
             request=http_request,
         )
     return {
@@ -3922,7 +4141,9 @@ def test_index_user_scope_keeps_canonical_picker_slot(_rendered_user_scope_heade
     # contract is the picker partial feeding it.
     # Act
     html = _rendered_user_scope_header["html"]
-    source = (Path(views.__file__).parent / "templates" / "scholar" / "workspace_content.html").read_text()
+    source = (
+        Path(views.__file__).parent / "templates" / "scholar" / "workspace_content.html"
+    ).read_text()
     # Assert
     assert "_project_picker.html" in source
 
@@ -3939,7 +4160,10 @@ def test_index_user_scope_carries_picker_with_user_scope(_rendered_user_scope_he
     # The default param selects nothing (explicit user scope); the
     # explicit-project param resolves Alpha (explicit project scope).
     # Either way the picker is present exactly once with an explicit state.
-    assert (html.count("data-stx-project-picker"), 'data-current-scope=' in html) == (1, True)
+    assert (html.count("data-stx-project-picker"), "data-current-scope=" in html) == (
+        1,
+        True,
+    )
 
 
 def test_project_header_renders_one_picker(_rendered_user_scope_header):
@@ -3965,13 +4189,19 @@ def _rendered_project_query_header(tmp_path):
         html = views.index(request).content.decode()
         project_html = render_to_string(
             "scholar/scholar.html",
-            {"app_scope": "project", "current_project": "Alpha", "current_scope": "project"},
+            {
+                "app_scope": "project",
+                "current_project": "Alpha",
+                "current_scope": "project",
+            },
             request=request,
         )
     return {"html": html, "project_html": project_html}
 
 
-def test_user_index_picker_carries_resolved_project_navigation(_rendered_project_query_header):
+def test_user_index_picker_carries_resolved_project_navigation(
+    _rendered_project_query_header,
+):
     # Arrange
     # Operator 2026-10-23: the header picker is the scope indicator, so a
     # resolved ?project= selection surfaces its navigation contract on the
@@ -4102,9 +4332,7 @@ def _user_scope_library_outcomes(request, tmp_path):
                     "status": response.status_code,
                     "html": response.content.decode(),
                     "root": views._library_root_for(index_request),
-                    "library": json.loads(
-                        views.library_list(library_request).content
-                    ),
+                    "library": json.loads(views.library_list(library_request).content),
                 }
             )
         project_payload = json.loads(
@@ -4197,7 +4425,9 @@ def test_user_index_carries_picker_for_each_bound_user(_user_scope_library_outco
     # Act
     results = _user_scope_library_outcomes["results"]
     # Assert
-    assert all(result["html"].count("data-stx-project-picker") == 1 for result in results)
+    assert all(
+        result["html"].count("data-stx-project-picker") == 1 for result in results
+    )
 
 
 def test_user_index_lists_one_paper_for_each_bound_user(_user_scope_library_outcomes):
@@ -4211,11 +4441,18 @@ def test_user_index_lists_one_paper_for_each_bound_user(_user_scope_library_outc
 def test_all_extra_requires_header_slot_capable_scitex_sdk():
     # Arrange — per-feature extras are retired (PS-225): the GUI/server
     # stack comes from its canonical SDK owner in `[all]`.
-    repo_root = next(p for p in Path(__file__).resolve().parents if (p / "pyproject.toml").is_file())
+    repo_root = next(
+        p for p in Path(__file__).resolve().parents if (p / "pyproject.toml").is_file()
+    )
     # Act
-    requirements = tomllib.loads((repo_root / "pyproject.toml").read_text())["project"]["optional-dependencies"]["all"]
+    requirements = tomllib.loads((repo_root / "pyproject.toml").read_text())["project"][
+        "optional-dependencies"
+    ]["all"]
     # Assert
-    assert ("scitex-sdk>=0.3.17" in requirements, any(r.startswith(("scitex-app", "scitex-ui")) for r in requirements)) == (True, False)
+    assert (
+        "scitex-sdk>=0.3.17" in requirements,
+        any(r.startswith(("scitex-app", "scitex-ui")) for r in requirements),
+    ) == (True, False)
 
 
 def test_390px_header_wraps_picker_without_horizontal_overflow():
@@ -4234,19 +4471,28 @@ def test_390px_header_wraps_picker_without_horizontal_overflow():
         / "app"
         / "app-header.css"
     ).read_text()
-    # Act — the wrap rule that puts the picker on its own row (the slot's own
-    # geometry is the picker primitive's contract, pinned elsewhere).
+    # Act — the phone rule that keeps the picker on screen (the slot's own
+    # geometry is the picker primitive's contract, pinned elsewhere). Two SDK
+    # layouts satisfy it: up to 0.5.x the header WRAPS (picker on its own
+    # row); from scitex-sdk 0.5.22 it stays ONE row (`nowrap`) with the
+    # title capped so it cannot crowd the picker out.
     mobile = shared.split("@media (max-width: 600px)", 1)[1]
     wraps = re.search(r"\.stx-app-header\s*\{[^}]*flex-wrap:\s*wrap", mobile)
+    one_row = re.search(
+        r"\.stx-app-header\s*\{[^}]*flex-wrap:\s*nowrap", mobile
+    ) and re.search(r"\.stx-app-header__title\s*\{[^}]*max-width:", mobile)
     # Assert
-    assert wraps is not None
+    assert bool(wraps or one_row)
 
 
 def test_shared_desktop_slot_pins_picker_left_before_actions():
     # Arrange
     css = _PROJECT_SELECTOR_CSS.read_text()
     # Act
-    slot = re.search(r"\.stx-app-header__slot--project-selector\s*\{[^}]*order:\s*1[^}]*margin-left:\s*0[^}]*margin-right:\s*auto", css)
+    slot = re.search(
+        r"\.stx-app-header__slot--project-selector\s*\{[^}]*order:\s*1[^}]*margin-left:\s*0[^}]*margin-right:\s*auto",
+        css,
+    )
     # Assert
     assert slot is not None
 
@@ -4256,7 +4502,9 @@ def test_shared_picker_has_44px_390px_touch_target():
     css = _PROJECT_SELECTOR_CSS.read_text()
     # Act
     mobile = css.split("@media (max-width: 600px), (pointer: coarse)", 1)[1]
-    target = re.search(r"\.stx-app-project-selector__trigger[^}]*height:\s*44px", mobile)
+    target = re.search(
+        r"\.stx-app-project-selector__trigger[^}]*height:\s*44px", mobile
+    )
     # Assert
     assert target is not None
 
@@ -4337,7 +4585,9 @@ def test_library_list_reports_unfiltered_state(tmp_path):
         _seed_library(tmp_path, paper_id="P1", title="First Paper")
         _seed_library(tmp_path, paper_id="P2", doi="10.1/other", title="Second Paper")
         # Act
-        data = _json.loads(views.library_list(RequestFactory().get("/api/library")).content)
+        data = _json.loads(
+            views.library_list(RequestFactory().get("/api/library")).content
+        )
         # Assert -- an unfiltered list is the whole library.
         assert data["count"] == 2 and data["total"] == 2 and data["filtered"] is False
 
@@ -4346,10 +4596,14 @@ def test_library_list_filter_narrows_rows_and_says_so(tmp_path):
     # Arrange
     with _library_env(tmp_path):
         _seed_library(tmp_path, paper_id="P1", title="Hippocampal Ripples")
-        _seed_library(tmp_path, paper_id="P2", doi="10.1/other", title="Unrelated Topic")
+        _seed_library(
+            tmp_path, paper_id="P2", doi="10.1/other", title="Unrelated Topic"
+        )
         # Act -- what the filter box sends.
         data = _json.loads(
-            views.library_list(RequestFactory().get("/api/library", {"q": "hippocampal"})).content
+            views.library_list(
+                RequestFactory().get("/api/library", {"q": "hippocampal"})
+            ).content
         )
         # Assert -- narrowed rows, and the client is TOLD it is a filtered view
         # via the flag; the raw filter value is never echoed back (the
@@ -4373,22 +4627,30 @@ def test_library_list_success_does_not_echo_q_param(tmp_path):
     with _library_env(tmp_path):
         _seed_library(tmp_path, paper_id="P1", title="Hippocampal Ripples")
         # Act
-        resp = views.library_list(
-            RequestFactory().get("/api/library", {"q": marker})
-        )
+        resp = views.library_list(RequestFactory().get("/api/library", {"q": marker}))
         data = _json.loads(resp.content)
         # Assert -- narrowed rows, state flag kept, raw value absent.
-        assert resp.status_code == 200 and data["filtered"] is True and marker not in _json.dumps(data) and set(data) == {"papers", "count", "total", "filtered"}
+        assert (
+            resp.status_code == 200
+            and data["filtered"] is True
+            and marker not in _json.dumps(data)
+            and set(data) == {"papers", "count", "total", "filtered"}
+        )
 
 
 def test_library_list_filter_matches_authors(tmp_path):
     # Arrange -- the placeholder the UI shows ("Title, author, or DOI") must be
     # true for authors too, which the MASTER record stores as a list.
     with _library_env(tmp_path):
-        _seed_library(tmp_path, paper_id="P1", title="A paper",
-                      authors=["Jane Watanabe", "John Second"])
-        _seed_library(tmp_path, paper_id="P2", doi="10.5/unique-doi",
-                      title="Another paper")
+        _seed_library(
+            tmp_path,
+            paper_id="P1",
+            title="A paper",
+            authors=["Jane Watanabe", "John Second"],
+        )
+        _seed_library(
+            tmp_path, paper_id="P2", doi="10.5/unique-doi", title="Another paper"
+        )
         # Act
         data = _json.loads(
             views.library_list(
@@ -4403,8 +4665,9 @@ def test_library_list_filter_matches_dois(tmp_path):
     # Arrange
     with _library_env(tmp_path):
         _seed_library(tmp_path, paper_id="P1", title="A paper")
-        _seed_library(tmp_path, paper_id="P2", doi="10.5/unique-doi",
-                      title="Another paper")
+        _seed_library(
+            tmp_path, paper_id="P2", doi="10.5/unique-doi", title="Another paper"
+        )
         # Act
         data = _json.loads(
             views.library_list(
@@ -4438,7 +4701,9 @@ def test_library_filtered_empty_state_is_reachable(tmp_path):
         _seed_library(tmp_path, paper_id="P1", title="A paper")
         # Act
         data = _json.loads(
-            views.library_list(RequestFactory().get("/api/library", {"q": "zzz-nothing"})).content
+            views.library_list(
+                RequestFactory().get("/api/library", {"q": "zzz-nothing"})
+            ).content
         )
         # Assert
         assert (
@@ -4531,17 +4796,27 @@ def test_graph_initial_state_explains_seed_and_library_workflow():
     # Arrange
     html = views.index(RequestFactory().get("/")).content.decode()
     # Act -- operator 2026-10-23 seed-only: no DOI typing, no max-papers.
-    expected = ["Seed from work(s) selected in", 'data-scholar-seed-tab="search"', 'data-scholar-seed-tab="library"']
+    expected = [
+        "Seed from work(s) selected in",
+        'data-scholar-seed-tab="search"',
+        'data-scholar-seed-tab="library"',
+    ]
     dropped = ["Start with a DOI", "Max papers in graph", 'id="doiInput"']
     # Assert
-    assert all(text in html for text in expected) and all(text not in html for text in dropped)
+    assert all(text in html for text in expected) and all(
+        text not in html for text in dropped
+    )
 
 
 def test_graph_tab_uses_search_library_selection_without_a_duplicate_seed_list():
     # Arrange -- operator 2026-10-23 seed-only: DOI input deleted.
     html = views.index(RequestFactory().get("/")).content.decode()
     # Act
-    seed_only = ('id="graphSeedGuidance"' in html, 'id="graphLibrarySeed"' not in html, 'id="doiInput"' not in html)
+    seed_only = (
+        'id="graphSeedGuidance"' in html,
+        'id="graphLibrarySeed"' not in html,
+        'id="doiInput"' not in html,
+    )
     # Assert
     assert seed_only == (True, True, True)
 
@@ -4549,9 +4824,14 @@ def test_graph_tab_uses_search_library_selection_without_a_duplicate_seed_list()
 def test_graph_width_is_a_fixed_constant():
     # Arrange -- operator 2026-10-23 seed-only: no topN select.
     from pathlib import Path as _Path
+
     leaf_js = (
         _Path(views.__file__).parent
-        / "static" / "scholar" / "js" / "graph" / "citation-graph.js"
+        / "static"
+        / "scholar"
+        / "js"
+        / "graph"
+        / "citation-graph.js"
     ).read_text()
     # Act
     fixed = ("DEFAULT_TOP_N" in leaf_js, 'id="topN"' not in leaf_js)
@@ -4654,7 +4934,9 @@ def test_library_save_bulk_saves_good_row(tmp_path):
         # Act
         data = _json.loads(
             views.library_save_bulk(
-                rf.post("/api/library/save-bulk", data=body, content_type="application/json")
+                rf.post(
+                    "/api/library/save-bulk", data=body, content_type="application/json"
+                )
             ).content
         )
         # Assert
@@ -4669,7 +4951,9 @@ def test_library_save_bulk_reports_bad_row(tmp_path):
         # Act
         data = _json.loads(
             views.library_save_bulk(
-                rf.post("/api/library/save-bulk", data=body, content_type="application/json")
+                rf.post(
+                    "/api/library/save-bulk", data=body, content_type="application/json"
+                )
             ).content
         )
         # Assert — the bad row cannot fail the batch.
@@ -4848,9 +5132,7 @@ def test_library_save_bulk_flat_rows_keep_distinct_ids_and_deduplicate(
     "payload",
     [None, [], "not an object", 7, True, {}, {"papers": None}, {"papers": {}}],
 )
-def test_library_save_bulk_rejects_malformed_envelope_before_writing(
-    tmp_path, payload
-):
+def test_library_save_bulk_rejects_malformed_envelope_before_writing(tmp_path, payload):
     # Arrange
     root = tmp_path / "library"
     request = RequestFactory().post(
@@ -4917,8 +5199,7 @@ def test_library_save_bulk_keeps_flat_nested_and_bad_rows_separate(tmp_path):
     # Assert -- valid rows retain data; each invalid row reports its original index.
     assert (
         response.status_code == 200
-        and [entry["library_id"] for entry in result["saved"]]
-        == ["FLAT1", "NESTED1"]
+        and [entry["library_id"] for entry in result["saved"]] == ["FLAT1", "NESTED1"]
         and [entry["index"] for entry in result["failed"]] == [2, 3, 4]
         and set(by_id) == {"FLAT1", "NESTED1"}
         and by_id["FLAT1"]["authors"] == ["Jane Author", "John Author"]
@@ -5009,7 +5290,9 @@ def test_searches_save_returns_id(tmp_path):
         # Act
         data = _json.loads(
             views.searches_save(
-                rf.post("/api/searches/save", data=body, content_type="application/json")
+                rf.post(
+                    "/api/searches/save", data=body, content_type="application/json"
+                )
             ).content
         )
         # Assert
@@ -5050,7 +5333,9 @@ def test_searches_delete_removes_row(tmp_path):
         body = _json.dumps({"name": "ml", "query": "graph nets"})
         saved = _json.loads(
             views.searches_save(
-                rf.post("/api/searches/save", data=body, content_type="application/json")
+                rf.post(
+                    "/api/searches/save", data=body, content_type="application/json"
+                )
             ).content
         )
         # Act
@@ -5130,7 +5415,12 @@ def test_searches_save_success_does_not_echo_name(tmp_path):
         )
         # Assert
         body = _json.loads(resp.content)
-        assert resp.status_code == 200 and body["saved"] is True and "ml-marker" not in _json.dumps(body) and set(body) == {"saved", "id"}
+        assert (
+            resp.status_code == 200
+            and body["saved"] is True
+            and "ml-marker" not in _json.dumps(body)
+            and set(body) == {"saved", "id"}
+        )
 
 
 def test_searches_are_user_scoped(tmp_path):
@@ -5174,7 +5464,9 @@ def test_searches_save_rejects_oversized_name_query_and_params(tmp_path, oversiz
     with _library_env(tmp_path):
         rf = RequestFactory()
         resp = views.searches_save(
-            rf.post("/api/searches/save", data=oversized, content_type="application/json")
+            rf.post(
+                "/api/searches/save", data=oversized, content_type="application/json"
+            )
         )
     # Assert
     assert resp.status_code == 400
@@ -5208,14 +5500,23 @@ def test_searches_endpoints_reject_oversized_body(tmp_path):
         padded_delete = _json.dumps({"id": "nope", "pad": "x" * 300000})
         # Act
         save_resp = views.searches_save(
-            rf.post("/api/searches/save", data=padded_save, content_type="application/json")
+            rf.post(
+                "/api/searches/save", data=padded_save, content_type="application/json"
+            )
         )
         delete_resp = views.searches_delete(
-            rf.post("/api/searches/delete", data=padded_delete, content_type="application/json")
+            rf.post(
+                "/api/searches/delete",
+                data=padded_delete,
+                content_type="application/json",
+            )
         )
         listed = _json.loads(views.searches_list(rf.get("/api/searches")).content)
         # Assert — refused before parsing, and nothing persisted.
-        assert (save_resp.status_code, delete_resp.status_code) == (413, 413) and listed["searches"] == []
+        assert (save_resp.status_code, delete_resp.status_code) == (
+            413,
+            413,
+        ) and listed["searches"] == []
 
 
 def test_searches_save_rejects_overflowing_row_count(tmp_path):
@@ -5250,7 +5551,10 @@ def test_searches_save_rejects_overflowing_row_count(tmp_path):
         )
         listed = _json.loads(views.searches_list(rf.get("/api/searches")).content)
         # Assert — fails closed and stores nothing.
-        assert resp.status_code == 400 and len(listed["searches"]) == views._MAX_SAVED_SEARCHES
+        assert (
+            resp.status_code == 400
+            and len(listed["searches"]) == views._MAX_SAVED_SEARCHES
+        )
 
 
 def test_server_error_bodies_hide_internal_detail():
@@ -5314,7 +5618,11 @@ def test_library_save_rejects_overlong_paper_id(tmp_path):
             )
         )
     # Assert — fail closed before any write, without echoing the value.
-    assert save_resp.status_code == 400 and "A" * 100 not in save_resp.content.decode() and not (tmp_path / "MASTER").exists()
+    assert (
+        save_resp.status_code == 400
+        and "A" * 100 not in save_resp.content.decode()
+        and not (tmp_path / "MASTER").exists()
+    )
 
 
 def test_library_save_bulk_rejects_overlong_paper_id(tmp_path):
@@ -5334,7 +5642,13 @@ def test_library_save_bulk_rejects_overlong_paper_id(tmp_path):
         )
         bulk_body = _json.loads(bulk_resp.content)
     # Assert — fail closed without echoing the value or the server path.
-    assert len(bulk_body["failed"]) == 1 and "Errno" not in bulk_body["failed"][0]["error"] and "A" * 100 not in bulk_body["failed"][0]["error"] and str(tmp_path) not in bulk_resp.content.decode() and not (tmp_path / "MASTER").exists()
+    assert (
+        len(bulk_body["failed"]) == 1
+        and "Errno" not in bulk_body["failed"][0]["error"]
+        and "A" * 100 not in bulk_body["failed"][0]["error"]
+        and str(tmp_path) not in bulk_resp.content.decode()
+        and not (tmp_path / "MASTER").exists()
+    )
 
 
 def test_library_save_bulk_failure_does_not_echo_library_id(tmp_path):
@@ -5360,7 +5674,13 @@ def test_library_save_bulk_failure_does_not_echo_library_id(tmp_path):
         )
         body = _json.loads(resp.content)
         # Assert — RED: fails while the view echoes failed[].library_id.
-        assert resp.status_code == 200 and len(body["failed"]) == 1 and body["failed"][0]["index"] == 0 and raw_id not in resp.content.decode() and not (tmp_path / "MASTER").exists()
+        assert (
+            resp.status_code == 200
+            and len(body["failed"]) == 1
+            and body["failed"][0]["index"] == 0
+            and raw_id not in resp.content.decode()
+            and not (tmp_path / "MASTER").exists()
+        )
 
 
 def test_graph_related_success_does_not_echo_doi():
@@ -5393,7 +5713,11 @@ def test_graph_related_success_does_not_echo_doi():
     )
     # Assert — RED: fails while the view echoes {"doi": <raw input>}.
     body = _json.loads(resp.content)
-    assert resp.status_code == 200 and marker not in resp.content.decode() and set(body) == {"related", "count"}
+    assert (
+        resp.status_code == 200
+        and marker not in resp.content.decode()
+        and set(body) == {"related", "count"}
+    )
 
 
 def test_library_save_success_does_not_leak_server_path(tmp_path):
@@ -5414,7 +5738,11 @@ def test_library_save_success_does_not_leak_server_path(tmp_path):
         resp = views.library_save(req)
         # Assert — RED: fails while the body carries {"path": <server path>}.
         body = _json.loads(resp.content)
-        assert resp.status_code == 200 and "path" not in body and str(tmp_path) not in resp.content.decode()
+        assert (
+            resp.status_code == 200
+            and "path" not in body
+            and str(tmp_path) not in resp.content.decode()
+        )
 
 
 def test_library_save_bulk_saved_entries_do_not_leak_server_path(tmp_path):
@@ -5425,11 +5753,18 @@ def test_library_save_bulk_saved_entries_do_not_leak_server_path(tmp_path):
         body = _json.dumps({"papers": [_save_payload("PID1")]})
         # Act
         resp = views.library_save_bulk(
-            rf.post("/api/library/save-bulk", data=body, content_type="application/json")
+            rf.post(
+                "/api/library/save-bulk", data=body, content_type="application/json"
+            )
         )
         # Assert — RED: fails while saved[] entries carry "path".
         data = _json.loads(resp.content)
-        assert resp.status_code == 200 and len(data["saved"]) == 1 and "path" not in data["saved"][0] and str(tmp_path) not in resp.content.decode()
+        assert (
+            resp.status_code == 200
+            and len(data["saved"]) == 1
+            and "path" not in data["saved"][0]
+            and str(tmp_path) not in resp.content.decode()
+        )
 
 
 # EOF
@@ -5440,7 +5775,10 @@ def test_library_save_bulk_saved_entries_do_not_leak_server_path(tmp_path):
 
 # New Library command controls; all existing source above is retained exactly.
 from django.contrib.auth import get_user_model
-from tests.scitex_scholar._django.test_views_shell_context import _private_context as _private_context
+
+from tests.scitex_scholar._django.test_views_shell_context import (
+    _private_context as _private_context,
+)
 
 
 def _command_library_request(root, user, query="", **query_hints):
@@ -5458,31 +5796,48 @@ def _command_library(_private_context):
     root = _private_context["temp_root"] / "command-library" / "alice"
     user = get_user_model()(username="alice")
     specs = [
-        ("ALPHA", "Sharp wave hippocampus", 2020, 0, "Brain Science",
-         ["Alice Jones", "Bob Smith"]),
+        (
+            "ALPHA",
+            "Sharp wave hippocampus",
+            2020,
+            0,
+            "Brain Science",
+            ["Alice Jones", "Bob Smith"],
+        ),
         ("BETA", "Slow wave cortex", 2024, 50, "Neuro Reports", ["Bob Smith"]),
-        ("GAMMA", "Hippocampus after seizure", 2019, 100, "Brain Science",
-         ["Carol Ng"]),
+        (
+            "GAMMA",
+            "Hippocampus after seizure",
+            2019,
+            100,
+            "Brain Science",
+            ["Carol Ng"],
+        ),
         ("NULLS", None, None, None, None, []),
         ("MISSING", None, None, None, None, []),
         ("DELTA", "Sharp cortex", 2022, 25, "Brain Science", ["Ada Lovelace"]),
     ]
     files = []
     for paper_id, title, year, citations, journal, authors in specs:
-        paper = Paper.from_dict({
-            "metadata": {
-                "id": {"doi": f"10.9999/commands-{paper_id.lower()}"},
-                "basic": {"title": title, "year": year, "authors": authors},
-                "publication": {"journal": journal},
-                "citation_count": {"total": citations},
-            },
-            "container": {"library_id": paper_id, "created_by": "alice"},
-        })
+        paper = Paper.from_dict(
+            {
+                "metadata": {
+                    "id": {"doi": f"10.9999/commands-{paper_id.lower()}"},
+                    "basic": {"title": title, "year": year, "authors": authors},
+                    "publication": {"journal": journal},
+                    "citation_count": {"total": citations},
+                },
+                "container": {"library_id": paper_id, "created_by": "alice"},
+            }
+        )
         path = PaperIO(paper, base_dir=root / "MASTER").save_metadata()
         record = json.loads(path.read_text())
         if paper_id == "ALPHA":
             record["metadata"]["basic"]["authors"] = [
-                "Alice Jones", {"name": "Bob Smith"}, {"name": None}, None,
+                "Alice Jones",
+                {"name": "Bob Smith"},
+                {"name": None},
+                None,
             ]
         if paper_id == "NULLS":
             record["metadata"]["basic"]["authors"] = [None, {"name": None}]
@@ -5495,190 +5850,314 @@ def _command_library(_private_context):
         files.append(path)
     response = views.library_list(_command_library_request(root, user))
     return {
-        "root": root, "user": user, "rows": json.loads(response.content)["papers"],
-        "files": files, "before": [path.read_bytes() for path in files],
+        "root": root,
+        "user": user,
+        "rows": json.loads(response.content)["papers"],
+        "files": files,
+        "before": [path.read_bytes() for path in files],
         "private": _private_context,
     }
 
 
 class TestLibraryCommandQuery:
-    @pytest.mark.parametrize("query,selected", [
-        ("-t Sharp", ["ALPHA", "DELTA"]),
-        ("--title Sharp", ["ALPHA", "DELTA"]),
-        ("-t -Sharp", ["BETA", "GAMMA", "NULLS", "MISSING"]),
-        ("--title -Sharp", ["BETA", "GAMMA", "NULLS", "MISSING"]),
-        ("-a Bob", ["ALPHA", "BETA"]),
-        ("--author Bob", ["ALPHA", "BETA"]),
-        ("-a -Bob", ["GAMMA", "NULLS", "MISSING", "DELTA"]),
-        ("--author -Bob", ["GAMMA", "NULLS", "MISSING", "DELTA"]),
-        ("-j Brain", ["ALPHA", "GAMMA", "DELTA"]),
-        ("--journal Brain", ["ALPHA", "GAMMA", "DELTA"]),
-        ("-j -Brain", ["BETA", "NULLS", "MISSING"]),
-        ("--journal -Brain", ["BETA", "NULLS", "MISSING"]),
-    ])
+    @pytest.mark.parametrize(
+        "query,selected",
+        [
+            ("-t Sharp", ["ALPHA", "DELTA"]),
+            ("--title Sharp", ["ALPHA", "DELTA"]),
+            ("-t -Sharp", ["BETA", "GAMMA", "NULLS", "MISSING"]),
+            ("--title -Sharp", ["BETA", "GAMMA", "NULLS", "MISSING"]),
+            ("-a Bob", ["ALPHA", "BETA"]),
+            ("--author Bob", ["ALPHA", "BETA"]),
+            ("-a -Bob", ["GAMMA", "NULLS", "MISSING", "DELTA"]),
+            ("--author -Bob", ["GAMMA", "NULLS", "MISSING", "DELTA"]),
+            ("-j Brain", ["ALPHA", "GAMMA", "DELTA"]),
+            ("--journal Brain", ["ALPHA", "GAMMA", "DELTA"]),
+            ("-j -Brain", ["BETA", "NULLS", "MISSING"]),
+            ("--journal -Brain", ["BETA", "NULLS", "MISSING"]),
+        ],
+    )
     def test_short_and_long_text_commands_keep_original_rows(
-        self, _command_library, query, selected,
+        self,
+        _command_library,
+        query,
+        selected,
     ):
         # Arrange
         fixture = _command_library
         expected = [row for row in fixture["rows"] if row["paper_id"] in selected]
         # Act
-        response = views.library_list(_command_library_request(
-            fixture["root"], fixture["user"], query,
-        ))
+        response = views.library_list(
+            _command_library_request(
+                fixture["root"],
+                fixture["user"],
+                query,
+            )
+        )
         result = json.loads(response.content)
         # Assert
         # Hardened envelope: no `query` echo (pure reflection surface) and
         # no `library_root` (server-side path stays server-side).
-        assert (response.status_code, result) == (200, {
-            "papers": expected, "count": len(selected), "total": 6,
-            "filtered": True,
-        })
+        assert (response.status_code, result) == (
+            200,
+            {
+                "papers": expected,
+                "count": len(selected),
+                "total": 6,
+                "filtered": True,
+            },
+        )
 
-    @pytest.mark.parametrize("query,selected", [
-        ('-t "Sharp wave"', ["ALPHA"]),
-        ("--title 'Sharp wave'", ["ALPHA"]),
-        ('-a "Alice Jones"', ["ALPHA"]),
-        ("--author 'Alice Jones'", ["ALPHA"]),
-        ('-j "Neuro Reports"', ["BETA"]),
-        ("--journal -'Brain Science'", ["BETA", "NULLS", "MISSING"]),
-    ])
+    @pytest.mark.parametrize(
+        "query,selected",
+        [
+            ('-t "Sharp wave"', ["ALPHA"]),
+            ("--title 'Sharp wave'", ["ALPHA"]),
+            ('-a "Alice Jones"', ["ALPHA"]),
+            ("--author 'Alice Jones'", ["ALPHA"]),
+            ('-j "Neuro Reports"', ["BETA"]),
+            ("--journal -'Brain Science'", ["BETA", "NULLS", "MISSING"]),
+        ],
+    )
     def test_quoted_multiword_commands_keep_values_and_original_rows(
-        self, _command_library, query, selected,
+        self,
+        _command_library,
+        query,
+        selected,
     ):
         # Arrange
         fixture = _command_library
         expected = [row for row in fixture["rows"] if row["paper_id"] in selected]
         # Act
-        response = views.library_list(_command_library_request(
-            fixture["root"], fixture["user"], query,
-        ))
+        response = views.library_list(
+            _command_library_request(
+                fixture["root"],
+                fixture["user"],
+                query,
+            )
+        )
         result = json.loads(response.content)
         # Assert
-        assert (response.status_code, result["papers"], result["count"], result["total"]) == (
-            200, expected, len(selected), 6,
+        assert (
+            response.status_code,
+            result["papers"],
+            result["count"],
+            result["total"],
+        ) == (
+            200,
+            expected,
+            len(selected),
+            6,
         )
 
-    @pytest.mark.parametrize("query,selected", [
-        ("-ymin 2020", ["ALPHA", "BETA", "DELTA"]),
-        ("--year-min 2020", ["ALPHA", "BETA", "DELTA"]),
-        ("-ymax 2020", ["ALPHA", "GAMMA"]),
-        ("--year-max 2020", ["ALPHA", "GAMMA"]),
-        ("-ymin 0000", ["ALPHA", "BETA", "GAMMA", "DELTA"]),
-        ("year:2020-2024", ["ALPHA", "BETA", "DELTA"]),
-        ("-cmin 0", ["ALPHA", "BETA", "GAMMA", "DELTA"]),
-        ("--citations-min 50", ["BETA", "GAMMA"]),
-        ("-cmax 0", ["ALPHA"]),
-        ("--citations-max 0", ["ALPHA"]),
-        ("citations:>50", ["BETA", "GAMMA"]),
-        ("-ymin 2020 -ymax 2022 -cmin 0 -cmax 25", ["ALPHA", "DELTA"]),
-    ])
+    @pytest.mark.parametrize(
+        "query,selected",
+        [
+            ("-ymin 2020", ["ALPHA", "BETA", "DELTA"]),
+            ("--year-min 2020", ["ALPHA", "BETA", "DELTA"]),
+            ("-ymax 2020", ["ALPHA", "GAMMA"]),
+            ("--year-max 2020", ["ALPHA", "GAMMA"]),
+            ("-ymin 0000", ["ALPHA", "BETA", "GAMMA", "DELTA"]),
+            ("year:2020-2024", ["ALPHA", "BETA", "DELTA"]),
+            ("-cmin 0", ["ALPHA", "BETA", "GAMMA", "DELTA"]),
+            ("--citations-min 50", ["BETA", "GAMMA"]),
+            ("-cmax 0", ["ALPHA"]),
+            ("--citations-max 0", ["ALPHA"]),
+            ("citations:>50", ["BETA", "GAMMA"]),
+            ("-ymin 2020 -ymax 2022 -cmin 0 -cmax 25", ["ALPHA", "DELTA"]),
+        ],
+    )
     def test_year_and_citation_bounds_preserve_zero_and_missing_values(
-        self, _command_library, query, selected,
+        self,
+        _command_library,
+        query,
+        selected,
     ):
         # Arrange
         fixture = _command_library
         expected = [row for row in fixture["rows"] if row["paper_id"] in selected]
         # Act
-        response = views.library_list(_command_library_request(
-            fixture["root"], fixture["user"], query,
-        ))
+        response = views.library_list(
+            _command_library_request(
+                fixture["root"],
+                fixture["user"],
+                query,
+            )
+        )
         result = json.loads(response.content)
         # Assert
-        assert (response.status_code, result["papers"], result["count"], result["total"]) == (
-            200, expected, len(selected), 6,
+        assert (
+            response.status_code,
+            result["papers"],
+            result["count"],
+            result["total"],
+        ) == (
+            200,
+            expected,
+            len(selected),
+            6,
         )
 
-    @pytest.mark.parametrize("query,selected", [
-        ("", ["ALPHA", "BETA", "GAMMA", "NULLS", "MISSING", "DELTA"]),
-        ("   ", ["ALPHA", "BETA", "GAMMA", "NULLS", "MISSING", "DELTA"]),
-        ("sHaRp", ["ALPHA", "DELTA"]),
-        ("sharp cortex", ["DELTA"]),
-        ("cortex sharp", []),
-        ("Bob", ["ALPHA", "BETA"]),
-    ])
+    @pytest.mark.parametrize(
+        "query,selected",
+        [
+            ("", ["ALPHA", "BETA", "GAMMA", "NULLS", "MISSING", "DELTA"]),
+            ("   ", ["ALPHA", "BETA", "GAMMA", "NULLS", "MISSING", "DELTA"]),
+            ("sHaRp", ["ALPHA", "DELTA"]),
+            ("sharp cortex", ["DELTA"]),
+            ("cortex sharp", []),
+            ("Bob", ["ALPHA", "BETA"]),
+        ],
+    )
     def test_plain_and_empty_queries_keep_existing_substring_and_envelope(
-        self, _command_library, query, selected,
+        self,
+        _command_library,
+        query,
+        selected,
     ):
         # Arrange
         fixture = _command_library
         query = query.strip()
         expected = [row for row in fixture["rows"] if row["paper_id"] in selected]
         # Act
-        response = views.library_list(_command_library_request(
-            fixture["root"], fixture["user"], query,
-        ))
+        response = views.library_list(
+            _command_library_request(
+                fixture["root"],
+                fixture["user"],
+                query,
+            )
+        )
         result = json.loads(response.content)
         # Assert
         # Hardened envelope: no `query` echo (pure reflection surface) and
         # no `library_root` (server-side path stays server-side).
-        assert (response.status_code, result) == (200, {
-            "papers": expected, "count": len(selected), "total": 6,
-            "filtered": bool(query),
-        })
+        assert (response.status_code, result) == (
+            200,
+            {
+                "papers": expected,
+                "count": len(selected),
+                "total": 6,
+                "filtered": bool(query),
+            },
+        )
 
-    @pytest.mark.parametrize("query", [
-        "-ymin nope", "-cmin -3", "--author", "--foo bar",
-        "-cmin 3.5", "--citations-max 2.1", "-ymin 20202", "--year-max 20202",
-    ])
+    @pytest.mark.parametrize(
+        "query",
+        [
+            "-ymin nope",
+            "-cmin -3",
+            "--author",
+            "--foo bar",
+            "-cmin 3.5",
+            "--citations-max 2.1",
+            "-ymin 20202",
+            "--year-max 20202",
+        ],
+    )
     def test_malformed_commands_return_400_without_primary_writes(
-        self, _command_library, query,
+        self,
+        _command_library,
+        query,
     ):
         # Arrange
         fixture = _command_library
         # Act
-        response = views.library_list(_command_library_request(
-            fixture["root"], fixture["user"], query,
-        ))
+        response = views.library_list(
+            _command_library_request(
+                fixture["root"],
+                fixture["user"],
+                query,
+            )
+        )
         after = [path.read_bytes() for path in fixture["files"]]
         # Assert
         assert (response.status_code, json.loads(response.content), after) == (
-            400, {"error": "Invalid Library command option or value"}, fixture["before"],
+            400,
+            {"error": "Invalid Library command option or value"},
+            fixture["before"],
         )
 
-    @pytest.mark.parametrize("query", [
-        "-ifmin 5", "--if-max 10", "if:>5", "impact_factor:>5",
-        "oa:true", "open_access:false", "type:review",
-        "oa:false", "open_access:0", "if:0", "-ifmin 0",
-    ])
+    @pytest.mark.parametrize(
+        "query",
+        [
+            "-ifmin 5",
+            "--if-max 10",
+            "if:>5",
+            "impact_factor:>5",
+            "oa:true",
+            "open_access:false",
+            "type:review",
+            "oa:false",
+            "open_access:0",
+            "if:0",
+            "-ifmin 0",
+        ],
+    )
     def test_unavailable_row_filters_return_honest_400(
-        self, _command_library, query,
+        self,
+        _command_library,
+        query,
     ):
         # Arrange
         fixture = _command_library
         # Act
-        response = views.library_list(_command_library_request(
-            fixture["root"], fixture["user"], query,
-        ))
+        response = views.library_list(
+            _command_library_request(
+                fixture["root"],
+                fixture["user"],
+                query,
+            )
+        )
         # Assert
         assert (response.status_code, json.loads(response.content)) == (
-            400, {"error": "Library command filters do not support IF, OA or type"},
+            400,
+            {"error": "Library command filters do not support IF, OA or type"},
         )
 
-    @pytest.mark.parametrize("query,selected", [
-        ("hippocampus -seizure -ymax 2020", ["ALPHA"]),
-        ("cortex -Slow --year-min 2020", ["DELTA"]),
-        ("unknownword --author Bob", []),
-    ])
+    @pytest.mark.parametrize(
+        "query,selected",
+        [
+            ("hippocampus -seizure -ymax 2020", ["ALPHA"]),
+            ("cortex -Slow --year-min 2020", ["DELTA"]),
+            ("unknownword --author Bob", []),
+        ],
+    )
     def test_residual_keywords_and_negatives_are_applied_before_field_filters(
-        self, _command_library, query, selected,
+        self,
+        _command_library,
+        query,
+        selected,
     ):
         # Arrange
         fixture = _command_library
         expected = [row for row in fixture["rows"] if row["paper_id"] in selected]
         # Act
-        response = views.library_list(_command_library_request(
-            fixture["root"], fixture["user"], query,
-        ))
+        response = views.library_list(
+            _command_library_request(
+                fixture["root"],
+                fixture["user"],
+                query,
+            )
+        )
         result = json.loads(response.content)
         # Assert
-        assert (response.status_code, result["papers"], result["count"], result["total"]) == (
-            200, expected, len(selected), 6,
+        assert (
+            response.status_code,
+            result["papers"],
+            result["count"],
+            result["total"],
+        ) == (
+            200,
+            expected,
+            len(selected),
+            6,
         )
 
     @pytest.mark.parametrize("query", ["oa:false", "-ifmin 0"])
     def test_unsupported_commands_fail_before_missing_primary_collection(
-        self, _private_context, query,
+        self,
+        _private_context,
+        query,
     ):
         # Arrange
         root = _private_context["temp_root"] / "absent-command-library"
@@ -5687,7 +6166,9 @@ class TestLibraryCommandQuery:
         response = views.library_list(_command_library_request(root, user, query))
         # Assert
         assert (response.status_code, json.loads(response.content), root.exists()) == (
-            400, {"error": "Library command filters do not support IF, OA or type"}, False,
+            400,
+            {"error": "Library command filters do not support IF, OA or type"},
+            False,
         )
 
     def _isolation_probe(self, _command_library):
@@ -5705,18 +6186,31 @@ class TestLibraryCommandQuery:
             for row in fixture["rows"]
             if row["paper_id"] == "ALPHA"
         ]
-        alice_response = views.library_list(_command_library_request(
-            fixture["root"], fixture["user"], "-t Sharp -cmax 0",
-            project="Foreign", library_root=str(other_root), path=str(other_root),
-        ))
-        bob_response = views.library_list(_command_library_request(other_root, bob, "-t Sharp"))
+        alice_response = views.library_list(
+            _command_library_request(
+                fixture["root"],
+                fixture["user"],
+                "-t Sharp -cmax 0",
+                project="Foreign",
+                library_root=str(other_root),
+                path=str(other_root),
+            )
+        )
+        bob_response = views.library_list(
+            _command_library_request(other_root, bob, "-t Sharp")
+        )
         return (
-            alice_response, json.loads(alice_response.content),
-            bob_response, json.loads(bob_response.content),
-            other_root, expected,
+            alice_response,
+            json.loads(alice_response.content),
+            bob_response,
+            json.loads(bob_response.content),
+            other_root,
+            expected,
         )
 
-    def test_queries_preserve_bound_root_and_other_user_isolation(self, _command_library):
+    def test_queries_preserve_bound_root_and_other_user_isolation(
+        self, _command_library
+    ):
         # Arrange
         # Act
         alice_response, alice_data, bob_response, bob_data, other_root, expected = (
@@ -5727,10 +6221,18 @@ class TestLibraryCommandQuery:
         # yet is served the fixture root's ALPHA, bob's absent root stays
         # uncreated. The hardened envelope carries no server-side path and no
         # caller-input echo, so the proof reads papers, not keys.
-        assert (alice_response.status_code, alice_data["papers"],
-                bob_response.status_code, bob_data["papers"],
-                other_root.exists()) == (
-            200, expected, 200, [], False,
+        assert (
+            alice_response.status_code,
+            alice_data["papers"],
+            bob_response.status_code,
+            bob_data["papers"],
+            other_root.exists(),
+        ) == (
+            200,
+            expected,
+            200,
+            [],
+            False,
         )
 
     def test_isolation_envelope_hides_library_root_from_alice(self, _command_library):
@@ -5754,7 +6256,9 @@ class TestLibraryCommandQuery:
         # Assert
         assert "query" not in alice_data
 
-    def test_queries_leave_primary_files_and_project_links_untouched(self, _command_library):
+    def test_queries_leave_primary_files_and_project_links_untouched(
+        self, _command_library
+    ):
         # Arrange
         fixture = _command_library
         project = fixture["private"]["paths"]["SCITEX_SCHOLAR_PROJECTS_DIR"] / "Alpha"
@@ -5762,13 +6266,21 @@ class TestLibraryCommandQuery:
         link.symlink_to(fixture["root"] / "MASTER" / "ALPHA", target_is_directory=True)
         target = link.readlink()
         # Act
-        response = views.library_list(_command_library_request(
-            fixture["root"], fixture["user"], "--author Bob", project="Alpha",
-        ))
+        response = views.library_list(
+            _command_library_request(
+                fixture["root"],
+                fixture["user"],
+                "--author Bob",
+                project="Alpha",
+            )
+        )
         after = [path.read_bytes() for path in fixture["files"]]
         # Assert
         assert (response.status_code, after, link.is_symlink(), link.readlink()) == (
-            200, fixture["before"], True, target,
+            200,
+            fixture["before"],
+            True,
+            target,
         )
 
     @pytest.mark.parametrize("count", [0, 17, None])
@@ -5778,11 +6290,15 @@ class TestLibraryCommandQuery:
         from scitex_scholar.storage.PaperIO import PaperIO
 
         root = _private_context["temp_root"] / "canonical-citation-library"
-        paper = Paper.from_dict({
-            "metadata": {"basic": {"title": "Real saved paper"},
-                         "citation_count": {"total": count}},
-            "container": {"library_id": "REALCOUNT", "created_by": "alice"},
-        })
+        paper = Paper.from_dict(
+            {
+                "metadata": {
+                    "basic": {"title": "Real saved paper"},
+                    "citation_count": {"total": count},
+                },
+                "container": {"library_id": "REALCOUNT", "created_by": "alice"},
+            }
+        )
         path = PaperIO(paper, base_dir=root / "MASTER").save_metadata()
         before = path.read_bytes()
         user = get_user_model()(username="alice")
@@ -5791,19 +6307,33 @@ class TestLibraryCommandQuery:
         data = json.loads(response.content)
         stored = json.loads(path.read_text())
         # Assert
-        assert (response.status_code, data["papers"][0]["citation_count"],
-                stored["metadata"]["citation_count"]["total"], path.read_bytes()) == (
-            200, count, count, before,
+        assert (
+            response.status_code,
+            data["papers"][0]["citation_count"],
+            stored["metadata"]["citation_count"]["total"],
+            path.read_bytes(),
+        ) == (
+            200,
+            count,
+            count,
+            before,
         )
 
-    @pytest.mark.parametrize("canonical_metadata,legacy,expected", [
-        ({}, 17, 17),
-        ({"citation_count": {"total": None}}, 17, 17),
-        ({"citation_count": {"total": 0}}, 17, 0),
-        ({"citation_count": {"total": 17}}, 99, 17),
-    ])
+    @pytest.mark.parametrize(
+        "canonical_metadata,legacy,expected",
+        [
+            ({}, 17, 17),
+            ({"citation_count": {"total": None}}, 17, 17),
+            ({"citation_count": {"total": 0}}, 17, 0),
+            ({"citation_count": {"total": 17}}, 99, 17),
+        ],
+    )
     def test_legacy_citation_fallback_preserves_canonical_zero(
-        self, _private_context, canonical_metadata, legacy, expected,
+        self,
+        _private_context,
+        canonical_metadata,
+        legacy,
+        expected,
     ):
         # Arrange
         root = _private_context["temp_root"] / "legacy-citation-library"
@@ -5818,22 +6348,31 @@ class TestLibraryCommandQuery:
         response = views.library_list(_command_library_request(root, user))
         data = json.loads(response.content)
         # Assert
-        assert (response.status_code, data["papers"][0]["citation_count"], path.read_bytes()) == (
-            200, expected, before,
+        assert (
+            response.status_code,
+            data["papers"][0]["citation_count"],
+            path.read_bytes(),
+        ) == (
+            200,
+            expected,
+            before,
         )
 
 
 class TestLibraryCanonicalCommandParser:
-    @pytest.mark.parametrize("query,field,value", [
-        ('-t "Sharp wave"', "title_includes", "Sharp wave"),
-        ("--title 'Sharp wave'", "title_includes", "Sharp wave"),
-        ('-t -"Sharp wave"', "title_excludes", "Sharp wave"),
-        ('-a "Alice Jones"', "author_includes", "Alice Jones"),
-        ("--author 'Alice Jones'", "author_includes", "Alice Jones"),
-        ('--author -"Alice Jones"', "author_excludes", "Alice Jones"),
-        ('-j "Brain Science"', "journal_includes", "Brain Science"),
-        ("--journal -'Brain Science'", "journal_excludes", "Brain Science"),
-    ])
+    @pytest.mark.parametrize(
+        "query,field,value",
+        [
+            ('-t "Sharp wave"', "title_includes", "Sharp wave"),
+            ("--title 'Sharp wave'", "title_includes", "Sharp wave"),
+            ('-t -"Sharp wave"', "title_excludes", "Sharp wave"),
+            ('-a "Alice Jones"', "author_includes", "Alice Jones"),
+            ("--author 'Alice Jones'", "author_includes", "Alice Jones"),
+            ('--author -"Alice Jones"', "author_excludes", "Alice Jones"),
+            ('-j "Brain Science"', "journal_includes", "Brain Science"),
+            ("--journal -'Brain Science'", "journal_excludes", "Brain Science"),
+        ],
+    )
     def test_quoted_selector_is_one_value(self, _private_context, query, field, value):
         # Arrange
         from scitex_scholar.pipelines.SearchQueryParser import SearchQueryParser
@@ -5843,9 +6382,15 @@ class TestLibraryCanonicalCommandParser:
         # Assert
         assert parsed == {field: [value]}
 
-    @pytest.mark.parametrize("query", [
-        "-ymin 20202", "--year-max 20202", "-cmin 3.5", "--citations-max 2.1",
-    ])
+    @pytest.mark.parametrize(
+        "query",
+        [
+            "-ymin 20202",
+            "--year-max 20202",
+            "-cmin 3.5",
+            "--citations-max 2.1",
+        ],
+    )
     def test_numeric_suffix_is_not_partially_consumed(self, _private_context, query):
         # Arrange
         from scitex_scholar.pipelines.SearchQueryParser import SearchQueryParser
@@ -5861,9 +6406,12 @@ def test_search_empty_state_visible_before_first_search():
     body = _compass_index_body()
     # Act
     present = 'id="searchEmptyState"' in body and "Run a search to see results" in body
-    hidden_on_submit = 'hide(emptyState)' in (
-        Path(views.__file__).parent / "static" / "scholar" / "js" / "search.js"
-    ).read_text()
+    hidden_on_submit = (
+        "hide(emptyState)"
+        in (
+            Path(views.__file__).parent / "static" / "scholar" / "js" / "search.js"
+        ).read_text()
+    )
     # Assert
     assert present and hidden_on_submit
 
