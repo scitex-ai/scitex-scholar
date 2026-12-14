@@ -7,6 +7,23 @@ this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.30.0] - 2026-12-15
+
+### Added
+
+- `verify_cites(..., title_similarity=fn)` (and `classify(..., similarity=fn)`):
+  a caller that shares a title normaliser with other checks injects it, so
+  every check reads the same title the same way. scitex-writer passes
+  scitex-clew's `title_similarity`, the normaliser clew's citation check
+  uses; scholar stays clew-agnostic (no import of scitex-clew). The default
+  scorer is unchanged.
+
+### Fixed
+
+- The 390px header test accepts scitex-sdk 0.5.22's one-row phone header
+  (`nowrap` plus a capped title) as well as the older wrap rule; it pinned
+  only the wrap rule and failed every PR against the current SDK.
+
 ## [1.29.8] - 2026-12-06
 
 ### Added
