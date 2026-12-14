@@ -8,7 +8,7 @@ from __future__ import annotations
 import dataclasses
 import json
 from pathlib import Path
-from typing import Dict, Iterable, List, Optional
+from typing import Callable, Dict, Iterable, List, Optional
 
 from ._classify import classify, classify_lookup_failure, is_stub_entry
 from ._model import (
@@ -74,11 +74,13 @@ def verify_cites(
     cited_keys: Optional[Iterable[str]] = None,
     entries: Optional[Dict[str, dict]] = None,
     write: bool = True,
+    title_similarity: Optional[Callable[[Optional[str], Optional[str]], float]] = None,
 ) -> VerifyReport:
     """Verify every CITED key against a real source and emit a sidecar.
 
     ``entries`` / ``cited_keys`` / ``resolver`` are injectable for testing
-    without touching the filesystem or the network.
+    without touching the filesystem or the network. ``title_similarity``
+    replaces the default title scorer (see :func:`classify`).
     """
     root = Path(manuscript_dir)
     bib_path = Path(bib) if bib else resolve_compiled_bib(root)
@@ -116,7 +118,13 @@ def verify_cites(
             statuses.append(classify_lookup_failure(key, entry, exc))
             continue
         statuses.append(
-            classify(key, entry, resolved, min_confidence=min_confidence)
+            classify(
+                key,
+                entry,
+                resolved,
+                min_confidence=min_confidence,
+                similarity=title_similarity,
+            )
         )
 
     report = VerifyReport(
