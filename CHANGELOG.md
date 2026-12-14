@@ -9,6 +9,13 @@ this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Added
 
+- `verify_cites(..., title_similarity=fn)` (and `classify(..., similarity=fn)`):
+  a caller that shares a title normaliser with other checks injects it, so
+  every check reads the same title the same way. scitex-writer passes
+  scitex-clew's `title_similarity`, the normaliser clew's citation check
+  uses; scholar stays clew-agnostic (no import of scitex-clew). The default
+  scorer is unchanged.
+
 - `scitex-scholar bibtex enrich --bibtex BIB [--project P] [--output OUT]`:
   metadata-only enrichment of a BibTeX file's papers into the library (and
   the project collection `P`). No browser, no PDF download, and the input
