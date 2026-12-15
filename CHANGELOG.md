@@ -7,6 +7,14 @@ this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Fixed
+
+- `papers_list` (`GET /api/v1/scholar/papers`) answers inside its deadline
+  when one source is slow or throttled: each source gets at most 60 % of the
+  deadline (its results alone are dropped), and the answer is handed over
+  as soon as the search returns instead of after the event loop has waited
+  for the timed-out source's thread.
+
 ### Added
 
 - The `/api/v1/scholar` REST API and MCP tools, declared once as a
