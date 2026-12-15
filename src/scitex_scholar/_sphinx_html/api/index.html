@@ -285,6 +285,7 @@
 <li class="toctree-l2"><a class="reference internal" href="auth.html#scitex_scholar.auth.ScholarAuthManager"><code class="docutils literal notranslate"><span class="pre">ScholarAuthManager</span></code></a><ul>
 <li class="toctree-l3"><a class="reference internal" href="auth.html#scitex_scholar.auth.ScholarAuthManager.__init__"><code class="docutils literal notranslate"><span class="pre">ScholarAuthManager.__init__()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="auth.html#scitex_scholar.auth.ScholarAuthManager.ensure_authenticate_async"><code class="docutils literal notranslate"><span class="pre">ScholarAuthManager.ensure_authenticate_async()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="auth.html#scitex_scholar.auth.ScholarAuthManager.session_state_async"><code class="docutils literal notranslate"><span class="pre">ScholarAuthManager.session_state_async()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="auth.html#scitex_scholar.auth.ScholarAuthManager.is_authenticate_async"><code class="docutils literal notranslate"><span class="pre">ScholarAuthManager.is_authenticate_async()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="auth.html#scitex_scholar.auth.ScholarAuthManager.authenticate_async"><code class="docutils literal notranslate"><span class="pre">ScholarAuthManager.authenticate_async()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="auth.html#scitex_scholar.auth.ScholarAuthManager.get_auth_headers_async"><code class="docutils literal notranslate"><span class="pre">ScholarAuthManager.get_auth_headers_async()</span></code></a></li>
@@ -1154,21 +1155,24 @@ Use this in Django/multi-user environments to avoid race conditions.</p></li>
 
 <dl class="py class">
 <dt class="sig sig-object py">
-<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">scitex_scholar.</span></span><span class="sig-name descname"><span class="pre">ScholarAuthManager</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">email_openathens</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">email_ezproxy</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">email_shibboleth</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">config</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/scitex_scholar/auth/ScholarAuthManager.html#ScholarAuthManager"><span class="viewcode-link"><span class="pre">[source]</span></span></a></dt>
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">scitex_scholar.</span></span><span class="sig-name descname"><span class="pre">ScholarAuthManager</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">email_openathens</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">&lt;object</span> <span class="pre">object&gt;</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">email_ezproxy</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">&lt;object</span> <span class="pre">object&gt;</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">email_shibboleth</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">&lt;object</span> <span class="pre">object&gt;</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">config</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/scitex_scholar/auth/ScholarAuthManager.html#ScholarAuthManager"><span class="viewcode-link"><span class="pre">[source]</span></span></a></dt>
 <dd><p>Bases: <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#object" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></a></p>
 <p>Manages multiple authentication providers.</p>
 <p>This class coordinates between different authentication methods
 (OpenAthens, Lean Library, etc.) and provides a unified interface.</p>
 <dl class="py method">
 <dt class="sig sig-object py">
-<span class="sig-name descname"><span class="pre">__init__</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">email_openathens</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">email_ezproxy</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">email_shibboleth</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">config</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/scitex_scholar/auth/ScholarAuthManager.html#ScholarAuthManager.__init__"><span class="viewcode-link"><span class="pre">[source]</span></span></a></dt>
+<span class="sig-name descname"><span class="pre">__init__</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">email_openathens</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">&lt;object</span> <span class="pre">object&gt;</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">email_ezproxy</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">&lt;object</span> <span class="pre">object&gt;</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">email_shibboleth</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">&lt;object</span> <span class="pre">object&gt;</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">config</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/scitex_scholar/auth/ScholarAuthManager.html#ScholarAuthManager.__init__"><span class="viewcode-link"><span class="pre">[source]</span></span></a></dt>
 <dd><p>Initialize the authentication manager.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>email_openathens</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Optional" title="(in Python v3.15)"><code class="xref py py-data docutils literal notranslate"><span class="pre">Optional</span></code></a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a>]</span>) – User’s institutional email for OpenAthens authentication</p></li>
-<li><p><strong>email_ezproxy</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Optional" title="(in Python v3.15)"><code class="xref py py-data docutils literal notranslate"><span class="pre">Optional</span></code></a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a>]</span>) – User’s institutional email for EZProxy authentication</p></li>
-<li><p><strong>email_shibboleth</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Optional" title="(in Python v3.15)"><code class="xref py py-data docutils literal notranslate"><span class="pre">Optional</span></code></a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a>]</span>) – User’s institutional email for Shibboleth authentication</p></li>
+<li><p><strong>email_openathens</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Optional" title="(in Python v3.15)"><code class="xref py py-data docutils literal notranslate"><span class="pre">Optional</span></code></a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a>]</span>) – User’s institutional email for OpenAthens
+authentication. Omitted: read SCITEX_SCHOLAR_OPENATHENS_EMAIL
+when the manager is created. None: provider disabled.</p></li>
+<li><p><strong>email_ezproxy</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Optional" title="(in Python v3.15)"><code class="xref py py-data docutils literal notranslate"><span class="pre">Optional</span></code></a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a>]</span>) – Same, for EZProxy (SCITEX_SCHOLAR_EZPROXY_EMAIL).</p></li>
+<li><p><strong>email_shibboleth</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Optional" title="(in Python v3.15)"><code class="xref py py-data docutils literal notranslate"><span class="pre">Optional</span></code></a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a>]</span>) – Same, for Shibboleth
+(SCITEX_SCHOLAR_SHIBBOLETH_EMAIL).</p></li>
 <li><p><strong>config</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Optional" title="(in Python v3.15)"><code class="xref py py-data docutils literal notranslate"><span class="pre">Optional</span></code></a>[<a class="reference internal" href="config.html#scitex_scholar.config.ScholarConfig" title="scitex_scholar.config.ScholarConfig.ScholarConfig"><code class="xref py py-class docutils literal notranslate"><span class="pre">ScholarConfig</span></code></a>]</span>) – ScholarConfig instance (creates new if None)</p></li>
 </ul>
 </dd>
@@ -1181,6 +1185,27 @@ Use this in Django/multi-user environments to avoid race conditions.</p></li>
 <dd><dl class="field-list simple">
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">bool</span></code></a></span></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py">
+<span class="property"><span class="k"><span class="pre">async</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">session_state_async</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/scitex_scholar/auth/ScholarAuthManager.html#ScholarAuthManager.session_state_async"><span class="viewcode-link"><span class="pre">[source]</span></span></a></dt>
+<dd><p>Report the institutional session state without ever logging in.</p>
+<p>Batch callers (BibTeX import, enrichment) use this instead of
+<code class="xref py py-meth docutils literal notranslate"><span class="pre">ensure_authenticate_async()</span></code>, which falls through to an
+interactive or credential-driven SSO login when the cached session is
+missing or expired.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a></span></p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>One of <code class="xref py py-data docutils literal notranslate"><span class="pre">SESSION_AUTHENTICATED</span></code> (a cached session is valid),
+<code class="xref py py-data docutils literal notranslate"><span class="pre">SESSION_NOT_CONFIGURED</span></code> (no provider configured: open-access
+only) or <code class="xref py py-data docutils literal notranslate"><span class="pre">SESSION_LOGIN_REQUIRED</span></code> (a provider is configured
+but only an SSO login would give access).</p>
 </dd>
 </dl>
 </dd></dl>
@@ -1717,11 +1742,10 @@ Pyvis returns <code class="docutils literal notranslate"><span class="pre">{'out
 <dt class="sig sig-object py">
 <span class="sig-prename descclassname"><span class="pre">scitex_scholar.</span></span><span class="sig-name descname"><span class="pre">to_bibtex</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">paper</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/scitex_scholar/formatting.html#to_bibtex"><span class="viewcode-link"><span class="pre">[source]</span></span></a></dt>
 <dd><p>Format a standard paper dict as a BibTeX entry.</p>
-<p>Bibliographic text fields are plain text: TeX special characters are
-escaped once, including already emitted safe escapes. Unicode remains
-Unicode. Abstracts are limited to 500 normalized input characters before
-escaping. Citation keys, identifiers and URLs are preserved verbatim;
-this formatter does not validate or rewrite their syntax.</p>
+<p>Field values go through <code class="xref py py-func docutils literal notranslate"><span class="pre">encode_bibtex_field()</span></code>, the package’s single
+BibTeX encoder: a bare <code class="docutils literal notranslate"><span class="pre">&amp;</span></code>/<code class="docutils literal notranslate"><span class="pre">%</span></code>/<code class="docutils literal notranslate"><span class="pre">#</span></code> is escaped, TeX markup is kept,
+and identifiers/URLs are verbatim. Text fields are whitespace-normalized
+and abstracts limited to 500 characters before encoding.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a></span></p>
@@ -2244,6 +2268,74 @@ Paging is explicit and never fans out to rate-limited online sources.</p>
 </dl>
 </dd></dl>
 
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py">
+<span class="sig-prename descclassname"><span class="pre">scitex_scholar.</span></span><span class="sig-name descname"><span class="pre">papers_list</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">q</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">sources</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">year_min</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">year_max</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">limit</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">20</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">offset</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">timeout</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">25.0</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/scitex_scholar/_operations.html#papers_list"><span class="viewcode-link"><span class="pre">[source]</span></span></a></dt>
+<dd><p>One page of scholarly papers matching <code class="docutils literal notranslate"><span class="pre">q</span></code>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>q</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a></span>) – Search query (the search engine’s query syntax).</p></li>
+<li><p><strong>sources</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Optional" title="(in Python v3.15)"><code class="xref py py-data docutils literal notranslate"><span class="pre">Optional</span></code></a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a>]</span>) – Comma-separated source names (<code class="docutils literal notranslate"><span class="pre">pubmed,arxiv,crossref,</span>
+<span class="pre">openalex,semantic</span></code>…); <code class="docutils literal notranslate"><span class="pre">None</span></code> keeps the tiered default.</p></li>
+<li><p><strong>year_max</strong> (<em>year_min /</em>) – Publication-year bounds.</p></li>
+<li><p><strong>offset</strong> (<em>limit /</em>) – The page window; <code class="docutils literal notranslate"><span class="pre">offset</span> <span class="pre">+</span> <span class="pre">limit</span></code> is capped at
+<code class="xref py py-data docutils literal notranslate"><span class="pre">MAX_SEARCH_WINDOW</span></code>.</p></li>
+<li><p><strong>timeout</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a></span>) – Wall deadline in seconds.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Dict" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">Dict</span></code></a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a>, <a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><code class="xref py py-data docutils literal notranslate"><span class="pre">Any</span></code></a>]</span></p>
+</dd>
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p><code class="docutils literal notranslate"><span class="pre">{&quot;results&quot;:</span> <span class="pre">[paper</span> <span class="pre">dict,</span> <span class="pre">...],</span> <span class="pre">&quot;has_more&quot;:</span> <span class="pre">bool,</span> <span class="pre">&quot;metadata&quot;:</span> <span class="pre">{...}}</span></code>;
+each paper carries title, authors, year, journal, doi, pmid,
+arxiv_id, abstract, citation_count, is_open_access, external_url and
+the engines that found it.</p>
+</dd>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><strong>ScholarInputError</strong> – blank query or a window past the cap.</p></li>
+<li><p><strong>ScholarTimeout</strong> – the search did not finish within <code class="docutils literal notranslate"><span class="pre">timeout</span></code>.</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py">
+<span class="sig-prename descclassname"><span class="pre">scitex_scholar.</span></span><span class="sig-name descname"><span class="pre">bibtex_entries_enrich</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">bibtex</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">timeout</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">30.0</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/scitex_scholar/_operations.html#bibtex_entries_enrich"><span class="viewcode-link"><span class="pre">[source]</span></span></a></dt>
+<dd><p>Enrich BibTeX text with metadata (DOI, abstract, citation count …).</p>
+<p>Each entry is looked up by title/year/first author through the same
+metadata engines and merge rules as <code class="docutils literal notranslate"><span class="pre">scitex-scholar</span> <span class="pre">bibtex</span> <span class="pre">enrich</span></code>
+(<code class="xref py py-meth docutils literal notranslate"><span class="pre">Scholar.enrich_papers_async()</span></code>); fields the input already has are
+kept. Cite keys are preserved. Nothing is written to the library, no
+browser is started and no PDF is downloaded.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>bibtex</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a></span>) – BibTeX source text (at most <code class="xref py py-data docutils literal notranslate"><span class="pre">MAX_BIBTEX_BYTES</span></code> bytes and
+<code class="xref py py-data docutils literal notranslate"><span class="pre">MAX_BIBTEX_ENTRIES</span></code> entries). Never treated as a path.</p></li>
+<li><p><strong>timeout</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a></span>) – Wall deadline in seconds; entries not finished by then come
+back as they were and are counted in <code class="docutils literal notranslate"><span class="pre">timed_out</span></code>.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Dict" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">Dict</span></code></a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a>, <a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><code class="xref py py-data docutils literal notranslate"><span class="pre">Any</span></code></a>]</span></p>
+</dd>
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>A dict with <code class="docutils literal notranslate"><span class="pre">bibtex</span></code> (the enriched text), <code class="docutils literal notranslate"><span class="pre">entries</span></code> (entries
+read and written back), <code class="docutils literal notranslate"><span class="pre">enriched</span></code> (of them, changed by the
+lookup), <code class="docutils literal notranslate"><span class="pre">timed_out</span></code> (left as given at the deadline) and
+<code class="docutils literal notranslate"><span class="pre">skipped</span></code> (input entries that could not be read; an entry needs a
+title).</p>
+</dd>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>ScholarInputError</strong> – not BibTeX, too large, or too many entries.</p>
+</dd>
+</dl>
 </dd></dl>
 
 </section>
