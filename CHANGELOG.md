@@ -9,6 +9,26 @@ this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Added
 
+- The `/api/v1/scholar` REST API and MCP tools, declared once as a
+  scitex-sdk `scitex.apis` plugin (`scitex_scholar._rest:PLUGIN`), so any
+  SciTeX host serves them with its keys, scopes, metering and idempotency:
+  - `scholar.papers.list` — `GET /api/v1/scholar/papers?q=...` (scope
+    `scholar:papers:read`, MCP `scholar_papers_list`): one cursor page of
+    the `ScholarSearchEngine` search in the v1 `data` envelope, with
+    `sources`, `year_min`, `year_max`. Declared `public_eligible`, so a
+    host may open it to anonymous callers. It is the successor the legacy
+    hub endpoint `/api/v1/scholar/search/` names.
+  - `scholar.bibtex-entries.enrich` — `POST
+    /api/v1/scholar/bibtex-entries/enrich` with `{"bibtex": "..."}` (scope
+    `scholar:bibtex-entries:write`, MCP `scholar_bibtex_entries_enrich`):
+    the `bibtex enrich` metadata lookup on BibTeX text, answering the
+    enriched text with cite keys kept. Bounded to 200 KB, 50 entries and a
+    30 s deadline (entries not finished come back unchanged and are
+    counted). The input is never read as a path, and nothing is written to
+    the library.
+  - The Python API behind them: `scitex_scholar.papers_list(...)` and
+    `scitex_scholar.bibtex_entries_enrich(...)`.
+
 - `verify_cites(..., title_similarity=fn)` (and `classify(..., similarity=fn)`):
   a caller that shares a title normaliser with other checks injects it, so
   every check reads the same title the same way. scitex-writer passes
