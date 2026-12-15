@@ -13,7 +13,13 @@ call (``call.limits``) is held to that profile's wall time.
 
 from __future__ import annotations
 
-from scitex_sdk.app.api_exec import ApiPage, ApiProblem
+try:
+    from scitex_sdk.app.api_exec import ApiPage, ApiProblem
+except ImportError as exc:  # PS-233: fail loudly with the extra to install
+    raise ImportError(
+        "scitex_scholar._rest needs scitex-sdk, which is not installed. "
+        "Install the optional stack: pip install 'scitex-scholar[all]'"
+    ) from exc
 
 from .. import _operations as ops
 

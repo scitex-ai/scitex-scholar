@@ -206,10 +206,11 @@ def bibtex_entries_enrich(
             back as they were and are counted in ``timed_out``.
 
     Returns:
-        ``{"bibtex": str, "entries": n, "enriched": n, "timed_out": n,
-        "skipped": n}`` -- ``entries`` parsed entries in the output,
-        ``enriched`` of them changed by the lookup, ``skipped`` input entries
-        that could not be read (an entry needs a title).
+        A dict with ``bibtex`` (the enriched text), ``entries`` (entries
+        read and written back), ``enriched`` (of them, changed by the
+        lookup), ``timed_out`` (left as given at the deadline) and
+        ``skipped`` (input entries that could not be read; an entry needs a
+        title).
 
     Raises:
         ScholarInputError: not BibTeX, too large, or too many entries.

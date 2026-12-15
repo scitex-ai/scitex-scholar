@@ -106,7 +106,12 @@ PLUGIN = build_plugin("scholar", "SciTeX Scholar API", "1", OPERATIONS)
 
 def register_mcp(mcp) -> list:
     """Register every operation as an MCP tool (``scholar_<resource>_<verb>``)."""
-    from scitex_sdk.app.api_mcp import register_fastmcp
+    try:
+        from scitex_sdk.app.api_mcp import register_fastmcp
+    except ImportError as exc:  # PS-233: fail loudly with the extra to install
+        raise ImportError(
+            "register_mcp needs scitex-sdk: pip install 'scitex-scholar[all]'"
+        ) from exc
 
     return register_fastmcp(mcp, PLUGIN)
 
