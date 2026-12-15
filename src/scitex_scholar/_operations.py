@@ -67,24 +67,33 @@ class ScholarTimeout(TimeoutError):
 def _run_bounded(make_coro: Callable[[], Any], timeout: float):
     """Run ``make_coro()`` on a private loop in a daemon thread; wait ``timeout``.
 
-    Returns ``(finished, result)``. When the deadline passes, the thread is
-    left to wind down on its own (every engine call has its own timeout) and
-    ``finished`` is False.
+    Returns ``(finished, result)``. The result is handed over as soon as the
+    coroutine returns, not when the loop has shut down: closing the loop
+    waits for executor threads that a timed-out engine call may still hold.
+    When the deadline passes, the thread is left to wind down on its own
+    (every engine call has its own timeout) and ``finished`` is False.
     """
     box: Dict[str, Any] = {}
+    ready = threading.Event()
+
+    async def runner():
+        try:
+            box["result"] = await make_coro()
+        finally:
+            ready.set()
 
     def target():
         try:
-            box["result"] = asyncio.run(make_coro())
+            asyncio.run(runner())
         except BaseException as exc:  # handed back to the caller below
-            box["error"] = exc
+            box.setdefault("error", exc)
+            ready.set()
 
     worker = threading.Thread(target=target, name="scitex-scholar-op", daemon=True)
     worker.start()
-    worker.join(max(0.0, float(timeout)))
-    if worker.is_alive():
+    if not ready.wait(max(0.0, float(timeout))):
         return False, None
-    if "error" in box:
+    if "error" in box and "result" not in box:
         raise box["error"]
     return True, box.get("result")
 
@@ -153,6 +162,11 @@ def papers_list(
         from .search_engines.ScholarSearchEngine import ScholarSearchEngine
 
         engine = ScholarSearchEngine(default_mode="parallel")
+        # A slow or throttled source is dropped (its results only) well
+        # before the deadline, so the sources that answered still count.
+        engine.parallel_pipeline.timeout_per_engine = max(
+            1.0, min(engine.parallel_pipeline.timeout_per_engine, timeout * 0.6)
+        )
         return engine.search(
             query, filters=filters or None, max_results=want, sources=sources
         )

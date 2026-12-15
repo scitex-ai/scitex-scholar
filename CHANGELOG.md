@@ -7,6 +7,16 @@ this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.31.1] - 2026-12-16
+
+### Fixed
+
+- `papers_list` (`GET /api/v1/scholar/papers`) answers inside its deadline
+  when one source is slow or throttled: each source gets at most 60 % of the
+  deadline (its results alone are dropped), and the answer is handed over
+  as soon as the search returns instead of after the event loop has waited
+  for the timed-out source's thread. (1.31.0 was tagged but not published.)
+
 ## [1.31.0] - 2026-12-15
 
 ### Added
