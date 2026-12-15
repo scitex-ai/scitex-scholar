@@ -18,3 +18,4 @@ transitive_verbs:
 # Verb-synonym exemptions (§1f): each entry needs an inline `# why` comment.
 verb_exceptions:
   - refresh  # why: established Scholar verb (`library refresh`, `auth refresh` re-read remote/library state onto existing records); renaming to sync-* would break the documented CLI surface for no operator gain.
+  - enrich  # why: established Scholar verb (`scitex-scholar bibtex enrich`, the Enrich button of editors) for adding looked-up metadata to existing records; no catalogue verb says that (update would imply the caller supplies the values).

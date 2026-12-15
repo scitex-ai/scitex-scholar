@@ -60,6 +60,8 @@ __all__ = [
     "ensure_workspace",
     "ScholarSearchEngine",
     "SearchQueryParser",
+    "papers_list",
+    "bibtex_entries_enrich",
     "SCHOLAR_AVAILABLE",
 ]
 
@@ -99,6 +101,10 @@ _LAZY: dict[str, tuple[str, str]] = {
     # consumers migrate off the deep paths; the deep paths keep working.
     "ScholarSearchEngine": (".search_engines.ScholarSearchEngine", "ScholarSearchEngine"),
     "SearchQueryParser": (".pipelines.SearchQueryParser", "SearchQueryParser"),
+    # Request-sized operations behind the /api/v1/scholar REST API and MCP
+    # tools (`_rest`): one search page, BibTeX text enrichment.
+    "papers_list": ("._operations", "papers_list"),
+    "bibtex_entries_enrich": ("._operations", "bibtex_entries_enrich"),
 }
 
 
