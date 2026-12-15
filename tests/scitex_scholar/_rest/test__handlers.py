@@ -1,0 +1,160 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+# File: tests/scitex_scholar/_rest/test__handlers.py
+
+"""The handlers through the SDK executor, as a local MCP caller (no web host).
+
+The input checks run before any network access, so they are deterministic.
+The live searches/enrichments reach public literature APIs and are marked
+``integration``.
+"""
+
+from __future__ import annotations
+
+import pytest
+
+pytest.importorskip("scitex_sdk.app.api_mcp")
+
+from scitex_scholar._rest import PLUGIN  # noqa: E402
+from scitex_sdk.app.api_exec import ApiCaller, execute  # noqa: E402
+from scitex_sdk.app.api_mcp import call_tool, local_caller, tool_specs  # noqa: E402
+from scitex_sdk.app.api_ops import operations  # noqa: E402
+
+OPS = {op.mcp_name: op for op in operations(PLUGIN)}
+SPECS = {spec.name: spec for spec in tool_specs(PLUGIN)}
+
+ENTRY = """@article{vaswani2017attention,
+  title = {Attention is all you need},
+  author = {Vaswani, Ashish and Shazeer, Noam},
+  year = {2017},
+}
+"""
+
+
+def _enrich(bibtex, caller=None):
+    return execute(
+        OPS["scholar_bibtex_entries_enrich"],
+        caller or local_caller(),
+        {"bibtex": bibtex},
+    )
+
+
+def test_a_search_without_a_query_is_a_400_problem():
+    # Arrange
+    op = OPS["scholar_papers_list"]
+    # Act
+    result = execute(op, local_caller(), {})
+    # Assert
+    assert result.status == 400
+
+
+def test_a_blank_query_is_refused_before_any_search():
+    # Arrange
+    op = OPS["scholar_papers_list"]
+    # Act
+    result = execute(op, local_caller(), {"q": "   "})
+    # Assert
+    assert (result.status, result.body["code"]) == (400, "scholar.invalid_query")
+
+
+def test_text_without_an_entry_is_not_bibtex():
+    # Arrange
+    text = "just some words"
+    # Act
+    result = _enrich(text)
+    # Assert
+    assert (result.status, result.body["code"]) == (400, "scholar.invalid_bibtex")
+
+
+def test_a_server_path_is_never_read_as_the_bibtex_input():
+    # Arrange: a short path-like value must not be opened on the host
+    text = "/etc/hostname"
+    # Act
+    result = _enrich(text)
+    # Assert
+    assert (result.status, result.body["code"]) == (400, "scholar.invalid_bibtex")
+
+
+def test_an_oversized_bibtex_is_a_413_problem():
+    # Arrange
+    from scitex_scholar._operations import MAX_BIBTEX_BYTES
+
+    text = ENTRY + "%" * MAX_BIBTEX_BYTES
+    # Act
+    result = _enrich(text)
+    # Assert
+    assert (result.status, result.body["code"]) == (413, "scholar.bibtex_too_large")
+
+
+def test_too_many_entries_is_a_413_problem():
+    # Arrange
+    from scitex_scholar._operations import MAX_BIBTEX_ENTRIES
+
+    text = "".join(
+        ENTRY.replace("vaswani2017attention", f"k{i}")
+        for i in range(MAX_BIBTEX_ENTRIES + 1)
+    )
+    # Act
+    result = _enrich(text)
+    # Assert
+    assert (result.status, result.body["code"]) == (413, "scholar.too_many_entries")
+
+
+def test_a_read_only_caller_cannot_enrich():
+    # Arrange
+    caller = ApiCaller(user=None, scopes=("scholar:*:read",), via="local")
+    # Act
+    result = _enrich(ENTRY, caller)
+    # Assert
+    assert result.body["code"] == "api.insufficient_scope"
+
+
+def test_an_entry_past_the_deadline_comes_back_unchanged_with_its_key():
+    # Arrange
+    from scitex_scholar import bibtex_entries_enrich
+
+    # Act
+    out = bibtex_entries_enrich(ENTRY, timeout=0)
+    # Assert
+    assert (
+        "@article{vaswani2017attention," in out["bibtex"],
+        out["entries"],
+        out["timed_out"],
+    ) == (True, 1, 1)
+
+
+def test_an_entry_without_a_title_is_counted_as_skipped():
+    # Arrange
+    from scitex_scholar import bibtex_entries_enrich
+
+    text = ENTRY + "@misc{notitle,\n  year = {2020},\n}\n"
+    # Act
+    out = bibtex_entries_enrich(text, timeout=0)
+    # Assert
+    assert (out["entries"], out["skipped"]) == (1, 1)
+
+
+@pytest.mark.integration
+def test_a_live_search_answers_papers_in_the_v1_envelope():
+    # Arrange
+    arguments = {"q": "hippocampal sharp wave ripples", "limit": 3}
+    # Act
+    body = call_tool(SPECS["scholar_papers_list"], arguments)
+    # Assert
+    assert (len(body["data"]) <= 3, all(p["title"] for p in body["data"])) == (
+        True,
+        True,
+    )
+
+
+@pytest.mark.integration
+def test_a_live_enrichment_adds_the_doi():
+    # Arrange
+    arguments = {"bibtex": ENTRY}
+    # Act
+    body = call_tool(SPECS["scholar_bibtex_entries_enrich"], arguments)
+    # Assert
+    assert "doi = {" in body["data"]["bibtex"]
+
+
+# EOF

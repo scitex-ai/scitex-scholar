@@ -16,7 +16,12 @@ from scitex_scholar.auth import ScholarAuthManager
 from scitex_scholar.browser import ScholarBrowserManager
 from scitex_scholar.config import ScholarConfig
 from scitex_scholar.metadata_engines.ScholarEngine import ScholarEngine
-from scitex_scholar.storage import LibraryManager, ScholarLibrary
+from scitex_scholar.storage import LibraryManager
+
+# From the defining module, not the package: the package attribute of the
+# same name is the submodule whenever that submodule is (re)imported after
+# the package, which made `ScholarLibrary(...)` a call on a module.
+from scitex_scholar.storage.ScholarLibrary import ScholarLibrary
 
 
 class ServiceMixin:
