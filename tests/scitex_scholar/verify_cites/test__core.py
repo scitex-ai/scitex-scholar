@@ -3,6 +3,7 @@
 # File: tests/scitex_scholar/verify_cites/test__core.py
 # ----------------------------------------
 """Unit tests for scitex_scholar.verify_cites._core (end-to-end orchestration)."""
+
 from __future__ import annotations
 
 import json
@@ -34,7 +35,9 @@ from scitex_scholar.verify_cites._resolve import LookupFailed, ResolvedRef  # no
 def _fake_resolver(entry):
     """Resolve anything carrying a DOI to a title matching the bib title."""
     if (entry.get("doi") or "").strip():
-        return ResolvedRef(title=entry.get("title"), doi=entry["doi"], source="crossref")
+        return ResolvedRef(
+            title=entry.get("title"), doi=entry["doi"], source="crossref"
+        )
     return None
 
 
@@ -119,8 +122,12 @@ def test_verify_cites_all_verified_returns_ok(tmp_path):
     # Arrange
     entries = {"A": {"title": "Paper A", "doi": "10.1/a"}}
     report = verify_cites(
-        tmp_path, entries=entries, cited_keys=["A"], resolver=_fake_resolver,
-        out=tmp_path / "s.json", min_confidence=0.6,
+        tmp_path,
+        entries=entries,
+        cited_keys=["A"],
+        resolver=_fake_resolver,
+        out=tmp_path / "s.json",
+        min_confidence=0.6,
     )
     # Act
     rc = compute_exit_code(report, ["stub", "hallucinated"])
@@ -131,7 +138,10 @@ def test_verify_cites_all_verified_returns_ok(tmp_path):
 def test_verify_cites_cited_but_absent_is_unlinked(tmp_path):
     # Arrange
     report = verify_cites(
-        tmp_path, entries={}, cited_keys=["Missing2020"], resolver=_fake_resolver,
+        tmp_path,
+        entries={},
+        cited_keys=["Missing2020"],
+        resolver=_fake_resolver,
         out=tmp_path / "s.json",
     )
     # Act
@@ -143,7 +153,10 @@ def test_verify_cites_cited_but_absent_is_unlinked(tmp_path):
 def test_verify_cites_unlinked_gate_maps_to_16(tmp_path):
     # Arrange
     report = verify_cites(
-        tmp_path, entries={}, cited_keys=["Missing2020"], resolver=_fake_resolver,
+        tmp_path,
+        entries={},
+        cited_keys=["Missing2020"],
+        resolver=_fake_resolver,
         out=tmp_path / "s.json",
     )
     # Act
@@ -155,7 +168,10 @@ def test_verify_cites_unlinked_gate_maps_to_16(tmp_path):
 def test_verify_cites_no_cites_exit_code(tmp_path):
     # Arrange
     report = verify_cites(
-        tmp_path, entries={}, cited_keys=[], resolver=_fake_resolver,
+        tmp_path,
+        entries={},
+        cited_keys=[],
+        resolver=_fake_resolver,
         out=tmp_path / "s.json",
     )
     # Act
@@ -168,7 +184,10 @@ def test_verify_cites_stub_only_gate_exit_code(tmp_path):
     # Arrange
     entries = {"S": {"title": "[Stub] S", "note": "Auto-generated stub"}}
     report = verify_cites(
-        tmp_path, entries=entries, cited_keys=["S"], resolver=_fake_resolver,
+        tmp_path,
+        entries=entries,
+        cited_keys=["S"],
+        resolver=_fake_resolver,
         out=tmp_path / "s.json",
     )
     # Act
@@ -235,8 +254,12 @@ def test_build_citations_artifact_carries_schema_marker(tmp_path):
     # Arrange
     entries = {"A": {"title": "Paper A", "doi": "10.1/a"}}
     report = verify_cites(
-        tmp_path, entries=entries, cited_keys=["A"], resolver=_fake_resolver,
-        out=tmp_path / "s.json", min_confidence=0.6,
+        tmp_path,
+        entries=entries,
+        cited_keys=["A"],
+        resolver=_fake_resolver,
+        out=tmp_path / "s.json",
+        min_confidence=0.6,
     )
     # Act
     artifact = build_citations_artifact(report)
@@ -248,21 +271,32 @@ def test_build_citations_artifact_entry_matches_to_clew_shape(tmp_path):
     # Arrange
     entries = {"A": {"title": "Paper A", "doi": "10.1/a"}}
     report = verify_cites(
-        tmp_path, entries=entries, cited_keys=["A"], resolver=_fake_resolver,
-        out=tmp_path / "s.json", min_confidence=0.6,
+        tmp_path,
+        entries=entries,
+        cited_keys=["A"],
+        resolver=_fake_resolver,
+        out=tmp_path / "s.json",
+        min_confidence=0.6,
     )
     # Act
     artifact = build_citations_artifact(report)
     # Assert
-    assert artifact["citations"][0]["cite_key"] == "A" and "status" not in artifact["citations"][0]
+    assert (
+        artifact["citations"][0]["cite_key"] == "A"
+        and "status" not in artifact["citations"][0]
+    )
 
 
 def test_push_to_clew_writes_sidecar_with_entry_count(tmp_path):
     # Arrange
     entries = {"A": {"title": "Paper A", "doi": "10.1/a"}}
     report = verify_cites(
-        tmp_path, entries=entries, cited_keys=["A"], resolver=_fake_resolver,
-        out=tmp_path / "s.json", min_confidence=0.6,
+        tmp_path,
+        entries=entries,
+        cited_keys=["A"],
+        resolver=_fake_resolver,
+        out=tmp_path / "s.json",
+        min_confidence=0.6,
     )
     clew_out = tmp_path / "citations_clew.json"
     # Act
@@ -275,8 +309,12 @@ def test_push_to_clew_sidecar_file_carries_schema_marker(tmp_path):
     # Arrange
     entries = {"A": {"title": "Paper A", "doi": "10.1/a"}}
     report = verify_cites(
-        tmp_path, entries=entries, cited_keys=["A"], resolver=_fake_resolver,
-        out=tmp_path / "s.json", min_confidence=0.6,
+        tmp_path,
+        entries=entries,
+        cited_keys=["A"],
+        resolver=_fake_resolver,
+        out=tmp_path / "s.json",
+        min_confidence=0.6,
     )
     clew_out = tmp_path / "citations_clew.json"
     push_to_clew(report, out=clew_out)
@@ -289,7 +327,10 @@ def test_push_to_clew_sidecar_file_carries_schema_marker(tmp_path):
 def test_push_to_clew_returns_zero_for_empty_report(tmp_path):
     # Arrange
     report = verify_cites(
-        tmp_path, entries={}, cited_keys=[], resolver=_fake_resolver,
+        tmp_path,
+        entries={},
+        cited_keys=[],
+        resolver=_fake_resolver,
         out=tmp_path / "s.json",
     )
     clew_out = tmp_path / "citations_clew.json"
@@ -297,5 +338,49 @@ def test_push_to_clew_returns_zero_for_empty_report(tmp_path):
     pushed = push_to_clew(report, out=clew_out)
     # Assert
     assert pushed == 0
+
+
+def _registry_resolver(entry):
+    """A registry's spelling of the bib title: no braces, a trailing period."""
+    plain = entry["title"].replace("{", "").replace("}", "")
+    return ResolvedRef(title=plain + ".", doi=entry["doi"], source="crossref")
+
+
+def _exact_only(a, b):
+    """A scorer that accepts only byte-identical titles."""
+    return 1.0 if a == b else 0.0
+
+
+_BRACED = {"Braced2025": {"title": "Intracranial {EEG} states", "doi": "10.1/b"}}
+
+
+def test_injected_title_similarity_decides_the_score(tmp_path):
+    # Arrange: the default scorer would call these titles a match.
+    # Act
+    report = verify_cites(
+        tmp_path,
+        entries=_BRACED,
+        cited_keys=["Braced2025"],
+        resolver=_registry_resolver,
+        write=False,
+        title_similarity=_exact_only,
+    )
+    # Assert
+    assert report.statuses[0].match_confidence == 0.0
+
+
+def test_default_title_similarity_is_used_when_none_is_injected(tmp_path):
+    # Arrange
+    # Act
+    report = verify_cites(
+        tmp_path,
+        entries=_BRACED,
+        cited_keys=["Braced2025"],
+        resolver=_registry_resolver,
+        write=False,
+    )
+    # Assert
+    assert report.statuses[0].status == VERIFIED
+
 
 # EOF
