@@ -285,6 +285,7 @@
 <li class="toctree-l2"><a class="reference internal" href="auth.html#scitex_scholar.auth.ScholarAuthManager"><code class="docutils literal notranslate"><span class="pre">ScholarAuthManager</span></code></a><ul>
 <li class="toctree-l3"><a class="reference internal" href="auth.html#scitex_scholar.auth.ScholarAuthManager.__init__"><code class="docutils literal notranslate"><span class="pre">ScholarAuthManager.__init__()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="auth.html#scitex_scholar.auth.ScholarAuthManager.ensure_authenticate_async"><code class="docutils literal notranslate"><span class="pre">ScholarAuthManager.ensure_authenticate_async()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="auth.html#scitex_scholar.auth.ScholarAuthManager.session_state_async"><code class="docutils literal notranslate"><span class="pre">ScholarAuthManager.session_state_async()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="auth.html#scitex_scholar.auth.ScholarAuthManager.is_authenticate_async"><code class="docutils literal notranslate"><span class="pre">ScholarAuthManager.is_authenticate_async()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="auth.html#scitex_scholar.auth.ScholarAuthManager.authenticate_async"><code class="docutils literal notranslate"><span class="pre">ScholarAuthManager.authenticate_async()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="auth.html#scitex_scholar.auth.ScholarAuthManager.get_auth_headers_async"><code class="docutils literal notranslate"><span class="pre">ScholarAuthManager.get_auth_headers_async()</span></code></a></li>
@@ -601,11 +602,10 @@ and truncates to <em>max_length</em> characters.</p>
 <dt class="sig sig-object py" id="scitex_scholar.formatting.to_bibtex">
 <span class="sig-prename descclassname"><span class="pre">scitex_scholar.formatting.</span></span><span class="sig-name descname"><span class="pre">to_bibtex</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">paper</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/scitex_scholar/formatting.html#to_bibtex"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#scitex_scholar.formatting.to_bibtex" title="Link to this definition"></a></dt>
 <dd><p>Format a standard paper dict as a BibTeX entry.</p>
-<p>Bibliographic text fields are plain text: TeX special characters are
-escaped once, including already emitted safe escapes. Unicode remains
-Unicode. Abstracts are limited to 500 normalized input characters before
-escaping. Citation keys, identifiers and URLs are preserved verbatim;
-this formatter does not validate or rewrite their syntax.</p>
+<p>Field values go through <code class="xref py py-func docutils literal notranslate"><span class="pre">encode_bibtex_field()</span></code>, the package’s single
+BibTeX encoder: a bare <code class="docutils literal notranslate"><span class="pre">&amp;</span></code>/<code class="docutils literal notranslate"><span class="pre">%</span></code>/<code class="docutils literal notranslate"><span class="pre">#</span></code> is escaped, TeX markup is kept,
+and identifiers/URLs are verbatim. Text fields are whitespace-normalized
+and abstracts limited to 500 characters before encoding.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a></span></p>
