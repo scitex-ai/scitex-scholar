@@ -258,6 +258,22 @@ class TestLookupSeparatesTransportFailureFromMiss:
         # Assert
         assert (resolved.title, resolved.doi) == ("A Real Title", "10.1/x")
 
+    def test_found_doi_keeps_a_separately_registered_subtitle(self):
+        # Arrange
+        body = {
+            "message": {
+                "DOI": "10.1/x",
+                "title": ["Toolname"],
+                "subtitle": ["Reliable Records With Ease"],
+            }
+        }
+        with _Service(200, body) as svc:
+            engine = _crossref_at(svc.url)
+            # Act
+            resolved = _lookup(engine, "crossref", doi="10.1/x")
+        # Assert
+        assert resolved.subtitle == "Reliable Records With Ease"
+
 
 class TestDefaultResolverUnderRateLimit:
     def test_doi_entry_raises_lookup_failed_when_every_service_is_throttled(self):
