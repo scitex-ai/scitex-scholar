@@ -9,6 +9,9 @@ this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Fixed
 
+- `verify_cites` no longer reports a correct reference as a weak title match
+  when CrossRef registers its subtitle in a separate field: the bib title is
+  compared with the registered title and with title plus subtitle.
 - `papers_list` (`GET /api/v1/scholar/papers`) answers inside its deadline
   when one source is slow or throttled: each source gets at most 60 % of the
   deadline (its results alone are dropped), and the answer is handed over

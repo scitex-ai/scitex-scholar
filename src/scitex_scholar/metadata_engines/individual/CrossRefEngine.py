@@ -182,6 +182,8 @@ class CrossRefEngine(BaseDOIEngine):
             "basic": {
                 "title": item_title if item_title else None,
                 "title_engines": [self.name] if item_title else None,
+                # CrossRef keeps a subtitle apart from the title.
+                "subtitle": " ".join(item.get("subtitle") or []) or None,
                 "year": pub_year if pub_year else None,
                 "year_engines": [self.name] if pub_year else None,
                 "abstract": (item.get("abstract") if item.get("abstract") else None),

@@ -96,7 +96,11 @@ def classify(
         )
 
     if resolved is not None:
-        sim = (similarity or title_similarity)(bib_title, resolved.title)
+        score = similarity or title_similarity
+        sim = score(bib_title, resolved.title)
+        if resolved.subtitle:
+            full = f"{resolved.title}: {resolved.subtitle}"
+            sim = max(sim, score(bib_title, full))
         if not resolved.identifier_based:
             # Title/author/year fuzzy search only (no doi/arxiv/corpus_id).
             # CrossRef/OpenAlex's title index is not stable across identical
