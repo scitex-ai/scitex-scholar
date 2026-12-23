@@ -17,6 +17,8 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Dict, Optional, Tuple
 
+from scitex_scholar import _library_files as library_files
+
 #: Reading statuses hub's details panel offers (hub values verbatim, so a
 #: future hub import maps 1:1).
 READING_STATUSES = ("to_read", "reading", "read", "referenced", "favorite")
@@ -101,10 +103,17 @@ def sidecar_path(paper_dir: Path) -> Path:
     return Path(paper_dir) / SIDECAR_NAME
 
 
+def _place(paper_dir: Path) -> Tuple[Path, str]:
+    """``(library root, name)`` of the sidecar of ``<root>/MASTER/<id>``."""
+    paper_dir = Path(paper_dir)
+    root = paper_dir.parent.parent
+    return root, sidecar_path(paper_dir).relative_to(root).as_posix()
+
+
 def read_annotations(paper_dir: Path) -> Dict[str, Any]:
     """Read the sidecar; missing/corrupt degrades to {} (never raises)."""
     try:
-        data = json.loads(sidecar_path(paper_dir).read_text(encoding="utf-8"))
+        data = json.loads(library_files.read_text(*_place(paper_dir)))
     except (OSError, ValueError):
         return {}
     if not isinstance(data, dict):
@@ -129,9 +138,8 @@ def write_annotations(paper_dir: Path, patch: Dict[str, Any]) -> Dict[str, Any]:
     merged = read_annotations(paper_dir)
     merged.update(patch)
     merged["updated_at"] = datetime.now(timezone.utc).isoformat()
-    tmp_path = paper_dir / (SIDECAR_NAME + ".tmp")
-    tmp_path.write_text(json.dumps(merged, ensure_ascii=False, indent=2), encoding="utf-8")
-    tmp_path.replace(sidecar_path(paper_dir))
+    text = json.dumps(merged, ensure_ascii=False, indent=2)
+    library_files.write_text(*_place(paper_dir), text)
     return merged
 
 

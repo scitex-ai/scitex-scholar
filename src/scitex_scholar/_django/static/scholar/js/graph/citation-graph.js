@@ -976,10 +976,12 @@ class CitationGraphManager {
   }
 
 
+  /** `text` for HTML, in an element's text or in a quoted attribute. */
   esc(text) {
-    const d = document.createElement("div");
-    d.textContent = text || "";
-    return d.innerHTML;
+    return String(text || "").replace(
+      /[&<>"']/g,
+      (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c],
+    );
   }
 }
 

@@ -47,6 +47,8 @@ from typing import Any, Iterator, Optional
 
 import scitex_logging as logging
 
+from scitex_scholar import _library_files as library_files
+
 logger = logging.getLogger(__name__)
 
 STORE_NAME = "library_index"
@@ -171,8 +173,9 @@ def _row_from_metadata(
     library_root_key: str, paper_id: str, meta_path: Path
 ) -> Optional[dict]:
     try:
-        md = json.loads(meta_path.read_text())
-    except (OSError, json.JSONDecodeError):
+        name = meta_path.relative_to(library_root_key).as_posix()
+        md = json.loads(library_files.read_text(library_root_key, name))
+    except (OSError, ValueError):
         return None
     m = md.get("metadata", {}) or {}
     id_ = m.get("id", {}) or {}
