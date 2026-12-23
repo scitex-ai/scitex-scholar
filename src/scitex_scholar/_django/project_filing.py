@@ -8,7 +8,11 @@ project identity and access; Scholar owns this library layout.
 working.
 """
 
+import os
+import stat
 from pathlib import Path
+
+from scitex_scholar import _library_files as library_files
 
 
 def ensure_project_filing(root, name, project_id, request, provider):
@@ -74,6 +78,15 @@ def _assert_safe_project_name(project: str) -> str:
     return project
 
 
+def _is_link(folder: int, name: str) -> bool:
+    """Whether ``name`` in the open ``folder`` is a link."""
+    try:
+        info = os.stat(name, dir_fd=folder, follow_symlinks=False)
+    except FileNotFoundError:
+        return False
+    return stat.S_ISLNK(info.st_mode)
+
+
 def _checked_project_dir(root: Path, project: str, *, request=None) -> Path:
     """Validate a filing/filter target and return its directory.
 
@@ -113,27 +126,23 @@ def _file_paper_into_project(root: Path, library_id: str, project: str) -> None:
 
     pdir = _checked_project_dir(root, project)
     master_id = _assert_safe_library_id(library_id)
-    link = pdir / master_id
-    for existing in pdir.iterdir():
-        if not existing.is_symlink() or existing == link:
-            continue
-        try:
-            if existing.resolve().name == master_id:
-                existing.unlink()
-        except (OSError, RuntimeError):
-            continue
-    if link.is_symlink():
-        try:
-            resolved = link.resolve().name == master_id
-        except (OSError, RuntimeError):
-            resolved = False
-        if resolved:
-            add_project_to_master(root, master_id, pdir.name)
-            return
-        link.unlink()
-    elif link.exists():
-        raise OSError("cannot file into project: link path is occupied")
-    link.symlink_to(f"../MASTER/{master_id}")
+    with library_files.open_folder(root, pdir.name) as folder:
+        for existing in os.listdir(folder):
+            if existing == master_id or not _is_link(folder, existing):
+                continue
+            # Another name for the same paper: this filing replaces it.
+            if Path(os.readlink(existing, dir_fd=folder)).name == master_id:
+                os.unlink(existing, dir_fd=folder)
+        if _is_link(folder, master_id):
+            filed = Path(os.readlink(master_id, dir_fd=folder)).name == master_id
+            if not filed:
+                os.unlink(master_id, dir_fd=folder)
+        elif master_id in os.listdir(folder):
+            raise OSError("cannot file into project: link path is occupied")
+        else:
+            filed = False
+        if not filed:
+            os.symlink(f"../MASTER/{master_id}", master_id, dir_fd=folder)
     add_project_to_master(root, master_id, pdir.name)
 
 

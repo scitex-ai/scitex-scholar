@@ -135,7 +135,7 @@ dev = [
     "django>=4.2",
     # 0.5.0: the operation `exposure` ceiling and public-tier limits the
     # /api/v1/scholar operations (`_rest`) declare and honour.
-    "scitex-sdk>=0.5.0",
+    "scitex-sdk>=0.5.34",
     # API-O002: the SDK's static API contract validates the OpenAPI fragment.
     "openapi-spec-validator>=0.7",
     # The rest of the `[all]` feature stack. Its imports in src/ are GUARDED now
@@ -180,7 +180,7 @@ all = [
     # and the guarded GUI lifecycle (`embed.serve_gui` / `gui_status` /
     # `gui_stop` / `gui_port_holder`) that `_cli/gui.py` delegates to.
     # 0.5.0: operation `exposure` + public-tier limits (the `_rest` API).
-    "scitex-sdk>=0.5.0",
+    "scitex-sdk>=0.5.34",
     # The SDK owns the standalone UI shell and canonical shared assets.
     "watchdog>=3.0.0",
 ]

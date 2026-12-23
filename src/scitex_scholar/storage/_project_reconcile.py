@@ -20,6 +20,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Dict, List, Set
 
+from scitex_scholar import _library_files as library_files
 from scitex_scholar._library_names import (
     RESERVED_LIBRARY_DIRS as RESERVED_LIBRARY_DIRS,
 )
@@ -89,6 +90,8 @@ def build_project_membership(
                 rel = target.relative_to(library_root / "MASTER")
             except ValueError:
                 continue
+            if not rel.parts:
+                continue  # MASTER itself, not a paper in it
             paper_id = rel.parts[0]
             membership[paper_id].add(proj_dir.name)
 
@@ -153,12 +156,10 @@ def add_project_to_master(library_root: Path, paper_id: str, project: str) -> bo
     Returns True if the metadata was modified, False if already present
     or the metadata file is missing/unreadable.
     """
-    meta_file = Path(library_root) / "MASTER" / paper_id / "metadata.json"
-    if not meta_file.exists():
-        return False
+    name = library_files.paper_name(paper_id)
     try:
-        data = json.loads(meta_file.read_text())
-    except (OSError, json.JSONDecodeError):
+        data = json.loads(library_files.read_text(library_root, name))
+    except (OSError, ValueError):
         return False
     container = data.setdefault("container", {})
     projects = list(container.get("projects") or [])
@@ -166,5 +167,6 @@ def add_project_to_master(library_root: Path, paper_id: str, project: str) -> bo
         return False
     projects.append(project)
     container["projects"] = sorted(projects)
-    meta_file.write_text(json.dumps(data, indent=2, ensure_ascii=False))
+    text = json.dumps(data, indent=2, ensure_ascii=False)
+    library_files.write_text(library_root, name, text)
     return True

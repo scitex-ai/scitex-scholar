@@ -36,10 +36,11 @@ import scitex_logging as _slog
 import socket
 import os
 import json
-import tempfile
 from contextlib import contextmanager
 from pathlib import Path
 from typing import Any, Optional
+
+from scitex_scholar import _library_files as library_files
 
 logger = _slog.getLogger(__name__)
 
@@ -254,10 +255,14 @@ def backfill_from_file_rows(
 # ---------------------------------------------------------------------------
 
 
+#: Single JSON file holding a user's saved graphs, in their library.
+_GRAPHS = "SAVED_GRAPHS/saved_graphs.json"
+
+
 def _file_path(user_root: Path | str) -> Path:
     """Single JSON file holding this user's saved graphs."""
     root = Path(user_root).expanduser().resolve()
-    path = root / "SAVED_GRAPHS" / "saved_graphs.json"
+    path = root / _GRAPHS
     if not path.resolve().is_relative_to(root):
         raise SavedGraphFileError("Saved graph library escapes the user library")
     return path
@@ -271,22 +276,23 @@ class SavedGraphFileError(OSError):
 def _file_lock(user_root):
     import fcntl
 
-    path = _file_path(user_root)
-    path.parent.mkdir(parents=True, exist_ok=True)
-    with path.with_suffix(".lock").open("a") as lock:
+    root = _file_path(user_root).parents[1]
+    flags = os.O_RDWR | os.O_CREAT | os.O_NOFOLLOW | os.O_CLOEXEC
+    with library_files.open_folder(root, "SAVED_GRAPHS", make=True) as folder:
+        lock = os.open("saved_graphs.lock", flags, 0o666, dir_fd=folder)
+    try:
         fcntl.flock(lock, fcntl.LOCK_EX)
-        try:
-            yield
-        finally:
-            fcntl.flock(lock, fcntl.LOCK_UN)
+        yield
+    finally:
+        os.close(lock)  # which also unlocks
 
 
 def _read_file_rows(user_root: Path | str) -> list:
     path = _file_path(user_root)
-    if not path.is_file():
-        return []
     try:
-        data = json.loads(path.read_text())
+        data = json.loads(library_files.read_text(path.parents[1], _GRAPHS))
+    except FileNotFoundError:
+        return []
     except ValueError as exc:
         raise SavedGraphFileError("Saved graph library is not valid JSON") from exc
     if not isinstance(data, list) or any(not isinstance(row, dict) for row in data):
@@ -295,17 +301,8 @@ def _read_file_rows(user_root: Path | str) -> list:
 
 
 def _write_file_rows(user_root: Path | str, rows: list) -> None:
-    path = _file_path(user_root)
-    path.parent.mkdir(parents=True, exist_ok=True)
-    descriptor, temporary = tempfile.mkstemp(prefix=".saved-graphs-", dir=path.parent)
-    try:
-        with os.fdopen(descriptor, "w") as stream:
-            json.dump(rows, stream)
-            stream.flush()
-            os.fsync(stream.fileno())
-        os.replace(temporary, path)
-    finally:
-        Path(temporary).unlink(missing_ok=True)
+    root = _file_path(user_root).parents[1]
+    library_files.write_text(root, _GRAPHS, json.dumps(rows))
 
 
 def _initial_rows(user_root, _opener=None):
