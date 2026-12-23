@@ -13,10 +13,8 @@ Registered by ``_cli_main`` via ``from ._cli.mcp import mcp`` +
 
 from __future__ import annotations
 
-import asyncio
 import json as _json
 import sys
-from typing import Any
 
 import click
 
@@ -58,18 +56,13 @@ def mcp_start(dry_run, yes):
     if dry_run:
         click.echo("DRY RUN — would start scitex-scholar MCP server (stdio transport)")
         return
-    sys.exit(asyncio.run(_run_mcp_server_async()))
+    from .._mcp_server import ALL_EXTRA_HINT
+    from .._mcp_server import mcp as server
 
-
-async def _run_mcp_server_async() -> int:
-    import inspect
-
-    from ..mcp_server import main as mcp_main
-
-    result: Any = mcp_main()
-    if inspect.isawaitable(result):
-        await result
-    return 0
+    if server is None:
+        raise click.ClickException(f"fastmcp is not installed: {ALL_EXTRA_HINT}")
+    # Blocks until the client closes stdin; stdout belongs to the protocol.
+    server.run(transport="stdio", show_banner=False)
 
 
 @mcp.command(

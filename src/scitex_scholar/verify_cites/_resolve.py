@@ -60,6 +60,9 @@ class ResolvedRef:
     # classify(), which caps this case at UNVERIFIED regardless of
     # title_similarity; scitex-writer, 2026-07-12).
     identifier_based: bool = True
+    # CrossRef registers a subtitle in a field of its own, while a bib entry
+    # usually holds "Title: Subtitle"; classify() compares with both forms.
+    subtitle: Optional[str] = None
 
 
 def _authors_list(entry: dict) -> List[str]:
@@ -92,7 +95,11 @@ def _std(
     if not (title or "").strip():
         return None
     return ResolvedRef(
-        title=title, doi=doi, source=source, identifier_based=identifier_based
+        title=title,
+        doi=doi,
+        source=source,
+        identifier_based=identifier_based,
+        subtitle=(basic.get("subtitle") or None),
     )
 
 

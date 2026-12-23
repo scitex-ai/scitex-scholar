@@ -7,6 +7,31 @@ this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.32.0] - 2026-12-24
+
+### Changed
+
+- Needs scitex-sdk 0.5.34 (`scitex_sdk.files_below`) for the GUI in a host.
+
+### Fixed
+
+- **In a host, a user's library is read and written inside that library**:
+  papers, annotations, PDFs, saved searches, saved graphs, source preferences
+  and the project folders. Scholar's own links (`<project>/<name>` to
+  `MASTER/<id>`) work as before. On a person's own machine a library kept on
+  another disk through a link works as before.
+- An open-access PDF is fetched from public http(s) addresses only, at each
+  redirect too, up to 200 MB.
+- Text in the citation graph's lists is also escaped for quoted attributes.
+- A project folder holding a link to `MASTER` itself no longer stops the
+  library list.
+- `scitex-scholar mcp start` starts again. It ended at once with
+  "asyncio.run() cannot be called from a running event loop". It now serves
+  the tools that `mcp list-tools` prints.
+- `verify_cites` no longer reports a correct reference as a weak title match
+  when CrossRef registers its subtitle in a separate field: the bib title is
+  compared with the registered title and with title plus subtitle.
+
 ## [1.31.1] - 2026-12-16
 
 ### Fixed

@@ -192,4 +192,33 @@ def test_classify_title_only_match_provenance_explains_the_cap():
     # Assert
     assert "title-only match" in st.provenance
 
+
+# --------------------------------------------------------------------------- #
+# a subtitle registered apart from the title
+# --------------------------------------------------------------------------- #
+_SPLIT = ResolvedRef(
+    title="Toolname",
+    doi="10.1/x",
+    source="crossref",
+    subtitle="Reliable Records With Ease",
+)
+
+
+@pytest.mark.parametrize(
+    "bib_title, expected",
+    [
+        ("{Toolname}: Reliable Records With Ease", VERIFIED),
+        ("Toolname", VERIFIED),
+        ("Toolname: A Different Paper About Something Else", UNVERIFIED),
+    ],
+)
+def test_title_is_compared_with_and_without_the_subtitle(bib_title, expected):
+    # Arrange
+    entry = {"title": bib_title, "doi": "10.1/x"}
+    # Act
+    status = classify("k", entry, _SPLIT).status
+    # Assert
+    assert status == expected
+
+
 # EOF
