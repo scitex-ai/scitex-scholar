@@ -27,6 +27,8 @@ from typing import Dict, Optional
 
 import scitex_logging as slogging
 
+from scitex_scholar import _library_files as library_files
+
 # The whole `[server]` stack is OPTIONAL for the DISTRIBUTION (a bare
 # `pip install scitex-scholar` must not pull Django) and REQUIRED for THIS
 # module -- a Django view set has no meaning without the framework. Each
@@ -1741,8 +1743,14 @@ from .project_filing import (  # noqa: E402
     _assert_safe_project_name,
     _checked_project_dir,
     _file_paper_into_project,
+    _is_link,
     listing_project_filter,
 )
+
+
+def _has_library_paper(root: Path, paper_id: str) -> bool:
+    """Whether the library holds the paper (an already validated id)."""
+    return library_files.is_file(root, library_files.paper_name(paper_id))
 
 
 def _load_library_paper(root: Path, paper_id: str):
@@ -1755,8 +1763,7 @@ def _load_library_paper(root: Path, paper_id: str):
     from scitex_scholar.core.Paper import Paper
 
     paper_id = _assert_safe_library_id(paper_id)
-    meta_path = root / "MASTER" / paper_id / "metadata.json"
-    data = json.loads(meta_path.read_text())
+    data = json.loads(library_files.read_text(root, library_files.paper_name(paper_id)))
     paper = Paper.from_dict(data)
     paper.container.library_id = paper_id
     return paper
@@ -1770,15 +1777,15 @@ def _save_library_paper(paper, root: Path) -> Path:
     store is keyed by the running user, and rebuilding it here would couple the
     GUI to a store the app may not own. Reading back is done straight from the
     primary files (see library_list), which is the same user-scope guarantee.
+    The file is written inside the library (``scitex_scholar._library_files``).
 
     The library_id is validated to be a single safe path component BEFORE any
     write, so MASTER/<library_id> can never escape the library root.
     """
-    from scitex_scholar.storage.PaperIO import PaperIO
-
     library_id = _assert_safe_library_id(paper.container.library_id)
-    io = PaperIO(paper, base_dir=root / "MASTER")
-    return io.save_metadata()
+    name = library_files.paper_name(library_id)
+    library_files.write_text(root, name, json.dumps(paper.to_dict(), indent=2))
+    return root / name
 
 
 @require_GET
@@ -2025,8 +2032,7 @@ def library_enrich(request, _pipeline=None):
     force = (request.POST.get("force") or "").lower() in ("1", "true", "yes")
 
     root = _library_root_for(request)
-    meta_path = root / "MASTER" / paper_id / "metadata.json"
-    if not meta_path.is_file():
+    if not _has_library_paper(root, paper_id):
         return JsonResponse({"error": "library paper not found"}, status=404)
 
     try:
@@ -2166,7 +2172,7 @@ def library_citation(request):
     except ValueError as e:
         return JsonResponse({"error": str(e)}, status=400)
     root = _library_root_for(request)
-    if not (root / "MASTER" / safe_id / "metadata.json").is_file():
+    if not _has_library_paper(root, safe_id):
         return JsonResponse({"error": "Paper not found"}, status=404)
     from scitex_scholar.formatting import papers_to_format, to_csv_row
 
@@ -2304,7 +2310,7 @@ def _preview_import_entry(paper, root: Path) -> dict:
         "year": paper.metadata.basic.year,
         "venue": getattr(paper.metadata.publication, "journal", None),
         "doi": paper.metadata.id.doi or "",
-        "exists": (root / "MASTER" / library_id / "metadata.json").is_file(),
+        "exists": _has_library_paper(root, library_id),
     }
 
 
@@ -2450,7 +2456,7 @@ def _persist_imported_papers(papers, root, request) -> tuple:
         except Exception:
             skipped += 1
             continue
-        if (root / "MASTER" / library_id / "metadata.json").is_file() or (
+        if _has_library_paper(root, library_id) or (
             doi and doi in known_dois
         ):
             skipped += 1
@@ -2892,7 +2898,7 @@ def library_annotate(request):
         return JsonResponse({"error": str(e)}, status=400)
     root = _library_root_for(request)
     paper_dir = root / "MASTER" / safe_id
-    if not (paper_dir / "metadata.json").is_file():
+    if not _has_library_paper(root, safe_id):
         return JsonResponse({"error": "Paper not found"}, status=404)
     from scitex_scholar.storage import _library_annotations as _ann
 
@@ -2937,8 +2943,7 @@ def library_remove(request):
     except ValueError as e:
         return JsonResponse({"error": str(e)}, status=400)
     root = _library_root_for(request)
-    paper_dir = root / "MASTER" / safe_id
-    if not (paper_dir / "metadata.json").is_file():
+    if not _has_library_paper(root, safe_id):
         return JsonResponse({"error": "Paper not found"}, status=404)
     try:
         from scitex_scholar.storage import _project_reconcile as _pr
@@ -2952,18 +2957,16 @@ def library_remove(request):
                 safe_project = _assert_safe_project_name(project)
             except ValueError:
                 continue
-            link = root / safe_project / safe_id
             try:
-                if link.is_symlink():
-                    link.unlink()
+                with library_files.open_folder(root, safe_project) as folder:
+                    if _is_link(folder, safe_id):
+                        os.unlink(safe_id, dir_fd=folder)
             except OSError as e:
                 logger.error(f"library remove unlink failed: {e}", exc_info=True)
                 return JsonResponse(
                     {"error": "Remove failed. Try again later."}, status=500
                 )
-        import shutil as _shutil
-
-        _shutil.rmtree(paper_dir)
+        library_files.remove_folder(root, "MASTER", safe_id)
     except OSError as e:
         logger.error(f"library remove failed: {e}", exc_info=True)
         return JsonResponse({"error": "Remove failed. Try again later."}, status=500)
@@ -3047,12 +3050,13 @@ def library_download_pdfs(request, _fetch=None):
         from scitex_scholar.pdf_download.strategies.open_access_download import (
             try_download_open_access_async as _fetch,
         )
+    from tempfile import TemporaryDirectory
+
     from scitex_scholar.storage.PaperIO import PaperIO
 
     downloaded, failed = [], []
     for i, safe_id in enumerate(safe_ids):
-        paper_dir = root / "MASTER" / safe_id
-        if not (paper_dir / "metadata.json").is_file():
+        if not _has_library_paper(root, safe_id):
             failed.append({"index": i, "error": "Paper not found"})
             continue
         try:
@@ -3066,47 +3070,43 @@ def library_download_pdfs(request, _fetch=None):
             failed.append({"index": i, "error": "No open-access PDF available"})
             continue
         try:
-            fetched = asyncio.run(
-                _fetch(oa_url, paper_dir / "download-tmp.pdf", metadata=None)
-            )
-            if not fetched:
-                failed.append({"index": i, "error": "Download failed. Try again later."})
-                continue
-            io = PaperIO(paper, base_dir=root / "MASTER")
-            io.save_pdf(Path(fetched))
+            # Fetched and named in a private folder, then put into the library.
+            with TemporaryDirectory(prefix="scitex-scholar-pdf-") as private:
+                fetched = asyncio.run(
+                    _fetch(oa_url, Path(private) / "download.pdf", metadata=None)
+                )
+                if not fetched:
+                    failed.append(
+                        {"index": i, "error": "Download failed. Try again later."}
+                    )
+                    continue
+                paper.container.library_id = safe_id
+                pdf = PaperIO(paper, base_dir=Path(private)).save_pdf(Path(fetched))
+                name = library_files.paper_name(safe_id, pdf.name)
+                library_files.write_bytes(root, name, pdf.read_bytes())
+            paper.metadata.path.pdfs = [str(root / name)]
             _save_library_paper(paper, root)
             downloaded.append({"library_id": safe_id})
         except Exception as e:
             logger.error(f"library download-pdfs failed: {e}", exc_info=True)
             failed.append({"index": i, "error": "Download failed. Try again later."})
-        finally:
-            try:
-                (paper_dir / "download-tmp.pdf").unlink(missing_ok=True)
-            except OSError:
-                pass
     return JsonResponse({"downloaded": downloaded, "failed": failed})
 
 
-def _saved_searches_path(root: Path) -> Path:
-    """Single JSON file holding this user's saved searches."""
-    return root / "SAVED_SEARCHES" / "saved_searches.json"
+#: Single JSON file holding a user's saved searches, in their library.
+_SAVED_SEARCHES = "SAVED_SEARCHES/saved_searches.json"
 
 
 def _load_saved_searches(root: Path) -> list:
-    path = _saved_searches_path(root)
-    if not path.is_file():
-        return []
     try:
-        data = json.loads(path.read_text())
-    except ValueError:
+        data = json.loads(library_files.read_text(root, _SAVED_SEARCHES))
+    except (FileNotFoundError, library_files.LibraryPlaceError, ValueError):
         return []
     return data if isinstance(data, list) else []
 
 
 def _write_saved_searches(root: Path, rows: list) -> None:
-    path = _saved_searches_path(root)
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(rows))
+    library_files.write_text(root, _SAVED_SEARCHES, json.dumps(rows))
 
 
 @require_POST
@@ -3228,15 +3228,15 @@ def searches_delete(request):
 _MAX_SOURCE_PREFS_CHARS = 8000
 
 
-def _source_preferences_path(root: Path) -> Path:
-    """Single JSON file holding this user's source selection."""
-    return root / "source-preferences.json"
+#: Single JSON file holding a user's source selection, in their library.
+_SOURCE_PREFERENCES = "source-preferences.json"
 
 
 def _load_source_preferences(root: Path):
     """This user's stored sources, or {} when never saved or unreadable."""
     try:
-        return json.loads(_source_preferences_path(root).read_text()).get("sources", {})
+        stored = json.loads(library_files.read_text(root, _SOURCE_PREFERENCES))
+        return stored.get("sources", {})
     except (OSError, ValueError, AttributeError):
         return {}
 
@@ -3283,9 +3283,9 @@ def preferences_sources(request):
             }
         )
     try:
-        path = _source_preferences_path(root)
-        path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(json.dumps({"sources": sources}))
+        library_files.write_text(
+            root, _SOURCE_PREFERENCES, json.dumps({"sources": sources})
+        )
     except OSError as e:
         logger.error(f"source preferences save failed: {e}", exc_info=True)
         return JsonResponse({"status": "error", "message": "Save failed. Try again later."}, status=500)

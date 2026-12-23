@@ -8,11 +8,14 @@ Downloads PDFs from known Open Access sources with appropriate handling
 for each source type (arXiv, PubMed Central, OpenAlex OA URLs, etc.).
 """
 
+import asyncio
 from pathlib import Path
 from typing import Any, Dict, Optional
 
 import aiohttp
 import scitex_logging as logging
+
+from .._public_fetch import AddressRefused, fetch_public
 
 logger = logging.getLogger(__name__)
 
@@ -75,7 +78,8 @@ async def try_download_open_access_async(
     Download PDF from an Open Access URL.
 
     This strategy is simpler than browser-based strategies because OA PDFs
-    are typically directly accessible without authentication.
+    are typically directly accessible without authentication. Only public
+    addresses are asked (see :mod:`.._public_fetch`).
 
     Args:
         oa_url: Open Access URL (from OpenAlex oa_url, arXiv, PMC, etc.)
@@ -104,65 +108,48 @@ async def try_download_open_access_async(
         output_path = Path(output_path)
         output_path.parent.mkdir(parents=True, exist_ok=True)
 
-        # Use aiohttp for async download
-        async with aiohttp.ClientSession() as session:
-            headers = {
-                "User-Agent": "SciTeX/1.0 (Academic Research Tool; mailto:contact@scitex.io)",
-                "Accept": "application/pdf,*/*",
-            }
+        headers = {
+            "User-Agent": "SciTeX/1.0 (Academic Research Tool; mailto:contact@scitex.io)",
+            "Accept": "application/pdf,*/*",
+        }
+        fetched = await fetch_public(pdf_url, headers=headers, timeout=timeout)
+        if fetched.status != 200:
+            logger.warning(f"{func_name}: HTTP {fetched.status} from {pdf_url}")
+            return None
+        content = fetched.body
 
-            async with session.get(
-                pdf_url, headers=headers, timeout=aiohttp.ClientTimeout(total=timeout)
-            ) as response:
-                if response.status != 200:
-                    logger.warning(
-                        f"{func_name}: HTTP {response.status} from {pdf_url}"
-                    )
-                    return None
+        # PDF should be at least 1KB
+        if len(content) < 1000:
+            logger.warning(
+                f"{func_name}: Downloaded content too small ({len(content)} bytes)"
+            )
+            return None
 
-                content_type = response.headers.get("Content-Type", "")
+        # Some servers don't set content-type correctly: the magic bytes decide.
+        if not content.startswith(b"%PDF-"):
+            logger.warning(
+                f"{func_name}: Downloaded content is not a valid PDF "
+                f"(content-type: {fetched.content_type})"
+            )
+            return None
 
-                # Verify we're getting a PDF
-                if "pdf" not in content_type.lower() and not pdf_url.endswith(".pdf"):
-                    # Some servers don't set content-type correctly, check magic bytes
-                    first_bytes = await response.content.read(5)
-                    if first_bytes != b"%PDF-":
-                        logger.warning(
-                            f"{func_name}: Response is not a PDF (content-type: {content_type})"
-                        )
-                        return None
-                    # Reset for full download
-                    content = first_bytes + await response.content.read()
-                else:
-                    content = await response.read()
+        # Save to file
+        with open(output_path, "wb") as f:
+            f.write(content)
 
-                # Validate PDF content
-                if len(content) < 1000:  # PDF should be at least 1KB
-                    logger.warning(
-                        f"{func_name}: Downloaded content too small ({len(content)} bytes)"
-                    )
-                    return None
+        size_mb = len(content) / 1024 / 1024
+        logger.info(
+            f"{func_name}: Successfully downloaded {size_mb:.2f} MB to {output_path}"
+        )
+        return output_path
 
-                if not content.startswith(b"%PDF-"):
-                    logger.warning(
-                        f"{func_name}: Downloaded content is not a valid PDF"
-                    )
-                    return None
-
-                # Save to file
-                with open(output_path, "wb") as f:
-                    f.write(content)
-
-                size_mb = len(content) / 1024 / 1024
-                logger.info(
-                    f"{func_name}: Successfully downloaded {size_mb:.2f} MB to {output_path}"
-                )
-                return output_path
-
+    except AddressRefused as e:
+        logger.warning(f"{func_name}: {e}")
+        return None
     except aiohttp.ClientError as e:
         logger.warning(f"{func_name}: HTTP client error: {e}")
         return None
-    except TimeoutError:
+    except (TimeoutError, asyncio.TimeoutError):
         logger.warning(f"{func_name}: Download timed out after {timeout}s")
         return None
     except Exception as e:
@@ -188,8 +175,6 @@ def try_download_open_access_sync(
     Returns:
         Path to downloaded PDF if successful, None otherwise
     """
-    import asyncio
-
     try:
         loop = asyncio.get_event_loop()
     except RuntimeError:

@@ -7,19 +7,42 @@ this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.32.0] - 2026-12-24
+
+### Changed
+
+- Needs scitex-sdk 0.5.34 (`scitex_sdk.files_below`) for the GUI in a host.
+
 ### Fixed
 
+- **In a host, a user's library is read and written inside that library**:
+  papers, annotations, PDFs, saved searches, saved graphs, source preferences
+  and the project folders. Scholar's own links (`<project>/<name>` to
+  `MASTER/<id>`) work as before. On a person's own machine a library kept on
+  another disk through a link works as before.
+- An open-access PDF is fetched from public http(s) addresses only, at each
+  redirect too, up to 200 MB.
+- Text in the citation graph's lists is also escaped for quoted attributes.
+- A project folder holding a link to `MASTER` itself no longer stops the
+  library list.
 - `scitex-scholar mcp start` starts again. It ended at once with
   "asyncio.run() cannot be called from a running event loop". It now serves
   the tools that `mcp list-tools` prints.
 - `verify_cites` no longer reports a correct reference as a weak title match
   when CrossRef registers its subtitle in a separate field: the bib title is
   compared with the registered title and with title plus subtitle.
+
+## [1.31.1] - 2026-12-16
+
+### Fixed
+
 - `papers_list` (`GET /api/v1/scholar/papers`) answers inside its deadline
   when one source is slow or throttled: each source gets at most 60 % of the
   deadline (its results alone are dropped), and the answer is handed over
   as soon as the search returns instead of after the event loop has waited
-  for the timed-out source's thread.
+  for the timed-out source's thread. (1.31.0 was tagged but not published.)
+
+## [1.31.0] - 2026-12-15
 
 ### Added
 
@@ -43,12 +66,33 @@ this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   - The Python API behind them: `scitex_scholar.papers_list(...)` and
     `scitex_scholar.bibtex_entries_enrich(...)`.
 
+### Fixed
+
+- `Scholar.load_bibtex` (and every other library operation) no longer fails
+  with "'module' object is not callable" after the `storage.ScholarLibrary`
+  submodule is re-imported: the service mixin binds the class from its
+  defining module.
+
+## [1.30.0] - 2026-12-15
+
+### Added
+
 - `verify_cites(..., title_similarity=fn)` (and `classify(..., similarity=fn)`):
   a caller that shares a title normaliser with other checks injects it, so
   every check reads the same title the same way. scitex-writer passes
   scitex-clew's `title_similarity`, the normaliser clew's citation check
   uses; scholar stays clew-agnostic (no import of scitex-clew). The default
   scorer is unchanged.
+
+### Fixed
+
+- The 390px header test accepts scitex-sdk 0.5.22's one-row phone header
+  (`nowrap` plus a capped title) as well as the older wrap rule; it pinned
+  only the wrap rule and failed every PR against the current SDK.
+
+## [1.29.8] - 2026-12-06
+
+### Added
 
 - `scitex-scholar bibtex enrich --bibtex BIB [--project P] [--output OUT]`:
   metadata-only enrichment of a BibTeX file's papers into the library (and
@@ -57,6 +101,8 @@ this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   run it on a server without breaking the manuscript's cite keys. The
   Writer <-> Scholar project-collection contract is documented in the
   library-management skill.
+
+## [1.29.7] - 2026-12-03
 
 ### Fixed
 
@@ -78,6 +124,17 @@ this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   Crossref- and journal-shaped entries. Requires scitex-io >= 0.7.2.
 - `library export --format bibtex` no longer crashes when stored authors are
   name dicts (`{"family", "given"}`); they are written as `Family, Given`.
+
+### Changed
+
+- `_cli/library.py` (1965 lines) is split into focused `_cli/_library_*.py`
+  modules with no behaviour change (#323); `scitex_scholar._cli.library`
+  still re-exports every name.
+
+## [1.29.6] - 2026-12-03
+
+### Fixed
+
 - BibTeX output (project `combined.bib`, `bibtex import` output, exports)
   escaped every brace in every field, so a protected title word such as
   `{XScientist}` or `{DNA}` came out as `\{XScientist\}` and printed literal
@@ -100,8 +157,12 @@ this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - The University of Melbourne SSO automator no longer logs the login name
   and no longer captures a debug screenshot/HTML of the page right after the
   password is filled in. Its MFA steps moved to `auth/sso/_unimelb_mfa.py`.
-
 - Test infrastructure: subprocess coverage is now configured declaratively via coverage.py's `patch = ["subprocess"]`; `tests/conftest.py` no longer writes a `.pth` hook into site-packages or overwrites caller-owned `COVERAGE_PROCESS_START` / `COVERAGE_FILE`.
+
+## [1.29.5] - 2026-11-26
+
+### Fixed
+
 - Library tab: selecting a project whose library folder does not exist yet (a
   project created on the Hub before its first save, #312) listed the whole
   library, i.e. other projects' papers. A selected project now lists only the

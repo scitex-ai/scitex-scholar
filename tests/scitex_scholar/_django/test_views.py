@@ -4450,7 +4450,7 @@ def test_all_extra_requires_header_slot_capable_scitex_sdk():
     ]["all"]
     # Assert
     assert (
-        "scitex-sdk>=0.5.0" in requirements,
+        "scitex-sdk>=0.5.34" in requirements,
         any(r.startswith(("scitex-app", "scitex-ui")) for r in requirements),
     ) == (True, False)
 
