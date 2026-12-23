@@ -9,6 +9,9 @@ this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Fixed
 
+- `scitex-scholar mcp start` starts again. It ended at once with
+  "asyncio.run() cannot be called from a running event loop". It now serves
+  the tools that `mcp list-tools` prints.
 - `verify_cites` no longer reports a correct reference as a weak title match
   when CrossRef registers its subtitle in a separate field: the bib title is
   compared with the registered title and with title plus subtitle.
