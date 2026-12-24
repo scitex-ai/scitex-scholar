@@ -24,7 +24,7 @@ owning packages and only consumed read-only here.
 |---|---|---|---|
 | `SCITEX_SCHOLAR_FROM_EMAIL_ADDRESS` | SMTP login of the sender. | `—` | string |
 | `SCITEX_SCHOLAR_FROM_EMAIL_PASSWORD` | SMTP password. | `—` | string |
-| `SCITEX_SCHOLAR_FROM_EMAIL_SMTP_SERVER` | SMTP host. | `—` | string |
+| `SCITEX_SCHOLAR_FROM_EMAIL_SMTP_SERVER` | SMTP host. Without it no screenshot mail is sent. | `—` | string |
 | `SCITEX_SCHOLAR_FROM_EMAIL_SMTP_PORT` | SMTP port. | `587` | int |
 | `SCITEX_SCHOLAR_NOTIFICATION_EMAIL` | Destination for scholar notifications. | `—` | string |
 | `SCITEX_SCHOLAR_ALERT_BACKENDS` | Comma-separated list of alert backends. | `audio,email` | string (CSV) |
