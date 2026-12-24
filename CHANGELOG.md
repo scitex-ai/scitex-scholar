@@ -7,6 +7,8 @@ this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.34.1] - 2026-12-25
+
 ### Fixed
 
 - `SCITEX_SCHOLAR_ALERT_BACKENDS` works: the backends named there tell that a sign-in needs
@@ -28,6 +30,8 @@ this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   to whoever has set an address and a mail server. With backends named, it goes only when
   `email` is among them.
 - A Melbourne sign-in that needs a code sends one notice per backend instead of two.
+- There is no built-in default for the mail server: whoever wants mails names it in
+  `SCITEX_SCHOLAR_FROM_EMAIL_SMTP_SERVER`, and a missing setting is named in the warning.
 - The mail with the screenshot is sent only over a connection whose certificate is verified,
   like all other notification mails. For a mail server with a private authority, set
   `SCITEX_SCHOLAR_FROM_EMAIL_SMTP_CA_FILE` to the certificate file of that authority.
