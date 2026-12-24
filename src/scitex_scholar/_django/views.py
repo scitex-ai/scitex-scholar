@@ -564,6 +564,24 @@ def _js_i18n_dict() -> dict:
         # Search tab: which tier answered (local NAS corpora vs online fallback).
         "Local corpus (NAS)": _i18n("Local corpus (NAS)"),
         "Online fallback": _i18n("Online fallback"),
+        # Search tab: papers a year limit left out because they carry no year.
+        "%(n)s left out: year unknown": _i18n("%(n)s left out: year unknown"),
+        # Search tab: a title is no identifier; others may carry it, too.
+        "Other records with this title: %(n)s": _i18n(
+            "Other records with this title: %(n)s"
+        ),
+        "Found in one source (%(source)s). Check authors and year.": _i18n(
+            "Found in one source (%(source)s). Check authors and year."
+        ),
+        "An earlier paper has the same title. Check authors and year.": _i18n(
+            "An earlier paper has the same title. Check authors and year."
+        ),
+        "%(source)s did not answer. Check authors and year.": _i18n(
+            "%(source)s did not answer. Check authors and year."
+        ),
+        "The leading paper of this title (%(year)s) is outside the limits.": _i18n(
+            "The leading paper of this title (%(year)s) is outside the limits."
+        ),
         # Search tab slice 1 (old-direct unification): an explicit Sources
         # selection reports itself in the results header -- same catalog
         # visibility rule as the tier strings above.

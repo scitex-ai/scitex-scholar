@@ -28,6 +28,31 @@ logger = logging.getLogger(__name__)
 DEFAULT_ALERT_BACKENDS = ["audio", "email"]
 
 
+class MailNotConfigured(RuntimeError):
+    """No notification mail can be sent: a setting is missing."""
+
+
+def smtp_settings() -> tuple[str, int, str, str]:
+    """Server, port, user and password for notification mails.
+
+    There is no default server: the login would be sent to it.
+    """
+    values = {
+        f"SCITEX_SCHOLAR_FROM_EMAIL_{name}": os.getenv(
+            f"SCITEX_SCHOLAR_FROM_EMAIL_{name}", ""
+        )
+        for name in ("SMTP_SERVER", "ADDRESS", "PASSWORD")
+    }
+    missing = [name for name, value in values.items() if not value]
+    if missing:
+        raise MailNotConfigured(
+            f"No notification mail was sent: set {', '.join(missing)}."
+        )
+    server, user, password = values.values()
+    port = int(os.getenv("SCITEX_SCHOLAR_FROM_EMAIL_SMTP_PORT") or 587)
+    return server, port, user, password
+
+
 class ScholarNotifier:
     """Notification handler for scholar authentication with configurable backends.
 
@@ -314,16 +339,7 @@ Time: {timestamp}
             msg.attach(image)
 
             # Send email
-            smtp_user = os.getenv("SCITEX_SCHOLAR_FROM_EMAIL_ADDRESS")
-            smtp_password = os.getenv("SCITEX_SCHOLAR_FROM_EMAIL_PASSWORD")
-            smtp_server = os.getenv(
-                "SCITEX_SCHOLAR_FROM_EMAIL_SMTP_SERVER", "mail1030.onamae.ne.jp"
-            )
-            smtp_port = int(os.getenv("SCITEX_SCHOLAR_FROM_EMAIL_SMTP_PORT", "587"))
-
-            if not smtp_user or not smtp_password:
-                logger.warning("SMTP credentials not configured for screenshot email")
-                return False
+            smtp_server, smtp_port, smtp_user, smtp_password = smtp_settings()
 
             def _send_sync():
                 server = smtplib.SMTP(smtp_server, smtp_port)
@@ -340,6 +356,9 @@ Time: {timestamp}
                 logger.info(f"Screenshot email sent to {to_email}")
             return success
 
+        except MailNotConfigured as e:
+            logger.warning(str(e))
+            return False
         except Exception as e:
             logger.warning(f"Screenshot email failed: {e}")
             return False

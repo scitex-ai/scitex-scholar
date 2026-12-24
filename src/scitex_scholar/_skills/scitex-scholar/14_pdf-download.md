@@ -24,7 +24,7 @@ scitex-scholar paper fetch --doi "10.1093/brain/awx173" --project NeuroVista
 
 # Batch from BibTeX (parallel)
 scitex-scholar bibtex import --bibtex refs.bib --project NeuroVista \
-                             --num-workers 4 --browser-mode stealth
+                      --num-workers 4 --browser-mode stealth
 ```
 
 ## MCP

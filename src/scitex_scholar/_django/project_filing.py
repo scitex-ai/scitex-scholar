@@ -48,7 +48,7 @@ def _assert_safe_project_name(project: str) -> str:
     ``<library_root>/<project>/``, so a separator, NUL, or traversal token
     would escape the library root. The refusal message is FIXED -- it never
     carries the value (same reflection class as the library_id echoes).
-    Reserved store names (MASTER, downloads, ...) are refused too: they are
+    Reserved store names (downloads, ...) are refused too: they are
     real directories under the root but never projects, and the picker
     filter excludes them for the same reason.
 

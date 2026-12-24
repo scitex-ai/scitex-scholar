@@ -113,7 +113,7 @@ class PubMedSearchEngine(PubMedEngine, BaseSearchEngine):
 
                     metadata = self._search_by_pmid(pmid, return_as="dict")
                     if metadata:
-                        results.append(metadata)
+                        results.append(self._with_year_in_place(metadata))
 
                 except Exception as e:
                     logger.warning(f"{self.name}: Failed to fetch PMID {pmid}: {e}")
@@ -133,6 +133,17 @@ class PubMedSearchEngine(PubMedEngine, BaseSearchEngine):
         except Exception as e:
             logger.error(f"{self.name}: Search failed: {e}")
             return []
+
+    @staticmethod
+    def _with_year_in_place(metadata: Dict[str, Any]) -> Dict[str, Any]:
+        """The record with its year where search results have it.
+
+        ``PubMedEngine`` keeps the year with the title (``basic``); the search
+        reads it with the journal, and every PubMed paper came without one.
+        """
+        year = (metadata.get("basic") or {}).get("year")
+        publication = {**(metadata.get("publication") or {}), "year": year}
+        return {**metadata, "publication": publication}
 
     def _build_pubmed_query(self, query: str, filters: Dict[str, Any]) -> str:
         """Build PubMed E-utilities query string.
@@ -179,6 +190,9 @@ class PubMedSearchEngine(PubMedEngine, BaseSearchEngine):
             parts.append(f"{year_start}:{current_year}[pdat]")
         elif year_end:
             parts.append(f"1900:{year_end}[pdat]")
+
+        parts += [f'"{name}"[Author]' for name in filters.get("author_includes") or []]
+        parts += [f'"{word}"[Title]' for word in filters.get("title_includes") or []]
 
         # Combine with AND
         return " AND ".join(parts)

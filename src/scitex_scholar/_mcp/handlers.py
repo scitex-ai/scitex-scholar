@@ -80,10 +80,12 @@ async def search_papers_handler(
     try:
         results = []
         sources_used = []
+        notes = {}
 
         # Local library search
         if search_mode in ("local", "both"):
             from scitex_scholar import Scholar
+            from scitex_scholar.pipelines._search_thresholds import in_years
 
             loop = asyncio.get_running_loop()
             scholar = Scholar()
@@ -93,9 +95,7 @@ async def search_papers_handler(
                 filtered = []
                 for paper in papers:
                     paper_year = paper.metadata.basic.year
-                    if year_min and paper_year and paper_year < year_min:
-                        continue
-                    if year_max and paper_year and paper_year > year_max:
+                    if not in_years(paper_year, year_min, year_max):
                         continue
                     filtered.append(paper)
                     if len(filtered) >= limit:
@@ -138,11 +138,7 @@ async def search_papers_handler(
                 engine = ScholarSearchEngine(default_mode="parallel")
 
                 # Build filters
-                filters = {}
-                if year_min:
-                    filters["year_start"] = year_min
-                if year_max:
-                    filters["year_end"] = year_max
+                filters = {"year_min": year_min, "year_max": year_max}
 
                 # Execute external search
                 external_result = await engine.search(
@@ -164,6 +160,8 @@ async def search_papers_handler(
                             "authors": paper.get("authors", [])[:5],
                             "year": paper.get("year"),
                             "doi": doi,
+                            "arxiv_id": paper.get("arxiv_id"),
+                            "same_title_records": paper.get("same_title_records", 0),
                             "journal": paper.get("journal"),
                             "abstract": (
                                 paper.get("abstract", "")[:300] + "..."
@@ -178,6 +176,11 @@ async def search_papers_handler(
 
                 # Add sources used
                 sources_used.extend(engine.get_supported_engines())
+                notes = {
+                    name: external_result["metadata"][name]
+                    for name in ("left_out", "title_lookup", "literature_reach")
+                    if external_result.get("metadata", {}).get(name)
+                }
 
             except Exception as e:
                 # If external search fails, log but continue with local results
@@ -191,6 +194,7 @@ async def search_papers_handler(
             "search_mode": search_mode,
             "sources_used": sources_used,
             "papers": results[:limit],
+            **notes,
             "timestamp": datetime.now().isoformat(),
         }
 

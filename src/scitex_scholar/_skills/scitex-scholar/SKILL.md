@@ -37,9 +37,6 @@ scitex.scholar.Scholar(...)
 `import scitex.scholar` raises `ModuleNotFoundError`. To use the
 `scitex.scholar` form, also `pip install scitex`.
 
-See [../../general/02_interface-python-api.md] for the ecosystem-wide
-rule and empirical verification table.
-
 ## Sub-skills
 
 ### Mandatory leaves
@@ -56,8 +53,8 @@ rule and empirical verification table.
 
 - [10_authentication.md](10_authentication.md) — OpenAthens SSO login, session caching, cookie storage
 - [11_search.md](11_search.md) — multi-source search (CrossRef, OpenAlex, Semantic Scholar, PubMed, arXiv)
-- [12_doi-resolution.md](12_doi-resolution.md) — resolve DOIs from titles, resumable batches, rate limits
-- [13_bibtex-enrichment.md](13_bibtex-enrichment.md) — add metadata (abstract, citations, IF) with per-field provenance
+- [12_doi-resolution.md](12_doi-resolution.md) — resolve DOIs from titles, one by one or per BibTeX file
+- [13_bibtex-enrichment.md](13_bibtex-enrichment.md) — add metadata (DOI, abstract, citations, IF)
 - [14_pdf-download.md](14_pdf-download.md) — OpenURL → publisher → PDF, Zotero translators, browser modes
 - [15_library-management.md](15_library-management.md) — MASTER/8DIGIT-ID storage, project symlinks, metadata.json
 - [16_semantic-highlight.md](16_semantic-highlight.md) — overlay claim / method / limitation highlights on a PDF
