@@ -21,7 +21,7 @@ import pytest
 pytest.importorskip("scitex_sdk.app.api_mcp")
 
 from scitex_scholar._rest import PLUGIN  # noqa: E402
-from scitex_sdk.app.api_exec import ApiCaller, execute  # noqa: E402
+from scitex_sdk.app.api_exec import ApiCaller, ApiProblem, execute  # noqa: E402
 from scitex_sdk.app.api_mcp import call_tool, local_caller, tool_specs  # noqa: E402
 from scitex_sdk.app.api_ops import operations  # noqa: E402
 
@@ -139,12 +139,27 @@ def test_an_entry_without_a_title_is_counted_as_skipped():
     assert (out["entries"], out["skipped"]) == (1, 1)
 
 
-@pytest.mark.integration
-def test_a_live_search_answers_papers_in_the_v1_envelope():
-    # Arrange
+@pytest.fixture
+def live_answer():
+    """The answer of the public search services; skipped while they do not answer.
+
+    They may refuse the machine that runs the tests (429) until the search is out
+    of time. That says nothing about this package, so no release waits for it.
+    """
     arguments = {"q": "hippocampal sharp wave ripples", "limit": 3}
+    try:
+        return call_tool(SPECS["scholar_papers_list"], arguments)
+    except ApiProblem as problem:
+        if "did not finish within" not in str(problem):
+            raise
+        pytest.skip(f"the public search services do not answer: {problem}")
+
+
+@pytest.mark.integration
+def test_a_live_search_answers_papers_in_the_v1_envelope(live_answer):
+    # Arrange
+    body = live_answer
     # Act
-    body = call_tool(SPECS["scholar_papers_list"], arguments)
     # Assert
     assert (len(body["data"]) <= 3, all(p["title"] for p in body["data"])) == (
         True,
