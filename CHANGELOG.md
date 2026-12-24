@@ -35,8 +35,9 @@ this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Of several records with the same title, those of the same authors are one work. The most
   cited work comes first; without citations, the earliest. Of a work, the record of its
   first years leads: one registered again more than three years later comes further down.
-- The first paper is called exact only when nothing speaks against it. Otherwise
-  `metadata["title_lookup"]["doubt"]`, the command line and the page say why not.
+- The first paper is called exact only when two sources have it, no earlier paper has the
+  same title and every source asked for the title answered. Otherwise a note says so, on the command line, on the page and in
+  `metadata["title_lookup"]["note"]`: "Found in one source (CrossRef). Check authors and year."
 - Papers with the same title but other authors or another year are all shown. Only the
   first was.
 - Once the paper of the searched title is found, slower sources get one more second.

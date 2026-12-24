@@ -167,6 +167,7 @@ document.addEventListener("DOMContentLoaded", () => {
   // The last fetched result set (engine order = relevance) plus the user's
   // selection, keyed by DOI-or-title so re-sorts keep the checked rows.
   let lastPapers = [];
+  let lastNotes = {};
   const selected = new Set();
   const GRAPH_SEED_LIMIT = 20;
   let graphSelectionError = false;
@@ -793,6 +794,13 @@ document.addEventListener("DOMContentLoaded", () => {
 
   function renderResults(data, append = false) {
     if (append) {
+      // The notes are about the whole list, not about the page just added.
+      const added = data.metadata.left_out;
+      data.metadata.title_lookup = lastNotes.title_lookup;
+      data.metadata.left_out = added && {
+        year_unknown:
+          added.year_unknown + ((lastNotes.left_out || {}).year_unknown || 0),
+      };
       const seen = new Set(lastPapers.map(paperKey));
       (data.results || []).forEach((paper) => {
         const key = paperKey(paper, lastPapers.length);
@@ -803,6 +811,7 @@ document.addEventListener("DOMContentLoaded", () => {
       selected.clear();
     }
     const papers = lastPapers;
+    lastNotes = data.metadata || {};
     refreshSourceOptions();
     resultsContent.replaceChildren();
 
@@ -864,8 +873,9 @@ document.addEventListener("DOMContentLoaded", () => {
     if (undated) {
       parts.push(scholarT("%(n)s left out: year unknown", { n: undated }));
     }
-    if ((metadata.title_lookup || {}).doubt) {
-      parts.push(scholarT("The first paper may not be the one you mean"));
+    const titleLookup = metadata.title_lookup || {};
+    if (titleLookup.note_template) {
+      parts.push(scholarT(titleLookup.note_template, titleLookup.note_values));
     }
     stats.textContent = parts.join(" · ");
     // Details strip (operator 2026-10-22): the Databases section mirrors

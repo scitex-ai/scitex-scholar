@@ -59,9 +59,9 @@ def _notes(metadata: dict) -> list:
     left_out = (metadata.get("left_out") or {}).get("message")
     if left_out:
         notes.append(left_out)
-    doubt = (metadata.get("title_lookup") or {}).get("doubt")
-    if doubt:
-        notes.append(f"The first paper may not be the one you mean: {doubt}.")
+    title_note = (metadata.get("title_lookup") or {}).get("note")
+    if title_note:
+        notes.append(title_note)
     late = metadata.get("not_waited_for")
     if late:
         notes.append(f"Paper found by its title; not waited for: {', '.join(late)}.")

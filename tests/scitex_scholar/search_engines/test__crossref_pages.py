@@ -168,3 +168,18 @@ def test_first_page_begins_with_the_paper_of_the_searched_title(small_corpus, qu
     found = _titled_page(small_corpus, query)
     # Assert
     assert found[0] == doi
+
+
+def test_a_page_counts_the_papers_left_out_for_want_of_a_year(small_corpus):
+    # Arrange
+    def search(text, limit, offset=0):
+        works = small_corpus.search(text, 1000).works
+        return SimpleNamespace(works=works[offset : offset + limit], total=len(works))
+
+    # Act
+    page = search_crossref_page(
+        "attention year", offset=0, page_size=50, filters={"year_min": 2000},
+        pipeline=_LocalPipeline(), search=search,
+    )
+    # Assert
+    assert page["metadata"]["left_out"]["year_unknown"] == 1

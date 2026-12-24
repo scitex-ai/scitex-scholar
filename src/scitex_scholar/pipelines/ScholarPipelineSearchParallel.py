@@ -281,9 +281,7 @@ class ScholarPipelineSearchParallel:
         # Before deduplication, which keeps the first of two.
         all_papers = [*titled.papers, *all_papers]
         undated += [p for p in titled.papers if p.metadata.basic.year is None]
-        namesakes = Namesakes.of(
-            search_query, all_papers, titled.answered, titled.unanswered
-        )
+        namesakes = Namesakes.of(search_query, all_papers, titled.unanswered)
         all_papers = rank_papers(all_papers, search_query, namesakes, is_title)
         engines_used += [n for n in titled.found_by if n not in engines_used]
         unique_papers = self._deduplicate_papers(all_papers)

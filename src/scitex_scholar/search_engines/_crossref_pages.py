@@ -12,7 +12,10 @@ import scitex_logging as logging
 
 from scitex_scholar.core import Paper
 from scitex_scholar.pipelines._same_title import Namesakes, rank_papers
-from scitex_scholar.pipelines._search_thresholds import merge_filters
+from scitex_scholar.pipelines._search_thresholds import (
+    left_out_report,
+    merge_filters,
+)
 from scitex_scholar.pipelines._title_match import looks_like_title
 from scitex_scholar.pipelines.SearchQueryParser import SearchQueryParser
 
@@ -75,9 +78,10 @@ def search_crossref_page(query, *, offset, page_size, filters, pipeline, search=
         paper.metadata.publication.impact_factor = getattr(work, "impact_factor", None)
         paper.metadata.citation_count.total = work.citation_count
         papers.append(paper)
-    namesakes = Namesakes.of(clean_query, papers, ["CrossRefLocal"])
+    namesakes = Namesakes.of(clean_query, papers)
     papers = pipeline._deduplicate_papers(rank_papers(papers, clean_query, namesakes))
     papers = pipeline._enrich_impact_factors(papers)
+    undated = [paper for paper in papers if paper.metadata.basic.year is None]
     papers = pipeline._apply_threshold_filters(papers, combined)
     results = [pipeline._paper_to_dict(paper) for paper in papers]
     if titled:
@@ -101,6 +105,7 @@ def search_crossref_page(query, *, offset, page_size, filters, pipeline, search=
             "sources_selected": ["CrossRefLocal"],
             "source_tier": "selected",
             "search_time": (datetime.now() - started).total_seconds(),
+            "left_out": left_out_report(undated, papers, combined),
             "title_lookup": namesakes.as_metadata() if titled else None,
             "cached": False,
             "pagination": {
