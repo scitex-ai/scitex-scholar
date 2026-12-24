@@ -463,11 +463,11 @@ def to_bibtex(works: Union[List[UnifiedWork], UnifiedSearchResult]) -> str:
         year = w.year or "nodate"
         key = f"{first_author}{year}_{i + 1}" if first_author else f"paper_{i + 1}"
 
-        from scitex_scholar._bibtex_text import encode_bibtex_field
+        from scitex_scholar._bibtex_text import encode_bibtex_field, protect_title_case
 
         lines = [f"@article{{{key},"]
         fields = {
-            "title": w.title,
+            "title": protect_title_case(w.title or ""),
             "author": " and ".join(w.authors) if w.authors else None,
             "year": w.year,
             "journal": w.journal,

@@ -139,6 +139,8 @@ class CrossRefSearchEngine(CrossRefEngine, BaseSearchEngine):
                 "journal_engines": [self.name] if item.get("container-title") else None,
                 "volume": item.get("volume"),
                 "issue": item.get("issue"),
+                "pages": item.get("page"),
+                "publisher": item.get("publisher"),
                 "issn": item.get("ISSN", [None])[0] if item.get("ISSN") else None,
             },
             "metrics": {

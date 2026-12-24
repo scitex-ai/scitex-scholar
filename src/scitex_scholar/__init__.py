@@ -2,11 +2,11 @@
 """SciTeX Scholar -- scientific paper search, enrichment, and management.
 
 Quick Start:
-    from scitex_scholar import Scholar, Paper, Papers
+    from scitex_scholar import Scholar
 
-    scholar = Scholar()
-    papers = scholar.search("deep learning")
-    papers.save("results.bib")
+    scholar = Scholar(project="demo")
+    papers = scholar.enrich_papers(scholar.load_bibtex("refs.bib"))
+    papers.save("enriched.bib")
 
 Installation:
     pip install scitex-scholar

@@ -134,6 +134,13 @@ class OpenAlexSearchEngine(OpenAlexEngine, BaseSearchEngine):
                 if issn_list:
                     issn = issn_list[0] if isinstance(issn_list, list) else issn_list
 
+        biblio = item.get("biblio") or {}
+        pages = "-".join(
+            dict.fromkeys(
+                str(biblio[k]) for k in ("first_page", "last_page") if biblio.get(k)
+            )
+        )
+
         # Open access info
         open_access = item.get("open_access", {})
         is_oa = open_access.get("is_oa", False)
@@ -161,6 +168,9 @@ class OpenAlexSearchEngine(OpenAlexEngine, BaseSearchEngine):
                 "journal": journal_name,
                 "journal_engines": [self.name] if journal_name else None,
                 "issn": issn,
+                "volume": biblio.get("volume"),
+                "issue": biblio.get("issue"),
+                "pages": pages or None,
             },
             "metrics": {
                 "citation_count": item.get("cited_by_count", 0),

@@ -1,52 +1,49 @@
 ---
 description: |
   [TOPIC] Bibtex Enrichment
-  [DETAILS] Enrich BibTeX entries with metadata (abstract, citations, IF) and per-field provenance.
+  [DETAILS] Add metadata (abstract, citations, impact factor, pages, publisher) to BibTeX entries without changing the fields they already have.
 tags: [scitex-scholar-bibtex-enrichment, scitex-scholar]
 ---
 
 
 # BibTeX Enrichment
 
-Adds missing fields (abstract, citation count, journal impact factor, ISSN, etc.) to a BibTeX file by querying CrossRef + OpenAlex + Semantic Scholar.
+Adds missing fields to the entries of a BibTeX file by asking CrossRef,
+OpenAlex, Semantic Scholar, PubMed and arXiv.
 
 ## CLI
 
 ```bash
-python -m scitex_scholar.enrich_bibtex /path/to/refs.bib
-# → /path/to/refs_enriched.bib
-# → /path/to/refs_enriched.csv
+# Metadata only: no browser, no PDF; the input file is not changed
+scitex-scholar bibtex enrich --bibtex refs.bib --output refs.enriched.bib
+
+# Metadata, PDFs and the project library
+scitex-scholar bibtex import --bibtex refs.bib --project demo
 ```
 
-## MCP
+## Python
 
-```
-scholar_enrich_bibtex(bibtex_path="refs.bib", project=None, sources=[...])
-```
+```python
+from scitex_scholar import Scholar
 
-## Provenance — every field carries its source
-
-```bibtex
-@article{Karoly2017,
-  title         = {The circadian profile of epilepsy improves seizure forecasting},
-  title_source  = {crossref},
-  abstract      = {...},
-  abstract_source = {openalex},
-  citations     = {412},
-  citations_source = {semantic_scholar},
-  doi           = {10.1093/brain/awx173},
-  doi_source    = {crossref},
-  ...
-}
+scholar = Scholar(project="demo")
+papers = scholar.enrich_papers(scholar.load_bibtex("refs.bib"))
+papers.save("refs.enriched.bib")
 ```
 
-When two sources disagree, the enricher prefers the more authoritative one (CrossRef for DOI/title, Semantic Scholar for citations) and keeps the loser as `<field>_alt`.
+## What is asked, and what is kept
 
-## Skipped fields
+- An entry with a `doi` (or an arXiv `eprint`) is looked up by it; the title
+  is searched only when there is neither.
+- A field the entry already has is never replaced: its year stays its year,
+  also when the arXiv record of the same work has another one. Fields come
+  out as they were written.
+- When sources disagree on the journal, publisher, volume, number or pages,
+  the order is CrossRef, OpenAlex, Semantic Scholar, PubMed/arXiv. First and
+  last page are taken from the same source.
+- Which source gave a value is recorded in the library's `metadata.json`
+  (`journal_engines`, `pages_engines`, ...), not in the BibTeX file.
 
-- Once a field is populated, enrichment never overwrites it (assumes original is intentional)
-- `journal_rank` and `h_index` are intentionally NOT added (out of scope)
-
-## Resumable
-
-Per-entry state in `~/.scitex/scholar/cache/enrich/<bibkey>.json`. Re-running picks up after the last completed entry.
+A source that is rate-limited gives nothing for that run, so a field may be
+missing. Run it again later; answers already received are cached in
+`~/.scitex/scholar/runtime/cache/engine/`.

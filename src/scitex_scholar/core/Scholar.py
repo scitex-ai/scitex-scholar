@@ -52,42 +52,21 @@ class Scholar(
     """
     Main interface for SciTeX Scholar - scientific literature management made simple.
 
-    By default, papers are automatically enriched with:
-
-    - Journal impact factors from impact_factor package (2024 JCR data)
-    - Citation counts from Semantic Scholar (via DOI/title matching)
+    To search the literature use :class:`ScholarSearchEngine` or
+    ``scitex-scholar search``; this class works on papers you already have.
 
     Examples
     --------
-    Basic search with automatic enrichment::
+    Add metadata, citation counts and impact factors to a BibTeX file::
 
-        scholar = Scholar()
-        papers = scholar.search("deep learning neuroscience")
-        # Papers now have impact_factor and citation_count populated
-        papers.save("my_pac.bib")
+        scholar = Scholar(project="demo")
+        papers = scholar.enrich_papers(scholar.load_bibtex("refs.bib"))
+        papers.save("enriched.bib")
 
-    Disable automatic enrichment if needed::
+    Filter, sort and export::
 
-        config = ScholarConfig(enable_auto_enrich=False)
-        scholar = Scholar(config=config)
-
-    Search a specific source::
-
-        papers = scholar.search("transformer models", sources='arxiv')
-
-    Advanced workflow::
-
-        papers = (
-            scholar.search("transformer models", year_min=2020)
-                   .filter(min_citations=50)
-                   .sort_by("impact_factor")
-                   .save("transformers.bib")
-        )
-
-    Local library::
-
-        scholar._index_local_pdfs("./my_papers")
-        local_papers = scholar.search_local("attention mechanism")
+        top = papers.filter(year_min=2020, min_citations=50)
+        top.sort_by("impact_factor", reverse=True).save("top.bib")
     """
 
     @property

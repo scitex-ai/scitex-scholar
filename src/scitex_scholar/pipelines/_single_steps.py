@@ -12,6 +12,7 @@ from typing import TYPE_CHECKING, Optional
 import scitex_logging as logging
 
 from scitex_scholar.core import Paper
+from scitex_scholar.metadata_engines.utils import format_pages
 
 if TYPE_CHECKING:
     from scitex_scholar.storage import PaperIO
@@ -705,7 +706,8 @@ class PipelineHelpersMixin:
 
         # Publication section
         if "publication" in metadata_dict:
-            pub_data = metadata_dict["publication"]
+            pub_data = dict(metadata_dict["publication"])
+            pub_data["pages"] = format_pages(pub_data)
             for field in [
                 "journal",
                 "short_journal",

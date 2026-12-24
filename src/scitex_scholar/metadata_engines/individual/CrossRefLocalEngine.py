@@ -16,7 +16,7 @@ from typing import Dict, List, Optional, Union
 
 import scitex_logging as logging
 
-from ..utils import standardize_metadata
+from ..utils import split_pages, standardize_metadata
 from ._BaseDOIEngine import BaseDOIEngine
 
 logger = logging.getLogger(__name__)
@@ -199,6 +199,7 @@ class CrossRefLocalEngine(BaseDOIEngine):
 
         issn_list = data.get("ISSN", [])
         issn = issn_list[0] if issn_list else None
+        first_page, last_page = split_pages(data.get("page"))
 
         metadata = {
             "id": {
@@ -224,6 +225,10 @@ class CrossRefLocalEngine(BaseDOIEngine):
                 "volume_engines": [self.name] if data.get("volume") else None,
                 "issue": data.get("issue") if data.get("issue") else None,
                 "issue_engines": [self.name] if data.get("issue") else None,
+                "first_page": first_page,
+                "first_page_engines": [self.name] if first_page else None,
+                "last_page": last_page,
+                "last_page_engines": [self.name] if last_page else None,
                 "issn": issn if issn else None,
                 "issn_engines": [self.name] if issn else None,
             },

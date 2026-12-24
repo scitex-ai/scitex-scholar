@@ -4,30 +4,28 @@ Quick Start
 Python API
 ----------
 
-Search and collect papers:
+Search the literature:
+
+.. code-block:: python
+
+   import asyncio
+   from scitex_scholar import ScholarSearchEngine
+
+   hits = asyncio.run(
+       ScholarSearchEngine().search("deep learning EEG", max_results=20)
+   )
+   for paper in hits["results"]:
+       print(paper.get("title"), paper.get("doi"))
+
+Enrich and filter a BibTeX file:
 
 .. code-block:: python
 
    from scitex_scholar import Scholar
 
-   scholar = Scholar()
-   papers = scholar.search("deep learning EEG", limit=20)
-
-   # Save as BibTeX
-   papers.save("results.bib")
-
-   # Iterate
-   for paper in papers:
-       print(paper.metadata.basic.title, paper.metadata.id.doi)
-
-Convert a BibTeX file:
-
-.. code-block:: python
-
-   from scitex_scholar import Papers, to_bibtex, generate_cite_key
-
-   papers = Papers.from_bibtex("input.bib")
-   print(to_bibtex(papers))
+   scholar = Scholar(project="my_project")
+   papers = scholar.enrich_papers(scholar.load_bibtex("input.bib"))
+   papers.filter(year_min=2020, has_doi=True).save("recent.bib")
 
 Semantic PDF Highlighting
 -------------------------
@@ -69,8 +67,8 @@ CLI
 .. code-block:: bash
 
    # Full paper pipeline
-   scitex-scholar single --doi "10.1093/brain/awx173" --project my_project
-   scitex-scholar bibtex --bibtex refs.bib --project my_project
+   scitex-scholar paper fetch --doi "10.1093/brain/awx173" --project my_project
+   scitex-scholar bibtex import --bibtex refs.bib --project my_project
 
    # Semantic highlighting
    export ANTHROPIC_API_KEY=sk-ant-...

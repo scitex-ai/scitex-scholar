@@ -6,6 +6,7 @@
 from __future__ import annotations
 
 import os
+import re
 
 from scitex_scholar._bibtex_text import encode_bibtex_field
 
@@ -30,7 +31,7 @@ def metadata2bibtex(metadata, key=None):
     # Publication details
     _add_bibtex_field(lines, "journal", metadata["publication"]["journal"])
     _add_bibtex_field(lines, "volume", metadata["publication"]["volume"])
-    _add_bibtex_field(lines, "pages", _format_pages(metadata["publication"]))
+    _add_bibtex_field(lines, "pages", format_pages(metadata["publication"]))
 
     # Identifiers
     _add_bibtex_field(lines, "doi", metadata["id"]["doi"])
@@ -84,16 +85,22 @@ def _add_bibtex_arxiv(lines, arxiv_id):
         lines.append("  archivePrefix = {arXiv},")
 
 
-def _format_pages(publication_data):
-    """Format page range for BibTeX."""
+def split_pages(pages):
+    """``"2278-2324"`` -> ``("2278", "2324")``; anything else is one page."""
+    text = str(pages or "").strip()
+    match = re.fullmatch(r"([^\s,\-\u2013]+)\s*[-\u2013]+\s*([^\s,\-\u2013]+)", text)
+    if match:
+        return match.group(1), match.group(2)
+    return (text or None), None
+
+
+def format_pages(publication_data):
+    """BibTeX ``pages`` of a publication section: ``pages``, else first--last."""
+    if publication_data.get("pages"):
+        return publication_data["pages"]
     first_page = publication_data.get("first_page")
     last_page = publication_data.get("last_page")
-
-    if first_page and last_page:
+    if first_page and last_page and first_page != last_page:
         return f"{first_page}--{last_page}"
-    elif first_page:
-        return first_page
-    return None
+    return first_page or None
 
-
-# EOF
