@@ -30,8 +30,18 @@ from typing import Any, Collection, Dict, List, Optional, Tuple
 
 import scitex_logging as logging
 
-from scitex_scholar.pipelines._search_thresholds import in_years, year_bounds
+from scitex_scholar.pipelines._literature_reach import read_reach
+from scitex_scholar.pipelines._search_thresholds import (
+    TEXT_FILTERS,
+    in_years,
+    year_bounds,
+)
 from scitex_scholar.search_engines._BaseSearchEngine import BaseSearchEngine
+from scitex_scholar.search_engines._local_query import (
+    TITLE_WORKS_READ,
+    keyword_queries,
+    titled_works,
+)
 from scitex_scholar.search_engines.individual.ArXivSearchEngine import ArXivSearchEngine
 from scitex_scholar.search_engines.individual.CrossRefSearchEngine import (
     CrossRefSearchEngine,
@@ -66,6 +76,16 @@ LOCAL_CORPUS_SOURCES: Dict[str, Tuple[str, ...]] = {
     "CrossRefLocal": ("crossref",),
     "OpenAlexLocal": ("openalex",),
 }
+
+#: Fields a local corpus can search on their own.
+SEARCHABLE_COLUMNS: Dict[str, Tuple[str, ...]] = {
+    "crossref": ("title", "authors"),
+    "openalex": ("title",),
+}
+
+#: Works read per title query, where fewer than the default. OpenAlex reads
+#: its records one by one: 1000 of them take minutes.
+TITLE_WORKS_OF: Dict[str, int] = {"openalex": 100}
 
 #: Configured name -> the online engine class. Only reached as a fallback.
 ONLINE_ENGINES: Dict[str, type] = {
@@ -191,15 +211,63 @@ class LocalCorpusSearchEngine(BaseSearchEngine):
     ) -> List[Dict[str, Any]]:
         """Query the local corpora; ``[]`` when this install cannot.
 
-        The corpora know no year filter. With a year bound more works are
-        read, and those out of range are dropped here; otherwise the best
-        matches of all years would use up ``max_results``. The other
-        thresholds are applied by the pipelines after aggregation.
+        The corpora know no filter. With a year bound or wanted words more
+        works are read, and those out of range are dropped here; otherwise the
+        best matches of all years would use up ``max_results``. Works without
+        a year follow after ``max_results``: the pipelines leave them out and
+        say so. The other thresholds are applied by the pipelines after
+        aggregation.
         """
         first, last = year_bounds(filters)
-        bounded = first is not None or last is not None
-        limit = min(max_results * 5, 1000) if bounded else max_results
+        worded = any((filters or {}).get(name) for name in TEXT_FILTERS)
+        narrowed = worded or first is not None or last is not None
+        limit = min(max_results * 5, 1000) if narrowed else max_results
         limit = max(limit, max_results)
+
+        columns = [
+            column
+            for column in ("title", "authors")
+            if all(column in SEARCHABLE_COLUMNS[source] for source in self._sources)
+        ]
+        works: List[Any] = []
+        for text in keyword_queries(query, filters, columns):
+            works = self._works(text, limit)
+            if works:
+                break
+        # Wanted words are checked by the pipelines, so all works go there.
+        dated = [work for work in works if in_years(work.year, first, last)]
+        if not worded:
+            dated = dated[:max_results]
+        dateless = [work for work in works if work.year is None and work not in dated]
+        return [self._to_result_dict(work) for work in [*dated, *dateless]]
+
+    def search_by_title(
+        self, title: str, filters: Optional[Dict[str, Any]] = None
+    ) -> List[Dict[str, Any]]:
+        """The works called ``title`` in the years of ``filters``."""
+        first, last = year_bounds(filters)
+        limit = min(TITLE_WORKS_OF.get(name, TITLE_WORKS_READ) for name in self._sources)
+        return [
+            self._to_result_dict(work)
+            for work in titled_works(title, self._works, limit)
+            if work.year is None or in_years(work.year, first, last)
+        ]
+
+    @property
+    def quick_title_lookup(self) -> bool:
+        """Whether a title lookup is cheap enough to try with any query."""
+        return not any(source in TITLE_WORKS_OF for source in self._sources)
+
+    def literature_reach(self) -> Dict[str, Optional[str]]:
+        """How far this corpus reaches (see ``local_dbs.literature_reach``)."""
+        if not self._available().intersection(self._sources):
+            return read_reach({})
+        from scitex_scholar.local_dbs.unified import literature_reach
+
+        return literature_reach(self._sources[0])
+
+    def _works(self, query: str, limit: int) -> List[Any]:
+        """What the installed corpora answer to ``query``; ``[]`` if they cannot."""
         usable = self._available().intersection(self._sources)
         if not usable:
             logger.warning(
@@ -209,18 +277,14 @@ class LocalCorpusSearchEngine(BaseSearchEngine):
             return []
 
         try:
-            result = self._search(query, limit=limit, sources=sorted(usable))
+            return list(self._search(query, limit=limit, sources=sorted(usable)).works)
         except CorpusUnavailable as exc:
             logger.warning(
                 f"{self._engine_name}: local corpus package not importable ({exc})"
             )
-            return []
         except Exception as exc:  # a broken corpus must not kill the search
             logger.error(f"{self._engine_name}: local corpus search failed: {exc}")
-            return []
-
-        works = [work for work in result.works if in_years(work.year, first, last)]
-        return [self._to_result_dict(work) for work in works[:max_results]]
+        return []
 
     def _to_result_dict(self, work) -> Dict[str, Any]:
         """One ``local_dbs`` UnifiedWork in the engines' standardized shape."""

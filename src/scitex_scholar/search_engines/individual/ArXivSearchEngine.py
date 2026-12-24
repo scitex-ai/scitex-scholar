@@ -21,6 +21,7 @@ import scitex_logging as logging
 
 from scitex_scholar.metadata_engines.individual.ArXivEngine import ArXivEngine
 
+from scitex_scholar.pipelines._title_match import title_words
 from .._BaseSearchEngine import BaseSearchEngine
 
 logger = logging.getLogger(__name__)
@@ -45,19 +46,27 @@ class ArXivSearchEngine(ArXivEngine, BaseSearchEngine):
         Returns:
             List of paper metadata dictionaries
         """
-        filters = filters or {}
-
-        # Build arXiv query
         # arXiv query format: all:keyword or ti:title or abs:abstract
-        search_query = f"all:{query}"
+        return self._entries(f"all:{query}", filters or {}, max_results)
 
+    def search_by_title(
+        self, title: str, filters: Optional[Dict[str, Any]] = None
+    ) -> List[Dict[str, Any]]:
+        """Papers with the phrase ``title`` in their title."""
+        phrase = " ".join(title_words(title))
+        return self._entries(f'ti:"{phrase}"', filters or {}, 25)
+
+    def _entries(
+        self, search_query: str, filters: Dict[str, Any], max_results: int
+    ) -> List[Dict[str, Any]]:
+        """One request to arXiv, its entries in the standardized format."""
         # Add date range if specified
         # arXiv uses submittedDate:[YYYYMMDD TO YYYYMMDD]
         # But the API query interface is different - we'll filter post-API
 
         url = f"http://export.arxiv.org/api/query?search_query={quote(search_query)}&start=0&max_results={max_results}"
 
-        logger.info(f"{self.name}: Searching arXiv with query: {query[:50]}...")
+        logger.info(f"{self.name}: Searching arXiv with query: {search_query[:50]}...")
 
         try:
             # Rate limiting: arXiv requires 1 request per 3 seconds

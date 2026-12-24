@@ -104,13 +104,17 @@ class ScholarSearchEngine:
     ) -> Dict[str, Any]:
         """Search for academic papers across multiple databases.
 
+        A query that reads like a title is also looked up as one, and the
+        paper of that title comes first (``metadata["title_lookup"]``).
+
         Args:
             query: Search query string (supports advanced syntax if parse_query=True)
             mode: Search mode ('parallel' or 'single'), defaults to default_mode
             filters: Additional filters (merged with parsed query filters), such
                 as ``year_min`` and ``year_max``. They hold for the result
                 whatever a source sends; papers whose year is unknown are
-                left out as soon as a year bound is given.
+                left out as soon as a year bound is given, and
+                ``metadata["left_out"]`` counts them.
             max_results: Maximum number of results to return
             parse_query: Whether to parse query for advanced syntax
             sources: Optional explicit source selection (old-direct Sources
@@ -141,8 +145,11 @@ class ScholarSearchEngine:
                 # Explicit filters (merged with parsed filters)
                 results = await engine.search(
                     "epilepsy",
-                    filters={'year_min': 2020, 'open_access': True}
+                    filters={'year_min': 2020, 'author_includes': ['Smith']}
                 )
+
+                # The same author as an option in the query
+                results = await engine.search("epilepsy -a Smith")
         """
         start_time = datetime.now()
         self.stats["total_searches"] += 1
@@ -152,14 +159,19 @@ class ScholarSearchEngine:
 
         # Parse query if requested
         if parse_query:
-            parser = SearchQueryParser(query)
-            parsed_filters = parser.get_filters()
+            parsed_filters = SearchQueryParser.read(query)
 
             # Merge filters (explicit filters override parsed)
             combined_filters = merge_filters(parsed_filters, filters)
 
-            # Build clean query from positive keywords
-            clean_query = " ".join(parsed_filters.get("positive_keywords", [query]))
+            # Build clean query from positive keywords. A search for an author
+            # or a title word alone searches for these words.
+            words = parsed_filters.get("positive_keywords") or [
+                word
+                for name in ("title_includes", "author_includes", "journal_includes")
+                for word in combined_filters.get(name) or []
+            ]
+            clean_query = " ".join(words)
 
             logger.info(
                 f"{self.name}: Parsed query '{query}' -> "
@@ -277,13 +289,12 @@ class ScholarSearchEngine:
             Dict with matching papers
         """
         logger.info(f"{self.name}: Searching by title: {title[:50]}...")
-        return await self.search(
-            query=title,
-            mode=mode,
-            filters={},
-            max_results=max_results,
-            parse_query=False,
+        pipeline = (
+            self.parallel_pipeline
+            if (mode or self.default_mode) == "parallel"
+            else self.single_pipeline
         )
+        return await pipeline.search_async(title=title, max_results=max_results)
 
     def get_statistics(self) -> Dict[str, Any]:
         """Get search engine statistics.

@@ -11,6 +11,7 @@ Supports:
   - Impact factor: "impact_factor:>5"
   - Open access: "open_access:true"
   - Citation count: "citations:>100"
+  - Options: "-a Smith", "-t theta", "-j Nature", "-ymin 2020", "-cmin 50"
 
 Example:
   query = "hippocampus sharp wave -seizure year:2020-2024 impact_factor:>5 open_access:true"
@@ -132,8 +133,9 @@ class SearchQueryParser:
             self.document_type = type_match.group(1).lower()
         remaining_text = re.sub(type_pattern, "", remaining_text, flags=re.IGNORECASE)
 
-        # Extract negative keywords (words starting with -)
-        neg_pattern = r"-(\w+)"
+        # Extract negative keywords (words starting with -). They are
+        # not the second half of "long-duration" or "phase-amplitude".
+        neg_pattern = r"(?<!\S)-(\w[\w-]*)"
         neg_matches = re.findall(neg_pattern, remaining_text)
         self.negative_keywords = neg_matches
         remaining_text = re.sub(neg_pattern, "", remaining_text)
@@ -191,6 +193,25 @@ class SearchQueryParser:
             filters["journal_excludes"] = self.journal_excludes
 
         return filters
+
+    @classmethod
+    def read(cls, query: str) -> Dict[str, Any]:
+        """Filters and keywords of a query in any mix of the two notations.
+
+        ``hippocampus -a Smith -seizure year:>2018`` holds an option, an
+        excluded word and a field. This is the one reading of a query for
+        every search; see :meth:`get_filters` for the keys.
+        """
+        options = cls.from_shell_syntax(query)
+        rest = cls(options.get_keyword_query())
+        return {
+            **rest.get_filters(),
+            **{
+                key: value
+                for key, value in options.get_filters().items()
+                if key != "positive_keywords"
+            },
+        }
 
     @classmethod
     def from_shell_syntax(cls, query: str) -> "SearchQueryParser":
@@ -255,9 +276,9 @@ class SearchQueryParser:
 
         # Text filters: -t/-a/-j  (value may be prefixed with - for exclude)
         text_patterns = [
-            (r'(?:-t|--title)\s+(-?)("[^"]+"|\'[^\']+\'|[^\s]+)', "title"),
-            (r'(?:-a|--author)\s+(-?)("[^"]+"|\'[^\']+\'|[^\s]+)', "author"),
-            (r'(?:-j|--journal)\s+(-?)("[^"]+"|\'[^\']+\'|[^\s]+)', "journal"),
+            (r'(?<!\S)(?:-t|--title)\s+(-?)("[^"]+"|\'[^\']+\'|[^\s]+)', "title"),
+            (r'(?<!\S)(?:-a|--author)\s+(-?)("[^"]+"|\'[^\']+\'|[^\s]+)', "author"),
+            (r'(?<!\S)(?:-j|--journal)\s+(-?)("[^"]+"|\'[^\']+\'|[^\s]+)', "journal"),
         ]
 
         for pattern, field_name in text_patterns:
@@ -272,12 +293,12 @@ class SearchQueryParser:
 
         # Numeric filters
         numeric_patterns = [
-            (r"(?:-ymin|--year-min)\s+(\d{4})(?!\S)", "year_min"),
-            (r"(?:-ymax|--year-max)\s+(\d{4})(?!\S)", "year_max"),
-            (r"(?:-cmin|--citations-min)\s+(\d+)(?!\S)", "citations_min"),
-            (r"(?:-cmax|--citations-max)\s+(\d+)(?!\S)", "citations_max"),
-            (r"(?:-ifmin|--if-min)\s+(\d+(?:\.\d+)?)", "impact_factor_min"),
-            (r"(?:-ifmax|--if-max)\s+(\d+(?:\.\d+)?)", "impact_factor_max"),
+            (r"(?<!\S)(?:-ymin|--year-min)\s+(\d{4})(?!\S)", "year_min"),
+            (r"(?<!\S)(?:-ymax|--year-max)\s+(\d{4})(?!\S)", "year_max"),
+            (r"(?<!\S)(?:-cmin|--citations-min)\s+(\d+)(?!\S)", "citations_min"),
+            (r"(?<!\S)(?:-cmax|--citations-max)\s+(\d+)(?!\S)", "citations_max"),
+            (r"(?<!\S)(?:-ifmin|--if-min)\s+(\d+(?:\.\d+)?)", "impact_factor_min"),
+            (r"(?<!\S)(?:-ifmax|--if-max)\s+(\d+(?:\.\d+)?)", "impact_factor_max"),
         ]
 
         field_mapping = {

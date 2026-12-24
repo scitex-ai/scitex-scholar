@@ -6,12 +6,19 @@ as a count of filtered or globally deduplicated papers.
 """
 from __future__ import annotations
 
-import re
 from datetime import datetime
 
+import scitex_logging as logging
+
 from scitex_scholar.core import Paper
+from scitex_scholar.pipelines._engine_results import rank_papers
 from scitex_scholar.pipelines._search_thresholds import merge_filters
+from scitex_scholar.pipelines._title_match import looks_like_title
 from scitex_scholar.pipelines.SearchQueryParser import SearchQueryParser
+
+from ._local_query import plain_query, titled_works
+
+logger = logging.getLogger(__name__)
 
 
 class UnsupportedPageFilter(ValueError):
@@ -27,12 +34,7 @@ def search_crossref_page(query, *, offset, page_size, filters, pipeline, search=
         from crossref_local import search
 
     started = datetime.now()
-    if re.search(r"(?:^|\s)(?:-[taj]|-ymin|-ymax|-cmin|-cmax|-ifmin|-ifmax|--title|--author|--journal|--year-min|--year-max|--citations-min|--citations-max|--if-min|--if-max)\s", query):
-        shell = SearchQueryParser.from_shell_syntax(query).get_filters()
-        parsed = SearchQueryParser(" ".join(shell.get("positive_keywords", []))).get_filters()
-        parsed.update({key: value for key, value in shell.items() if key != "positive_keywords"})
-    else:
-        parsed = SearchQueryParser(query).get_filters()
+    parsed = SearchQueryParser.read(query)
     combined = merge_filters(parsed, filters)
     unsupported = {"open_access", "document_type"}.intersection(combined)
     if unsupported:
@@ -43,15 +45,25 @@ def search_crossref_page(query, *, offset, page_size, filters, pipeline, search=
     if not parsed.get("positive_keywords"):
         raise UnsupportedPageFilter("Paged local Crossref search requires a keyword as well as any filters.")
     clean_query = " ".join(parsed["positive_keywords"])
-    raw = search(clean_query, limit=page_size, offset=offset)
+    raw = search(plain_query(clean_query), limit=page_size, offset=offset)
     works = list(raw.works)
     total = raw.total
     if isinstance(total, bool) or not isinstance(total, int) or total < 0:
         raise RuntimeError("Crossref returned an invalid source match count")
     if not works and offset < total:
         raise RuntimeError("Crossref returned an empty page before its reported total")
+    # The first page starts with the paper of that title, wherever the database
+    # has it: its own order knows no relevance.
+    titled = []
+    if offset == 0 and looks_like_title(clean_query):
+        try:
+            titled = titled_works(
+                clean_query, lambda text, limit: search(text, limit=limit).works
+            )
+        except Exception as exc:  # the page itself has been read
+            logger.warning(f"title lookup failed for {clean_query!r}: {exc}")
     papers = []
-    for work in works:
+    for work in [*titled, *works]:
         paper = Paper()
         paper.metadata.id.doi = work.doi
         paper.metadata.id.doi_engines = ["CrossRefLocal"]
@@ -62,22 +74,8 @@ def search_crossref_page(query, *, offset, page_size, filters, pipeline, search=
         paper.metadata.publication.journal = work.journal
         paper.metadata.publication.impact_factor = getattr(work, "impact_factor", None)
         paper.metadata.citation_count.total = work.citation_count
-        fields = {
-            "title": work.title or "",
-            "author": " ".join(str(author) for author in (work.authors or [])),
-            "journal": work.journal or "",
-        }
-        haystack = (fields["title"] + " " + (work.abstract or "")).casefold()
-        if any(str(term).casefold() in haystack for term in combined.get("negative_keywords", [])):
-            continue
-        if any(
-            any(str(term).casefold() not in text.casefold() for term in combined.get(field + "_includes", []))
-            or any(str(term).casefold() in text.casefold() for term in combined.get(field + "_excludes", []))
-            for field, text in fields.items()
-        ):
-            continue
         papers.append(paper)
-    papers = pipeline._deduplicate_papers(papers)
+    papers = pipeline._deduplicate_papers(rank_papers(papers, clean_query))
     papers = pipeline._enrich_impact_factors(papers)
     papers = pipeline._apply_threshold_filters(papers, combined)
     results = [pipeline._paper_to_dict(paper) for paper in papers]

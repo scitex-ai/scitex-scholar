@@ -19,6 +19,7 @@ import scitex_logging as logging
 
 from scitex_scholar.metadata_engines.individual.OpenAlexEngine import OpenAlexEngine
 
+from scitex_scholar.pipelines._title_match import title_words
 from .._BaseSearchEngine import BaseSearchEngine
 
 logger = logging.getLogger(__name__)
@@ -43,17 +44,32 @@ class OpenAlexSearchEngine(OpenAlexEngine, BaseSearchEngine):
         Returns:
             List of paper metadata dictionaries
         """
-        filters = filters or {}
+        return self._works(query, {"search": query}, [], filters or {}, max_results)
 
-        # Build OpenAlex API parameters
+    def search_by_title(
+        self, title: str, filters: Optional[Dict[str, Any]] = None
+    ) -> List[Dict[str, Any]]:
+        """Works that have the words of ``title`` in their title."""
+        # A comma or a bar would end the filter: only words are sent.
+        wanted = "title.search:" + " ".join(title_words(title))
+        return self._works(title, {}, [wanted], filters or {}, 25)
+
+    def _works(
+        self,
+        query: str,
+        params: Dict[str, Any],
+        filter_parts: List[str],
+        filters: Dict[str, Any],
+        max_results: int,
+    ) -> List[Dict[str, Any]]:
+        """One request to OpenAlex, its works in the standardized format."""
         params = {
-            "search": query,
+            **params,
             "per-page": min(max_results, 200),  # OpenAlex max per page
             "mailto": self.email,
         }
 
         # Add filters
-        filter_parts = []
         if filters.get("year_start"):
             filter_parts.append(f"publication_year:>{filters['year_start'] - 1}")
         if filters.get("year_end"):
