@@ -91,7 +91,7 @@ def build_project_membership(
             except ValueError:
                 continue
             if not rel.parts:
-                continue  # MASTER itself, not a paper in it
+                continue  # the store itself, not a paper in it
             paper_id = rel.parts[0]
             membership[paper_id].add(proj_dir.name)
 

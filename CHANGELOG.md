@@ -7,6 +7,83 @@ this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.34.0] - 2026-12-25
+
+### Added
+
+- `scitex-scholar search --year-min 2018 --year-max 2024`.
+- `scitex-scholar search hippocampus -a Smith -t theta -j Nature`: author, title and journal
+  are options, each may be repeated, and `-a -Smith` excludes.
+  `search "" -a Smith` searches for the author alone.
+- A search says how many papers a year bound left out because their year is unknown: below
+  the list on the command line, in the statistics line of the page, and as
+  `metadata["left_out"]` in Python, REST and MCP.
+- A search says how far the local databases reach, as `metadata["literature_reach"]` and
+  below the list on the command line, when the installed database reports it. CrossRef and
+  OpenAlex in their present versions do not; the values are then empty.
+
+- When several records carry the searched title, the search says how many: beside the paper,
+  as `same_title_records`, and in `metadata["title_lookup"]`.
+
+### Changed
+
+- A query that reads like a title is also looked up as one, in the local databases, CrossRef,
+  OpenAlex and arXiv at the same time. A query of three words or more goes to the public ones
+  when a local database has a paper of exactly that title. All other keyword searches stay
+  local as long as the local databases answer. Selected sources remain the only ones asked,
+  and no public one is asked where the configuration declares none.
+- Of several records with the same title, those of the same authors are one work. The most
+  cited work comes first; without citations, the earliest. Of a work, the record of its
+  first years leads: one registered again more than three years later comes further down.
+- The first paper is called exact only when two sources have it, no earlier paper has the
+  same title and every source asked for the title answered. Otherwise a note says so, on the
+  command line, on the page and in `metadata["title_lookup"]["note"]`: "Found in one source
+  (CrossRef). Check authors and year."
+- Papers with the same title but other authors or another year are all shown. Only the
+  first was.
+- Once the paper of the searched title is found, slower sources get one more second.
+  `metadata["not_waited_for"]` names those that did not answer in time.
+- arXiv is asked at most once in three seconds, no longer after a refusal, and without a mail
+  address.
+
+### Fixed
+
+- The paper of exactly the searched title comes first; case, accents, punctuation and a
+  subtitle make no difference. The local databases do not sort by relevance, so it was
+  shown far behind or not at all.
+- `-a Smith`, `-t theta` and `-j Nature` inside a query are read as options in every search.
+  They were searched as words. `-seizure` leaves its papers out; it had no effect.
+- "What is a gene?", "Alzheimer's disease" and "Dropout: a simple way" find papers. The
+  local databases refused such punctuation, and the search showed nothing.
+- "long-duration" and "phase-amplitude" are searched whole. Their second half was taken for
+  a word to exclude.
+- PubMed papers have their year, also those of an issue over two months. The field was
+  empty, and with a year bound they were all missing. Titles with italics are read whole,
+  and the DOI of a cited paper is no longer shown as that of the paper.
+- Preprints from CrossRef have their year.
+- Papers from before 1900 are found. One of them among the hits cost the whole answer of its
+  source, or the page. A year that cannot be, such as 9999, now counts as unknown.
+- The program ends when the search does. It waited for sources that had been given up.
+- A local database that fails is named in the log.
+- Two jobs that add the example papers to one library at the same time no longer fail on a
+  busy disk: the second one waits up to two minutes for the first, not ten seconds.
+- A search keeps to its years. `year_min`, `year_start` or `year:>2018` in the query was
+  passed to the sources but not applied to what they sent, so a search from 2018 on could
+  return papers of 2012. The bound now holds for the result under each of its names, from
+  Python, the command line, MCP and REST, in parallel and single mode. When the local
+  databases have nothing in range, the online sources are asked. `-ymin 2018` and
+  `-ymax 2024` in a query are bounds too; they were read as words to exclude.
+- Papers whose year is unknown are left out as soon as a year bound is given, in every
+  search. Some searches kept them.
+- A year bound that is no year is an error. It was ignored.
+- `Papers.from_bibtex` works with bibtexparser 2; it ended in an error. It also keeps the type
+  and key of each entry, and braces inside a title (`The {DNA}`).
+- `verify_cites` and `parse_bibtex` read every type of entry with bibtexparser 2. They
+  silently left out all but articles, books and conference papers.
+- No mail server is built in. The mail with a login screenshot is sent only when
+  `SCITEX_SCHOLAR_FROM_EMAIL_SMTP_SERVER`, `_ADDRESS` and `_PASSWORD` are set; otherwise one
+  sentence in the log names what is missing.
+
 ## [1.33.1] - 2026-12-24
 
 ### Fixed

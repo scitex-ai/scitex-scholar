@@ -63,3 +63,14 @@ def test_missing_operator_bound_retains_form_filter(case):
     result = apply_filters(papers, {form: fallback}, {"title_includes": []})
     # Assert
     assert [paper[field] for paper in result] == expected
+
+
+@pytest.mark.parametrize("bound", ["year_from", "year_to"])
+@pytest.mark.parametrize("paper", [{"title": "T"}, {"title": "T", "year": None}])
+def test_a_paper_without_a_year_meets_no_year_bound(bound, paper):
+    # Arrange
+    filters = {bound: 2020}
+    # Act
+    kept = apply_filters([paper], filters)
+    # Assert
+    assert kept == []

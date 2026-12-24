@@ -69,11 +69,11 @@ class _StubEngine:
 class _Work:
     """The ``local_dbs.unified`` UnifiedWork shape, as the adapter sees it."""
 
-    def __init__(self):
+    def __init__(self, year=2023):
         self.doi = "10.1/local"
         self.title = "Local Corpus Paper"
         self.authors = ["L. Local"]
-        self.year = 2023
+        self.year = year
         self.journal = "Local Journal"
         self.abstract = "from the NAS"
         self.citation_count = 12
@@ -82,10 +82,10 @@ class _Work:
 
 
 class _CorpusResult:
-    """A UnifiedSearchResult stand-in holding one work."""
+    """A UnifiedSearchResult stand-in, holding one work by default."""
 
-    def __init__(self):
-        self.works = [_Work()]
+    def __init__(self, works=None):
+        self.works = works or [_Work()]
 
 
 def _corpus_search(query, limit, sources):
@@ -544,3 +544,38 @@ def test_unavailable_local_sources_reports_absent_corpora():
     )
     # Assert
     assert missing == ["CrossRefLocal"]
+
+
+def test_a_local_corpus_reads_past_the_years_out_of_range():
+    # Arrange
+    works = [_Work(year) for year in range(2000, 2030)]
+
+    def search(query, limit, sources):
+        return _CorpusResult(works[:limit])
+
+    engine = tiers.LocalCorpusSearchEngine(
+        "CrossRefLocal",
+        ("crossref",),
+        available=lambda: {"crossref"},
+        search=search,
+    )
+    # Act
+    found = engine.search_by_keywords("x", filters={"year_min": 2018}, max_results=5)
+    # Assert
+    assert [r["publication"]["year"] for r in found] == [2018, 2019, 2020, 2021, 2022]
+
+
+@pytest.mark.parametrize(
+    ("declared", "expected"),
+    [(["CrossRef", "OpenAlex"], {"CrossRef", "OpenAlex", "arXiv"}), ([], set())],
+    ids=["online allowed", "no online source"],
+)
+def test_a_title_is_also_looked_up_in_arxiv_where_online_sources_are_allowed(
+    declared, expected
+):
+    # Arrange
+    _, fallback = tiers.build_tiered_engines()
+    # Act
+    found = tiers.title_sources(fallback, {"online_fallback": declared})
+    # Assert
+    assert set(found) == expected

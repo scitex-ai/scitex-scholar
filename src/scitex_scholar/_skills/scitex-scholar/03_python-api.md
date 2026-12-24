@@ -36,9 +36,9 @@ Top-level public surface re-exported from `scitex_scholar`.
 | `to_endnote`        | → EndNote                                      |
 | `to_ris`            | → RIS                                          |
 | `to_text_citation`  | → human citation string                        |
-| `make_citation_key` | Stable BibTeX key from metadata                |
-| `generate_cite_key` | Alias used by older code                       |
-| `papers_to_format`  | Generic formatter dispatch                     |
+| `make_citation_key` | BibTeX key from last name and year             |
+| `generate_cite_key` | BibTeX key from a paper dict                   |
+| `papers_to_format`  | List of paper dicts → `bibtex`, `ris`, …       |
 
 ## Migration helpers
 
@@ -54,7 +54,7 @@ Top-level public surface re-exported from `scitex_scholar`.
 | `apply_filters`  | Year / citation / journal filters on a list of paper dicts |
 | `clean_abstract` | Normalise whitespace / encoding in abstract text         |
 
-See `05_api-overview.md` for storage layout and subpackages.
+See `06_api-overview.md` for storage layout and subpackages.
 
 ## Concrete examples
 
@@ -62,7 +62,7 @@ See `05_api-overview.md` for storage layout and subpackages.
 import asyncio
 
 from scitex_scholar import (
-    Scholar, ScholarConfig, ScholarAuthManager, ScholarSearchEngine,
+    Scholar, ScholarConfig, ScholarSearchEngine,
     apply_filters, papers_to_format, to_bibtex,
 )
 
@@ -82,14 +82,8 @@ paper.metadata.basic.title, paper.metadata.id.doi
 
 # Config
 cfg = ScholarConfig()
-cfg.library_dir          # ~/.scitex/scholar/library
-cfg.cache_dir
-
-# Auth
-auth = ScholarAuthManager()
-auth.check_status(method="openathens", verify_live=True)
-auth.authenticate(method="openathens", institution="University of Melbourne")
-auth.logout(method="openathens")
+cfg.paths.library_dir    # ~/.scitex/scholar/library
+cfg.paths.cache_dir      # ~/.scitex/scholar/runtime/cache
 
 # Formatting: these take plain paper dicts, such as search hits
 rows = [{"title": "A study", "authors_str": "Karoly, P", "year": 2017}]
@@ -98,3 +92,7 @@ to_bibtex(rows[0]); papers_to_format(rows, "ris")
 # Filters on paper dicts
 apply_filters(rows, {"year_from": 2016, "min_citations": None})
 ```
+
+To fetch one paper with its PDF, use
+`scitex-scholar paper fetch --doi DOI --project NAME`. For login, see
+`10_authentication.md`.

@@ -1,45 +1,37 @@
 ---
 description: |
   [TOPIC] Doi Resolution
-  [DETAILS] Resolve DOIs from titles; resumable batches; rate-limit recovery.
+  [DETAILS] Resolve DOIs from titles, one by one or for a whole BibTeX file.
 tags: [scitex-scholar-doi-resolution, scitex-scholar]
 ---
 
 
 # DOI Resolution
 
-CrossRef-backed title→DOI resolution. Resumable: per-title state is checkpointed so interrupted runs continue cleanly.
+Titles become DOIs when a paper is enriched or fetched. The lookup asks CrossRef, OpenAlex and the other metadata sources.
 
 ## CLI
 
 ```bash
-# Single title
-python -m scitex_scholar.resolve_dois --title "The circadian profile of epilepsy improves seizure forecasting"
+# Whole BibTeX file: DOIs and metadata only, no PDFs. refs.bib is not changed.
+scitex-scholar bibtex enrich --bibtex refs.bib --project demo --output refs_enriched.bib
 
-# Whole BibTeX file (resumable)
-python -m scitex_scholar.resolve_dois --bibtex refs.bib --resume
+# One title: resolves the DOI, then fetches the PDF
+scitex-scholar paper fetch --title "The circadian profile of epilepsy improves seizure forecasting" --project demo
 ```
+
+The last line of `bibtex enrich` says how many entries have a DOI.
 
 ## MCP
 
 ```
-scholar_resolve_dois(titles=[...], project=None, resume=True)
-scholar_resolve_dois(bibtex_path="refs.bib",  resume=True)
+scholar_resolve_dois(titles=[...], project=None)
+scholar_resolve_dois(bibtex_path="refs.bib")
 ```
 
-## Resume behavior
-
-- State directory: `~/.scitex/scholar/cache/dois/`
-- Per-title hash key — re-running the same title is a no-op
-- On rate-limit (HTTP 429), backs off exponentially and continues
-- Progress and ETA shown rsync-style
-
-## Output
-
-For BibTeX input, produces `<input>_processed.bib` with `doi` populated. Failures are kept in the file and listed at the tail of stdout for manual fixing.
+The answer lists `resolved` (title, DOI) and `failed` (title, reason).
 
 ## Tips
 
-- Provide author + year when titles are short/generic — disambiguates near-duplicates
-- For very long batches, set `--num-workers` modestly (4-8); CrossRef rate-limits aggressive callers
-- If the title has Unicode (math, accents), pass it via `--title-file path.txt` to avoid shell quoting issues
+- Give author and year when titles are short or generic: this tells near-duplicates apart
+- CrossRef limits fast callers (HTTP 429). For long batches set `--num-workers` of `bibtex import` low (4-8)

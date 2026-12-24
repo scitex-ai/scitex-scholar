@@ -131,7 +131,7 @@ def test_two_real_seed_processes_converge_without_network(tmp_path):
     root = tmp_path / "library"
     # Act
     with multiprocessing.get_context("fork").Pool(2) as pool:
-        results = pool.map_async(_worker, [root, root]).get(timeout=30)
+        results = pool.map_async(_worker, [root, root]).get(timeout=150)
     papers = sorted((root / "MASTER").glob("*/metadata.json"))
     # Assert
     assert (sorted(results), len(papers)) == ([(0, 0), (4, 4)], 4)

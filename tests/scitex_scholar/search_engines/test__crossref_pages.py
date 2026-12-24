@@ -145,3 +145,77 @@ def test_colon_year_and_excluded_keywords_preserve_source_total(corpus):
     result = _page(corpus, page_size=10, query=query)
     # Assert
     assert ([p["doi"] for p in result["results"]], result["metadata"]["pagination"]["total"]) == (["10.example/4"], 1055)
+
+
+def _titled_page(small_corpus, query):
+    def search(text, limit, offset=0):
+        works = small_corpus.search(text, 1000).works
+        return SimpleNamespace(works=works[offset : offset + limit], total=len(works))
+
+    page = search_crossref_page(
+        query, offset=0, page_size=5, filters=None, pipeline=_LocalPipeline(), search=search
+    )
+    return [paper["doi"] for paper in page["results"]]
+
+
+@pytest.mark.parametrize(
+    ("query", "doi"),
+    [("Attention is all you need", "10.1/original"), ("What is a gene?", "10.1/gene")],
+)
+def test_first_page_begins_with_the_paper_of_the_searched_title(small_corpus, query, doi):
+    # Arrange
+    # Act
+    found = _titled_page(small_corpus, query)
+    # Assert
+    assert found[0] == doi
+
+
+def test_a_page_counts_the_papers_left_out_for_want_of_a_year(small_corpus):
+    # Arrange
+    def search(text, limit, offset=0):
+        works = small_corpus.search(text, 1000).works
+        return SimpleNamespace(works=works[offset : offset + limit], total=len(works))
+
+    # Act
+    page = search_crossref_page(
+        "attention year", offset=0, page_size=50, filters={"year_min": 2000},
+        pipeline=_LocalPipeline(), search=search,
+    )
+    # Assert
+    assert page["metadata"]["left_out"]["year_unknown"] == 1
+
+
+def test_a_page_looks_up_a_title_of_three_words(small_corpus):
+    # Arrange
+    def search(text, limit, offset=0):
+        works = small_corpus.search(text, 1000).works
+        return SimpleNamespace(works=works[offset : offset + limit], total=len(works))
+
+    # Act
+    page = search_crossref_page(
+        "Attention after Smith", offset=0, page_size=5, filters=None,
+        pipeline=_LocalPipeline(), search=search,
+    )
+    # Assert
+    assert page["metadata"]["title_lookup"]["note"] == (
+        "Found in one source (CrossRef). Check authors and year."
+    )
+
+
+def test_one_old_paper_does_not_cost_the_page():
+    # Arrange
+    old = SimpleNamespace(
+        doi="10.1/old", title="Dictionary of words", authors=[], abstract=None,
+        year=1886, journal=None, citation_count=0,
+    )
+
+    def search(text, limit, offset=0):
+        return SimpleNamespace(works=[old], total=1)
+
+    # Act
+    page = search_crossref_page(
+        "dictionary", offset=0, page_size=5, filters=None,
+        pipeline=_LocalPipeline(), search=search,
+    )
+    # Assert
+    assert [paper["year"] for paper in page["results"]] == [1886]

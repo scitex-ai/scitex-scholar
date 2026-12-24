@@ -167,6 +167,7 @@ document.addEventListener("DOMContentLoaded", () => {
   // The last fetched result set (engine order = relevance) plus the user's
   // selection, keyed by DOI-or-title so re-sorts keep the checked rows.
   let lastPapers = [];
+  let lastNotes = {};
   const selected = new Set();
   const GRAPH_SEED_LIMIT = 20;
   let graphSelectionError = false;
@@ -383,6 +384,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   function paperKey(paper, index) {
     if (paper.doi) return `doi:${paper.doi}`;
+    if (paper.arxiv_id) return `arxiv:${paper.arxiv_id}`;
     if (paper.title) return `title:${paper.title}`;
     return `index:${index}`;
   }
@@ -491,6 +493,9 @@ document.addEventListener("DOMContentLoaded", () => {
     const bits = [formatAuthors(paper)];
     if (paper.year) bits.push(String(paper.year));
     if (paper.journal) bits.push(paper.journal);
+    if (paper.same_title_records) {
+      bits.push(scholarT("Other records with this title: %(n)s", { n: paper.same_title_records }));
+    }
     const sourceNames = window.ScholarSearchOrder.sourceNames(paper);
     if (sourceNames.length) bits.push(sourceNames.join(", "));
     bits.forEach((text) => {
@@ -789,6 +794,13 @@ document.addEventListener("DOMContentLoaded", () => {
 
   function renderResults(data, append = false) {
     if (append) {
+      // The notes are about the whole list, not about the page just added.
+      const added = data.metadata.left_out;
+      data.metadata.title_lookup = lastNotes.title_lookup;
+      data.metadata.left_out = added && {
+        year_unknown:
+          added.year_unknown + ((lastNotes.left_out || {}).year_unknown || 0),
+      };
       const seen = new Set(lastPapers.map(paperKey));
       (data.results || []).forEach((paper) => {
         const key = paperKey(paper, lastPapers.length);
@@ -799,6 +811,7 @@ document.addEventListener("DOMContentLoaded", () => {
       selected.clear();
     }
     const papers = lastPapers;
+    lastNotes = data.metadata || {};
     refreshSourceOptions();
     resultsContent.replaceChildren();
 
@@ -855,6 +868,14 @@ document.addEventListener("DOMContentLoaded", () => {
       // Per-source options are corpus proper nouns and stay as-is (same
       // convention as the source filter's dynamically built options).
       parts.push(counted.map((name) => `${name} ${counts[name]}`).join(", "));
+    }
+    const undated = (metadata.left_out || {}).year_unknown;
+    if (undated) {
+      parts.push(scholarT("%(n)s left out: year unknown", { n: undated }));
+    }
+    const titleLookup = metadata.title_lookup || {};
+    if (titleLookup.note_template) {
+      parts.push(scholarT(titleLookup.note_template, titleLookup.note_values));
     }
     stats.textContent = parts.join(" · ");
     // Details strip (operator 2026-10-22): the Databases section mirrors

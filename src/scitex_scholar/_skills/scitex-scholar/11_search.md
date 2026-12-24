@@ -28,7 +28,7 @@ from scitex_scholar import ScholarSearchEngine
 hits = asyncio.run(
     ScholarSearchEngine().search(
         "circadian seizure forecasting",
-        filters={"year_start": 2018, "year_end": 2025},
+        filters={"year_min": 2018, "year_max": 2025},
         max_results=50,
     )
 )
@@ -36,7 +36,44 @@ for paper in hits["results"]:
     print(paper.get("title"), paper.get("doi"))
 ```
 
+A year bound holds for the result, whatever a source sends. A paper whose year is
+unknown is left out as soon as a bound is given; `hits["metadata"]["left_out"]` counts
+them.
+
+`metadata["literature_reach"]` gives the newest publication and the date of each local
+database, or empty values when the database does not report them.
+
+## Titles
+
+Search for the title as it is, with its punctuation: the paper of that title comes first,
+then titles that differ by a subtitle, then the matches of the words. The local databases,
+CrossRef, OpenAlex and arXiv are asked for the title.
+
+A title is no identifier. Records of the same authors are taken as one work; the most cited
+work leads, without citations the earliest, and a record registered again years later never
+stands for the first one. Check `metadata["title_lookup"]` before citing the first paper:
+
+- `exact`: two sources have the paper, no earlier one has the same title, and every source
+  asked for the title answered. Otherwise `note` says why not, such as "Found in one source (CrossRef). Check authors and year."
+- `same_title_records`: how many other records carry the title. They stay in the list.
+- `sources_asked`, `sources_found`, `sources_unanswered`.
+
+`metadata["not_waited_for"]` names slower sources that were left behind.
+
+## Options in a query
+
+`-a Smith` author, `-t theta` title word, `-j Nature` journal, `-ymin 2018`, `-ymax 2024`,
+`-cmin 50` citations, `-seizure` excluded word; `-a -Smith` excludes an author. They work in
+Python, MCP and REST queries and in the search page. On the command line the first three
+are options of the command as well.
+
 ## CLI / MCP
+
+```bash
+scitex-scholar search "circadian seizure forecasting" --year-min 2018 --max-results 20
+scitex-scholar search hippocampus -a Smith -t theta -j Nature
+scitex-scholar search "Attention is all you need"
+```
 
 ```
 scholar_search_papers(query, search_mode="local"|"external", sources=[...], year_min=, year_max=, limit=20)
@@ -47,11 +84,11 @@ scholar_search_papers(query, search_mode="local"|"external", sources=[...], year
 When the full-text databases are present, prefer them over the live APIs:
 
 ```bash
-scitex scholar crossref-scitex search "seizure forecasting" --limit 10
-scitex scholar openalex-scitex  search "seizure forecasting" --limit 10
+crossref-local search "seizure forecasting"
+openalex-local search "seizure forecasting"
 ```
 
-See [crossref-local](../../crossref-local/SKILL.md) and [openalex-local](../../openalex-local/SKILL.md) skills.
+These commands come with the `crossref-local` and `openalex-local` packages.
 
 ## GUI / Python local Crossref pages
 

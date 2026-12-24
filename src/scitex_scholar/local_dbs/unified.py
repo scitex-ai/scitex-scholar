@@ -32,6 +32,7 @@ __all__ = [
     "search_async",
     "get",
     "info",
+    "literature_reach",
     "UnifiedWork",
     "UnifiedSearchResult",
     "to_json",
@@ -267,35 +268,42 @@ def search(
             "No search sources available. Install crossref-local or openalex-local"
         )
 
-    cr_works: List[UnifiedWork] = []
-    oa_works: List[UnifiedWork] = []
-
-    # Search in parallel using thread pool
     def search_crossref():
-        if "crossref" in sources and _crossref_available:
-            results = cr_search(query, limit=limit, **kwargs)
-            return [_crossref_work_to_unified(w) for w in results]
-        return []
+        return [
+            _crossref_work_to_unified(w)
+            for w in cr_search(query, limit=limit, **kwargs)
+        ]
 
     def search_openalex():
-        if "openalex" in sources and _openalex_available:
-            results = oa_search(query, limit=limit, **kwargs)
-            return [_openalex_work_to_unified(w) for w in results]
-        return []
+        return [
+            _openalex_work_to_unified(w)
+            for w in oa_search(query, limit=limit, **kwargs)
+        ]
 
-    with concurrent.futures.ThreadPoolExecutor(max_workers=2) as executor:
-        cr_future = executor.submit(search_crossref)
-        oa_future = executor.submit(search_openalex)
-
+    def found(source: str, call) -> List[UnifiedWork]:
+        """What ``source`` answered; a source that fails says so and gives none."""
         try:
-            cr_works = cr_future.result(timeout=30)
-        except Exception:
-            cr_works = []
+            return call()
+        except Exception as exc:
+            _logger.warning(f"{source}-local search failed for {query!r}: {exc}")
+            return []
 
-        try:
-            oa_works = oa_future.result(timeout=30)
-        except Exception:
-            oa_works = []
+    asked = []
+    if "crossref" in sources and _crossref_available:
+        asked.append(("crossref", search_crossref))
+    if "openalex" in sources and _openalex_available:
+        asked.append(("openalex", search_openalex))
+
+    if len(asked) == 1:
+        # In this thread: a pool would keep the process alive until a slow
+        # database has answered, also after the caller has given up.
+        answers = {asked[0][0]: found(*asked[0])}
+    else:
+        with concurrent.futures.ThreadPoolExecutor(max_workers=2) as executor:
+            futures = {name: executor.submit(found, name, call) for name, call in asked}
+            answers = {name: future.result() for name, future in futures.items()}
+    cr_works = answers.get("crossref", [])
+    oa_works = answers.get("openalex", [])
 
     # Deduplicate and merge
     duplicates = 0
@@ -311,6 +319,18 @@ def search(
         duplicates_removed=duplicates,
         query=query,
     )
+
+
+def literature_reach(source: str) -> Dict[str, Optional[str]]:
+    """How far the literature of one local database reaches, as it says itself.
+
+    ``newest_publication`` is the newest publication date it holds,
+    ``updated`` the day of its data. None where the database does not tell.
+    """
+    from scitex_scholar.pipelines._literature_reach import read_reach
+
+    ask = {"crossref": cr_info, "openalex": oa_info}.get(source)
+    return read_reach(ask() if ask is not None else {})
 
 
 async def search_async(

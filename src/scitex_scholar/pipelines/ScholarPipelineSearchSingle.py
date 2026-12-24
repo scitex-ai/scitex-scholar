@@ -26,20 +26,34 @@ IO:
   - output: List of Paper objects matching the query
 """
 
-import asyncio
 from datetime import datetime
-from typing import Any, Dict, List
+from typing import Any, Dict, List, Optional
 
 import scitex_logging as logging
 
 from scitex_scholar.core import Paper
-from scitex_scholar.pipelines._search_thresholds import apply_threshold_filters
+from scitex_scholar.pipelines._background import in_background
+from scitex_scholar.pipelines._engine_results import read_answer
+from scitex_scholar.pipelines._literature_reach import reach_of
+from scitex_scholar.pipelines._same_title import (
+    Namesakes,
+    distinct_papers,
+    rank_papers,
+)
+from scitex_scholar.pipelines._search_thresholds import (
+    apply_threshold_filters,
+    engine_filters,
+    left_out_report,
+    year_bounds,
+)
+from scitex_scholar.pipelines._title_lookup import TitleLookup, title_lookup_for
 from scitex_scholar.search_engines._source_tiers import (
     build_tiered_engines,
     declared_source_tiers,
     normalize_sources,
     resolve_tier,
     select_engines,
+    title_sources,
 )
 
 logger = logging.getLogger(__name__)
@@ -124,7 +138,9 @@ class ScholarPipelineSearchSingle:
             query: Search query string
             title: Title to search for (alternative to query)
             doi: DOI to search for (alternative to query)
-            filters: Additional filters (year_start, year_end, open_access, etc.)
+            filters: Additional filters (year_min, year_max, open_access, etc.).
+                Papers whose year is unknown are left out as soon as a year
+                bound is given; ``metadata["left_out"]`` counts them.
             max_results: Maximum number of results to return
             sources: Optional explicit source selection (hub ``?sources=a,b,c``
                 or canonical engine names). Runs exactly those engines with
@@ -150,6 +166,7 @@ class ScholarPipelineSearchSingle:
 
         # Prepare search parameters
         filters = filters or {}
+        year_bounds(filters)  # a bound that is no year is an error, not ignored
 
         # --- Explicit source selection (old-direct Sources grid) ------------
         # Same contract as the parallel pipeline: a selection runs exactly
@@ -158,14 +175,29 @@ class ScholarPipelineSearchSingle:
         engine_counts: Dict[str, int] = {}
         wanted = normalize_sources(sources)
         selected: Dict[str, Any] = {}
+        undated: List[Paper] = []
         if wanted:
             selected = select_engines(self.engines, wanted)
+        is_title = bool(title and not query)
+        lookup, _ = title_lookup_for(
+            search_query,
+            is_title=is_title,
+            local=selected if wanted else self.primary_engines,
+            online=(
+                {}
+                if wanted
+                else title_sources(self.fallback_engines, self.source_tiers)
+            ),
+        )
+        titled = await lookup if lookup is not None else TitleLookup()
+        if wanted:
             all_papers, engines_used = await self._search_tier(
                 engines=selected,
                 query=search_query,
                 filters=filters,
                 max_results=max_results,
                 engine_counts=engine_counts,
+                undated=undated,
             )
             source_tier = "selected"
             fallback_reason = (
@@ -182,6 +214,7 @@ class ScholarPipelineSearchSingle:
                 filters=filters,
                 max_results=max_results,
                 engine_counts=engine_counts,
+                undated=undated,
             )
             source_tier, fallback_reason = resolve_tier(
                 len(all_papers), self.primary_engines, self.min_primary_results
@@ -197,9 +230,16 @@ class ScholarPipelineSearchSingle:
                     filters=filters,
                     max_results=max_results,
                     engine_counts=engine_counts,
+                    undated=undated,
                 )
 
-        # Deduplicate by DOI and title
+        # The paper of the searched title first, then as the sources sent them.
+        # Before deduplication, which keeps the first of two.
+        all_papers = [*titled.papers, *all_papers]
+        undated += [p for p in titled.papers if p.metadata.basic.year is None]
+        namesakes = Namesakes.of(search_query, all_papers, titled.unanswered)
+        all_papers = rank_papers(all_papers, search_query, namesakes, is_title)
+        engines_used += [n for n in titled.found_by if n not in engines_used]
         unique_papers = self._deduplicate_papers(all_papers)
 
         # Enrich papers with impact factors
@@ -216,11 +256,16 @@ class ScholarPipelineSearchSingle:
                 unique_papers, sort_by, filters.get("sort_order", "desc")
             )
 
+        left_out = left_out_report(undated, unique_papers, filters)
+        namesakes.outside_limits(unique_papers)
+
         # Limit to max_results
         unique_papers = unique_papers[:max_results]
 
         # Convert to response format
         response_papers = [self._paper_to_dict(paper) for paper in unique_papers]
+        if titled.asked:
+            namesakes.mark(response_papers, search_query)
 
         # Calculate timing
         end_time = datetime.now()
@@ -262,6 +307,18 @@ class ScholarPipelineSearchSingle:
                 "source_tier_reason": fallback_reason,
                 "primary_engines": sorted(self.primary_engines),
                 "fallback_engines": sorted(self.fallback_engines),
+                # Papers a year bound left out because they carry no year.
+                "left_out": left_out,
+                # The search for the query as a title, None if there was none.
+                "title_lookup": (
+                    {**namesakes.as_metadata(), **titled.as_metadata()}
+                    if titled.asked
+                    else None
+                ),
+                # How far the local databases asked here reach.
+                "literature_reach": await reach_of(
+                    selected if source_tier == "selected" else self.primary_engines
+                ),
             },
         }
 
@@ -272,6 +329,7 @@ class ScholarPipelineSearchSingle:
         filters: Dict,
         max_results: int,
         engine_counts: Dict[str, int] = None,
+        undated: Optional[List[Paper]] = None,
     ) -> tuple:
         """Run ONE tier's engines one by one; return (papers, engines_used)."""
         engine_counts = {} if engine_counts is None else engine_counts
@@ -291,6 +349,7 @@ class ScholarPipelineSearchSingle:
                     query=query,
                     filters=filters,
                     max_results=per_engine_limit,
+                    undated=undated,
                 )
 
                 engine_counts[engine_name] = len(results or [])
@@ -320,92 +379,23 @@ class ScholarPipelineSearchSingle:
         query: str,
         filters: Dict,
         max_results: int,
+        undated: Optional[List[Paper]] = None,
     ) -> List[Paper]:
         """Search a single engine."""
         self.stats["engine_stats"][engine_name]["attempts"] += 1
         engine_start = datetime.now()
 
         try:
-            # Run synchronous search in executor to make it async
-            loop = asyncio.get_event_loop()
-
             # Prepare filters for API
-            api_filters = {
-                "year_start": filters.get("year_start"),
-                "year_end": filters.get("year_end"),
-                "open_access": filters.get("open_access"),
-            }
+            api_filters = engine_filters(filters)
 
             # Search with new search_by_keywords method
-            results_list = await loop.run_in_executor(
-                None,
+            results_list = await in_background(
                 lambda: engine.search_by_keywords(
                     query=query, filters=api_filters, max_results=max_results
-                ),
+                )
             )
-
-            # Convert result dicts to Paper objects
-            results = []
-            for result in results_list or []:
-                paper = Paper()
-
-                # Populate paper metadata from result
-                if "id" in result:
-                    if result["id"].get("doi"):
-                        paper.metadata.id.doi = result["id"]["doi"]
-                        paper.metadata.id.doi_engines = result["id"].get(
-                            "doi_engines", []
-                        )
-                    if result["id"].get("pmid"):
-                        paper.metadata.id.pmid = result["id"]["pmid"]
-                    if result["id"].get("arxiv"):
-                        paper.metadata.id.arxiv_id = result["id"]["arxiv"]
-
-                if "basic" in result:
-                    if result["basic"].get("title"):
-                        paper.metadata.basic.title = result["basic"]["title"]
-                    if result["basic"].get("authors"):
-                        paper.metadata.basic.authors = result["basic"]["authors"]
-                    if result["basic"].get("abstract"):
-                        paper.metadata.basic.abstract = result["basic"]["abstract"]
-                    if result["basic"].get("keywords"):
-                        paper.metadata.basic.keywords = result["basic"]["keywords"]
-
-                if "publication" in result:
-                    if result["publication"].get("year"):
-                        paper.metadata.basic.year = result["publication"]["year"]
-                    if result["publication"].get("journal"):
-                        paper.metadata.publication.journal = result["publication"][
-                            "journal"
-                        ]
-
-                if "metrics" in result:
-                    if result["metrics"].get("citation_count"):
-                        paper.metadata.citation_count.total = result["metrics"][
-                            "citation_count"
-                        ]
-                    if "is_open_access" in result["metrics"]:
-                        paper.metadata.access.is_open_access = result["metrics"][
-                            "is_open_access"
-                        ]
-                        paper.metadata.access.is_open_access_engines = [engine_name]
-
-                if "urls" in result:
-                    if result["urls"].get("pdf"):
-                        # pdfs is a list of dicts with url/source keys
-                        paper.metadata.url.pdfs = [
-                            {"url": result["urls"]["pdf"], "source": "search"}
-                        ]
-                        # If this is an open access paper, also store the PDF URL as oa_url
-                        if paper.metadata.access.is_open_access:
-                            paper.metadata.access.oa_url = result["urls"]["pdf"]
-                            paper.metadata.access.oa_url_engines = [engine_name]
-                    if result["urls"].get("publisher"):
-                        paper.metadata.url.publisher = result["urls"]["publisher"]
-                    if result["urls"].get("doi_url"):
-                        paper.metadata.url.doi = result["urls"]["doi_url"]
-
-                results.append(paper)
+            results = read_answer(results_list, engine_name, filters, undated)
 
             # Update stats
             response_time = (datetime.now() - engine_start).total_seconds()
@@ -464,35 +454,8 @@ class ScholarPipelineSearchSingle:
         return sorted_papers
 
     def _deduplicate_papers(self, papers: List[Paper]) -> List[Paper]:
-        """Deduplicate papers by DOI and title."""
-        seen_dois = set()
-        seen_titles = set()
-        unique_papers = []
-
-        for paper in papers:
-            # Get DOI
-            doi = None
-            if hasattr(paper, "metadata") and hasattr(paper.metadata, "id"):
-                doi = paper.metadata.id.doi
-
-            # Get title
-            title = None
-            if hasattr(paper, "metadata") and hasattr(paper.metadata, "basic"):
-                title = paper.metadata.basic.title
-
-            # Skip if duplicate
-            if doi and doi in seen_dois:
-                continue
-            if title and title.lower().strip() in seen_titles:
-                continue
-
-            # Add to unique set
-            if doi:
-                seen_dois.add(doi)
-            if title:
-                seen_titles.add(title.lower().strip())
-
-            unique_papers.append(paper)
+        """Drop repetitions; see :func:`._same_title.distinct_papers`."""
+        unique_papers = distinct_papers(papers)
 
         logger.info(
             f"{self.name}: Deduplicated {len(papers)} papers to {len(unique_papers)} unique"

@@ -70,7 +70,7 @@ Search academic databases for papers (thin adapter over
 .. code-block:: bash
 
    # Keyword search, one line per paper
-   scitex-scholar search "hippocampus -a Smith"
+   scitex-scholar search hippocampus -a Smith
 
    # Fewer rows, machine-readable
    scitex-scholar search "graph neural networks" --max-results 20 --json
