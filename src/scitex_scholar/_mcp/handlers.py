@@ -80,6 +80,7 @@ async def search_papers_handler(
     try:
         results = []
         sources_used = []
+        notes = {}
 
         # Local library search
         if search_mode in ("local", "both"):
@@ -173,6 +174,11 @@ async def search_papers_handler(
 
                 # Add sources used
                 sources_used.extend(engine.get_supported_engines())
+                notes = {
+                    name: external_result["metadata"][name]
+                    for name in ("left_out", "literature_reach")
+                    if external_result.get("metadata", {}).get(name)
+                }
 
             except Exception as e:
                 # If external search fails, log but continue with local results
@@ -186,6 +192,7 @@ async def search_papers_handler(
             "search_mode": search_mode,
             "sources_used": sources_used,
             "papers": results[:limit],
+            **notes,
             "timestamp": datetime.now().isoformat(),
         }
 

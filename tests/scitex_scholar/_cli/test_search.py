@@ -5,7 +5,7 @@ One assertion per test (STX-TQ007): tuple compares.
 
 from click.testing import CliRunner
 
-from scitex_scholar._cli.search import _format_row
+from scitex_scholar._cli.search import _format_row, _notes
 from scitex_scholar._cli_main import cli
 
 
@@ -66,3 +66,51 @@ def test_search_refuses_a_first_year_after_the_last():
     result = _plan("--year-min", "2020", "--year-max", "2018")
     # Assert
     assert (result.exit_code, "--year-min must not exceed" in result.output) == (2, True)
+
+
+def test_search_takes_author_title_and_journal_as_options():
+    # Arrange
+    # Act
+    result = _plan("-a", "Smith", "-a", "-Jones", "-t", "theta", "-j", "Nature")
+    # Assert
+    assert (
+        "title_includes=['theta'], author_includes=['Smith'], "
+        "author_excludes=['Jones'], journal_includes=['Nature']" in result.output
+    )
+
+
+def test_search_needs_no_words_beside_an_author():
+    # Arrange
+    # Act
+    result = CliRunner().invoke(cli, ["search", "", "-a", "Smith", "--dry-run"])
+    # Assert
+    assert result.exit_code == 0
+
+
+def test_search_without_any_words_is_refused():
+    # Arrange
+    # Act
+    result = CliRunner().invoke(cli, ["search", "", "-a", "-Smith", "--dry-run"])
+    # Assert
+    assert result.exit_code == 2
+
+
+def test_notes_name_what_was_left_out_and_how_far_the_sources_reach():
+    # Arrange
+    unknown = {"newest_publication": None, "updated": None}
+    metadata = {
+        "left_out": {"year_unknown": 2, "message": "2 papers were left out."},
+        "not_waited_for": ["OpenAlexLocal"],
+        "literature_reach": {
+            "CrossRefLocal": {"newest_publication": "2026-11", "updated": None},
+            "OpenAlexLocal": unknown,
+        },
+    }
+    # Act
+    notes = _notes(metadata)
+    # Assert
+    assert notes == [
+        "2 papers were left out.",
+        "Paper found by its title; not waited for: OpenAlexLocal.",
+        "CrossRefLocal: newest publication 2026-11.",
+    ]

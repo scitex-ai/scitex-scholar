@@ -35,19 +35,73 @@ def _format_row(index: int, paper: dict) -> str:
     return f"{head} {tail}" if tail else head
 
 
+def _word_filters(**values) -> dict:
+    """``author=("Smith", "-Jones")`` as ``author_includes``/``_excludes``."""
+    filters = {}
+    for field, words in values.items():
+        for word in words:
+            kind = "excludes" if word.startswith("-") else "includes"
+            word = word.removeprefix("-").strip()
+            if word:
+                filters.setdefault(f"{field}_{kind}", []).append(word)
+    return filters
+
+
+def _notes(metadata: dict) -> list:
+    """What the reader should know about the list: gaps and reach."""
+    notes = []
+    left_out = (metadata.get("left_out") or {}).get("message")
+    if left_out:
+        notes.append(left_out)
+    late = metadata.get("not_waited_for")
+    if late:
+        notes.append(f"Paper found by its title; not waited for: {', '.join(late)}.")
+    for source, reach in (metadata.get("literature_reach") or {}).items():
+        newest, updated = reach.get("newest_publication"), reach.get("updated")
+        if newest:
+            notes.append(f"{source}: newest publication {newest}.")
+        elif updated:
+            notes.append(f"{source}: data as of {updated}.")
+    return notes
+
+
 @click.command(
     **spec_command_kwargs(
         "Search academic databases for papers.",
         examples=(
-            ("{prog} search \"hippocampus -a Smith\"", "Keyword search."),
-            ("{prog} search \"graph neural networks\" --max-results 20", "Fewer rows."),
+            ("{prog} search hippocampus -a Smith", "Only papers by Smith."),
+            ('{prog} search "graph neural networks" --max-results 20', "Fewer rows."),
             ("{prog} search epilepsy --year-min 2018", "Only from 2018 on."),
-            ("{prog} search \"year:2020-2024 epilepsy\" --json", "Machine-readable output."),
+            (
+                '{prog} search "year:2020-2024 epilepsy" --json',
+                "Machine-readable output.",
+            ),
         ),
     ),
     context_settings=CONTEXT_SETTINGS,
 )
 @click.argument("query")
+@click.option(
+    "-a",
+    "--author",
+    "authors",
+    multiple=True,
+    help="Author the paper must have; -Smith excludes. May be repeated.",
+)
+@click.option(
+    "-t",
+    "--title",
+    "titles",
+    multiple=True,
+    help="Words the title must have; -review excludes. May be repeated.",
+)
+@click.option(
+    "-j",
+    "--journal",
+    "journals",
+    multiple=True,
+    help="Journal of the paper; -Nature excludes. May be repeated.",
+)
 @click.option(
     "--max-results",
     type=click.IntRange(1, _MAX_RESULTS_CAP),
@@ -66,25 +120,44 @@ def _format_row(index: int, paper: dict) -> str:
 @click.option("--year-max", type=int, help="Last publication year.")
 @click.option("--dry-run", is_flag=True, help="Print plan without executing.")
 @click.option("--json", "as_json", is_flag=True, help="JSON output.")
-def search(query, max_results, mode, year_min, year_max, dry_run, as_json):
+def search(
+    query,
+    authors,
+    titles,
+    journals,
+    max_results,
+    mode,
+    year_min,
+    year_max,
+    dry_run,
+    as_json,
+):
     """Search academic databases for papers.
 
     \b
     Examples:
-      $ scitex-scholar search "hippocampus -a Smith"
+      $ scitex-scholar search hippocampus -a Smith -t theta -j Nature
+      $ scitex-scholar search "Attention is all you need"
       $ scitex-scholar search "graph neural networks" --max-results 20 --json
       $ scitex-scholar search "epilepsy" --year-min 2018 --year-max 2024
 
-    With a year bound, papers whose year is unknown are left out.
+    QUERY may be empty ("") beside an author, title or journal.
+    A paper of exactly the searched title comes first. With a year bound,
+    papers whose year is unknown are left out; their number is shown.
     """
     if year_min is not None and year_max is not None and year_min > year_max:
         raise click.UsageError("--year-min must not exceed --year-max")
-    filters = {"year_min": year_min, "year_max": year_max}
+    words = _word_filters(title=titles, author=authors, journal=journals)
+    if not query.strip() and not any(name.endswith("_includes") for name in words):
+        raise click.UsageError("QUERY is empty: give words, an author or a title.")
+    filters = {"year_min": year_min, "year_max": year_max, **words}
     if dry_run:
         click.echo(
             f"DRY RUN — would search {query!r} "
             f"(mode={mode}, max_results={max_results}, "
-            f"year_min={year_min}, year_max={year_max})"
+            f"year_min={year_min}, year_max={year_max}"
+            + "".join(f", {name}={value}" for name, value in words.items())
+            + ")"
         )
         return
     from scitex_scholar.search_engines.ScholarSearchEngine import ScholarSearchEngine
@@ -98,3 +171,5 @@ def search(query, max_results, mode, year_min, year_max, dry_run, as_json):
         return
     for index, paper in enumerate(payload.get("results", [])):
         click.echo(_format_row(index, paper if isinstance(paper, dict) else {}))
+    for line in _notes(payload.get("metadata") or {}):
+        click.echo(line, err=True)

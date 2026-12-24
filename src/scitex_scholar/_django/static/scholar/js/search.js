@@ -856,6 +856,10 @@ document.addEventListener("DOMContentLoaded", () => {
       // convention as the source filter's dynamically built options).
       parts.push(counted.map((name) => `${name} ${counts[name]}`).join(", "));
     }
+    const undated = (metadata.left_out || {}).year_unknown;
+    if (undated) {
+      parts.push(scholarT("%(n)s left out: year unknown", { n: undated }));
+    }
     stats.textContent = parts.join(" · ");
     // Details strip (operator 2026-10-22): the Databases section mirrors
     // the database side of the header meta (tier + per-source counts).

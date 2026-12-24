@@ -564,6 +564,8 @@ def _js_i18n_dict() -> dict:
         # Search tab: which tier answered (local NAS corpora vs online fallback).
         "Local corpus (NAS)": _i18n("Local corpus (NAS)"),
         "Online fallback": _i18n("Online fallback"),
+        # Search tab: papers a year limit left out because they carry no year.
+        "%(n)s left out: year unknown": _i18n("%(n)s left out: year unknown"),
         # Search tab slice 1 (old-direct unification): an explicit Sources
         # selection reports itself in the results header -- same catalog
         # visibility rule as the tier strings above.

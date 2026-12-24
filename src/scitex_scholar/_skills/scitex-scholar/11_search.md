@@ -37,12 +37,33 @@ for paper in hits["results"]:
 ```
 
 A year bound holds for the result, whatever a source sends. A paper whose year is
-unknown is left out as soon as a bound is given.
+unknown is left out as soon as a bound is given; `hits["metadata"]["left_out"]` counts
+them.
+
+`metadata["literature_reach"]` gives the newest publication and the date of each local
+database, or empty values when the database does not report them.
+
+## Titles
+
+Search for the title as it is, with its punctuation: the paper of that title comes first,
+then titles that differ by a subtitle, then the matches of the words. A title that no local
+database has is also sent to the online fallback sources. `metadata["title_lookup"]` tells
+which sources were asked and which had it, `metadata["not_waited_for"]` which slower
+sources were left behind.
+
+## Options in a query
+
+`-a Smith` author, `-t theta` title word, `-j Nature` journal, `-ymin 2018`, `-ymax 2024`,
+`-cmin 50` citations, `-seizure` excluded word; `-a -Smith` excludes an author. They work in
+Python, MCP and REST queries and in the search page. On the command line the first three
+are options of the command as well.
 
 ## CLI / MCP
 
 ```bash
 scitex-scholar search "circadian seizure forecasting" --year-min 2018 --max-results 20
+scitex-scholar search hippocampus -a Smith -t theta -j Nature
+scitex-scholar search "Attention is all you need"
 ```
 
 ```

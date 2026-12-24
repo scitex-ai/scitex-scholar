@@ -128,6 +128,8 @@ def papers_list(
 
     Returns:
         ``{"results": [paper dict, ...], "has_more": bool, "metadata": {...}}``;
+        ``metadata["left_out"]`` counts the papers a year bound left out
+        because their year is unknown;
         each paper carries title, authors, year, journal, doi, pmid,
         arxiv_id, abstract, citation_count, is_open_access, external_url and
         the engines that found it.
@@ -184,7 +186,15 @@ def papers_list(
         "metadata": _json_safe(
             {
                 k: metadata.get(k)
-                for k in ("engines_used", "source_tier", "search_time")
+                for k in (
+                    "engines_used",
+                    "source_tier",
+                    "search_time",
+                    "left_out",
+                    "title_lookup",
+                    "not_waited_for",
+                    "literature_reach",
+                )
                 if k in metadata
             }
         ),
