@@ -7,6 +7,8 @@ this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.33.0] - 2026-12-24
+
 ### Fixed
 
 - **Enrichment looks a paper up by its DOI when the DOI is known.**
