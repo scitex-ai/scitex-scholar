@@ -2,13 +2,18 @@
 # Timestamp: "2026-01-13 (ywatanabe)"
 # File: /home/ywatanabe/proj/scitex-code/src/scitex/scholar/auth/providers/_notifications.py
 
-"""Scholar authentication notifications with configurable backends.
+"""Notices about an OpenAthens sign-in.
 
 Environment Variables:
-    SCITEX_SCHOLAR_ALERT_BACKENDS: Comma-separated list of backends to use.
-        Default: "audio,email"
-        Available: audio, emacs, matplotlib, playwright, email
-        Example: "audio,emacs,email" or "email" (email only)
+    SCITEX_SCHOLAR_ALERT_BACKENDS: Comma-separated list of the backends that
+        shall tell about a sign-in, e.g. "audio,emacs,email". Unset: no notice,
+        except the mail with a screenshot described below.
+    SCITEX_SCHOLAR_NOTIFICATION_EMAIL: Where the mails go.
+    SCITEX_SCHOLAR_FROM_EMAIL_SMTP_CA_FILE: Certificate file of the authority
+        behind a private mail server. The server's certificate is verified.
+
+The mail with a screenshot of the page that needs a code is also sent without
+SCITEX_SCHOLAR_ALERT_BACKENDS, to whoever has set an address and a mail server.
 """
 
 from __future__ import annotations
@@ -19,45 +24,25 @@ from typing import TYPE_CHECKING, Optional
 
 import scitex_logging as logging
 
+from .._notice import (
+    MailNotConfigured,
+    NoticeProblem,
+    asked_backends,
+    send_mail,
+    send_notice,
+    smtp_context,
+    smtp_settings,
+    talk_to_server,
+)
+
 if TYPE_CHECKING:
     from scitex_scholar.config import ScholarConfig
 
 logger = logging.getLogger(__name__)
 
-# Default backends for scholar alerts
-DEFAULT_ALERT_BACKENDS = ["audio", "email"]
-
-
-class MailNotConfigured(RuntimeError):
-    """No notification mail can be sent: a setting is missing."""
-
-
-def smtp_settings() -> tuple[str, int, str, str]:
-    """Server, port, user and password for notification mails.
-
-    There is no default server: the login would be sent to it.
-    """
-    values = {
-        f"SCITEX_SCHOLAR_FROM_EMAIL_{name}": os.getenv(
-            f"SCITEX_SCHOLAR_FROM_EMAIL_{name}", ""
-        )
-        for name in ("SMTP_SERVER", "ADDRESS", "PASSWORD")
-    }
-    missing = [name for name, value in values.items() if not value]
-    if missing:
-        raise MailNotConfigured(
-            f"No notification mail was sent: set {', '.join(missing)}."
-        )
-    server, user, password = values.values()
-    port = int(os.getenv("SCITEX_SCHOLAR_FROM_EMAIL_SMTP_PORT") or 587)
-    return server, port, user, password
-
 
 class ScholarNotifier:
-    """Notification handler for scholar authentication with configurable backends.
-
-    Uses SCITEX_SCHOLAR_ALERT_BACKENDS environment variable to configure
-    which notification backends to use. Supports cascade config pattern.
+    """Tells the user about a sign-in, on the backends the user has named.
 
     Example:
         notifier = ScholarNotifier(scholar_config)
@@ -75,20 +60,6 @@ class ScholarNotifier:
             Scholar configuration for email addresses and other settings.
         """
         self.scholar_config = scholar_config
-        self._backends = self._resolve_backends()
-
-    def _resolve_backends(self) -> list[str]:
-        """Resolve alert backends from config/env with cascade priority."""
-        # Check env var first
-        env_backends = os.getenv("SCITEX_SCHOLAR_ALERT_BACKENDS")
-        if env_backends:
-            backends = [b.strip() for b in env_backends.split(",") if b.strip()]
-            logger.debug(f"Using alert backends from env: {backends}")
-            return backends
-
-        # Use default
-        logger.debug(f"Using default alert backends: {DEFAULT_ALERT_BACKENDS}")
-        return DEFAULT_ALERT_BACKENDS.copy()
 
     def _get_email_addresses(self) -> tuple[Optional[str], str]:
         """Get to/from email addresses for notifications.
@@ -113,63 +84,10 @@ class ScholarNotifier:
 
         return to_email, from_email
 
-    async def _send_ui_alert(
-        self,
-        message: str,
-        title: str = "SciTeX Scholar",
-        level: str = "info",
-    ) -> bool:
-        """Send alert via scitex.notify with configured backends (excluding email)."""
-        try:
-            from scitex.notify import alert_async  # type: ignore[import-not-found]
-
-            # Use non-email backends for immediate UI feedback
-            ui_backends = [b for b in self._backends if b != "email"]
-            if not ui_backends:
-                return False
-
-            return await alert_async(
-                message,
-                title=title,
-                backend=ui_backends,
-                level=level,
-                fallback=False,  # Only use configured backends
-            )
-        except Exception as e:
-            logger.debug(f"UI alert failed: {e}")
-            return False
-
-    async def _send_email(
-        self,
-        subject: str,
-        message: str,
-    ) -> bool:
-        """Send detailed email notification."""
-        if "email" not in self._backends:
-            return False
-
-        try:
-            from scitex.utils._email import send_email_async
-
-            to_email, from_email = self._get_email_addresses()
-            if not to_email:
-                logger.debug("No email address configured for notifications")
-                return False
-
-            success = await send_email_async(
-                from_email=from_email,
-                to_email=to_email,
-                subject=subject,
-                message=message,
-            )
-
-            if success:
-                logger.info(f"Notification email sent to {to_email}")
-            return success
-
-        except Exception as e:
-            logger.debug(f"Email notification failed: {e}")
-            return False
+    async def _send_email(self, subject: str, message: str) -> None:
+        """Send the detailed version as a mail; raise when it cannot be sent."""
+        to_email, _ = self._get_email_addresses()
+        await send_mail(subject, message, to_email, smtp_settings())
 
     async def notify_intervention_needed(
         self,
@@ -196,24 +114,25 @@ class ScholarNotifier:
         bool
             True if at least one notification succeeded
         """
-        # Short audio alert
-        ui_success = await self._send_ui_alert(
-            "2FA required! Check email for screenshot.",
-            title="SciTeX: 2FA",
-            level="warning",
-        )
+        has_screenshot = bool(screenshot_data and screenshot_data.get("base64"))
 
-        # Email with screenshot if available
-        if screenshot_data and screenshot_data.get("base64"):
-            email_success = await self._send_screenshot_email(screenshot_data, email)
-        else:
-            # Simple fallback email
-            email_success = await self._send_email(
+        async def _mail() -> None:
+            if has_screenshot:
+                await self._deliver_screenshot(screenshot_data, email)
+                return
+            await self._send_email(
                 "SciTeX: 2FA Required",
                 f"Please check browser for 2FA prompt.\nAccount: {email}\nTimeout: {timeout}s",
             )
 
-        return ui_success or email_success
+        if has_screenshot and not asked_backends():
+            return await self._send_screenshot_email(screenshot_data, email)
+        return await send_notice(
+            "2FA required! Check your device or the browser.",
+            title="SciTeX: 2FA",
+            level="warning",
+            send_mail=_mail,
+        )
 
     async def notify_success(
         self,
@@ -264,54 +183,63 @@ This is an automated notification from the SciTeX Scholar authentication system.
 Time: {timestamp}
         """.strip()
 
-        # Send both UI alert (immediate) and email (detailed)
-        ui_success = await self._send_ui_alert(
+        return await send_notice(
             ui_message,
             title="SciTeX: Auth Success",
             level="info",
+            send_mail=lambda: self._send_email(
+                "SciTeX Scholar: OpenAthens Authentication Successful", email_message
+            ),
         )
-        email_success = await self._send_email(
-            "SciTeX Scholar: OpenAthens Authentication Successful",
-            email_message,
-        )
-
-        return ui_success or email_success
 
     async def _send_screenshot_email(
         self,
         screenshot_data: dict,
         email: Optional[str] = None,
     ) -> bool:
-        """Send email with screenshot as proper MIME attachment."""
+        """Send the screenshot to whoever set an address; False when not sent."""
+        if not self._get_email_addresses()[0]:
+            return False
         try:
-            import asyncio
-            import base64
-            import smtplib
-            from email.mime.image import MIMEImage
-            from email.mime.multipart import MIMEMultipart
-            from email.mime.text import MIMEText
+            await self._deliver_screenshot(screenshot_data, email)
+        except MailNotConfigured as e:
+            logger.warning(str(e))
+            return False
+        except Exception as e:
+            logger.warning(f"Screenshot email failed: {e}")
+            return False
+        return True
 
-            to_email, from_email = self._get_email_addresses()
-            if not to_email:
-                return False
+    async def _deliver_screenshot(
+        self,
+        screenshot_data: dict,
+        email: Optional[str] = None,
+    ) -> None:
+        """Send email with screenshot as proper MIME attachment."""
+        import base64
+        import smtplib
+        from email.mime.image import MIMEImage
+        from email.mime.multipart import MIMEMultipart
+        from email.mime.text import MIMEText
 
-            timestamp = screenshot_data.get("timestamp", "Unknown")
-            url = screenshot_data.get("url", "Unknown")
-            b64_data = screenshot_data.get("base64", "")
-            screenshot_data.get("path", "")
+        to_email, from_email = self._get_email_addresses()
+        if not to_email:
+            raise NoticeProblem(
+                "no address for the mail: set SCITEX_SCHOLAR_NOTIFICATION_EMAIL"
+            )
 
-            if not b64_data:
-                logger.warning("No screenshot data available")
-                return False
+        timestamp = screenshot_data.get("timestamp", "Unknown")
+        url = screenshot_data.get("url", "Unknown")
+        b64_data = screenshot_data.get("base64", "")
 
-            # Create multipart message with related content (for inline images)
-            msg = MIMEMultipart("related")
-            msg["Subject"] = f"SciTeX: Auth Screenshot - {timestamp}"
-            msg["From"] = from_email
-            msg["To"] = to_email
+        # Create multipart message with related content (for inline images)
+        msg = MIMEMultipart("related")
+        msg["Subject"] = f"SciTeX: Auth Screenshot - {timestamp}"
+        msg["From"] = from_email
+        msg["To"] = to_email
 
-            # HTML body with CID reference to image
-            html_message = f"""
+        # HTML body with CID reference to image
+        html_message = f"""
 <html>
 <body>
 <h2>OpenAthens Authentication Progress</h2>
@@ -325,43 +253,33 @@ Time: {timestamp}
 <p><em>This is an automated notification from SciTeX Scholar.</em></p>
 </body>
 </html>
-            """.strip()
+        """.strip()
 
-            msg_alternative = MIMEMultipart("alternative")
-            msg_alternative.attach(MIMEText(html_message, "html"))
-            msg.attach(msg_alternative)
+        msg_alternative = MIMEMultipart("alternative")
+        msg_alternative.attach(MIMEText(html_message, "html"))
+        msg.attach(msg_alternative)
 
-            # Attach image with Content-ID
-            image_data = base64.b64decode(b64_data)
-            image = MIMEImage(image_data, _subtype="png")
-            image.add_header("Content-ID", "<screenshot>")
-            image.add_header("Content-Disposition", "inline", filename="screenshot.png")
-            msg.attach(image)
+        # Attach image with Content-ID
+        image_data = base64.b64decode(b64_data)
+        image = MIMEImage(image_data, _subtype="png")
+        image.add_header("Content-ID", "<screenshot>")
+        image.add_header("Content-Disposition", "inline", filename="screenshot.png")
+        msg.attach(image)
 
-            # Send email
-            smtp_server, smtp_port, smtp_user, smtp_password = smtp_settings()
+        # Send email
+        smtp_server, smtp_port, smtp_user, smtp_password = smtp_settings()
 
-            def _send_sync():
-                server = smtplib.SMTP(smtp_server, smtp_port)
-                server.starttls()
-                server.login(smtp_user, smtp_password)
-                server.send_message(msg)
-                server.quit()
-                return True
+        context = smtp_context()
 
-            loop = asyncio.get_event_loop()
-            success = await loop.run_in_executor(None, _send_sync)
+        def _send_sync():
+            server = smtplib.SMTP(smtp_server, smtp_port)
+            server.starttls(context=context)
+            server.login(smtp_user, smtp_password)
+            server.send_message(msg)
+            server.quit()
 
-            if success:
-                logger.info(f"Screenshot email sent to {to_email}")
-            return success
-
-        except MailNotConfigured as e:
-            logger.warning(str(e))
-            return False
-        except Exception as e:
-            logger.warning(f"Screenshot email failed: {e}")
-            return False
+        await talk_to_server(_send_sync)
+        logger.info(f"Screenshot email sent to {to_email}")
 
     async def notify_failed(
         self,
@@ -420,18 +338,14 @@ This is an automated notification from the SciTeX Scholar authentication system.
 Time: {timestamp}
         """.strip()
 
-        # Send both UI alert (immediate) and email (detailed)
-        ui_success = await self._send_ui_alert(
+        return await send_notice(
             ui_message,
             title="SciTeX: Auth Failed",
             level="error",
+            send_mail=lambda: self._send_email(
+                "SciTeX Scholar: OpenAthens Authentication Failed", email_message
+            ),
         )
-        email_success = await self._send_email(
-            "SciTeX Scholar: OpenAthens Authentication Failed",
-            email_message,
-        )
-
-        return ui_success or email_success
 
 
 # EOF

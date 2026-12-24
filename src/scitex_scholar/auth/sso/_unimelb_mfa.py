@@ -122,7 +122,10 @@ class UniMelbMFAMixin:
             return False
 
     async def _handle_duo_authentication_async(self, page: Page) -> bool:
-        """Handle Duo 2FA using proven working patterns."""
+        """Handle Duo 2FA using proven working patterns.
+
+        The user is told by BrowserAuthenticator, once, when the forms are filled.
+        """
         try:
             # Quick check for Duo auth elements
             duo_elements = await page.query_selector_all(".authenticator-verify-list")
@@ -146,15 +149,6 @@ class UniMelbMFAMixin:
                 await push_buttons[0].click()
                 self.logger.info("Push notification requested - check your device")
 
-                # Send notification to user - USER INTERVENTION REQUIRED
-                await self.notify_user_async(
-                    "2fa_required",
-                    timeout=60,
-                    method="Duo Push Notification",
-                    device="Registered mobile device",
-                    action="Tap 'Approve' on your device",
-                )
-
             else:
                 # Fallback to any auth method
                 auth_buttons = await page.query_selector_all(
@@ -163,15 +157,6 @@ class UniMelbMFAMixin:
                 if auth_buttons:
                     await auth_buttons[0].click()
                     self.logger.info("Alternative authentication method selected")
-
-                    # Send notification for alternative auth - USER INTERVENTION REQUIRED
-                    await self.notify_user_async(
-                        "2fa_required",
-                        timeout=60,
-                        method="Alternative 2FA method",
-                        device="Follow instructions on screen",
-                        action="Complete authentication on your device",
-                    )
 
             return True
 

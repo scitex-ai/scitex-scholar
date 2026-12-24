@@ -26,8 +26,9 @@ owning packages and only consumed read-only here.
 | `SCITEX_SCHOLAR_FROM_EMAIL_PASSWORD` | SMTP password. | `—` | string |
 | `SCITEX_SCHOLAR_FROM_EMAIL_SMTP_SERVER` | SMTP host. Without it no screenshot mail is sent. | `—` | string |
 | `SCITEX_SCHOLAR_FROM_EMAIL_SMTP_PORT` | SMTP port. | `587` | int |
-| `SCITEX_SCHOLAR_NOTIFICATION_EMAIL` | Destination for scholar notifications. | `—` | string |
-| `SCITEX_SCHOLAR_ALERT_BACKENDS` | Comma-separated list of alert backends. | `audio,email` | string (CSV) |
+| `SCITEX_SCHOLAR_FROM_EMAIL_SMTP_CA_FILE` | Certificate file of the authority behind a private mail server. The server's certificate is always verified; unset, the authorities of the system are asked. | `—` | path |
+| `SCITEX_SCHOLAR_NOTIFICATION_EMAIL` | Where sign-in mails go. With a mail server and no `SCITEX_SCHOLAR_ALERT_BACKENDS`, only the screenshot of the page that needs a code is sent. | `—` | string |
+| `SCITEX_SCHOLAR_ALERT_BACKENDS` | Who tells about a sign-in, comma-separated, e.g. `audio,email`. `email` uses the settings above, any other name is a backend of scitex-notification (in `scitex-scholar[all]`). | `—` (no notice) | string (CSV) |
 | `SCITEX_SCHOLAR_SSO_EMAIL` / `_USERNAME` / `_PASSWORD` | Generic SSO credentials. | `—` | string |
 | `SCITEX_SCHOLAR_UNIMELB_SSO_USERNAME` / `_PASSWORD` | University of Melbourne SSO credentials. | `—` | string |
 | `SCITEX_SCHOLAR_SHIBBOLETH_EMAIL` | Shibboleth login email. | `—` | string |

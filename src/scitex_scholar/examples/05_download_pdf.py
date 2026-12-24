@@ -73,8 +73,8 @@ async def demonstrate_pdf_download(
     from scitex_scholar import (
         ScholarAuthManager,
         ScholarBrowserManager,
-        ScholarPDFDownloader,
     )
+    from scitex_scholar.pdf_download.ScholarPDFDownloader import ScholarPDFDownloader
 
     # Default parameters
     default_url = (

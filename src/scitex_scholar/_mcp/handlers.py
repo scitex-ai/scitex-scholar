@@ -745,7 +745,7 @@ async def validate_pdfs_handler(
         }
 
     except ImportError:
-        return {"success": False, "error": "pypdf not installed"}
+        return {"success": False, "error": "pypdf is not installed: pip install 'scitex-scholar[all]'"}
     except Exception as e:
         return {"success": False, "error": str(e)}
 
@@ -1464,7 +1464,14 @@ async def parse_pdf_content_handler(
 
             except ImportError:
                 # Fallback to pypdf if scitex.io not available
-                from pypdf import PdfReader
+                try:
+                    from pypdf import PdfReader
+                except ImportError:
+                    return {
+                        "path": str(target_path),
+                        "error": "pypdf is not installed: "
+                        "pip install 'scitex-scholar[all]'",
+                    }
 
                 reader = PdfReader(str(target_path))
                 page_count = len(reader.pages)

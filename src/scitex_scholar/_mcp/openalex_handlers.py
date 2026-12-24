@@ -23,7 +23,7 @@ __all__ = [
 def _ensure_openalex():
     """Ensure openalex_scitex module is available."""
     try:
-        from scitex_scholar import openalex_scitex
+        from scitex_scholar.local_dbs import openalex_scitex
 
         return openalex_scitex
     except ImportError as e:

@@ -6,6 +6,7 @@
 from __future__ import annotations
 
 import hashlib
+from functools import lru_cache
 from pathlib import Path
 from typing import TYPE_CHECKING, Optional
 
@@ -18,6 +19,15 @@ if TYPE_CHECKING:
     from scitex_scholar.storage import PaperIO
 
 logger = logging.getLogger(__name__)
+
+
+@lru_cache(maxsize=None)
+def _say_pypdf_is_missing() -> None:
+    """Once per process: an import of many papers needs one sentence."""
+    logger.warning(
+        "The DOI printed on imported PDFs is not compared with the metadata: "
+        "the package pypdf is missing. Install it: pip install 'scitex-scholar[all]'"
+    )
 
 
 class PipelineStepsMixin:
@@ -372,11 +382,14 @@ class PipelineStepsMixin:
 
         Cheap defense against the kind of swap we saw with Maturana/Karoly.
         """
+        import re
+
         try:
-            import re
-
             from pypdf import PdfReader
-
+        except ImportError:
+            _say_pypdf_is_missing()
+            return
+        try:
             text = (PdfReader(str(pdf_path)).pages[0].extract_text()) or ""
         except Exception:
             return
