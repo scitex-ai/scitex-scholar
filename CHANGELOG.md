@@ -7,6 +7,17 @@ this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.33.1] - 2026-12-24
+
+### Fixed
+
+- The settings `SCITEX_SCHOLAR_CROSSREF_API_URL` and `SCITEX_SCHOLAR_OPENALEX_API_URL`
+  take effect when metadata are looked up. The built-in address of the local databases
+  won before, whatever was set.
+- A release no longer waits for the answer of a public literature service: the test of the
+  enrichment asks a service on its own machine. 1.33.0 was never published for this reason;
+  1.33.1 holds everything listed there.
+
 ## [1.33.0] - 2026-12-24
 
 ### Fixed

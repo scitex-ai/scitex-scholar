@@ -5,11 +5,16 @@
 """The handlers through the SDK executor, as a local MCP caller (no web host).
 
 The input checks run before any network access, so they are deterministic.
-The live searches/enrichments reach public literature APIs and are marked
-``integration``.
+The live search reaches public literature APIs and is marked ``integration``; it
+accepts an empty answer. The enrichment asks a service on this machine.
 """
 
 from __future__ import annotations
+
+import http.server
+import json
+import os
+import threading
 
 import pytest
 
@@ -147,14 +152,65 @@ def test_a_live_search_answers_papers_in_the_v1_envelope():
     )
 
 
-@pytest.mark.integration
-def test_a_live_enrichment_adds_the_doi():
+WORK = {
+    "DOI": "10.5555/3295222.3295349",
+    "title": ["Attention is all you need"],
+    "author": [{"given": "Ashish", "family": "Vaswani"}],
+    "published-print": {"date-parts": [[2017]]},
+}
+
+
+@pytest.fixture
+def literature_service(tmp_path):
+    """A literature service on this machine that knows one work.
+
+    A public service may refuse the machine that runs the tests (429), which
+    says nothing about this package, so no release waits for its answer.
+    """
+
+    class Handler(http.server.BaseHTTPRequestHandler):
+        def do_GET(self):  # noqa: N802 (stdlib hook name)
+            body = json.dumps(WORK).encode()
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+
+        def log_message(self, *args):
+            pass
+
+    server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    here = f"http://127.0.0.1:{server.server_address[1]}"
+    settings = {
+        "SCITEX_DIR": str(tmp_path),  # no answers kept from earlier searches
+        "SCITEX_SCHOLAR_CROSSREF_API_URL": here,
+        # Every public service refuses: this server opens no way to them.
+        "HTTPS_PROXY": here,
+        "https_proxy": here,
+        "NO_PROXY": "127.0.0.1",
+        "no_proxy": "127.0.0.1",
+    }
+    before = {name: os.environ.get(name) for name in settings}
+    os.environ.update(settings)
+    yield
+    for name, value in before.items():
+        if value is None:
+            os.environ.pop(name)
+        else:
+            os.environ[name] = value
+    server.shutdown()
+    server.server_close()
+
+
+def test_an_enrichment_adds_the_doi_one_service_knows(literature_service):
     # Arrange
     arguments = {"bibtex": ENTRY}
     # Act
     body = call_tool(SPECS["scholar_bibtex_entries_enrich"], arguments)
     # Assert
-    assert "doi = {" in body["data"]["bibtex"]
+    assert "doi = {10.5555/3295222.3295349}" in body["data"]["bibtex"]
 
 
 # EOF
