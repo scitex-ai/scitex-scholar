@@ -134,7 +134,7 @@ if __name__ == "__main__":
     async def main():
         """Example usage of BaseAuthenticator (through a concrete implementation)."""
         # This is an abstract class, so we'll demonstrate with OpenAthensAuthenticator
-        from scitex_scholar.auth import OpenAthensAuthenticator
+        from scitex_scholar.auth.providers import OpenAthensAuthenticator
 
         # Initialize authenticator
         auth = OpenAthensAuthenticator(

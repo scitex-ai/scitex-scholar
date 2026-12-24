@@ -66,7 +66,8 @@ async def search_bibtex_metadata(
 ) -> list:
     """Search for metadata of papers from BibTeX file."""
     from scitex_scholar._utils import parse_bibtex
-    from scitex_scholar.config import ScholarConfig, ScholarEngine
+    from scitex_scholar.config import ScholarConfig
+    from scitex_scholar.metadata_engines.ScholarEngine import ScholarEngine
 
     entries = parse_bibtex(bibtex_path)
     if n_samples:

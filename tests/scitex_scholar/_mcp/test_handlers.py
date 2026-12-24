@@ -13,6 +13,8 @@ unreachable. The identical line had already been corrected in
 module had no test mirror at all.
 """
 
+import asyncio
+import sys
 from pathlib import Path
 
 import pytest
@@ -88,6 +90,32 @@ def test_path_manager_dirs_mapping_has_no_scholar_dir_key():
     # Assert
     with pytest.raises(KeyError):
         dirs["scholar_dir"]
+
+
+@pytest.fixture
+def without_pdf_readers():
+    """Python's own way to say "not installed": ``None`` in ``sys.modules``."""
+    before = {name: sys.modules.get(name) for name in ("scitex_io", "pypdf")}
+    sys.modules.update(dict.fromkeys(before))
+    yield
+    for name, module in before.items():
+        del sys.modules[name]
+        if module is not None:
+            sys.modules[name] = module
+
+
+def test_parse_pdf_without_a_reader_names_the_install_command(
+    tmp_path, without_pdf_readers
+):
+    # Arrange
+    from scitex_scholar._mcp.handlers import parse_pdf_content_handler
+
+    pdf = tmp_path / "paper.pdf"
+    pdf.write_bytes(b"%PDF-1.4")
+    # Act
+    result = asyncio.run(parse_pdf_content_handler(pdf_path=str(pdf)))
+    # Assert
+    assert "scitex-scholar[all]" in result["error"]
 
 
 # EOF

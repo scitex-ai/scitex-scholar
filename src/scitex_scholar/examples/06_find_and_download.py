@@ -51,9 +51,9 @@ async def find_and_download_pdf(
     from scitex_scholar import (
         ScholarAuthManager,
         ScholarBrowserManager,
-        ScholarPDFDownloader,
         ScholarURLFinder,
     )
+    from scitex_scholar.pdf_download.ScholarPDFDownloader import ScholarPDFDownloader
 
     logger.info(f"{func_name}: Processing DOI: {doi}")
 
