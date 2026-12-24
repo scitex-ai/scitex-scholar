@@ -43,6 +43,14 @@ def title_similarity(a: Optional[str], b: Optional[str]) -> float:
     return round(difflib.SequenceMatcher(None, na, nb).ratio(), 3)
 
 
+def _is_main_title(bib_title: Optional[str], resolved_title: Optional[str]) -> bool:
+    """True if the bib title is exactly the part before "``: subtitle``"."""
+    main, colon, _ = (resolved_title or "").partition(": ")
+    return bool(colon and normalize_title(main)) and normalize_title(
+        bib_title
+    ) == normalize_title(main)
+
+
 def is_stub_entry(entry: dict) -> bool:
     """True if the bib entry is an auto-generated placeholder."""
     journal = (entry.get("journal") or "").lower()
@@ -101,6 +109,9 @@ def classify(
         if resolved.subtitle:
             full = f"{resolved.title}: {resolved.subtitle}"
             sim = max(sim, score(bib_title, full))
+        if _is_main_title(bib_title, resolved.title):
+            # OpenAlex keeps "Title: Subtitle" in one field.
+            sim = max(sim, score(bib_title, resolved.title.partition(": ")[0]))
         if not resolved.identifier_based:
             # Title/author/year fuzzy search only (no doi/arxiv/corpus_id).
             # CrossRef/OpenAlex's title index is not stable across identical

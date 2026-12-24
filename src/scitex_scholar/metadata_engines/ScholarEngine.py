@@ -503,6 +503,26 @@ class ScholarEngine:
             "arXiv": 1,
         }
 
+        def rank(engines) -> int:
+            if isinstance(engines, str):
+                engines = [engines]
+            return engine_priority.get(engines[0] if engines else "", 0)
+
+        # First and last page describe one range: both from the same engine.
+        additional = {name: dict(data) for name, data in additional.items()}
+        pages = additional.get("publication", {})
+        if merged.get("publication", {}).get("first_page") and pages.get("first_page"):
+            keys = ("first_page", "last_page")
+            if rank(pages.get("first_page_engines")) > rank(
+                merged["publication"].get("first_page_engines")
+            ):
+                for key in keys:
+                    merged["publication"][key] = None
+                    merged["publication"][f"{key}_engines"] = []
+            else:
+                for key in keys:
+                    pages.pop(key, None)
+
         for section, section_data in additional.items():
             if section not in merged:
                 merged[section] = section_data.copy()
@@ -539,7 +559,10 @@ class ScholarEngine:
                     if len(value) > len(current_value):
                         should_replace = True
                 elif isinstance(value, str) and isinstance(current_value, str):
-                    if len(value) > len(current_value):
+                    # The longer text is the fuller abstract or title. For the
+                    # venue, longer means nothing ("Machine-mediated learning"
+                    # is not a better "Machine Learning"): priority decides.
+                    if section != "publication" and len(value) > len(current_value):
                         should_replace = True
 
                 if should_replace:

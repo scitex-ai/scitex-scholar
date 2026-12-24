@@ -13,9 +13,9 @@ Top-level public surface re-exported from `scitex_scholar`.
 
 | Name                 | Purpose                                                    |
 |----------------------|------------------------------------------------------------|
-| `Scholar`            | Main facade — search, enrich, download, organise           |
+| `Scholar`            | Library facade — load, enrich, download, organise          |
 | `Paper`              | Single paper (metadata + PDF + BibTeX entry)               |
-| `Papers`             | Collection of `Paper` (filter, dedup, save BibTeX)         |
+| `Papers`             | Collection of `Paper` (filter, sort, save BibTeX)          |
 | `ScholarConfig`      | Config loader (env + YAML) for scholar                     |
 | `ScholarAuthManager` | OpenAthens / SSO session management                        |
 | `ScholarBrowserManager` | Playwright browser pool for PDF download                |
@@ -32,7 +32,7 @@ Top-level public surface re-exported from `scitex_scholar`.
 
 | Name                | Purpose                                        |
 |---------------------|------------------------------------------------|
-| `to_bibtex`         | Papers / dict → BibTeX string                  |
+| `to_bibtex`         | One paper dict → BibTeX string                 |
 | `to_endnote`        | → EndNote                                      |
 | `to_ris`            | → RIS                                          |
 | `to_text_citation`  | → human citation string                        |
@@ -51,7 +51,7 @@ Top-level public surface re-exported from `scitex_scholar`.
 
 | Name             | Purpose                                                  |
 |------------------|----------------------------------------------------------|
-| `apply_filters`  | Apply year / journal / quartile filters to `Papers`      |
+| `apply_filters`  | Year / citation / journal filters on a list of paper dicts |
 | `clean_abstract` | Normalise whitespace / encoding in abstract text         |
 
 See `05_api-overview.md` for storage layout and subpackages.
@@ -59,27 +59,26 @@ See `05_api-overview.md` for storage layout and subpackages.
 ## Concrete examples
 
 ```python
+import asyncio
+
 from scitex_scholar import (
-    Scholar, Paper, Papers, ScholarConfig, ScholarAuthManager,
-    apply_filters, to_bibtex, to_ris, to_endnote, to_text_citation,
-    generate_cite_key, make_citation_key,
+    Scholar, ScholarConfig, ScholarAuthManager, ScholarSearchEngine,
+    apply_filters, papers_to_format, to_bibtex,
 )
 
-# Scholar facade
-scholar = Scholar()
-papers  = scholar.search("seizure forecasting", limit=20)
-paper   = scholar.fetch(doi="10.1093/brain/awx173", project="NeuroVista")
+# Search the literature
+hits = asyncio.run(ScholarSearchEngine().search("seizure forecasting", max_results=20))
 
-# Papers collection
-papers = Papers.from_bibtex("refs.bib")
-papers = papers.filter(year_min=2018)
+# Papers collection from BibTeX, with metadata added
+scholar = Scholar(project="NeuroVista")
+papers  = scholar.enrich_papers(scholar.load_bibtex("refs.bib"))
+papers  = papers.filter(year_min=2018, has_doi=True).sort_by("year", reverse=True)
 papers.save("filtered.bib")
 papers.save("filtered.csv")
 
-# Paper record
-p = Paper(doi="10.1093/brain/awx173")
-p.enrich()                         # fills metadata in-place
-p.download(project="NeuroVista")   # PDF
+# One paper through the whole pipeline (metadata, PDF, library)
+paper = scholar.process_paper(doi="10.1093/brain/awx173")
+paper.metadata.basic.title, paper.metadata.id.doi
 
 # Config
 cfg = ScholarConfig()
@@ -92,10 +91,10 @@ auth.check_status(method="openathens", verify_live=True)
 auth.authenticate(method="openathens", institution="University of Melbourne")
 auth.logout(method="openathens")
 
-# Citation keys & formatting
-key = generate_cite_key(author="Karoly", year=2017, title="The circadian profile...")
-to_bibtex(papers); to_ris(papers); to_endnote(papers); to_text_citation(papers)
+# Formatting: these take plain paper dicts, such as search hits
+rows = [{"title": "A study", "authors_str": "Karoly, P", "year": 2017}]
+to_bibtex(rows[0]); papers_to_format(rows, "ris")
 
-# Filters
-hits = apply_filters(papers, year_min=2020, journals=["Nature Communications", "Brain"])
+# Filters on paper dicts
+apply_filters(rows, {"year_from": 2016, "min_citations": None})
 ```

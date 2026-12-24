@@ -7,6 +7,30 @@ this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Fixed
+
+- **Enrichment looks a paper up by its DOI when the DOI is known.**
+  Releases up to 1.32.0 are affected: `enrich_bibtex` and the enrichment methods of
+  `Scholar` could write metadata of a different paper into an entry. The sources were asked
+  by title even when the DOI was known; they are now asked for that DOI, and an OpenAlex
+  record with another DOI is refused.
+- Between two sources the preferred one decides about journal, volume, issue and pages.
+  The longer text won before, so "Machine-mediated learning" replaced
+  "Machine Learning".
+- Journal, ISSN, publisher and open-access PDF of an OpenAlex record are read. They were
+  always empty.
+- A single-paper lookup keeps year, authors, journal, volume, issue, publisher and pages
+  that the entry already has, unless `force` is given.
+- Pages come from CrossRef and OpenAlex, and an exported BibTeX entry has `number`,
+  `publisher` and `pages`.
+- `Papers.filter(...)`, `Papers.sort_by("year")` and `Papers.summary()` work. They ended
+  in an `ImportError`. A paper whose value is unknown never meets a bound and is sorted
+  last; an unknown field is an error, and so is a misspelt criterion.
+- `verify_cites` accepts a title without its subtitle when the registered title has the
+  form "title: subtitle".
+- The documentation shows calls that exist. It named `Scholar.search()`, `single` and
+  `bibtex --bibtex`, which do not.
+
 ## [1.32.0] - 2026-12-24
 
 ### Changed

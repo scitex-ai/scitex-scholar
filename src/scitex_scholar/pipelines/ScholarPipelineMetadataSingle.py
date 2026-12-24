@@ -33,6 +33,7 @@ from scitex_scholar.config import ScholarConfig
 from scitex_scholar.core import Paper
 from scitex_scholar.impact_factor import ImpactFactorEngine
 from scitex_scholar.metadata_engines import ScholarEngine
+from scitex_scholar.metadata_engines.utils import format_pages
 
 logger = logging.getLogger(__name__)
 
@@ -66,7 +67,7 @@ class ScholarPipelineMetadataSingle:
 
         Args:
             paper: Paper object to enrich
-            force: If True, re-fetch even if metadata exists
+            force: If True, replace year, authors and publication fields already set
 
         Returns:
             Enriched Paper object
@@ -134,7 +135,7 @@ class ScholarPipelineMetadataSingle:
                 )
 
                 # Merge metadata into paper
-                paper = self._merge_metadata(paper, metadata_dict)
+                paper = self._merge_metadata(paper, metadata_dict, force)
                 logger.success(
                     f"{self.name}: ✓ Enriched: {paper.metadata.basic.title[:50] if paper.metadata.basic.title else 'No title'}"
                 )
@@ -166,7 +167,7 @@ class ScholarPipelineMetadataSingle:
                         ).get("total")
 
                         # Merge Phase 2 metadata (this will add abstract, citations, etc.)
-                        paper = self._merge_metadata(paper, metadata_dict_phase2)
+                        paper = self._merge_metadata(paper, metadata_dict_phase2, force)
 
                         # Check what we got
                         has_abstract_now = bool(paper.metadata.basic.abstract)
@@ -254,46 +255,47 @@ class ScholarPipelineMetadataSingle:
         # Enrich the paper
         return await self.enrich_paper_async(paper, force=force)
 
-    def _merge_metadata(self, paper: Paper, metadata_dict: dict) -> Paper:
+    def _merge_metadata(
+        self, paper: Paper, metadata_dict: dict, force: bool = False
+    ) -> Paper:
         """Merge metadata dictionary from ScholarEngine into Paper object.
 
         Args:
             paper: Paper object to update
             metadata_dict: Metadata dictionary from ScholarEngine
+            force: Replace year, authors and publication fields already set
 
         Returns:
             Updated Paper object
         """
-        # Merge basic info
-        if "basic" in metadata_dict:
-            basic = metadata_dict["basic"]
-            if basic.get("title") and not paper.metadata.basic.title:
-                paper.metadata.basic.title = basic["title"]
-            if basic.get("abstract"):
-                paper.metadata.basic.abstract = basic["abstract"]
-            if basic.get("year"):
-                paper.metadata.basic.year = basic["year"]
-            if basic.get("authors"):
-                paper.metadata.basic.authors = basic["authors"]
+        # What the paper already holds (a BibTeX seed) is kept; an engine's
+        # record of the same work may carry another year or venue name.
+        # ``force`` replaces it.
+        basic_meta = paper.metadata.basic
+        basic = metadata_dict.get("basic") or {}
+        if basic.get("title") and not basic_meta.title:
+            basic_meta.title = basic["title"]
+        if basic.get("abstract"):
+            basic_meta.abstract = basic["abstract"]
+        for field in ("year", "authors"):
+            if basic.get(field) and (force or not getattr(basic_meta, field)):
+                setattr(basic_meta, field, basic[field])
 
         # Merge publication info
-        if "publication" in metadata_dict:
-            pub = metadata_dict["publication"]
-            if pub.get("journal"):
-                paper.metadata.publication.journal = pub["journal"]
-                paper.metadata.publication.journal_engines = pub.get(
-                    "journal_engines", []
-                )
-            if pub.get("short_journal"):
-                paper.metadata.publication.short_journal = pub["short_journal"]
-            if pub.get("publisher"):
-                paper.metadata.publication.publisher = pub["publisher"]
-            if pub.get("volume"):
-                paper.metadata.publication.volume = pub["volume"]
-            if pub.get("issue"):
-                paper.metadata.publication.issue = pub["issue"]
-            if pub.get("pages"):
-                paper.metadata.publication.pages = pub["pages"]
+        pub_meta = paper.metadata.publication
+        pub = dict(metadata_dict.get("publication") or {})
+        pub["pages"] = format_pages(pub)
+        for field in (
+            "journal",
+            "short_journal",
+            "publisher",
+            "volume",
+            "issue",
+            "pages",
+        ):
+            if pub.get(field) and (force or not getattr(pub_meta, field)):
+                setattr(pub_meta, field, pub[field])
+                setattr(pub_meta, f"{field}_engines", pub.get(f"{field}_engines") or [])
 
         # Merge IDs
         if "id" in metadata_dict:

@@ -10,6 +10,7 @@ from typing import TYPE_CHECKING, Any, Dict, List, Optional, Union
 import scitex_logging as logging
 
 from ..._bibtex_text import encode_bibtex_field
+from ...metadata_engines.utils import format_pages
 from ._comments import sanitize_bibtex_comments
 
 if TYPE_CHECKING:
@@ -72,8 +73,13 @@ class BibTeXWritingMixin:
             fields["journal"] = paper.metadata.publication.journal
         if paper.metadata.publication.volume:
             fields["volume"] = paper.metadata.publication.volume
-        if paper.metadata.publication.pages:
-            fields["pages"] = paper.metadata.publication.pages
+        if paper.metadata.publication.issue:
+            fields["number"] = paper.metadata.publication.issue
+        pages = format_pages(paper.metadata.publication.model_dump())
+        if pages:
+            fields["pages"] = pages
+        if paper.metadata.publication.publisher:
+            fields["publisher"] = paper.metadata.publication.publisher
 
         # Metrics
         citation_count_val = paper.metadata.citation_count.total

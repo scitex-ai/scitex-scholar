@@ -17,7 +17,7 @@ from typing import Dict, List, Optional, Union
 
 import scitex_logging as logging
 
-from ..utils import standardize_metadata
+from ..utils import split_pages, standardize_metadata
 from ._BaseDOIEngine import BaseDOIEngine
 
 logger = logging.getLogger(__name__)
@@ -94,7 +94,7 @@ class CrossRefEngine(BaseDOIEngine):
         params = {
             "query.title": title,  # Use query.title for more precise title-based search
             "rows": max_results,
-            "select": "DOI,title,published-print,published-online,container-title,short-container-title,publisher,volume,issue,ISSN,abstract,author,is-referenced-by-count",
+            "select": "DOI,title,subtitle,page,published-print,published-online,container-title,short-container-title,publisher,volume,issue,ISSN,abstract,author,is-referenced-by-count",
             "mailto": self.email,
         }
 
@@ -170,6 +170,7 @@ class CrossRefEngine(BaseDOIEngine):
         short_journal = short_container_titles[0] if short_container_titles else None
         issn_list = item.get("ISSN", [])
         issn = issn_list[0] if issn_list else None
+        first_page, last_page = split_pages(item.get("page"))
 
         # Extract citation count
         citation_count = item.get("is-referenced-by-count")
@@ -206,6 +207,10 @@ class CrossRefEngine(BaseDOIEngine):
                 "volume_engines": [self.name] if item.get("volume") else None,
                 "issue": item.get("issue") if item.get("issue") else None,
                 "issue_engines": [self.name] if item.get("issue") else None,
+                "first_page": first_page,
+                "first_page_engines": [self.name] if first_page else None,
+                "last_page": last_page,
+                "last_page_engines": [self.name] if last_page else None,
                 "issn": issn if issn else None,
                 "issn_engines": [self.name] if issn else None,
             },

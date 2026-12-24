@@ -1,24 +1,52 @@
-"""Smoke import mirror for scitex_scholar.metadata_engines.ScholarEngine.
+"""How answers of several engines become one record."""
 
-Auto-generated subpackage mirror placeholder; replace with real tests
-as the module matures. Satisfies the src<->tests mirror audit rule.
-"""
+from __future__ import annotations
 
 import pytest
 
+from scitex_scholar.metadata_engines.ScholarEngine import ScholarEngine
 
-def test_import_ScholarEngine_module_loads_via_importorskip():
-    """Module loads via ``pytest.importorskip`` and reports its declared name.
 
-    The import itself is the production behaviour under test (a
-    missing dependency is reported as a skip, not a pass). The
-    single assertion verifies the loaded module's ``__name__``
-    matches the requested dotted path — catches accidental aliasing
-    and packaging-path drift, which a bare import does not.
-    """
+def _record(engine, **publication):
+    section = dict(publication)
+    section.update({f"{key}_engines": [engine] for key in publication})
+    return {"publication": section}
+
+
+def _merge(*records):
+    merged = records[0]
+    for record in records[1:]:
+        merged = ScholarEngine._merge_metadata_structures(None, merged, record)
+    return merged["publication"]
+
+
+CROSSREF = _record("CrossRef", journal="Machine Learning", first_page="273")
+SEMANTIC = _record("Semantic_Scholar", journal="Machine-mediated learning")
+
+
+@pytest.mark.parametrize(
+    "records",
+    [(CROSSREF, SEMANTIC), (SEMANTIC, CROSSREF)],
+    ids=["crossref-first", "crossref-second"],
+)
+def test_the_journal_does_not_depend_on_the_order_of_answers(records):
     # Arrange
-    name = "scitex_scholar.metadata_engines.ScholarEngine"
+    answers = records
     # Act
-    mod = pytest.importorskip(name)
+    publication = _merge(*answers)
     # Assert
-    assert mod.__name__ == name
+    assert publication["journal"] == "Machine Learning"
+
+
+PAGES_A = _record("CrossRef", first_page="436", last_page=None)
+PAGES_B = _record("OpenAlex", first_page="1", last_page="9")
+
+
+@pytest.mark.parametrize("records", [(PAGES_A, PAGES_B), (PAGES_B, PAGES_A)])
+def test_first_and_last_page_come_from_one_engine(records):
+    # Arrange
+    answers = records
+    # Act
+    publication = _merge(*answers)
+    # Assert
+    assert (publication["first_page"], publication["last_page"]) == ("436", None)
