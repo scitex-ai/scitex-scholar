@@ -10,6 +10,7 @@ import re
 from datetime import datetime
 
 from scitex_scholar.core import Paper
+from scitex_scholar.pipelines._search_thresholds import merge_filters
 from scitex_scholar.pipelines.SearchQueryParser import SearchQueryParser
 
 
@@ -32,16 +33,13 @@ def search_crossref_page(query, *, offset, page_size, filters, pipeline, search=
         parsed.update({key: value for key, value in shell.items() if key != "positive_keywords"})
     else:
         parsed = SearchQueryParser(query).get_filters()
-    combined = {**parsed, **(filters or {})}
+    combined = merge_filters(parsed, filters)
     unsupported = {"open_access", "document_type"}.intersection(combined)
     if unsupported:
         raise UnsupportedPageFilter(
             "Paged local Crossref cannot reliably filter open-access status or document type. "
             "Use a bounded search with an appropriate additional source for these filters."
         )
-    for old, new in (("year_start", "min_year"), ("year_end", "max_year")):
-        if old in combined:
-            combined.setdefault(new, combined[old])
     if not parsed.get("positive_keywords"):
         raise UnsupportedPageFilter("Paged local Crossref search requires a keyword as well as any filters.")
     clean_query = " ".join(parsed["positive_keywords"])

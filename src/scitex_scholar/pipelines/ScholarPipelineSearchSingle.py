@@ -33,7 +33,12 @@ from typing import Any, Dict, List
 import scitex_logging as logging
 
 from scitex_scholar.core import Paper
-from scitex_scholar.pipelines._search_thresholds import apply_threshold_filters
+from scitex_scholar.pipelines._search_thresholds import (
+    apply_threshold_filters,
+    engine_filters,
+    in_years,
+    year_bounds,
+)
 from scitex_scholar.search_engines._source_tiers import (
     build_tiered_engines,
     declared_source_tiers,
@@ -124,7 +129,9 @@ class ScholarPipelineSearchSingle:
             query: Search query string
             title: Title to search for (alternative to query)
             doi: DOI to search for (alternative to query)
-            filters: Additional filters (year_start, year_end, open_access, etc.)
+            filters: Additional filters (year_min, year_max, open_access, etc.).
+                Papers whose year is unknown are left out as soon as a year
+                bound is given.
             max_results: Maximum number of results to return
             sources: Optional explicit source selection (hub ``?sources=a,b,c``
                 or canonical engine names). Runs exactly those engines with
@@ -150,6 +157,7 @@ class ScholarPipelineSearchSingle:
 
         # Prepare search parameters
         filters = filters or {}
+        year_bounds(filters)  # a bound that is no year is an error, not ignored
 
         # --- Explicit source selection (old-direct Sources grid) ------------
         # Same contract as the parallel pipeline: a selection runs exactly
@@ -330,11 +338,8 @@ class ScholarPipelineSearchSingle:
             loop = asyncio.get_event_loop()
 
             # Prepare filters for API
-            api_filters = {
-                "year_start": filters.get("year_start"),
-                "year_end": filters.get("year_end"),
-                "open_access": filters.get("open_access"),
-            }
+            api_filters = engine_filters(filters)
+            first, last = api_filters["year_start"], api_filters["year_end"]
 
             # Search with new search_by_keywords method
             results_list = await loop.run_in_executor(
@@ -405,7 +410,11 @@ class ScholarPipelineSearchSingle:
                     if result["urls"].get("doi_url"):
                         paper.metadata.url.doi = result["urls"]["doi_url"]
 
-                results.append(paper)
+                # An engine may know no year filter, or read it differently.
+                # Dropped here, so that a local corpus with nothing in range
+                # still hands over to the online engines.
+                if in_years(paper.metadata.basic.year, first, last):
+                    results.append(paper)
 
             # Update stats
             response_time = (datetime.now() - engine_start).total_seconds()

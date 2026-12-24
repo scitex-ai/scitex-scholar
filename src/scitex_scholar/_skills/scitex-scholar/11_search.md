@@ -28,7 +28,7 @@ from scitex_scholar import ScholarSearchEngine
 hits = asyncio.run(
     ScholarSearchEngine().search(
         "circadian seizure forecasting",
-        filters={"year_start": 2018, "year_end": 2025},
+        filters={"year_min": 2018, "year_max": 2025},
         max_results=50,
     )
 )
@@ -36,10 +36,13 @@ for paper in hits["results"]:
     print(paper.get("title"), paper.get("doi"))
 ```
 
+A year bound holds for the result, whatever a source sends. A paper whose year is
+unknown is left out as soon as a bound is given.
+
 ## CLI / MCP
 
 ```bash
-scitex-scholar search "circadian seizure forecasting" --max-results 20
+scitex-scholar search "circadian seizure forecasting" --year-min 2018 --max-results 20
 ```
 
 ```

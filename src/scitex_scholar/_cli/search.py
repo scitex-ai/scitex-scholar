@@ -41,6 +41,7 @@ def _format_row(index: int, paper: dict) -> str:
         examples=(
             ("{prog} search \"hippocampus -a Smith\"", "Keyword search."),
             ("{prog} search \"graph neural networks\" --max-results 20", "Fewer rows."),
+            ("{prog} search epilepsy --year-min 2018", "Only from 2018 on."),
             ("{prog} search \"year:2020-2024 epilepsy\" --json", "Machine-readable output."),
         ),
     ),
@@ -61,26 +62,37 @@ def _format_row(index: int, paper: dict) -> str:
     show_default=True,
     help="Search mode.",
 )
+@click.option("--year-min", type=int, help="First publication year.")
+@click.option("--year-max", type=int, help="Last publication year.")
 @click.option("--dry-run", is_flag=True, help="Print plan without executing.")
 @click.option("--json", "as_json", is_flag=True, help="JSON output.")
-def search(query, max_results, mode, dry_run, as_json):
+def search(query, max_results, mode, year_min, year_max, dry_run, as_json):
     """Search academic databases for papers.
 
     \b
     Examples:
       $ scitex-scholar search "hippocampus -a Smith"
       $ scitex-scholar search "graph neural networks" --max-results 20 --json
+      $ scitex-scholar search "epilepsy" --year-min 2018 --year-max 2024
+
+    With a year bound, papers whose year is unknown are left out.
     """
+    if year_min is not None and year_max is not None and year_min > year_max:
+        raise click.UsageError("--year-min must not exceed --year-max")
+    filters = {"year_min": year_min, "year_max": year_max}
     if dry_run:
         click.echo(
             f"DRY RUN — would search {query!r} "
-            f"(mode={mode}, max_results={max_results})"
+            f"(mode={mode}, max_results={max_results}, "
+            f"year_min={year_min}, year_max={year_max})"
         )
         return
     from scitex_scholar.search_engines.ScholarSearchEngine import ScholarSearchEngine
 
     engine = ScholarSearchEngine(default_mode=mode)
-    payload = asyncio.run(engine.search(query, mode=mode, max_results=max_results))
+    payload = asyncio.run(
+        engine.search(query, mode=mode, max_results=max_results, filters=filters)
+    )
     if as_json:
         click.echo(_json.dumps(payload, indent=2, default=str))
         return

@@ -30,6 +30,7 @@ from typing import Any, Collection, Dict, List, Optional, Tuple
 
 import scitex_logging as logging
 
+from scitex_scholar.pipelines._search_thresholds import in_years, year_bounds
 from scitex_scholar.search_engines._BaseSearchEngine import BaseSearchEngine
 from scitex_scholar.search_engines.individual.ArXivSearchEngine import ArXivSearchEngine
 from scitex_scholar.search_engines.individual.CrossRefSearchEngine import (
@@ -190,10 +191,15 @@ class LocalCorpusSearchEngine(BaseSearchEngine):
     ) -> List[Dict[str, Any]]:
         """Query the local corpora; ``[]`` when this install cannot.
 
-        Year/citation thresholds are NOT pushed here: the pipelines apply them
-        after aggregation (``_apply_threshold_filters``), which keeps the local
-        and online tiers filtered by identical rules.
+        The corpora know no year filter. With a year bound more works are
+        read, and those out of range are dropped here; otherwise the best
+        matches of all years would use up ``max_results``. The other
+        thresholds are applied by the pipelines after aggregation.
         """
+        first, last = year_bounds(filters)
+        bounded = first is not None or last is not None
+        limit = min(max_results * 5, 1000) if bounded else max_results
+        limit = max(limit, max_results)
         usable = self._available().intersection(self._sources)
         if not usable:
             logger.warning(
@@ -203,7 +209,7 @@ class LocalCorpusSearchEngine(BaseSearchEngine):
             return []
 
         try:
-            result = self._search(query, limit=max_results, sources=sorted(usable))
+            result = self._search(query, limit=limit, sources=sorted(usable))
         except CorpusUnavailable as exc:
             logger.warning(
                 f"{self._engine_name}: local corpus package not importable ({exc})"
@@ -213,7 +219,8 @@ class LocalCorpusSearchEngine(BaseSearchEngine):
             logger.error(f"{self._engine_name}: local corpus search failed: {exc}")
             return []
 
-        return [self._to_result_dict(work) for work in result.works]
+        works = [work for work in result.works if in_years(work.year, first, last)]
+        return [self._to_result_dict(work) for work in works[:max_results]]
 
     def _to_result_dict(self, work) -> Dict[str, Any]:
         """One ``local_dbs`` UnifiedWork in the engines' standardized shape."""

@@ -6,21 +6,91 @@ bounds here, so parallel and single mode honor the same range filters --
 old-direct's Filters section applies server-side whatever the mode. A paper
 missing the year fails BOTH year bounds (an undated paper must not pass a
 year gate either way); missing citations/impact factor read as 0, so they
-fail lower bounds and pass upper bounds >= 0. Callers normalize hub
-spellings (year_from/...) to these ``min_year``/``max_year``/
-``min_citations``/``max_citations``/``min_impact_factor``/
-``max_impact_factor`` keys before calling.
+fail lower bounds and pass upper bounds >= 0.
+
+A year bound goes by several names in this package (:data:`YEAR_NAMES`). Read
+it with :func:`year_bounds` only: ``year_start`` was handed to the engines and
+never held against their answers, because this module knew ``min_year`` alone.
 """
 
 from __future__ import annotations
 
-from typing import Any, Dict, List
+from typing import Any, Dict, List, Optional, Tuple
 
 import scitex_logging as logging
 
 from scitex_scholar.core import Paper
 
 logger = logging.getLogger(__name__)
+
+
+#: Every name a year bound has in this package. They all mean "from this year
+#: on" and "up to this year", both included.
+YEAR_NAMES = (
+    ("year_min", "year_start", "year_from", "min_year"),
+    ("year_max", "year_end", "year_to", "max_year"),
+)
+
+
+def year_bounds(
+    filters: Optional[Dict[str, Any]],
+) -> Tuple[Optional[int], Optional[int]]:
+    """First and last year of ``filters``; None where there is no bound.
+
+    When one bound is given under two names, the stricter one counts. A value
+    that is no year raises ValueError: a bound is never dropped silently.
+    """
+    given: List[List[int]] = []
+    for names in YEAR_NAMES:
+        years = []
+        for name in names:
+            value = (filters or {}).get(name)
+            if value is None or value == "":
+                continue
+            try:
+                years.append(int(value))
+            except (TypeError, ValueError):
+                raise ValueError(f"{name} must be a year, not {value!r}") from None
+        given.append(years)
+    return max(given[0], default=None), min(given[1], default=None)
+
+
+def in_years(year: Any, first: Optional[int], last: Optional[int]) -> bool:
+    """Whether ``year`` lies in the bounds. An unknown year meets no bound."""
+    if first is None and last is None:
+        return True
+    try:
+        year = int(year)
+    except (TypeError, ValueError):
+        return False
+    return (first is None or year >= first) and (last is None or year <= last)
+
+
+def engine_filters(filters: Dict[str, Any]) -> Dict[str, Any]:
+    """The part of ``filters`` that engines understand, under their names."""
+    first, last = year_bounds(filters)
+    return {
+        "year_start": first,
+        "year_end": last,
+        "open_access": filters.get("open_access"),
+    }
+
+
+def merge_filters(
+    parsed: Dict[str, Any], given: Optional[Dict[str, Any]]
+) -> Dict[str, Any]:
+    """Filters from the query text, replaced by the ones ``given`` explicitly.
+
+    A given year bound also replaces a parsed one that has another name.
+    """
+    given = {key: value for key, value in (given or {}).items() if value is not None}
+    replaced = {
+        name for names in YEAR_NAMES if given.keys() & set(names) for name in names
+    }
+    return {
+        **{key: value for key, value in parsed.items() if key not in replaced},
+        **given,
+    }
 
 
 def apply_threshold_filters(papers: List[Paper], filters: Dict[str, Any]) -> List[Paper]:
@@ -33,6 +103,7 @@ def apply_threshold_filters(papers: List[Paper], filters: Dict[str, Any]) -> Lis
     Returns:
         Filtered list of papers.
     """
+    first, last = year_bounds(filters)
     filtered_papers = []
     filter_stats = {
         "min_year": 0,
@@ -45,33 +116,13 @@ def apply_threshold_filters(papers: List[Paper], filters: Dict[str, Any]) -> Lis
 
     for paper in papers:
         # Check year range
-        if "min_year" in filters:
-            try:
-                min_year = int(filters["min_year"])
-                year = (
-                    paper.metadata.basic.year
-                    if hasattr(paper.metadata, "basic")
-                    else None
-                )
-                if not year or year < min_year:
-                    filter_stats["min_year"] += 1
-                    continue
-            except (ValueError, AttributeError):
-                pass
-
-        if "max_year" in filters:
-            try:
-                max_year = int(filters["max_year"])
-                year = (
-                    paper.metadata.basic.year
-                    if hasattr(paper.metadata, "basic")
-                    else None
-                )
-                if not year or year > max_year:
-                    filter_stats["max_year"] += 1
-                    continue
-            except (ValueError, AttributeError):
-                pass
+        year = paper.metadata.basic.year if hasattr(paper.metadata, "basic") else None
+        if first is not None and not in_years(year, first, None):
+            filter_stats["min_year"] += 1
+            continue
+        if last is not None and not in_years(year, None, last):
+            filter_stats["max_year"] += 1
+            continue
 
         # Check minimum citations
         if "min_citations" in filters:

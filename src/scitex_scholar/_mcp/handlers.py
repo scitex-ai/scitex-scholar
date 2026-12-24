@@ -84,6 +84,7 @@ async def search_papers_handler(
         # Local library search
         if search_mode in ("local", "both"):
             from scitex_scholar import Scholar
+            from scitex_scholar.pipelines._search_thresholds import in_years
 
             loop = asyncio.get_running_loop()
             scholar = Scholar()
@@ -93,9 +94,7 @@ async def search_papers_handler(
                 filtered = []
                 for paper in papers:
                     paper_year = paper.metadata.basic.year
-                    if year_min and paper_year and paper_year < year_min:
-                        continue
-                    if year_max and paper_year and paper_year > year_max:
+                    if not in_years(paper_year, year_min, year_max):
                         continue
                     filtered.append(paper)
                     if len(filtered) >= limit:
@@ -138,11 +137,7 @@ async def search_papers_handler(
                 engine = ScholarSearchEngine(default_mode="parallel")
 
                 # Build filters
-                filters = {}
-                if year_min:
-                    filters["year_start"] = year_min
-                if year_max:
-                    filters["year_end"] = year_max
+                filters = {"year_min": year_min, "year_max": year_max}
 
                 # Execute external search
                 external_result = await engine.search(

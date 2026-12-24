@@ -59,9 +59,13 @@ async def crossref_search_handler(
         crossref = _ensure_crossref()
         loop = asyncio.get_running_loop()
 
+        from scitex_scholar.pipelines._search_thresholds import in_years
+
         def do_search():
             # Fetch more results for filtering
-            fetch_limit = limit * 2 if (year_min or year_max) else limit
+            fetch_limit = (
+                limit if year_min is None and year_max is None else limit * 2
+            )
             results = crossref.search(query, limit=fetch_limit, offset=offset)
 
             if enrich:
@@ -70,9 +74,7 @@ async def crossref_search_handler(
             papers = []
             for work in results:
                 # Apply year filters
-                if year_min and work.year and work.year < year_min:
-                    continue
-                if year_max and work.year and work.year > year_max:
+                if not in_years(work.year, year_min, year_max):
                     continue
 
                 papers.append(

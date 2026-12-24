@@ -43,7 +43,8 @@ def apply_filters(
         Dict of filter criteria extracted from a search form or URL
         parameters. Supported keys:
 
-        - ``year_from``, ``year_to`` -- year range (int)
+        - ``year_from``, ``year_to`` -- year range (int); a paper without a
+          year is left out as soon as one of them is given
         - ``min_citations``, ``max_citations`` -- citation range (int)
         - ``min_impact_factor`` -- minimum IF (float)
         - ``max_impact_factor`` -- maximum IF (float)
@@ -146,7 +147,7 @@ def apply_filters(
 
         if year_from is not None or year_to is not None:
             try:
-                year = int(paper.get("year", 0))
+                year = int(paper.get("year"))
                 if year_from is not None and year < year_from:
                     continue
                 if year_to is not None and year > year_to:

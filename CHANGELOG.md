@@ -7,6 +7,28 @@ this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Added
+
+- `scitex-scholar search --year-min 2018 --year-max 2024`.
+
+### Fixed
+
+- A search keeps to its years. `year_min`, `year_start` or `year:>2018` in the query was
+  passed to the sources but not applied to what they sent, so a search from 2018 on could
+  return papers of 2012. The bound now holds for the result under each of its names, from
+  Python, the command line, MCP and REST, in parallel and single mode. When the local
+  databases have nothing in range, the online sources are asked.
+- Papers whose year is unknown are left out as soon as a year bound is given, in every
+  search. Some searches kept them.
+- A year bound that is no year is an error. It was ignored.
+- `Papers.from_bibtex` works with bibtexparser 2; it ended in an error. It also keeps the type
+  and key of each entry, and braces inside a title (`The {DNA}`).
+- `verify_cites` and `parse_bibtex` read every type of entry with bibtexparser 2. They
+  silently left out all but articles, books and conference papers.
+- No mail server is built in. The mail with a login screenshot is sent only when
+  `SCITEX_SCHOLAR_FROM_EMAIL_SMTP_SERVER`, `_ADDRESS` and `_PASSWORD` are set; otherwise one
+  sentence in the log names what is missing.
+
 ## [1.33.0] - 2026-12-24
 
 ### Fixed

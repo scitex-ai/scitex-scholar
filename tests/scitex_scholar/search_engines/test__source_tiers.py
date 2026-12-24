@@ -544,3 +544,22 @@ def test_unavailable_local_sources_reports_absent_corpora():
     )
     # Assert
     assert missing == ["CrossRefLocal"]
+
+
+def test_a_local_corpus_reads_past_the_years_out_of_range():
+    # Arrange
+    from types import SimpleNamespace
+
+    from scitex_scholar.local_dbs.unified import UnifiedWork
+
+    works = [UnifiedWork(title=str(year), year=year) for year in range(2000, 2030)]
+    engine = tiers.LocalCorpusSearchEngine(
+        "CrossRefLocal",
+        ("crossref",),
+        available=lambda: {"crossref"},
+        search=lambda query, limit, sources: SimpleNamespace(works=works[:limit]),
+    )
+    # Act
+    found = engine.search_by_keywords("x", filters={"year_min": 2018}, max_results=5)
+    # Assert
+    assert [r["publication"]["year"] for r in found] == [2018, 2019, 2020, 2021, 2022]
