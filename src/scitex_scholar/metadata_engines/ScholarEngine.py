@@ -581,7 +581,7 @@ if __name__ == "__main__":
     import asyncio
     from pprint import pformat
 
-    from scitex_scholar import ScholarEngine
+    from scitex_scholar.metadata_engines.ScholarEngine import ScholarEngine
 
     async def main_async():
         # Query

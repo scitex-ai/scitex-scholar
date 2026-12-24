@@ -84,10 +84,10 @@ async def run_full_pipeline(
     from scitex_scholar import (
         ScholarAuthManager,
         ScholarBrowserManager,
-        ScholarEngine,
-        ScholarPDFDownloader,
         ScholarURLFinder,
     )
+    from scitex_scholar.metadata_engines.ScholarEngine import ScholarEngine
+    from scitex_scholar.pdf_download.ScholarPDFDownloader import ScholarPDFDownloader
 
     _console.print(
         f"🌐 Initializing browser ({browser_mode} mode, profile: {chrome_profile})..."

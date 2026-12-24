@@ -92,10 +92,10 @@ async def process_bibtex_urls(
         ScholarAuthManager,
         ScholarBrowserManager,
         ScholarConfig,
-        ScholarEngine,
         ScholarURLFinder,
     )
     from scitex_scholar._utils import parse_bibtex
+    from scitex_scholar.metadata_engines.ScholarEngine import ScholarEngine
 
     _console.print(f"📚 Parsing BibTeX file: {bibtex_path}")
     entries = parse_bibtex(bibtex_path)
