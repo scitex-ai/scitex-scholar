@@ -27,7 +27,6 @@ NOT_DECLARED = {
     "crossref_local": "a local database; without it the public sources are asked",
     "mendeley": "import and export; the author's own account is needed",
     "openalex_local": "a local database; without it the public sources are asked",
-    "pypdf": "the DOI on the first page of a PDF; without it the check is left out",
     "pyvis": "one of two ways to draw the citation graph",
     "pyzotero": "import and export; the author's own account is needed",
     "scitex": "the umbrella, for the examples and a template",

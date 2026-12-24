@@ -745,7 +745,7 @@ async def validate_pdfs_handler(
         }
 
     except ImportError:
-        return {"success": False, "error": "pypdf not installed"}
+        return {"success": False, "error": "pypdf is not installed: pip install 'scitex-scholar[all]'"}
     except Exception as e:
         return {"success": False, "error": str(e)}
 
