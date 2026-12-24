@@ -43,23 +43,43 @@ class CrossRefSearchEngine(CrossRefEngine, BaseSearchEngine):
             List of paper metadata dictionaries
         """
         filters = filters or {}
-
-        # Build CrossRef API parameters
         params = {
             "query.bibliographic": query,
             "rows": min(max_results, 1000),
-            "mailto": self.email,
         }
+        for field, name in (
+            ("query.author", "author_includes"),
+            ("query.container-title", "journal_includes"),
+        ):
+            if filters.get(name):
+                params[field] = " ".join(filters[name])
+        # Only get articles, not journals or issues
+        return self._works(params, ["type:journal-article"], filters)
 
-        # Add filters - only get articles, not journals or issues
-        filter_parts = ["type:journal-article"]  # Only journal articles
+    def search_by_title(
+        self, title: str, filters: Optional[Dict[str, Any]] = None
+    ) -> List[Dict[str, Any]]:
+        """Works whose title resembles ``title``, of every type.
+
+        The field the enrichment of a BibTeX entry asks, too. A title may
+        belong to a conference paper, a chapter or a preprint.
+        """
+        return self._works({"query.title": title, "rows": 20}, [], filters or {})
+
+    def _works(
+        self, params: Dict[str, Any], filter_parts: List[str], filters: Dict[str, Any]
+    ) -> List[Dict[str, Any]]:
+        """One request to CrossRef, its works in the standardized format."""
+        query = str(next(iter(params.values())))
+        params = {**params, "mailto": self.email}
 
         if filters.get("year_start"):
             filter_parts.append(f"from-pub-date:{filters['year_start']}")
         if filters.get("year_end"):
             filter_parts.append(f"until-pub-date:{filters['year_end']}")
 
-        params["filter"] = ",".join(filter_parts)
+        if filter_parts:
+            params["filter"] = ",".join(filter_parts)
 
         logger.info(f"{self.name}: Searching CrossRef with query: {query[:50]}...")
 
@@ -103,16 +123,13 @@ class CrossRefSearchEngine(CrossRefEngine, BaseSearchEngine):
             elif "family" in author:
                 authors.append(author["family"])
 
-        # Extract year
+        # Extract year. A preprint has neither a print nor an online date.
         year = None
-        if "published-print" in item:
-            date_parts = item["published-print"].get("date-parts", [[]])[0]
-            if date_parts:
-                year = date_parts[0]
-        elif "published-online" in item:
-            date_parts = item["published-online"].get("date-parts", [[]])[0]
-            if date_parts:
-                year = date_parts[0]
+        for name in ("published-print", "published-online", "published", "issued"):
+            date_parts = (item.get(name) or {}).get("date-parts") or [[]]
+            if date_parts[0] and date_parts[0][0]:
+                year = date_parts[0][0]
+                break
 
         # Build metadata dict
         metadata = {

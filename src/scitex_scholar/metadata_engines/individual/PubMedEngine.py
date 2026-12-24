@@ -21,6 +21,7 @@ This module provides DOI resolution through the PubMed/NCBI E-utilities API.
 """
 
 import json
+import re
 import xml.etree.ElementTree as ET
 from typing import List, Optional
 
@@ -30,6 +31,24 @@ from ..utils import standardize_metadata
 from ._BaseDOIEngine import BaseDOIEngine
 
 logger = logging.getLogger(__name__)
+
+
+def _publication_year(root: ET.Element) -> Optional[int]:
+    """Year of the issue, else of the online article.
+
+    An issue over two months has no ``Year`` but a ``MedlineDate`` such as
+    "2012 Jan-Feb".
+    """
+    for path in (
+        ".//JournalIssue/PubDate/Year",
+        ".//JournalIssue/PubDate/MedlineDate",
+        ".//ArticleDate/Year",
+        ".//PubDate/Year",
+    ):
+        found = re.search(r"\b(\d{4})\b", root.findtext(path) or "")
+        if found:
+            return int(found.group(1))
+    return None
 
 
 class PubMedEngine(BaseDOIEngine):
@@ -153,11 +172,18 @@ class PubMedEngine(BaseDOIEngine):
         response = self.session.get(fetch_url, params=fetch_params, timeout=30)
         response.raise_for_status()
 
-        root = ET.fromstring(response.text)
+        return self._metadata_from_xml(response.text, pmid, return_as)
+
+    def _metadata_from_xml(
+        self, xml: str, pmid: str, return_as: Optional[str] = "dict"
+    ) -> Dict[str, Any] | str | None:
+        """The metadata of one record as PubMed sends it."""
+        root = ET.fromstring(xml)
 
         # Extract data
         doi = None
-        for id_elem in root.findall(".//ArticleId"):
+        # Only the record's own ids: those of its references follow below it.
+        for id_elem in root.findall(".//PubmedData/ArticleIdList/ArticleId"):
             if id_elem.get("IdType") == "doi":
                 doi = id_elem.text
                 break
@@ -165,12 +191,10 @@ class PubMedEngine(BaseDOIEngine):
         title = None
         title_elem = root.find(".//ArticleTitle")
         if title_elem is not None:
-            title = title_elem.text.rstrip(".")
+            # itertext: a title may begin with or contain markup (<i>).
+            title = "".join(title_elem.itertext()).strip().rstrip(".") or None
 
-        year = None
-        date_elem = root.find(".//PubDate/Year")
-        if date_elem is not None:
-            year = int(date_elem.text)
+        year = _publication_year(root)
 
         journal = None
         journal_elem = root.find(".//Journal/Title")
