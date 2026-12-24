@@ -7,12 +7,46 @@ this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.34.0] - 2026-12-25
+
 ### Added
 
 - `scitex-scholar search --year-min 2018 --year-max 2024`.
+- `scitex-scholar search hippocampus -a Smith -t theta -j Nature`: author, title and journal
+  are options, each may be repeated, and `-a -Smith` excludes.
+  `search "" -a Smith` searches for the author alone.
+- A search says how many papers a year bound left out because their year is unknown: below
+  the list on the command line, in the statistics line of the page, and as
+  `metadata["left_out"]` in Python, REST and MCP.
+- A search says how far the local databases reach, as `metadata["literature_reach"]` and
+  below the list on the command line, when the installed database reports it. CrossRef and
+  OpenAlex in their present versions do not; the values are then empty.
+
+### Changed
+
+- A query that reads like a title is also looked up as one. When no local database has the
+  paper, the title is sent to the online fallback sources, too. Keyword searches still stay
+  local as long as the local databases answer. Selected sources remain the only ones asked.
+- Once the paper of the searched title is found, slower sources get three more seconds.
+  `metadata["not_waited_for"]` names those that did not answer in time.
 
 ### Fixed
 
+- The paper of exactly the searched title comes first; case, accents, punctuation and a
+  subtitle make no difference. The local databases do not sort by relevance, so it was
+  shown far behind or not at all.
+- `-a Smith`, `-t theta` and `-j Nature` inside a query are read as options in every search.
+  They were searched as words. `-seizure` leaves its papers out; it had no effect.
+- "What is a gene?", "Alzheimer's disease" and "Dropout: a simple way" find papers. The
+  local databases refused such punctuation, and the search showed nothing.
+- "long-duration" and "phase-amplitude" are searched whole. Their second half was taken for
+  a word to exclude.
+- PubMed papers have their year, also those of an issue over two months. The field was
+  empty, and with a year bound they were all missing. Titles with italics are read whole,
+  and the DOI of a cited paper is no longer shown as that of the paper.
+- Preprints from CrossRef have their year.
+- The program ends when the search does. It waited for sources that had been given up.
+- A local database that fails is named in the log.
 - Two jobs that add the example papers to one library at the same time no longer fail on a
   busy disk: the second one waits up to two minutes for the first, not ten seconds.
 - A search keeps to its years. `year_min`, `year_start` or `year:>2018` in the query was
