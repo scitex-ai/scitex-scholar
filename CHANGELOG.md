@@ -7,6 +7,28 @@ this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Fixed
+
+- `SCITEX_SCHOLAR_ALERT_BACKENDS` works: the backends named there tell that a sign-in needs
+  a code, has succeeded or has failed. The functions they called had left the `scitex`
+  package, and the error was swallowed. `email` uses scholar's own mail settings, all other
+  names are backends of scitex-notification (`pip install 'scitex-scholar[all]'`). A notice
+  that cannot be sent gives one warning with the way to repair it; the sign-in goes on.
+- The MCP tools for the local CrossRef and OpenAlex databases find them. They looked in the
+  wrong place and said that crossref-local or openalex-local was not installed.
+- Seven examples import `ScholarEngine` and `ScholarPDFDownloader` from where they are.
+
+### Changed
+
+- Without `SCITEX_SCHOLAR_ALERT_BACKENDS` no notice is sent, instead of `audio,email` as the
+  documentation said. The mail with the screenshot of the page that needs a code still goes
+  to whoever has set an address and a mail server. With backends named, it goes only when
+  `email` is among them.
+
+### Added
+
+- A test that every module and name imported in the source exists, also those inside `try`.
+
 ## [1.34.0] - 2026-12-25
 
 ### Added
