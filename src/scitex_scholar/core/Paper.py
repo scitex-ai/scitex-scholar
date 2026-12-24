@@ -59,6 +59,11 @@ class IDMetadata(BaseModel):
     scholar_id_engines: List[str] = Field(default_factory=list)
 
 
+#: Years a paper may have: those the year filters of the search page accept.
+FIRST_YEAR = 1000
+LAST_YEAR = 2100
+
+
 class BasicMetadata(BaseModel):
     """Basic bibliographic metadata with source tracking."""
 
@@ -84,8 +89,10 @@ class BasicMetadata(BaseModel):
     @classmethod
     def validate_year(cls, v):
         """Validate year is reasonable."""
-        if v is not None and (v < 1900 or v > 2100):
-            raise ValueError(f"Year {v} is outside reasonable range (1900-2100)")
+        if v is not None and not FIRST_YEAR <= v <= LAST_YEAR:
+            raise ValueError(
+                f"Year {v} is outside reasonable range ({FIRST_YEAR}-{LAST_YEAR})"
+            )
         return v
 
     model_config = ConfigDict(populate_by_name=True, validate_assignment=True)
@@ -661,9 +668,9 @@ if __name__ == "__main__":
         f"     Result: {paper.metadata.basic.year} (type: {type(paper.metadata.basic.year).__name__})"
     )
 
-    logger.info("   ✓ Range validation: year must be 1900-2100")
+    logger.info("   ✓ Range validation: year must be 1000-2100")
     try:
-        paper.metadata.basic.year = 1800  # Too old
+        paper.metadata.basic.year = 900  # Too old
         logger.info("     ERROR: Should have raised ValidationError")
     except Exception as e:
         logger.info(f"     Correctly rejected: {type(e).__name__}")

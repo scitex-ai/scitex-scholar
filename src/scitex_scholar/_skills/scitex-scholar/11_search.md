@@ -53,8 +53,8 @@ A title is no identifier. Records of the same authors are taken as one work; the
 work leads, without citations the earliest, and a record registered again years later never
 stands for the first one. Check `metadata["title_lookup"]` before citing the first paper:
 
-- `exact`: whether nothing speaks against the first paper; `doubt` says what does, such as
-  "only one source has it, and no citations are known".
+- `exact`: two sources have the paper, no earlier one has the same title, and every source
+  asked for the title answered. Otherwise `note` says why not, such as "Found in one source (CrossRef). Check authors and year."
 - `same_title_records`: how many other records carry the title. They stay in the list.
 - `sources_asked`, `sources_found`, `sources_unanswered`.
 

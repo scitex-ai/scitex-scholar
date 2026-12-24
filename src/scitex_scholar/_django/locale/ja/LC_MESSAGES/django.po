@@ -508,8 +508,23 @@ msgstr "%(n)s 件は出版年不明のため除外"
 msgid "Other records with this title: %(n)s"
 msgstr "同じ題名の別の記録: %(n)s 件"
 
-msgid "The first paper may not be the one you mean"
-msgstr "先頭の論文は、お探しのものと異なる可能性があります"
+msgid "%(n)s Crossref source matches before filters and deduplication"
+msgstr "Crossref での一致 %(n)s 件（絞り込みと重複除去の前）"
+
+msgid "Results per request"
+msgstr "1 回の表示件数"
+
+msgid "Found in one source (%(source)s). Check authors and year."
+msgstr "1 つの情報源（%(source)s）で見つかりました。著者と年をご確認ください。"
+
+msgid "An earlier paper has the same title. Check authors and year."
+msgstr "同じ題名のより古い論文があります。著者と年をご確認ください。"
+
+msgid "%(source)s did not answer. Check authors and year."
+msgstr "%(source)s から応答がありませんでした。著者と年をご確認ください。"
+
+msgid "The leading paper of this title (%(year)s) is outside the limits."
+msgstr "この題名の代表的な論文（%(year)s）は指定した範囲の外にあります。"
 
 msgid "Online fallback"
 msgstr "オンラインへのフォールバック"

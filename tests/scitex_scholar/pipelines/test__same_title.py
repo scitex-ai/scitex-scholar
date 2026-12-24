@@ -15,7 +15,6 @@ from scitex_scholar.pipelines._same_title import (
 )
 
 TITLE = "Attention Is All You Need"
-BOTH = ["CrossRef", "arXiv"]
 
 
 def _paper(key, year, authors, cited=None, title=TITLE):
@@ -106,54 +105,69 @@ def test_a_later_registration_comes_after_the_papers_of_other_authors():
     ]
 
 
+def _in_both(paper):
+    """The same record, known to a second source."""
+    paper.metadata.id.arxiv_id_engines = ["arXiv"]
+    return paper
+
+
 @pytest.mark.parametrize(
-    ("records", "answered", "unanswered", "doubt"),
+    ("records", "unanswered", "note"),
     [
-        (_registered_again(), BOTH, [], ""),
-        ([_paper("arxiv-only", 2024, ["A. One"])], BOTH, [], "no citations are known"),
+        (_registered_again(), [], ""),
+        (_registered_again()[:3], [], "Found in one source (CrossRef)."),
         (
-            [_paper("late", 2025, ["A. One"], 12), _paper("arxiv-x", 2015, ["B. Two"])],
-            BOTH,
+            [_paper("namesake", 2023, ["A. One"], 5000)],
             [],
-            "an earlier paper has the same title",
+            "Found in one source (CrossRef).",
         ),
+        ([_paper("arxiv-only", 2024, ["A. One"])], [], "Found in one source (arXiv)."),
         (
             [
-                _paper("late", 2025, ["A. One"], 900),
+                _in_both(_paper("late", 2025, ["A. One"], 12)),
                 _paper("arxiv-x", 2015, ["B. Two"]),
             ],
-            BOTH,
             [],
-            "",
+            "An earlier paper has the same title.",
         ),
-        ([_paper("late", 2023, ["A. One"], 18)], BOTH, [], "cited 18 times there"),
-        ([_paper("known", 2023, ["A. One"], 200)], BOTH, [], ""),
-        (_registered_again()[:3], ["CrossRef"], ["arXiv"], "arXiv did not answer"),
-        (_registered_again()[:3], ["CrossRef", "CrossRefLocal"], [], "only one source"),
+        (
+            [_in_both(_paper("known", 2016, ["A. One"], 12))],
+            ["OpenAlex"],
+            "OpenAlex did not answer.",
+        ),
     ],
     ids=[
         "two sources agree",
-        "one source, no citations",
-        "little cited beside an earlier one",
-        "well cited beside an earlier one",
-        "one source, little cited",
-        "one source, well cited",
+        "copies in one source",
+        "a much cited namesake in one source",
+        "only a preprint",
+        "an earlier paper without citations",
         "a source did not answer",
-        "a local copy is no second source",
     ],
 )
-def test_a_doubtful_record_is_not_called_exact(records, answered, unanswered, doubt):
+def test_the_note_beside_a_paper_that_is_not_called_exact(records, unanswered, note):
     # Arrange
+    ending = " Check authors and year." if note else ""
     # Act
-    found = Namesakes.of(TITLE, records, answered, unanswered).as_metadata()
+    found = Namesakes.of(TITLE, records, unanswered).as_metadata()
     # Assert
-    assert (found["exact"], doubt in found["doubt"]) == (not doubt, True)
+    assert (found["exact"], found["note"]) == (not note, note + ending)
+
+
+def test_a_local_copy_is_no_second_source():
+    # Arrange
+    paper = _paper("x", 2020, ["A. One"], 5000)
+    paper.metadata.id.doi_engines = ["CrossRef", "CrossRefLocal"]
+    # Act
+    found = Namesakes.of(TITLE, [paper])
+    # Assert
+    assert found.note == "Found in one source (CrossRef). Check authors and year."
 
 
 def test_the_number_of_other_records_is_told():
     # Arrange
     # Act
-    found = Namesakes.of(TITLE, _registered_again(), BOTH).as_metadata()
+    found = Namesakes.of(TITLE, _registered_again()).as_metadata()
     # Assert
     assert found["message"] == "3 other records carry the same title."
 
@@ -162,7 +176,7 @@ def test_the_same_record_from_two_sources_counts_once():
     # Arrange
     records = [_paper("x", 2020, ["A. One"]), _paper("x", 2020, ["A. One"], 7)]
     # Act
-    found = Namesakes.of(TITLE, records, BOTH)
+    found = Namesakes.of(TITLE, records)
     # Assert
     assert (found.records, found.works[0].citations) == (1, 7)
 

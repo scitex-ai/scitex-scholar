@@ -117,7 +117,7 @@ def test_notes_name_what_was_left_out_and_how_far_the_sources_reach():
     unknown = {"newest_publication": None, "updated": None}
     metadata = {
         "left_out": {"year_unknown": 2, "message": "2 papers were left out."},
-        "title_lookup": {"doubt": "arXiv did not answer"},
+        "title_lookup": {"note": "Found in one source (CrossRef). Check authors and year."},
         "not_waited_for": ["OpenAlexLocal"],
         "literature_reach": {
             "CrossRefLocal": {"newest_publication": "2026-11", "updated": None},
@@ -129,7 +129,7 @@ def test_notes_name_what_was_left_out_and_how_far_the_sources_reach():
     # Assert
     assert notes == [
         "2 papers were left out.",
-        "The first paper may not be the one you mean: arXiv did not answer.",
+        "Found in one source (CrossRef). Check authors and year.",
         "Paper found by its title; not waited for: OpenAlexLocal.",
         "CrossRefLocal: newest publication 2026-11.",
     ]

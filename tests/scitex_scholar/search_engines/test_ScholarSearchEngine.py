@@ -133,7 +133,9 @@ def test_one_source_alone_is_not_called_exact(local_search):
     # Assert
     assert payload["metadata"]["title_lookup"] == {
         "exact": False,
-        "doubt": "only one source was asked; others may have a better known one",
+        "note": "Found in one source (CrossRef). Check authors and year.",
+        "note_template": "Found in one source (%(source)s). Check authors and year.",
+        "note_values": {"source": "CrossRef"},
         "same_title_records": 1,
         "message": "1 other record carries the same title.",
         "sources_asked": ["CrossRefLocal"],
@@ -160,8 +162,8 @@ def test_a_limit_that_leaves_out_the_leading_paper_is_told(local_search):
     # Act
     payload = _search(local_search, "Attention is all you need", filters=filters)
     # Assert
-    assert payload["metadata"]["title_lookup"]["doubt"] == (
-        "the leading paper of this title (2017) is outside the limits"
+    assert payload["metadata"]["title_lookup"]["note"] == (
+        "The leading paper of this title (2017) is outside the limits."
     )
 
 

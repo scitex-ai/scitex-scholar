@@ -10,9 +10,22 @@ from __future__ import annotations
 from typing import Any, Dict, List, Optional
 
 from scitex_scholar.core import Paper
+from scitex_scholar.core.Paper import FIRST_YEAR, LAST_YEAR
 from scitex_scholar.pipelines._search_thresholds import in_years, year_bounds
 
-__all__ = ["paper_from_result", "read_answer"]
+__all__ = ["known_year", "paper_from_result", "read_answer"]
+
+
+def known_year(value: Any) -> Optional[int]:
+    """The year a database gives; None for one that cannot be, such as 9999.
+
+    One such record must not cost the answer it stands in.
+    """
+    try:
+        year = int(value)
+    except (TypeError, ValueError):
+        return None
+    return year if FIRST_YEAR <= year <= LAST_YEAR else None
 
 
 def paper_from_result(result: Dict[str, Any], engine_name: str) -> Paper:
@@ -39,9 +52,7 @@ def paper_from_result(result: Dict[str, Any], engine_name: str) -> Paper:
             setattr(meta.basic, name, basic[name])
     # Metadata engines keep the year with the title, search engines with the
     # journal.
-    year = publication.get("year") or basic.get("year")
-    if year:
-        meta.basic.year = year
+    meta.basic.year = known_year(publication.get("year") or basic.get("year"))
     if publication.get("journal"):
         meta.publication.journal = publication["journal"]
 

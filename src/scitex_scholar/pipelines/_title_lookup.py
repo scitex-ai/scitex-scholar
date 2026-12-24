@@ -53,7 +53,6 @@ class TitleLookup:
     papers: List[Paper] = field(default_factory=list)
     asked: List[str] = field(default_factory=list)
     found_by: List[str] = field(default_factory=list)
-    answered: List[str] = field(default_factory=list)
     #: Public databases that refused, failed or were too slow.
     unanswered: List[str] = field(default_factory=list)
     #: Whether a paper of exactly this title is among ``papers``.
@@ -137,7 +136,6 @@ async def look_up_title(
                     if name in online:
                         lookup.unanswered.append(name)
                     continue
-                lookup.answered.append(name)
                 _take(lookup, title, name, read_answer(call.result(), name, {}))
 
     start(local)

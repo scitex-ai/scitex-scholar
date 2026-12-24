@@ -570,8 +570,17 @@ def _js_i18n_dict() -> dict:
         "Other records with this title: %(n)s": _i18n(
             "Other records with this title: %(n)s"
         ),
-        "The first paper may not be the one you mean": _i18n(
-            "The first paper may not be the one you mean"
+        "Found in one source (%(source)s). Check authors and year.": _i18n(
+            "Found in one source (%(source)s). Check authors and year."
+        ),
+        "An earlier paper has the same title. Check authors and year.": _i18n(
+            "An earlier paper has the same title. Check authors and year."
+        ),
+        "%(source)s did not answer. Check authors and year.": _i18n(
+            "%(source)s did not answer. Check authors and year."
+        ),
+        "The leading paper of this title (%(year)s) is outside the limits.": _i18n(
+            "The leading paper of this title (%(year)s) is outside the limits."
         ),
         # Search tab slice 1 (old-direct unification): an explicit Sources
         # selection reports itself in the results header -- same catalog

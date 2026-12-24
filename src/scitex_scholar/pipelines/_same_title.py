@@ -29,9 +29,11 @@ __all__ = ["Namesakes", "distinct_papers", "family_names", "rank_papers"]
 #: A record that comes later is a new registration, not the publication.
 PUBLICATION_LAG_YEARS = 3
 
-#: With so many citations a work is known, also when only one source has it or
-#: when nobody counted the citations of an earlier one.
-WELL_CITED = 100
+#: What the search says beside a first paper that is not called exact.
+ONE_SOURCE = "Found in one source (%(source)s). Check authors and year."
+EARLIER = "An earlier paper has the same title. Check authors and year."
+NO_ANSWER = "%(source)s did not answer. Check authors and year."
+OUTSIDE = "The leading paper of this title (%(year)s) is outside the limits."
 
 
 def family_names(authors: Optional[Iterable[Any]]) -> Set[str]:
@@ -75,11 +77,7 @@ def _sources(paper: Paper) -> Set[str]:
     """Who has the record; a local copy counts as the database it copies."""
     ids = paper.metadata.id
     names = [*(ids.doi_engines or []), *(ids.arxiv_id_engines or [])]
-    return {_origin(name) for name in names}
-
-
-def _origin(name: Any) -> str:
-    return re.sub(r"(Local|Engine)$", "", str(name)).casefold()
+    return {re.sub(r"(Local|Engine)$", "", str(name)) for name in names}
 
 
 def distinct_papers(papers: Sequence[Paper]) -> List[Paper]:
@@ -164,22 +162,22 @@ def _works(papers: Iterable[Paper]) -> List[_Work]:
 class Namesakes:
     """All records of exactly the searched title.
 
-    ``answered`` and ``unanswered`` are the databases asked for the title.
+    ``note`` is empty when the first paper may be called exact: two sources
+    have it, and nothing speaks for another one. Its parts, for a
+    translation, are ``template`` and ``values``.
     """
 
     records: int = 0
     lead: Optional[Paper] = None
-    doubt: str = ""
+    template: str = ""
+    values: Dict[str, str] = field(default_factory=dict)
     works: List[_Work] = field(default_factory=list)
 
     @classmethod
     def of(
-        cls,
-        title: str,
-        papers: Iterable[Paper],
-        answered: Iterable[str] = (),
-        unanswered: Iterable[str] = (),
+        cls, title: str, papers: Iterable[Paper], unanswered: Iterable[str] = ()
     ) -> "Namesakes":
+        """``unanswered`` are public databases asked for the title in vain."""
         same = [
             paper
             for paper in papers
@@ -197,17 +195,22 @@ class Namesakes:
         if not records:
             return cls()
         works = _works(records)
-        return cls(
-            len(records), works[0].lead, _doubt(works, answered, unanswered), works
-        )
+        template, values = _reservation(works, sorted(unanswered))
+        return cls(len(records), works[0].lead, template, values, works)
+
+    @property
+    def note(self) -> str:
+        return self.template % self.values if self.template else ""
 
     def as_metadata(self) -> Dict[str, Any]:
         """What the search says about the title."""
         others = max(0, self.records - 1)
         verb = "record carries" if others == 1 else "records carry"
         return {
-            "exact": self.records > 0 and not self.doubt,
-            "doubt": self.doubt,
+            "exact": self.records > 0 and not self.template,
+            "note": self.note,
+            "note_template": self.template,
+            "note_values": self.values,
             "same_title_records": others,
             "message": f"{others} other {verb} the same title." if others else "",
         }
@@ -217,7 +220,7 @@ class Namesakes:
         if self.lead is None or any(paper is self.lead for paper in shown):
             return
         year = self.lead.metadata.basic.year or "unknown year"
-        self.doubt = f"the leading paper of this title ({year}) is outside the limits"
+        self.template, self.values = OUTSIDE, {"year": str(year)}
 
     def mark(self, results: List[Dict[str, Any]], title: str) -> None:
         """Say beside each shown record of the title how many others there are."""
@@ -238,26 +241,22 @@ def _complete(kept: Paper, twin: Paper) -> None:
         setattr(kept.metadata.id, name, ours + [n for n in theirs if n not in ours])
 
 
-def _doubt(
-    works: Sequence[_Work], answered: Iterable[str], unanswered: Iterable[str]
-) -> str:
-    """Why the first work may not be the one people mean; "" if nothing says so."""
+def _reservation(
+    works: Sequence[_Work], unanswered: Sequence[str]
+) -> Tuple[str, Dict[str, str]]:
+    """Why the first work may not be the one people mean, as a note.
+
+    Citations do not decide: many of those of a namesake were meant for the
+    better known paper of that title.
+    """
     first = works[0]
-    asked = {_origin(name) for name in answered}
-    if not first.citations and len(first.sources) < 2:
-        return "only one source has it, and no citations are known"
-    if first.citations < WELL_CITED and any(
-        not work.citations and work.year < first.year for work in works[1:]
-    ):
-        return "an earlier paper has the same title, and its citations are unknown"
+    if any(not work.citations and work.year < first.year for work in works[1:]):
+        return EARLIER, {}
+    if len(first.sources) < 2:
+        return ONE_SOURCE, {"source": ", ".join(first.sources)}
     if unanswered:
-        names = ", ".join(sorted(unanswered))
-        return f"{names} did not answer and may have an earlier or better known one"
-    if len(asked) < 2:
-        return "only one source was asked; others may have a better known one"
-    if first.citations < WELL_CITED and len(first.sources) < 2:
-        return f"only one source has it, cited {first.citations} times there"
-    return ""
+        return NO_ANSWER, {"source": ", ".join(unanswered)}
+    return "", {}
 
 
 def rank_papers(
