@@ -183,3 +183,20 @@ def test_a_page_counts_the_papers_left_out_for_want_of_a_year(small_corpus):
     )
     # Assert
     assert page["metadata"]["left_out"]["year_unknown"] == 1
+
+
+def test_a_page_looks_up_a_title_of_three_words(small_corpus):
+    # Arrange
+    def search(text, limit, offset=0):
+        works = small_corpus.search(text, 1000).works
+        return SimpleNamespace(works=works[offset : offset + limit], total=len(works))
+
+    # Act
+    page = search_crossref_page(
+        "Attention after Smith", offset=0, page_size=5, filters=None,
+        pipeline=_LocalPipeline(), search=search,
+    )
+    # Assert
+    assert page["metadata"]["title_lookup"]["note"] == (
+        "Found in one source (CrossRef). Check authors and year."
+    )

@@ -16,7 +16,7 @@ from scitex_scholar.pipelines._search_thresholds import (
     left_out_report,
     merge_filters,
 )
-from scitex_scholar.pipelines._title_match import looks_like_title
+from scitex_scholar.pipelines._title_match import may_be_title
 from scitex_scholar.pipelines.SearchQueryParser import SearchQueryParser
 
 from ._local_query import plain_query, titled_works
@@ -58,7 +58,7 @@ def search_crossref_page(query, *, offset, page_size, filters, pipeline, search=
     # The first page starts with the paper of that title, wherever the database
     # has it: its own order knows no relevance.
     titled = []
-    if offset == 0 and looks_like_title(clean_query):
+    if offset == 0 and may_be_title(clean_query):
         try:
             titled = titled_works(
                 clean_query, lambda text, limit: search(text, limit=limit).works
