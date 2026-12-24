@@ -253,7 +253,7 @@ class ScholarEngine:
                 elif name == "CrossRefLocal":
                     # Get API URL from config (supports SCITEX_SCHOLAR_CROSSREF_API_URL env var)
                     api_url = self.config.resolve(
-                        "crossref_api_url", "http://127.0.0.1:3333"
+                        "crossref_api_url", default="http://127.0.0.1:3333"
                     )
                     self._engine_instances[name] = engine_classes[name](
                         "research@example.com", api_url=api_url
@@ -261,7 +261,7 @@ class ScholarEngine:
                 elif name == "OpenAlexLocal":
                     # Get API URL from config (supports SCITEX_SCHOLAR_OPENALEX_API_URL env var)
                     api_url = self.config.resolve(
-                        "openalex_api_url", "http://127.0.0.1:31292"
+                        "openalex_api_url", default="http://127.0.0.1:31292"
                     )
                     self._engine_instances[name] = engine_classes[name](
                         "research@example.com", api_url=api_url
