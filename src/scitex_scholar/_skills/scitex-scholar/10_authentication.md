@@ -39,21 +39,20 @@ fetch.
 ```python
 from scitex_scholar.auth import ScholarAuthManager
 
-auth = ScholarAuthManager()
-auth.check_status(method="openathens")           # → bool
-auth.check_status(method="openathens", verify_live=True)  # opens session check
+auth = ScholarAuthManager()   # login email from SCITEX_SCHOLAR_OPENATHENS_EMAIL
+
+# In async code:
+await auth.is_authenticate_async(verify_live=False)   # → bool, from the cached session
+await auth.authenticate_async(provider_name="openathens")
+await auth.logout_async()
 ```
 
 ## Login
 
-```python
-auth.authenticate(method="openathens", institution="University of Melbourne")
-```
-
-This launches a Chromium window. Sign in with your institutional credentials and complete MFA (e.g. Okta Verify push). The session cookies are persisted to:
+`scitex-scholar auth login` or `authenticate_async()` launches a Chromium window. Sign in with your institutional credentials and complete MFA (e.g. Okta Verify push). The session cookies are persisted to:
 
 ```
-~/.scitex/scholar/cache/auth/openathens.json
+~/.scitex/scholar/runtime/cache/auth/openathens.json
 ```
 
 Subsequent pipeline runs reuse this file until cookies expire.
@@ -68,20 +67,13 @@ Important entries written to `openathens.json`:
 If a publisher fails authorization despite a "logged in" status, expire the cache and re-auth:
 
 ```bash
-rm ~/.scitex/scholar/cache/auth/openathens.json
+scitex-scholar auth logout --provider openathens -y
+scitex-scholar auth login
 ```
 
 ## Environment variables
 
-For automated environments, source institution-specific env files (Unimelb example):
-
-```bash
-source ~/.dotfiles/.bash.d/secrets/000_ENV_UNIMELB.src
-source ~/.dotfiles/.bash.d/secrets/001_ENV_SCITEX.src
-```
-
-Common variables:
-- `SCITEX_SCHOLAR_OPENATHENS_USERNAME`
+- `SCITEX_SCHOLAR_OPENATHENS_EMAIL` (required for login)
 - `SCITEX_SCHOLAR_2CAPTCHA_API_KEY` (for CAPTCHA solver extension)
 
 ## MCP
@@ -98,4 +90,4 @@ During pipeline runs the authenticator detects when human input is needed (Okta 
 - Pauses and shows a visible browser tab (interactive mode)
 - Sends a notification via `scitex-notification` (configured backend)
 
-See [scitex-notification](../../scitex-notification/SKILL.md) for phone-call/SMS escalation when running unattended.
+See the `scitex-notification` package for phone-call/SMS escalation when running unattended.

@@ -13,7 +13,8 @@ Top-level public surface re-exported from `scitex_scholar`.
 
 | Name                 | Purpose                                                    |
 |----------------------|------------------------------------------------------------|
-| `Scholar`            | Main facade — search, enrich, download, organise           |
+| `Scholar`            | Main facade — load, enrich, download, organise             |
+| `ScholarSearchEngine` | Search the online and local databases                     |
 | `Paper`              | Single paper (metadata + PDF + BibTeX entry)               |
 | `Papers`             | Collection of `Paper` (filter, dedup, save BibTeX)         |
 | `ScholarConfig`      | Config loader (env + YAML) for scholar                     |
@@ -32,13 +33,13 @@ Top-level public surface re-exported from `scitex_scholar`.
 
 | Name                | Purpose                                        |
 |---------------------|------------------------------------------------|
-| `to_bibtex`         | Papers / dict → BibTeX string                  |
+| `to_bibtex`         | One paper dict → BibTeX string                 |
 | `to_endnote`        | → EndNote                                      |
 | `to_ris`            | → RIS                                          |
 | `to_text_citation`  | → human citation string                        |
-| `make_citation_key` | Stable BibTeX key from metadata                |
-| `generate_cite_key` | Alias used by older code                       |
-| `papers_to_format`  | Generic formatter dispatch                     |
+| `make_citation_key` | BibTeX key from last name and year             |
+| `generate_cite_key` | BibTeX key from a paper dict                   |
+| `papers_to_format`  | List of paper dicts → `bibtex`, `ris`, …       |
 
 ## Migration helpers
 
@@ -51,51 +52,47 @@ Top-level public surface re-exported from `scitex_scholar`.
 
 | Name             | Purpose                                                  |
 |------------------|----------------------------------------------------------|
-| `apply_filters`  | Apply year / journal / quartile filters to `Papers`      |
+| `apply_filters`  | Filter a list of paper dicts by year, citations, journal |
 | `clean_abstract` | Normalise whitespace / encoding in abstract text         |
 
-See `05_api-overview.md` for storage layout and subpackages.
+See `06_api-overview.md` for storage layout and subpackages.
 
 ## Concrete examples
 
 ```python
+import asyncio
 from scitex_scholar import (
-    Scholar, Paper, Papers, ScholarConfig, ScholarAuthManager,
-    apply_filters, to_bibtex, to_ris, to_endnote, to_text_citation,
-    generate_cite_key, make_citation_key,
+    Scholar, ScholarConfig, ScholarSearchEngine,
+    apply_filters, generate_cite_key, make_citation_key,
+    papers_to_format, to_bibtex,
 )
 
-# Scholar facade
-scholar = Scholar()
-papers  = scholar.search("seizure forecasting", limit=20)
-paper   = scholar.fetch(doi="10.1093/brain/awx173", project="NeuroVista")
+# Search: returns {"results": [paper dict, ...], "metadata": {...}}
+hits = asyncio.run(ScholarSearchEngine().search("seizure forecasting", max_results=20))
+recent = apply_filters(hits["results"], {"year_from": 2018})
 
-# Papers collection
-papers = Papers.from_bibtex("refs.bib")
-papers = papers.filter(year_min=2018)
-papers.save("filtered.bib")
-papers.save("filtered.csv")
-
-# Paper record
-p = Paper(doi="10.1093/brain/awx173")
-p.enrich()                         # fills metadata in-place
-p.download(project="NeuroVista")   # PDF
+# A BibTeX file as a Papers collection
+scholar = Scholar(project="NeuroVista")
+papers = scholar.load_bibtex("refs.bib")
+papers = papers.filter(lambda p: (p.metadata.basic.year or 0) >= 2015)
+scholar.save_papers_as_bibtex(papers, "filtered.bib")
+for p in papers:
+    print(p.metadata.basic.title, p.metadata.id.doi)
 
 # Config
 cfg = ScholarConfig()
-cfg.library_dir          # ~/.scitex/scholar/library
-cfg.cache_dir
+cfg.paths.library_dir    # ~/.scitex/scholar/library
+cfg.paths.cache_dir      # ~/.scitex/scholar/runtime/cache
 
-# Auth
-auth = ScholarAuthManager()
-auth.check_status(method="openathens", verify_live=True)
-auth.authenticate(method="openathens", institution="University of Melbourne")
-auth.logout(method="openathens")
-
-# Citation keys & formatting
-key = generate_cite_key(author="Karoly", year=2017, title="The circadian profile...")
-to_bibtex(papers); to_ris(papers); to_endnote(papers); to_text_citation(papers)
-
-# Filters
-hits = apply_filters(papers, year_min=2020, journals=["Nature Communications", "Brain"])
+# Citation keys and formatting work on paper dicts
+paper = {"title": "The circadian profile...", "authors_str": "Karoly, P.",
+         "year": 2017, "journal": "Brain"}
+generate_cite_key(paper)              # "karoly2017"
+make_citation_key("Karoly", 2017)     # "karoly2017"
+to_bibtex(paper)                      # also to_ris, to_endnote, to_text_citation
+papers_to_format([paper], "bibtex")
 ```
+
+To fetch one paper with its PDF, use
+`scitex-scholar paper fetch --doi DOI --project NAME`. For login, see
+`10_authentication.md`.

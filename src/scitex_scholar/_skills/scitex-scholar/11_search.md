@@ -22,25 +22,28 @@ tags: [scitex-scholar-search, scitex-scholar]
 ## Python
 
 ```python
-from scitex_scholar import Scholar
+import asyncio
+from scitex_scholar import Scholar, ScholarSearchEngine, apply_filters
 
-scholar = Scholar()
+# Your library
+papers = Scholar(project="demo").search_library("seizure prediction")
 
-# Local library
-papers = scholar.search("seizure prediction")
-
-# External, multi-source
-papers = scholar.search(
-    "circadian seizure forecasting",
-    sources=["crossref", "openalex", "semantic_scholar"],
-    year_min=2018,
-    year_max=2025,
-    limit=50,
+# External, multi-source: {"results": [paper dict, ...], "metadata": {...}}
+hits = asyncio.run(
+    ScholarSearchEngine().search(
+        "circadian seizure forecasting",
+        sources=["CrossRef", "OpenAlex", "Semantic_Scholar"],
+        max_results=50,
+    )
 )
-papers.save("hits.bib")
+recent = apply_filters(hits["results"], {"year_from": 2018, "year_to": 2025})
 ```
 
 ## CLI / MCP
+
+```bash
+scitex-scholar search "circadian seizure forecasting" --max-results 20
+```
 
 ```
 scholar_search_papers(query, search_mode="local"|"external", sources=[...], year_min=, year_max=, limit=20)
@@ -51,11 +54,11 @@ scholar_search_papers(query, search_mode="local"|"external", sources=[...], year
 When the full-text databases are present, prefer them over the live APIs:
 
 ```bash
-scitex scholar crossref-scitex search "seizure forecasting" --limit 10
-scitex scholar openalex-scitex  search "seizure forecasting" --limit 10
+crossref-local search "seizure forecasting"
+openalex-local search "seizure forecasting"
 ```
 
-See [crossref-local](../../crossref-local/SKILL.md) and [openalex-local](../../openalex-local/SKILL.md) skills.
+These commands come with the `crossref-local` and `openalex-local` packages.
 
 ## GUI / Python local Crossref pages
 

@@ -1,52 +1,39 @@
 ---
 description: |
   [TOPIC] Bibtex Enrichment
-  [DETAILS] Enrich BibTeX entries with metadata (abstract, citations, IF) and per-field provenance.
+  [DETAILS] Enrich BibTeX entries with metadata (DOI, abstract, citations, IF); sources per field in the library.
 tags: [scitex-scholar-bibtex-enrichment, scitex-scholar]
 ---
 
 
 # BibTeX Enrichment
 
-Adds missing fields (abstract, citation count, journal impact factor, ISSN, etc.) to a BibTeX file by querying CrossRef + OpenAlex + Semantic Scholar.
+Adds missing fields (DOI, abstract, citation count, journal impact factor, etc.) to the entries of a BibTeX file by asking CrossRef, OpenAlex, Semantic Scholar and other sources.
 
 ## CLI
 
 ```bash
-python -m scitex_scholar.enrich_bibtex /path/to/refs.bib
-# → /path/to/refs_enriched.bib
-# → /path/to/refs_enriched.csv
+scitex-scholar bibtex enrich --bibtex refs.bib --project demo --output refs_enriched.bib
+```
+
+`refs.bib` is not changed, so its cite keys stay valid. The papers are saved to the library too. To download the PDFs as well, use `scitex-scholar bibtex import`.
+
+## Python
+
+```python
+from scitex_scholar import Scholar
+
+scholar = Scholar(project="demo")
+papers = scholar.enrich_papers(scholar.load_bibtex("refs.bib"))
+scholar.save_papers_as_bibtex(papers, "refs_enriched.bib")
 ```
 
 ## MCP
 
 ```
-scholar_enrich_bibtex(bibtex_path="refs.bib", project=None, sources=[...])
+scholar_enrich_bibtex(bibtex_path="refs.bib", output_path="refs_enriched.bib")
 ```
 
-## Provenance — every field carries its source
+## Which source gave a value
 
-```bibtex
-@article{Karoly2017,
-  title         = {The circadian profile of epilepsy improves seizure forecasting},
-  title_source  = {crossref},
-  abstract      = {...},
-  abstract_source = {openalex},
-  citations     = {412},
-  citations_source = {semantic_scholar},
-  doi           = {10.1093/brain/awx173},
-  doi_source    = {crossref},
-  ...
-}
-```
-
-When two sources disagree, the enricher prefers the more authoritative one (CrossRef for DOI/title, Semantic Scholar for citations) and keeps the loser as `<field>_alt`.
-
-## Skipped fields
-
-- Once a field is populated, enrichment never overwrites it (assumes original is intentional)
-- `journal_rank` and `h_index` are intentionally NOT added (out of scope)
-
-## Resumable
-
-Per-entry state in `~/.scitex/scholar/cache/enrich/<bibkey>.json`. Re-running picks up after the last completed entry.
+The library keeps the sources of each field in `~/.scitex/scholar/library/MASTER/<ID>/metadata.json`, for example `doi` and `doi_engines`. The BibTeX file holds only the values.

@@ -14,26 +14,28 @@ see the `10_`–`16_` workflow leaves.
 ## Python API
 
 ```python
-from scitex_scholar import Scholar, Paper, Papers, ScholarConfig
+import asyncio
+from scitex_scholar import Scholar, ScholarSearchEngine, apply_filters
 
-scholar = Scholar()
-papers = scholar.search("deep learning EEG", year_min=2020)   # auto-enriched
-papers.save("results.bib")
+# Search, then filter
+hits = asyncio.run(ScholarSearchEngine().search("deep learning EEG", max_results=20))
+recent = apply_filters(hits["results"], {"year_from": 2020})
 
-# Filter + export
-from scitex_scholar import apply_filters, to_bibtex, to_ris, to_endnote
-top = apply_filters(papers, min_citations=50, min_impact_factor=5.0)
-print(to_bibtex(top))
+# Enrich a BibTeX file
+scholar = Scholar(project="demo")
+papers = scholar.enrich_papers(scholar.load_bibtex("refs.bib"))
+scholar.save_papers_as_bibtex(papers, "results.bib")
 ```
 
 Top-level re-exports (`src/scitex_scholar/__init__.py`):
 
 | Symbol | Purpose |
 |--------|---------|
-| `Scholar` | Main entry point; search, enrich, download, save (mixin-composed) |
+| `Scholar` | Main entry point; load, enrich, download, save (mixin-composed) |
 | `Paper`, `Papers` | Single paper / collection with filter/sort/export methods |
 | `ScholarConfig` | Paths, API keys, auto-enrich toggle, browser settings |
-| `apply_filters` | Filter `Papers` by year, citations, impact factor, PDF presence |
+| `ScholarSearchEngine` | Search the online and local databases |
+| `apply_filters` | Filter a list of paper dicts by year, citations, impact factor |
 | `to_bibtex`, `to_ris`, `to_endnote`, `to_text_citation`, `papers_to_format` | Export formats |
 | `generate_cite_key`, `make_citation_key` | Deterministic BibTeX keys |
 | `CitationGraphBuilder`, `plot_citation_graph` | Optional citation graph (if deps present) |
@@ -53,20 +55,20 @@ Core subpackages:
 
 ## CLI
 
-Entry point: `python -m scitex_scholar <subcommand> [options]` (`src/scitex_scholar/__main__.py`).
+Entry point: `scitex-scholar <group> <verb> [options]`. Full list: `04_cli-reference.md`.
 
 ```bash
 # Single paper by DOI or title
-python -m scitex_scholar single --doi 10.1038/nature12373 --project demo
+scitex-scholar paper fetch --doi 10.1038/nature12373 --project demo
 
 # Batch via titles or DOIs, in parallel
-python -m scitex_scholar parallel --dois 10.1038/xxx 10.1126/yyy --num-workers 4 --project demo
+scitex-scholar paper fetch-batch --dois 10.1038/xxx --dois 10.1126/yyy --num-workers 4 --project demo
 
 # Whole BibTeX file
-python -m scitex_scholar bibtex --bibtex refs.bib --project demo --output refs.enriched.bib
+scitex-scholar bibtex import --bibtex refs.bib --project demo --output refs.enriched.bib
 
-# Start the legacy MCP server
-python -m scitex_scholar mcp
+# Start the MCP server
+scitex-scholar mcp start
 ```
 
 Common flags: `--browser-mode {stealth,interactive}`, `--chrome-profile NAME`, `--force`.
@@ -75,7 +77,7 @@ Auxiliary scripts under `src/scitex_scholar/cli/` (`chrome.py`, `open_browser.py
 
 ## MCP tools
 
-`scitex_scholar/mcp_server.py` provides a stand-alone MCP server (marked deprecated in favour of the unified `scitex serve` server, which re-exports the same handlers via `_mcp/all_handlers.py`).
+`scitex-scholar mcp start` serves the handlers below, each with the prefix `scholar_`. `scitex-scholar mcp list-tools` prints the names. The older module `scitex_scholar.mcp_server` is deprecated.
 
 Standard handlers (`_mcp/handlers.py`):
 
@@ -90,7 +92,7 @@ Standard handlers (`_mcp/handlers.py`):
 | `validate_pdfs` | Validate stored PDFs |
 | `resolve_openurls` | Turn DOIs into institution-specific OpenURLs |
 | `authenticate` / `check_auth_status` / `logout` | Institutional auth state |
-| `export_papers` | Export project papers (bibtex/csv/json) |
+| `export_papers` | Export project papers (bibtex/csv/json/ris) |
 | `create_project` / `list_projects` / `add_papers_to_project` | Project management |
 | `parse_pdf_content` | Extract text from a stored PDF |
 
@@ -109,7 +111,7 @@ Provider-scoped tools:
 └── <project>/<human-label> -> ../MASTER/<HASH>   # Per-project symlinks
 ```
 
-Cache / state lives under `~/.scitex/scholar/cache/` (URL resolver, Chrome profiles, auth cookies). The root respects `SCITEX_DIR`.
+Cache / state lives under `~/.scitex/scholar/runtime/cache/` (URL resolver, Chrome profiles, auth cookies). The root respects `SCITEX_DIR`.
 
 ## Installation
 
@@ -122,6 +124,5 @@ pip install "scitex-scholar[all]"        # + gui (django/scitex-app/scitex-ui), 
 
 ## Status / caveats
 
-* The standalone `scitex_scholar.mcp_server` is deprecated; prefer the unified `scitex serve` server exposing the same handlers with `scholar_*` prefixes.
-* PDF download through institutional proxies requires a one-time interactive login (`python -m scitex_scholar single --browser-mode interactive …` or the `chrome` helper).
+* PDF download through institutional proxies requires a one-time interactive login (`scitex-scholar auth login --browser-mode interactive`).
 * Some CLI helpers in `src/scitex_scholar/cli/*.py` are experimental / internal and not part of the stable public API — prefer the documented subcommands.
