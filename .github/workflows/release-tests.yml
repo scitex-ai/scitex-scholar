@@ -1,0 +1,75 @@
+name: release-tests
+
+# The complete release test suite on GitHub's own machines, before the build.
+#
+# It runs the driver the sealed release job runs, .github/ci/run-in-sif.sh, unchanged:
+# the same install, store boundary, private PostgreSQL, Node and pytest command.
+# Only what the container image supplied is prepared here: Python, uv, PostgreSQL, fd.
+#
+# Nothing made here may reach what is published: no secret, no output, no artifact and
+# no cache. tests/integration/test_release_workflow_contract.py holds that.
+on:
+  workflow_call:
+    inputs:
+      source_commit:
+        description: 'Full commit to test; the release passes the commit of its tag'
+        required: true
+        type: string
+      release_tag:
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  suite:
+    name: scholar-test-py${{ matrix.python-version }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ['3.11', '3.12', '3.13']
+    env:
+      POSTGRES_PACKAGE: 16.15-1.pgdg24.04+2
+      PYTHON_VERSION: ${{ matrix.python-version }}
+      RELEASE_COMMIT: ${{ inputs.source_commit }}
+      RELEASE_TAG: ${{ inputs.release_tag }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.source_commit }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Verify resolved source commit
+        run: test "$(git rev-parse HEAD)" = "$RELEASE_COMMIT"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - uses: astral-sh/setup-uv@v7
+        with:
+          version: '0.12.0'
+          enable-cache: false
+      - name: Provide the tools of the release image
+        run: |
+          set -euo pipefail
+          sudo apt-get update -q
+          sudo apt-get install -y -q --no-install-recommends fd-find postgresql-common
+          # with-test-postgres.py accepts exactly the 16.15 of the release image. The
+          # PostgreSQL project keeps it in its package source; Ubuntu does not.
+          sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y
+          sudo apt-get install -y -q --no-install-recommends --allow-downgrades \
+            "postgresql-16=$POSTGRES_PACKAGE" "postgresql-client-16=$POSTGRES_PACKAGE"
+          sudo install -d -o "$(id -u)" -g "$(id -g)" "/opt/venv-$PYTHON_VERSION"
+          python -m venv "/opt/venv-$PYTHON_VERSION"
+      - name: Run the complete release suite
+        # A clean environment, as in the image: a test cannot tell that it runs in CI.
+        # `-rs` lists every skipped test with its reason, so that two runs can be compared.
+        run: |
+          set -euo pipefail
+          env -i HOME="$HOME" PATH="$PATH" \
+            GITHUB_RUN_ID="$GITHUB_RUN_ID" GITHUB_RUN_ATTEMPT="$GITHUB_RUN_ATTEMPT" \
+            RELEASE_TAG="$RELEASE_TAG" RELEASE_COMMIT="$RELEASE_COMMIT" \
+            CI_XDIST_WORKERS=4 PYTEST_ADDOPTS=-rs \
+            bash .github/ci/run-in-sif.sh "$PYTHON_VERSION"
