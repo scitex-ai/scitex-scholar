@@ -22,13 +22,27 @@ this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   below the list on the command line, when the installed database reports it. CrossRef and
   OpenAlex in their present versions do not; the values are then empty.
 
+- When several records carry the searched title, the search says how many: beside the paper,
+  as `same_title_records`, and in `metadata["title_lookup"]`.
+
 ### Changed
 
-- A query that reads like a title is also looked up as one. When no local database has the
-  paper, the title is sent to the online fallback sources, too. Keyword searches still stay
-  local as long as the local databases answer. Selected sources remain the only ones asked.
-- Once the paper of the searched title is found, slower sources get three more seconds.
+- A query that reads like a title is also looked up as one, in the local databases, CrossRef,
+  OpenAlex and arXiv at the same time. A query of three words or more goes to the public ones
+  when a local database has a paper of exactly that title. All other keyword searches stay
+  local as long as the local databases answer. Selected sources remain the only ones asked,
+  and no public one is asked where the configuration declares none.
+- Of several records with the same title, those of the same authors are one work. The most
+  cited work comes first; without citations, the earliest. Of a work, the record of its
+  first years leads: one registered again more than three years later comes further down.
+- The first paper is called exact only when nothing speaks against it. Otherwise
+  `metadata["title_lookup"]["doubt"]`, the command line and the page say why not.
+- Papers with the same title but other authors or another year are all shown. Only the
+  first was.
+- Once the paper of the searched title is found, slower sources get one more second.
   `metadata["not_waited_for"]` names those that did not answer in time.
+- arXiv is asked at most once in three seconds, no longer after a refusal, and without a mail
+  address.
 
 ### Fixed
 
