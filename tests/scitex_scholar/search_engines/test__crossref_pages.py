@@ -200,3 +200,22 @@ def test_a_page_looks_up_a_title_of_three_words(small_corpus):
     assert page["metadata"]["title_lookup"]["note"] == (
         "Found in one source (CrossRef). Check authors and year."
     )
+
+
+def test_one_old_paper_does_not_cost_the_page():
+    # Arrange
+    old = SimpleNamespace(
+        doi="10.1/old", title="Dictionary of words", authors=[], abstract=None,
+        year=1886, journal=None, citation_count=0,
+    )
+
+    def search(text, limit, offset=0):
+        return SimpleNamespace(works=[old], total=1)
+
+    # Act
+    page = search_crossref_page(
+        "dictionary", offset=0, page_size=5, filters=None,
+        pipeline=_LocalPipeline(), search=search,
+    )
+    # Assert
+    assert [paper["year"] for paper in page["results"]] == [1886]

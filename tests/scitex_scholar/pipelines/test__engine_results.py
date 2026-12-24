@@ -62,3 +62,15 @@ def test_a_search_shows_that_year(pipeline_cls):
     )
     # Assert
     assert [paper["year"] for paper in found["results"]] == [2020]
+
+
+@pytest.mark.parametrize(
+    ("given", "year"), [(1886, 1886), (1665, 1665), (9999, None), ("n.d.", None)]
+)
+def test_an_old_year_is_kept_and_an_impossible_one_is_unknown(given, year):
+    # Arrange
+    result = _result(basic={"title": "A paper", "year": given})
+    # Act
+    papers = read_answer([result], "CrossRefLocal", {})
+    # Assert
+    assert [paper.metadata.basic.year for paper in papers] == [year]

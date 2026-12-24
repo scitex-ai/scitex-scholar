@@ -5180,7 +5180,7 @@ def test_library_save_bulk_keeps_flat_nested_and_bad_rows_separate(tmp_path):
         },
         _save_payload("NESTED1", "10.9/nested", "Nested paper"),
         "not an object",
-        {"paper_id": "BAD1", "title": "Invalid year", "year": 1800},
+        {"paper_id": "BAD1", "title": "Invalid year", "year": 900},
         {"paper_id": "../escape", "title": "Unsafe ID"},
     ]
     request = RequestFactory().post(

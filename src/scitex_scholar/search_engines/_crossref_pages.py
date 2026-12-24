@@ -11,6 +11,7 @@ from datetime import datetime
 import scitex_logging as logging
 
 from scitex_scholar.core import Paper
+from scitex_scholar.pipelines._engine_results import known_year
 from scitex_scholar.pipelines._same_title import Namesakes, rank_papers
 from scitex_scholar.pipelines._search_thresholds import (
     left_out_report,
@@ -73,7 +74,7 @@ def search_crossref_page(query, *, offset, page_size, filters, pipeline, search=
         paper.metadata.basic.title = work.title
         paper.metadata.basic.authors = list(work.authors or [])
         paper.metadata.basic.abstract = work.abstract
-        paper.metadata.basic.year = work.year
+        paper.metadata.basic.year = known_year(work.year)
         paper.metadata.publication.journal = work.journal
         paper.metadata.publication.impact_factor = getattr(work, "impact_factor", None)
         paper.metadata.citation_count.total = work.citation_count

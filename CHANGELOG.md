@@ -36,8 +36,9 @@ this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   cited work comes first; without citations, the earliest. Of a work, the record of its
   first years leads: one registered again more than three years later comes further down.
 - The first paper is called exact only when two sources have it, no earlier paper has the
-  same title and every source asked for the title answered. Otherwise a note says so, on the command line, on the page and in
-  `metadata["title_lookup"]["note"]`: "Found in one source (CrossRef). Check authors and year."
+  same title and every source asked for the title answered. Otherwise a note says so, on the
+  command line, on the page and in `metadata["title_lookup"]["note"]`: "Found in one source
+  (CrossRef). Check authors and year."
 - Papers with the same title but other authors or another year are all shown. Only the
   first was.
 - Once the paper of the searched title is found, slower sources get one more second.
@@ -60,6 +61,8 @@ this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   empty, and with a year bound they were all missing. Titles with italics are read whole,
   and the DOI of a cited paper is no longer shown as that of the paper.
 - Preprints from CrossRef have their year.
+- Papers from before 1900 are found. One of them among the hits cost the whole answer of its
+  source, or the page. A year that cannot be, such as 9999, now counts as unknown.
 - The program ends when the search does. It waited for sources that had been given up.
 - A local database that fails is named in the log.
 - Two jobs that add the example papers to one library at the same time no longer fail on a
