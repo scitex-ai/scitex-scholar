@@ -29,8 +29,8 @@ __all__ = ["Namesakes", "distinct_papers", "family_names", "rank_papers"]
 #: A record that comes later is a new registration, not the publication.
 PUBLICATION_LAG_YEARS = 3
 
-#: With so many citations a work is known, also beside an earlier one whose
-#: citations nobody counted.
+#: With so many citations a work is known, also when only one source has it or
+#: when nobody counted the citations of an earlier one.
 WELL_CITED = 100
 
 
@@ -255,6 +255,8 @@ def _doubt(
         return f"{names} did not answer and may have an earlier or better known one"
     if len(asked) < 2:
         return "only one source was asked; others may have a better known one"
+    if first.citations < WELL_CITED and len(first.sources) < 2:
+        return f"only one source has it, cited {first.citations} times there"
     return ""
 
 
