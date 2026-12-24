@@ -1464,7 +1464,14 @@ async def parse_pdf_content_handler(
 
             except ImportError:
                 # Fallback to pypdf if scitex.io not available
-                from pypdf import PdfReader
+                try:
+                    from pypdf import PdfReader
+                except ImportError:
+                    return {
+                        "path": str(target_path),
+                        "error": "pypdf is not installed: "
+                        "pip install 'scitex-scholar[all]'",
+                    }
 
                 reader = PdfReader(str(target_path))
                 page_count = len(reader.pages)
