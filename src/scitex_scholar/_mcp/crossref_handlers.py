@@ -24,7 +24,7 @@ __all__ = [
 def _ensure_crossref():
     """Ensure crossref_scitex module is available."""
     try:
-        from scitex_scholar import crossref_scitex
+        from scitex_scholar.local_dbs import crossref_scitex
 
         return crossref_scitex
     except ImportError as e:
