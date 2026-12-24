@@ -138,7 +138,7 @@ def test_the_answer_names_the_source_that_had_the_title(local_search):
     }
 
 
-def test_search_by_title_finds_a_title_of_one_word(local_search):
+def test_search_by_title_shows_the_paper_of_that_title(local_search):
     # Arrange
     search = local_search.search_by_title("Long-duration ripples")
     # Act

@@ -28,6 +28,8 @@ def _rows():
     yield "10.1/copy", TITLE, "Smith, B.", 2024, "", 1
     yield "10.1/original", TITLE, "Vaswani, A.", 2017, "", 6000
     yield "10.1/undated", "Attention without a year", "Smith, B.", None, "", 5
+    yield "10.1/about-smith", "Attention after Smith", "Jones, A.", 2020, "", 5
+    yield "10.1/other-ripples", "Long ripples", "Jones, A.", 2020, "", 5
     yield "10.1/gene", "What is a gene?", "Gerstein, M.", 2007, "", 50
     yield "10.1/disease", "Alzheimer's disease", "Alois, A.", 2010, "", 50
     yield "10.1/ripples", "Long-duration ripples", "Smith, C.", 2019, "", 50
