@@ -17,6 +17,9 @@ this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - The MCP tools for the local CrossRef and OpenAlex databases find them. They looked in the
   wrong place and said that crossref-local or openalex-local was not installed.
 - Seven examples import `ScholarEngine` and `ScholarPDFDownloader` from where they are.
+- The DOI printed on a PDF you import (`--pdf-main`) is compared with the metadata after
+  `pip install 'scitex-scholar[all]'`: pypdf, which reads it, was declared nowhere. Without
+  pypdf one warning says that the comparison is left out.
 
 ### Changed
 
@@ -24,6 +27,10 @@ this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   documentation said. The mail with the screenshot of the page that needs a code still goes
   to whoever has set an address and a mail server. With backends named, it goes only when
   `email` is among them.
+- A Melbourne sign-in that needs a code sends one notice per backend instead of two.
+- The mail with the screenshot is sent only over a connection whose certificate is verified,
+  like all other notification mails. For a mail server with a private authority, set
+  `SCITEX_SCHOLAR_FROM_EMAIL_SMTP_CA_FILE` to the certificate file of that authority.
 
 ### Added
 
