@@ -563,3 +563,19 @@ def test_a_local_corpus_reads_past_the_years_out_of_range():
     found = engine.search_by_keywords("x", filters={"year_min": 2018}, max_results=5)
     # Assert
     assert [r["publication"]["year"] for r in found] == [2018, 2019, 2020, 2021, 2022]
+
+
+@pytest.mark.parametrize(
+    ("declared", "expected"),
+    [(["CrossRef", "OpenAlex"], {"CrossRef", "OpenAlex", "arXiv"}), ([], set())],
+    ids=["online allowed", "no online source"],
+)
+def test_a_title_is_also_looked_up_in_arxiv_where_online_sources_are_allowed(
+    declared, expected
+):
+    # Arrange
+    _, fallback = tiers.build_tiered_engines()
+    # Act
+    found = tiers.title_sources(fallback, {"online_fallback": declared})
+    # Assert
+    assert set(found) == expected

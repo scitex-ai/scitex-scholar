@@ -4,8 +4,10 @@
 The words of a title are common ones: a search for them brings back papers
 that contain them somewhere, and a local database does not put the best match
 first. So a query that reads like a title is also looked up as one, in the way
-the enrichment of a BibTeX entry looks up its title: in the local databases,
-and only when none of them has it, in the public ones.
+the enrichment of a BibTeX entry looks up its title.
+
+The local and the public databases are both asked. A title has namesakes, and
+one database alone may hold only the later one.
 """
 
 from __future__ import annotations
@@ -19,7 +21,6 @@ import scitex_logging as logging
 from scitex_scholar.core import Paper
 from scitex_scholar.pipelines._background import in_background
 from scitex_scholar.pipelines._engine_results import read_answer
-from scitex_scholar.pipelines._search_thresholds import engine_filters
 from scitex_scholar.pipelines._title_match import (
     SAME_TITLE,
     looks_like_title,
@@ -37,12 +38,12 @@ __all__ = [
     "title_lookup_for",
 ]
 
-#: Seconds the local databases have for a title before the public ones are
-#: asked, too, and seconds the public ones have.
-LOCAL_SECONDS = 2.0
-ONLINE_SECONDS = 10.0
+#: Seconds a quick local database has for a query that may be a title.
+LOCAL_SECONDS = 4.0
+#: Seconds all databases have for a title.
+ONLINE_SECONDS = 12.0
 #: Once the paper is found, seconds the search for its words may still take.
-WAIT_AFTER_TITLE = 3.0
+WAIT_AFTER_TITLE = 1.0
 
 
 @dataclass
@@ -52,13 +53,17 @@ class TitleLookup:
     papers: List[Paper] = field(default_factory=list)
     asked: List[str] = field(default_factory=list)
     found_by: List[str] = field(default_factory=list)
-    exact: bool = False
+    answered: List[str] = field(default_factory=list)
+    #: Public databases that refused, failed or were too slow.
+    unanswered: List[str] = field(default_factory=list)
+    #: Whether a paper of exactly this title is among ``papers``.
+    found: bool = False
 
     def as_metadata(self) -> Dict[str, Any]:
         return {
-            "exact": self.exact,
             "sources_asked": self.asked,
             "sources_found": self.found_by,
+            "sources_unanswered": self.unanswered,
         }
 
 
@@ -67,52 +72,38 @@ def title_lookup_for(
     is_title: bool,
     local: Dict[str, Any],
     online: Dict[str, Any],
-    filters: Dict[str, Any],
-    undated: Optional[List[Paper]] = None,
 ) -> Tuple[Optional[Coroutine[Any, Any, TitleLookup]], bool]:
     """The title lookup a search for ``query`` needs, if any.
 
-    Returns it, not started, and whether the query reads like a title. The
-    public databases are asked only then. Of three words or more any query
-    might be a title; the local databases that tell quickly are asked.
+    Returns it, not started, and whether the query reads like a title. Any
+    query of three words or more may be one: then the quick local databases
+    tell, and the public ones are asked only when a paper has that title.
     """
-    reads_like_title = is_title or looks_like_title(query)
-    if not reads_like_title and not may_be_title(query):
+    if is_title or looks_like_title(query):
+        return look_up_title(query, local, online), True
+    quick = {
+        name: engine
+        for name, engine in local.items()
+        if getattr(engine, "quick_title_lookup", False)
+    }
+    if not quick or not may_be_title(query):
         return None, False
-    if not reads_like_title:
-        local = {
-            name: engine
-            for name, engine in local.items()
-            if getattr(engine, "quick_title_lookup", False)
-        }
-        online = {}
-        if not local:
-            return None, False
-    lookup = look_up_title(
-        query,
-        local=local,
-        online=online,
-        filters=filters,
-        source_filters=engine_filters(filters),
-        undated=undated,
-    )
-    return lookup, reads_like_title
+    return look_up_title(query, quick, online, only_if_local=True), False
 
 
 async def look_up_title(
     title: str,
     local: Dict[str, Any],
     online: Dict[str, Any],
-    filters: Dict[str, Any],
-    source_filters: Dict[str, Any],
-    undated: Optional[List[Paper]] = None,
+    only_if_local: bool = False,
     local_seconds: float = LOCAL_SECONDS,
     online_seconds: float = ONLINE_SECONDS,
 ) -> TitleLookup:
-    """Papers called ``title``: from ``local``, else also from ``online``.
+    """Papers called ``title``, of all years.
 
-    Only papers whose title fits are returned. The lookup ends with the first
-    exact hit; a database that has not answered in time is left behind.
+    Every database is asked, since each may hold only a namesake; with
+    ``only_if_local`` the public ones only when a local one has the title. A
+    slow local database is waited for no longer than the others.
     """
     lookup = TitleLookup()
     waiting: Dict[asyncio.Future, str] = {}
@@ -120,18 +111,20 @@ async def look_up_title(
     def start(engines: Dict[str, Any]) -> None:
         for name, engine in engines.items():
             search = getattr(engine, "search_by_title", None)
-            if search is None:
-                continue
-            lookup.asked.append(name)
-            call = in_background(
-                lambda search=search: search(title, filters=source_filters)
-            )
-            waiting[call] = name
+            if search is not None:
+                lookup.asked.append(name)
+                waiting[in_background(lambda search=search: search(title))] = name
+
+    def slow(name: str) -> bool:
+        return name in local and not getattr(local[name], "quick_title_lookup", True)
 
     async def collect(seconds: float) -> None:
         loop = asyncio.get_running_loop()
         end = loop.time() + seconds
-        while waiting and not lookup.exact and loop.time() < end:
+        only_slow = all(map(slow, waiting.values()))
+        while waiting and loop.time() < end:
+            if not only_slow and all(map(slow, waiting.values())):
+                break
             done, _ = await asyncio.wait(
                 waiting,
                 timeout=end - loop.time(),
@@ -141,22 +134,20 @@ async def look_up_title(
                 name = waiting.pop(call)
                 if call.exception() is not None:
                     logger.warning(f"title lookup: {name} failed: {call.exception()}")
+                    if name in online:
+                        lookup.unanswered.append(name)
                     continue
-                dateless: List[Paper] = []
-                papers = read_answer(call.result(), name, filters, dateless)
-                _take(lookup, title, name, papers)
-                if undated is not None:
-                    undated.extend(
-                        paper
-                        for paper in dateless
-                        if title_score(title, paper.metadata.basic.title)
-                    )
+                lookup.answered.append(name)
+                _take(lookup, title, name, read_answer(call.result(), name, {}))
 
     start(local)
-    await collect(local_seconds)
-    if not lookup.exact and online:
-        start(online)
-        await collect(online_seconds)
+    if only_if_local:
+        await collect(local_seconds)
+        if not lookup.found:
+            return lookup
+    start(online)
+    await collect(online_seconds)
+    lookup.unanswered += [name for name in waiting.values() if name in online]
     return lookup
 
 
@@ -166,7 +157,7 @@ def _take(lookup: TitleLookup, title: str, name: str, papers: Sequence[Paper]) -
     if fitting:
         lookup.papers.extend(fitting)
         lookup.found_by.append(name)
-    lookup.exact = lookup.exact or SAME_TITLE in scores
+    lookup.found = lookup.found or SAME_TITLE in scores
 
 
 async def settle(
@@ -184,7 +175,7 @@ async def settle(
         if (
             title_task.done()
             and title_task.exception() is None
-            and title_task.result().exact
+            and title_task.result().found
         ):
             await asyncio.wait({engines}, timeout=seconds)
         else:

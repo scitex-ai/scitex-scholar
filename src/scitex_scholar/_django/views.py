@@ -566,6 +566,13 @@ def _js_i18n_dict() -> dict:
         "Online fallback": _i18n("Online fallback"),
         # Search tab: papers a year limit left out because they carry no year.
         "%(n)s left out: year unknown": _i18n("%(n)s left out: year unknown"),
+        # Search tab: a title is no identifier; others may carry it, too.
+        "Other records with this title: %(n)s": _i18n(
+            "Other records with this title: %(n)s"
+        ),
+        "The first paper may not be the one you mean": _i18n(
+            "The first paper may not be the one you mean"
+        ),
         # Search tab slice 1 (old-direct unification): an explicit Sources
         # selection reports itself in the results header -- same catalog
         # visibility rule as the tier strings above.

@@ -111,20 +111,18 @@ def rank_by_title(
     query: str,
     title_of: Callable[[Any], Optional[str]],
     citations_of: Callable[[Any], Optional[int]],
+    is_title: bool = False,
 ) -> List[Any]:
     """``papers`` with those first whose title is ``query``.
 
     Among papers of equally fitting title the most cited one leads. All
-    others keep the order they came in. A query of one word is no title, and
-    one of two words only the whole of it: "Epilepsy: a review" is not what
-    a search for epilepsy must begin with.
+    others keep the order they came in. A query of one or two words is taken
+    for keywords unless ``is_title``: some paper is called "Deep learning",
+    but not every search for deep learning wants it.
     """
-    words = len(title_words(query))
-    if words < 2:
+    if not is_title and not may_be_title(query):
         return list(papers)
-    least = NEARLY_SAME_TITLE if words > 2 else SAME_TITLE
     scored = [(title_score(query, title_of(paper)), paper) for paper in papers]
-    scored = [(score if score >= least else OTHER_TITLE, p) for score, p in scored]
     hits = [pair for pair in scored if pair[0] > OTHER_TITLE]
     hits.sort(key=lambda pair: (-pair[0], -(citations_of(pair[1]) or 0)))
     return [paper for _, paper in hits] + [

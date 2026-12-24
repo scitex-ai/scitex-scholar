@@ -38,7 +38,7 @@ def test_a_title_that_only_adds_a_subtitle_comes_next(local_search):
     # Act
     found = _dois(_search(local_search, "Attention is all you need"))
     # Assert
-    assert found[1] == "10.1/survey"
+    assert found[:3] == ["10.1/original", "10.1/copy", "10.1/survey"]
 
 
 @pytest.mark.parametrize(
@@ -126,16 +126,43 @@ def test_without_a_year_limit_nothing_is_reported_as_left_out(local_search):
     assert payload["metadata"]["left_out"] is None
 
 
-def test_the_answer_names_the_source_that_had_the_title(local_search):
+def test_one_source_alone_is_not_called_exact(local_search):
     # Arrange
     # Act
     payload = _search(local_search, "Attention is all you need")
     # Assert
     assert payload["metadata"]["title_lookup"] == {
-        "exact": True,
+        "exact": False,
+        "doubt": "only one source was asked; others may have a better known one",
+        "same_title_records": 1,
+        "message": "1 other record carries the same title.",
         "sources_asked": ["CrossRefLocal"],
         "sources_found": ["CrossRefLocal"],
+        "sources_unanswered": [],
     }
+
+
+def test_the_namesake_stays_in_the_list(local_search):
+    # Arrange
+    # Act
+    payload = _search(local_search, "Attention is all you need")
+    # Assert
+    assert [
+        (paper["doi"], paper["same_title_records"])
+        for paper in payload["results"]
+        if "same_title_records" in paper
+    ] == [("10.1/original", 1), ("10.1/copy", 1)]
+
+
+def test_a_limit_that_leaves_out_the_leading_paper_is_told(local_search):
+    # Arrange
+    filters = {"year_min": 2020}
+    # Act
+    payload = _search(local_search, "Attention is all you need", filters=filters)
+    # Assert
+    assert payload["metadata"]["title_lookup"]["doubt"] == (
+        "the leading paper of this title (2017) is outside the limits"
+    )
 
 
 def test_search_by_title_shows_the_paper_of_that_title(local_search):

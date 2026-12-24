@@ -79,11 +79,11 @@ def _ranked(query, papers):
 
 def test_of_two_papers_of_the_title_the_more_cited_one_leads():
     # Arrange
-    papers = [("Other", 9), ("Deep learning", 1), ("Deep Learning", 5)]
+    papers = [("Other", 9), ("On deep learning", 1), ("On Deep Learning", 5)]
     # Act
-    ranked = _ranked("deep learning", papers)
+    ranked = _ranked("on deep learning", papers)
     # Assert
-    assert ranked == [("Deep Learning", 5), ("Deep learning", 1), ("Other", 9)]
+    assert ranked == [("On Deep Learning", 5), ("On deep learning", 1), ("Other", 9)]
 
 
 @pytest.mark.parametrize(
@@ -91,7 +91,7 @@ def test_of_two_papers_of_the_title_the_more_cited_one_leads():
 )
 def test_the_order_of_other_papers_is_not_touched(query):
     # Arrange
-    papers = [("B", 1), ("Epilepsy: a review", 9), ("A", 5), ("Sleep epilepsy: x", 7)]
+    papers = [("B", 1), ("Epilepsy: a review", 9), ("A", 5), ("Sleep epilepsy", 7)]
     # Act
     ranked = _ranked(query, papers)
     # Assert

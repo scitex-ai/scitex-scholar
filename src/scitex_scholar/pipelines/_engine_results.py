@@ -11,9 +11,8 @@ from typing import Any, Dict, List, Optional
 
 from scitex_scholar.core import Paper
 from scitex_scholar.pipelines._search_thresholds import in_years, year_bounds
-from scitex_scholar.pipelines._title_match import rank_by_title
 
-__all__ = ["paper_from_result", "rank_papers", "read_answer"]
+__all__ = ["paper_from_result", "read_answer"]
 
 
 def paper_from_result(result: Dict[str, Any], engine_name: str) -> Paper:
@@ -28,11 +27,12 @@ def paper_from_result(result: Dict[str, Any], engine_name: str) -> Paper:
 
     if ids.get("doi"):
         meta.id.doi = ids["doi"]
-        meta.id.doi_engines = ids.get("doi_engines") or []
+        meta.id.doi_engines = ids.get("doi_engines") or [engine_name]
     if ids.get("pmid"):
         meta.id.pmid = ids["pmid"]
     if ids.get("arxiv"):
         meta.id.arxiv_id = ids["arxiv"]
+        meta.id.arxiv_id_engines = [engine_name]
 
     for name in ("title", "authors", "abstract", "keywords"):
         if basic.get(name):
@@ -86,16 +86,6 @@ def read_answer(
         elif year is None and undated is not None:
             undated.append(paper)
     return papers
-
-
-def rank_papers(papers: List[Paper], query: str) -> List[Paper]:
-    """``papers`` with those first whose title is what was searched for."""
-    return rank_by_title(
-        papers,
-        query,
-        title_of=lambda paper: paper.metadata.basic.title,
-        citations_of=lambda paper: paper.metadata.citation_count.total,
-    )
 
 
 # EOF

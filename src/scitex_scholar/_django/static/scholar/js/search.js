@@ -383,6 +383,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   function paperKey(paper, index) {
     if (paper.doi) return `doi:${paper.doi}`;
+    if (paper.arxiv_id) return `arxiv:${paper.arxiv_id}`;
     if (paper.title) return `title:${paper.title}`;
     return `index:${index}`;
   }
@@ -491,6 +492,9 @@ document.addEventListener("DOMContentLoaded", () => {
     const bits = [formatAuthors(paper)];
     if (paper.year) bits.push(String(paper.year));
     if (paper.journal) bits.push(paper.journal);
+    if (paper.same_title_records) {
+      bits.push(scholarT("Other records with this title: %(n)s", { n: paper.same_title_records }));
+    }
     const sourceNames = window.ScholarSearchOrder.sourceNames(paper);
     if (sourceNames.length) bits.push(sourceNames.join(", "));
     bits.forEach((text) => {
@@ -859,6 +863,9 @@ document.addEventListener("DOMContentLoaded", () => {
     const undated = (metadata.left_out || {}).year_unknown;
     if (undated) {
       parts.push(scholarT("%(n)s left out: year unknown", { n: undated }));
+    }
+    if ((metadata.title_lookup || {}).doubt) {
+      parts.push(scholarT("The first paper may not be the one you mean"));
     }
     stats.textContent = parts.join(" · ");
     // Details strip (operator 2026-10-22): the Databases section mirrors

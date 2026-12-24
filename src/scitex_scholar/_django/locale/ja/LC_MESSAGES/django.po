@@ -505,6 +505,12 @@ msgstr "ローカルコーパス（NAS）"
 msgid "%(n)s left out: year unknown"
 msgstr "%(n)s 件は出版年不明のため除外"
 
+msgid "Other records with this title: %(n)s"
+msgstr "同じ題名の別の記録: %(n)s 件"
+
+msgid "The first paper may not be the one you mean"
+msgstr "先頭の論文は、お探しのものと異なる可能性があります"
+
 msgid "Online fallback"
 msgstr "オンラインへのフォールバック"
 

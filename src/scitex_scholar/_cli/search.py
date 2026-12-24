@@ -26,10 +26,16 @@ _MAX_RESULTS_CAP = 1000
 
 
 def _format_row(index: int, paper: dict) -> str:
-    """One human line per paper: title, year, DOI handle."""
+    """One human line per paper: title, year, DOI or arXiv number, namesakes."""
     title = paper.get("title") or "Untitled"
     year = paper.get("year") or ""
     doi = paper.get("doi") or ""
+    if not doi and paper.get("arxiv_id"):
+        doi = f"arXiv:{paper['arxiv_id']}"
+    others = paper.get("same_title_records")
+    if others:
+        noun = "record" if others == 1 else "records"
+        doi = f"{doi} [{others} other {noun} with this title]".strip()
     head = f"{index + 1}. {title}"
     tail = " ".join(part for part in (f"({year})" if year else "", doi) if part)
     return f"{head} {tail}" if tail else head
@@ -53,6 +59,9 @@ def _notes(metadata: dict) -> list:
     left_out = (metadata.get("left_out") or {}).get("message")
     if left_out:
         notes.append(left_out)
+    doubt = (metadata.get("title_lookup") or {}).get("doubt")
+    if doubt:
+        notes.append(f"The first paper may not be the one you mean: {doubt}.")
     late = metadata.get("not_waited_for")
     if late:
         notes.append(f"Paper found by its title; not waited for: {', '.join(late)}.")

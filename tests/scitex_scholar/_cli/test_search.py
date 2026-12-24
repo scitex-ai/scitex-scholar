@@ -46,6 +46,23 @@ def test_search_row_formats_title_year_doi():
     assert line == "1. Seizure prediction (2024) 10.1/x"
 
 
+def test_search_row_names_the_arxiv_number_and_the_namesakes():
+    # Arrange
+    paper = {
+        "title": "Attention Is All You Need",
+        "year": 2017,
+        "arxiv_id": "1706.03762v7",
+        "same_title_records": 7,
+    }
+    # Act
+    line = _format_row(0, paper)
+    # Assert
+    assert line == (
+        "1. Attention Is All You Need (2017) arXiv:1706.03762v7 "
+        "[7 other records with this title]"
+    )
+
+
 def _plan(*options):
     return CliRunner().invoke(
         cli, ["search", "hippocampus", "--dry-run", *options], prog_name="scitex-scholar"
@@ -100,6 +117,7 @@ def test_notes_name_what_was_left_out_and_how_far_the_sources_reach():
     unknown = {"newest_publication": None, "updated": None}
     metadata = {
         "left_out": {"year_unknown": 2, "message": "2 papers were left out."},
+        "title_lookup": {"doubt": "arXiv did not answer"},
         "not_waited_for": ["OpenAlexLocal"],
         "literature_reach": {
             "CrossRefLocal": {"newest_publication": "2026-11", "updated": None},
@@ -111,6 +129,7 @@ def test_notes_name_what_was_left_out_and_how_far_the_sources_reach():
     # Assert
     assert notes == [
         "2 papers were left out.",
+        "The first paper may not be the one you mean: arXiv did not answer.",
         "Paper found by its title; not waited for: OpenAlexLocal.",
         "CrossRefLocal: newest publication 2026-11.",
     ]

@@ -12,9 +12,10 @@ Features:
   - Rate limit: 1 request per 3 seconds
 """
 
+import threading
 import time
 import xml.etree.ElementTree as ET
-from typing import Any, Dict, List, Optional
+from typing import Any, Callable, Dict, List, Optional
 from urllib.parse import quote
 
 import scitex_logging as logging
@@ -27,8 +28,46 @@ from .._BaseSearchEngine import BaseSearchEngine
 logger = logging.getLogger(__name__)
 
 
+class RequestGate:
+    """One request at a time, ``seconds`` apart, none after a refusal.
+
+    arXiv asks for this. The gate is shared by all searches of the process;
+    after a refusal it stays closed for ``closed_seconds``.
+    """
+
+    REFUSALS = (403, 429, 503)
+
+    def __init__(self, seconds: float = 3.0, closed_seconds: float = 600.0):
+        self.seconds, self.closed_seconds = seconds, closed_seconds
+        self._lock = threading.Lock()
+        self._next = 0.0
+        self._closed_until = 0.0
+
+    def request(self, send: Callable[[], Any]) -> Any:
+        """The response of ``send()``, called when it is its turn."""
+        with self._lock:
+            if time.monotonic() < self._closed_until:
+                raise ConnectionRefusedError("arXiv refused an earlier request")
+            time.sleep(max(0.0, self._next - time.monotonic()))
+            try:
+                response = send()
+            finally:
+                self._next = time.monotonic() + self.seconds
+            if response.status_code in self.REFUSALS:
+                self._closed_until = time.monotonic() + self.closed_seconds
+        response.raise_for_status()
+        return response
+
+
+_GATE = RequestGate()
+
+
 class ArXivSearchEngine(ArXivEngine, BaseSearchEngine):
     """arXiv search engine for keyword-based paper discovery."""
+
+    def _get_user_agent(self) -> str:
+        """Names the program, not the person who searches."""
+        return "scitex-scholar"
 
     def search_by_keywords(
         self,
@@ -54,26 +93,29 @@ class ArXivSearchEngine(ArXivEngine, BaseSearchEngine):
     ) -> List[Dict[str, Any]]:
         """Papers with the phrase ``title`` in their title."""
         phrase = " ".join(title_words(title))
-        return self._entries(f'ti:"{phrase}"', filters or {}, 25)
+        return self._entries(f'ti:"{phrase}"', filters or {}, 25, strict=True)
 
     def _entries(
-        self, search_query: str, filters: Dict[str, Any], max_results: int
+        self,
+        search_query: str,
+        filters: Dict[str, Any],
+        max_results: int,
+        strict: bool = False,
     ) -> List[Dict[str, Any]]:
-        """One request to arXiv, its entries in the standardized format."""
+        """One request to arXiv, its entries in the standardized format.
+
+        A failure gives no entries, or is raised if ``strict``.
+        """
         # Add date range if specified
         # arXiv uses submittedDate:[YYYYMMDD TO YYYYMMDD]
         # But the API query interface is different - we'll filter post-API
 
-        url = f"http://export.arxiv.org/api/query?search_query={quote(search_query)}&start=0&max_results={max_results}"
+        url = f"https://export.arxiv.org/api/query?search_query={quote(search_query)}&start=0&max_results={max_results}"
 
         logger.info(f"{self.name}: Searching arXiv with query: {search_query[:50]}...")
 
         try:
-            # Rate limiting: arXiv requires 1 request per 3 seconds
-            time.sleep(3)
-
-            response = self.session.get(url, timeout=30)
-            response.raise_for_status()
+            response = _GATE.request(lambda: self.session.get(url, timeout=30))
 
             # Parse XML response
             root = ET.fromstring(response.content)
@@ -108,6 +150,8 @@ class ArXivSearchEngine(ArXivEngine, BaseSearchEngine):
 
         except Exception as e:
             logger.error(f"{self.name}: Search failed: {e}")
+            if strict:
+                raise
             return []
 
     def _arxiv_entry_to_standard_format(

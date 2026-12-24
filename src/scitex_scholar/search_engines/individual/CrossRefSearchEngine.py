@@ -64,12 +64,19 @@ class CrossRefSearchEngine(CrossRefEngine, BaseSearchEngine):
         The field the enrichment of a BibTeX entry asks, too. A title may
         belong to a conference paper, a chapter or a preprint.
         """
-        return self._works({"query.title": title, "rows": 20}, [], filters or {})
+        return self._works({"query.title": title, "rows": 20}, [], filters or {}, strict=True)
 
     def _works(
-        self, params: Dict[str, Any], filter_parts: List[str], filters: Dict[str, Any]
+        self,
+        params: Dict[str, Any],
+        filter_parts: List[str],
+        filters: Dict[str, Any],
+        strict: bool = False,
     ) -> List[Dict[str, Any]]:
-        """One request to CrossRef, its works in the standardized format."""
+        """One request to CrossRef, its works in the standardized format.
+
+        A failure gives no works, or is raised if ``strict``.
+        """
         query = str(next(iter(params.values())))
         params = {**params, "mailto": self.email}
 
@@ -111,6 +118,8 @@ class CrossRefSearchEngine(CrossRefEngine, BaseSearchEngine):
 
         except Exception as e:
             logger.error(f"{self.name}: Search failed: {e}")
+            if strict:
+                raise
             return []
 
     def _crossref_to_standard_format(self, item: Dict) -> Dict[str, Any]:

@@ -33,8 +33,13 @@ import scitex_logging as logging
 
 from scitex_scholar.core import Paper, normalize_journal_name
 from scitex_scholar.pipelines._background import in_background
-from scitex_scholar.pipelines._engine_results import rank_papers, read_answer
+from scitex_scholar.pipelines._engine_results import read_answer
 from scitex_scholar.pipelines._literature_reach import reach_of
+from scitex_scholar.pipelines._same_title import (
+    Namesakes,
+    distinct_papers,
+    rank_papers,
+)
 from scitex_scholar.pipelines._search_thresholds import (
     apply_threshold_filters,
     engine_filters,
@@ -52,6 +57,7 @@ from scitex_scholar.search_engines._source_tiers import (
     normalize_sources,
     resolve_tier,
     select_engines,
+    title_sources,
 )
 
 logger = logging.getLogger(__name__)
@@ -195,18 +201,16 @@ class ScholarPipelineSearchParallel:
         undated: List[Paper] = []
         if wanted:
             selected = select_engines(self.engines, wanted)
-        declared = self.source_tiers.get("online_fallback", [])
+        is_title = bool(title and not query)
         lookup, reads_like_title = title_lookup_for(
             search_query,
-            is_title=bool(title and not query),
+            is_title=is_title,
             local=selected if wanted else self.primary_engines,
             online=(
                 {}
                 if wanted
-                else {n: e for n, e in self.fallback_engines.items() if n in declared}
+                else title_sources(self.fallback_engines, self.source_tiers)
             ),
-            filters=filters,
-            undated=undated,
         )
         title_task = asyncio.ensure_future(lookup) if lookup is not None else None
         # Only a query that reads like a title is done when its paper is found.
@@ -273,9 +277,14 @@ class ScholarPipelineSearchParallel:
 
         titled = await title_task if title_task is not None else TitleLookup()
 
-        # A paper of exactly the searched title first, then as the sources sent
-        # them. Before deduplication, which keeps the first of two.
-        all_papers = rank_papers([*titled.papers, *all_papers], search_query)
+        # The paper of the searched title first, then as the sources sent them.
+        # Before deduplication, which keeps the first of two.
+        all_papers = [*titled.papers, *all_papers]
+        undated += [p for p in titled.papers if p.metadata.basic.year is None]
+        namesakes = Namesakes.of(
+            search_query, all_papers, titled.answered, titled.unanswered
+        )
+        all_papers = rank_papers(all_papers, search_query, namesakes, is_title)
         engines_used += [n for n in titled.found_by if n not in engines_used]
         unique_papers = self._deduplicate_papers(all_papers)
 
@@ -304,12 +313,15 @@ class ScholarPipelineSearchParallel:
             )
 
         left_out = left_out_report(undated, unique_papers, filters)
+        namesakes.outside_limits(unique_papers)
 
         # Limit to max_results
         unique_papers = unique_papers[:max_results]
 
         # Convert to response format
         response_papers = [self._paper_to_dict(paper) for paper in unique_papers]
+        if titled.asked:
+            namesakes.mark(response_papers, search_query)
 
         # Calculate timing
         end_time = datetime.now()
@@ -355,7 +367,11 @@ class ScholarPipelineSearchParallel:
                 # Papers a year bound left out because they carry no year.
                 "left_out": left_out,
                 # The search for the query as a title, None if there was none.
-                "title_lookup": titled.as_metadata() if titled.asked else None,
+                "title_lookup": (
+                    {**namesakes.as_metadata(), **titled.as_metadata()}
+                    if titled.asked
+                    else None
+                ),
                 # Engines still searching when the paper of that title was there.
                 "not_waited_for": late,
                 # How far the local databases asked here reach.
@@ -782,35 +798,8 @@ class ScholarPipelineSearchParallel:
         return sorted_papers
 
     def _deduplicate_papers(self, papers: List[Paper]) -> List[Paper]:
-        """Deduplicate papers by DOI and title."""
-        seen_dois = set()
-        seen_titles = set()
-        unique_papers = []
-
-        for paper in papers:
-            # Get DOI
-            doi = None
-            if hasattr(paper, "metadata") and hasattr(paper.metadata, "id"):
-                doi = paper.metadata.id.doi
-
-            # Get title
-            title = None
-            if hasattr(paper, "metadata") and hasattr(paper.metadata, "basic"):
-                title = paper.metadata.basic.title
-
-            # Skip if duplicate
-            if doi and doi in seen_dois:
-                continue
-            if title and title.lower().strip() in seen_titles:
-                continue
-
-            # Add to unique set
-            if doi:
-                seen_dois.add(doi)
-            if title:
-                seen_titles.add(title.lower().strip())
-
-            unique_papers.append(paper)
+        """Drop repetitions; see :func:`._same_title.distinct_papers`."""
+        unique_papers = distinct_papers(papers)
 
         logger.info(
             f"{self.name}: Deduplicated {len(papers)} papers to {len(unique_papers)} unique"

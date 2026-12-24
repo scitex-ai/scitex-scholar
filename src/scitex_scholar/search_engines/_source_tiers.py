@@ -308,6 +308,20 @@ class LocalCorpusSearchEngine(BaseSearchEngine):
         }
 
 
+def title_sources(
+    fallback: Dict[str, Any], tiers: Dict[str, List[str]]
+) -> Dict[str, Any]:
+    """The public databases a title is looked up in.
+
+    The declared online fallback and arXiv: many works are registered nowhere
+    else, and only a later namesake would be found. None where the
+    configuration declares no online fallback.
+    """
+    declared = tiers.get("online_fallback") or []
+    names = [*declared, "arXiv"] if declared else []
+    return {name: engine for name, engine in fallback.items() if name in names}
+
+
 def declared_source_tiers() -> Dict[str, List[str]]:
     """The configured tier policy (``source_tiers``), or the shipped default.
 

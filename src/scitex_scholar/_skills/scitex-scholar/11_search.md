@@ -46,10 +46,19 @@ database, or empty values when the database does not report them.
 ## Titles
 
 Search for the title as it is, with its punctuation: the paper of that title comes first,
-then titles that differ by a subtitle, then the matches of the words. A title that no local
-database has is also sent to the online fallback sources. `metadata["title_lookup"]` tells
-which sources were asked and which had it, `metadata["not_waited_for"]` which slower
-sources were left behind.
+then titles that differ by a subtitle, then the matches of the words. The local databases,
+CrossRef, OpenAlex and arXiv are asked for the title.
+
+A title is no identifier. Records of the same authors are taken as one work; the most cited
+work leads, without citations the earliest, and a record registered again years later never
+stands for the first one. Check `metadata["title_lookup"]` before citing the first paper:
+
+- `exact`: whether nothing speaks against the first paper; `doubt` says what does, such as
+  "only one source has it, and no citations are known".
+- `same_title_records`: how many other records carry the title. They stay in the list.
+- `sources_asked`, `sources_found`, `sources_unanswered`.
+
+`metadata["not_waited_for"]` names slower sources that were left behind.
 
 ## Options in a query
 

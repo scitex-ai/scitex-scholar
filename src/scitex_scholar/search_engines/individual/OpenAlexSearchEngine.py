@@ -52,7 +52,7 @@ class OpenAlexSearchEngine(OpenAlexEngine, BaseSearchEngine):
         """Works that have the words of ``title`` in their title."""
         # A comma or a bar would end the filter: only words are sent.
         wanted = "title.search:" + " ".join(title_words(title))
-        return self._works(title, {}, [wanted], filters or {}, 25)
+        return self._works(title, {}, [wanted], filters or {}, 25, strict=True)
 
     def _works(
         self,
@@ -61,8 +61,12 @@ class OpenAlexSearchEngine(OpenAlexEngine, BaseSearchEngine):
         filter_parts: List[str],
         filters: Dict[str, Any],
         max_results: int,
+        strict: bool = False,
     ) -> List[Dict[str, Any]]:
-        """One request to OpenAlex, its works in the standardized format."""
+        """One request to OpenAlex, its works in the standardized format.
+
+        A failure gives no works, or is raised if ``strict``.
+        """
         params = {
             **params,
             "per-page": min(max_results, 200),  # OpenAlex max per page
@@ -113,6 +117,8 @@ class OpenAlexSearchEngine(OpenAlexEngine, BaseSearchEngine):
             import traceback
 
             logger.error(traceback.format_exc())
+            if strict:
+                raise
             return []
 
     def _openalex_to_standard_format(self, item: Dict) -> Dict[str, Any]:

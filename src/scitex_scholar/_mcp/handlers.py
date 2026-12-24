@@ -160,6 +160,8 @@ async def search_papers_handler(
                             "authors": paper.get("authors", [])[:5],
                             "year": paper.get("year"),
                             "doi": doi,
+                            "arxiv_id": paper.get("arxiv_id"),
+                            "same_title_records": paper.get("same_title_records", 0),
                             "journal": paper.get("journal"),
                             "abstract": (
                                 paper.get("abstract", "")[:300] + "..."
@@ -176,7 +178,7 @@ async def search_papers_handler(
                 sources_used.extend(engine.get_supported_engines())
                 notes = {
                     name: external_result["metadata"][name]
-                    for name in ("left_out", "literature_reach")
+                    for name in ("left_out", "title_lookup", "literature_reach")
                     if external_result.get("metadata", {}).get(name)
                 }
 
