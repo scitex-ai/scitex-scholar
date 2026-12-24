@@ -17,7 +17,8 @@ this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   passed to the sources but not applied to what they sent, so a search from 2018 on could
   return papers of 2012. The bound now holds for the result under each of its names, from
   Python, the command line, MCP and REST, in parallel and single mode. When the local
-  databases have nothing in range, the online sources are asked.
+  databases have nothing in range, the online sources are asked. `-ymin 2018` and
+  `-ymax 2024` in a query are bounds too; they were read as words to exclude.
 - Papers whose year is unknown are left out as soon as a year bound is given, in every
   search. Some searches kept them.
 - A year bound that is no year is an error. It was ignored.

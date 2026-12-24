@@ -134,6 +134,8 @@ def test_a_bound_that_is_no_year_is_an_error(pipeline_cls):
         ("hippocampus", {"year_min": 2018}),
         ("hippocampus year:>2018", None),
         ("hippocampus year:2018-2030", None),
+        ("hippocampus -ymin 2018", None),
+        ("hippocampus --year-min 2018 --year-max 2030", None),
         ("hippocampus year:>2012", {"year_min": 2018}),
         ("hippocampus year:>2021", {"min_year": 2018}),
     ],

@@ -80,6 +80,17 @@ class SearchQueryParser:
                     self.year_end = year
         remaining_text = re.sub(year_pattern, "", remaining_text)
 
+        # The same as options: -ymin 2020 -ymax 2024. Read as words, they
+        # became the excluded words "ymin" and "ymax" and no bound at all.
+        for names, attribute in (
+            (r"(?:-ymin|--year-min)", "year_start"),
+            (r"(?:-ymax|--year-max)", "year_end"),
+        ):
+            option = rf"(?<!\S){names}\s+(\d{{4}})(?!\S)"
+            for year in re.findall(option, remaining_text, re.IGNORECASE):
+                setattr(self, attribute, int(year))
+            remaining_text = re.sub(option, "", remaining_text, flags=re.IGNORECASE)
+
         # Extract impact factor filter: impact_factor:>5 or if:>5
         if_pattern = r"(?:impact_factor|if):([><])?([\d.]+)"
         if_matches = re.findall(if_pattern, remaining_text)
