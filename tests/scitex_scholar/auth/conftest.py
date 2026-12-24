@@ -153,7 +153,7 @@ def mail_server(environ, tmp_path):
     server = _MailServer(str(cert), str(key))
     environ.update(
         {
-            "SSL_CERT_FILE": str(cert),
+            "SCITEX_SCHOLAR_FROM_EMAIL_SMTP_CA_FILE": str(cert),
             "SCITEX_SCHOLAR_FROM_EMAIL_ADDRESS": "sender@example.org",
             "SCITEX_SCHOLAR_FROM_EMAIL_PASSWORD": "not-a-password",
             "SCITEX_SCHOLAR_FROM_EMAIL_SMTP_SERVER": "127.0.0.1",

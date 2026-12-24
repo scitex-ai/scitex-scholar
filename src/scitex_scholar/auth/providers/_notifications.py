@@ -9,6 +9,8 @@ Environment Variables:
         shall tell about a sign-in, e.g. "audio,emacs,email". Unset: no notice,
         except the mail with a screenshot described below.
     SCITEX_SCHOLAR_NOTIFICATION_EMAIL: Where the mails go.
+    SCITEX_SCHOLAR_FROM_EMAIL_SMTP_CA_FILE: Certificate file of the authority
+        behind a private mail server. The server's certificate is verified.
 
 The mail with a screenshot of the page that needs a code is also sent without
 SCITEX_SCHOLAR_ALERT_BACKENDS, to whoever has set an address and a mail server.
@@ -16,7 +18,6 @@ SCITEX_SCHOLAR_ALERT_BACKENDS, to whoever has set an address and a mail server.
 
 from __future__ import annotations
 
-import asyncio
 import os
 from datetime import datetime
 from typing import TYPE_CHECKING, Optional
@@ -29,7 +30,9 @@ from .._notice import (
     asked_backends,
     send_mail,
     send_notice,
+    smtp_context,
     smtp_settings,
+    talk_to_server,
 )
 
 if TYPE_CHECKING:
@@ -125,7 +128,7 @@ class ScholarNotifier:
         if has_screenshot and not asked_backends():
             return await self._send_screenshot_email(screenshot_data, email)
         return await send_notice(
-            "2FA required! Check the browser.",
+            "2FA required! Check your device or the browser.",
             title="SciTeX: 2FA",
             level="warning",
             send_mail=_mail,
@@ -266,15 +269,16 @@ Time: {timestamp}
         # Send email
         smtp_server, smtp_port, smtp_user, smtp_password = smtp_settings()
 
+        context = smtp_context()
+
         def _send_sync():
             server = smtplib.SMTP(smtp_server, smtp_port)
-            server.starttls()
+            server.starttls(context=context)
             server.login(smtp_user, smtp_password)
             server.send_message(msg)
             server.quit()
-            return True
 
-        await asyncio.to_thread(_send_sync)
+        await talk_to_server(_send_sync)
         logger.info(f"Screenshot email sent to {to_email}")
 
     async def notify_failed(

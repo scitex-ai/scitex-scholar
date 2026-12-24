@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import asyncio
 import os
+import ssl
 from typing import Awaitable, Callable, Optional
 
 import scitex_logging as logging
@@ -21,6 +22,9 @@ import scitex_logging as logging
 logger = logging.getLogger(__name__)
 
 BACKENDS_ENV = "SCITEX_SCHOLAR_ALERT_BACKENDS"
+
+#: Certificate file of the authority behind a private mail server.
+CA_FILE_ENV = "SCITEX_SCHOLAR_FROM_EMAIL_SMTP_CA_FILE"
 
 #: Longest wait for one backend, in seconds.
 TIMEOUT = 30
@@ -71,6 +75,32 @@ def smtp_settings(
     return values["SMTP_SERVER"], port, values["ADDRESS"], values["PASSWORD"]
 
 
+def smtp_context() -> ssl.SSLContext:
+    """The TLS settings for the mail server: its certificate is verified.
+
+    As in scitex-notification, the authorities of the system decide. A private
+    authority is trusted only when its file is set in ``CA_FILE_ENV``.
+    """
+    ca_file = os.getenv(CA_FILE_ENV) or None
+    try:
+        return ssl.create_default_context(cafile=ca_file)
+    except OSError as e:  # also ssl.SSLError
+        raise NoticeProblem(
+            f"the certificate file set in {CA_FILE_ENV} cannot be read: {e}"
+        ) from e
+
+
+async def talk_to_server(function: Callable, *args, **kwargs) -> None:
+    """Run a blocking mail ``function``; say how to repair an unknown certificate."""
+    try:
+        await asyncio.to_thread(function, *args, **kwargs)
+    except ssl.SSLCertVerificationError as e:
+        raise NoticeProblem(
+            f"the certificate of the mail server is not trusted ({e.verify_message}). "
+            f"For a private authority set {CA_FILE_ENV} to its certificate file"
+        ) from e
+
+
 def _package():
     try:
         import scitex_notification
@@ -113,7 +143,7 @@ async def send_mail(
             "no address for the mail: set SCITEX_SCHOLAR_NOTIFICATION_EMAIL"
         )
     server, port, user, password = settings
-    await asyncio.to_thread(
+    await talk_to_server(
         _package().send_email,
         to_email,
         subject,
@@ -123,6 +153,7 @@ async def send_mail(
         smtp_host=server,
         smtp_port=port,
         from_name=sender_name,
+        ssl_context=smtp_context(),
     )
 
 

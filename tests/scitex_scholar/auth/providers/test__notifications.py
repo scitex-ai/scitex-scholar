@@ -1,6 +1,7 @@
 """A notification mail needs a configured mail server; none is built in."""
 
 import asyncio
+import logging
 
 import pytest
 
@@ -141,3 +142,71 @@ def test_backends_without_email_send_no_screenshot(mail_server, environ, said):
     _sign_in(_SCREENSHOT)
     # Assert
     assert mail_server.mails == []
+
+
+_CA_FILE = "SCITEX_SCHOLAR_FROM_EMAIL_SMTP_CA_FILE"
+
+
+@pytest.fixture
+def warned():
+    """The warnings about a screenshot mail that was not sent."""
+    records = []
+
+    class _Keep(logging.Handler):
+        def emit(self, record):
+            if record.levelno == logging.WARNING:
+                records.append(record.getMessage())
+
+    handler = _Keep()
+    _notifications.logger.addHandler(handler)
+    yield records
+    _notifications.logger.removeHandler(handler)
+
+
+def test_the_screenshot_goes_to_a_server_whose_authority_is_set(mail_server, said):
+    # Arrange
+    screenshot = _SCREENSHOT
+    # Act
+    _sign_in(screenshot)
+    # Assert
+    assert mail_server.logins == ["sender@example.org"]
+
+
+def test_an_unknown_certificate_gets_no_login(mail_server, environ, said):
+    # Arrange
+    del environ[_CA_FILE]
+    # Act
+    _sign_in(_SCREENSHOT)
+    # Assert
+    assert mail_server.logins == []
+
+
+def test_an_unknown_certificate_names_the_setting(mail_server, environ, said, warned):
+    # Arrange
+    del environ[_CA_FILE]
+    # Act
+    _sign_in(_SCREENSHOT)
+    # Assert
+    assert [_CA_FILE in text for text in warned] == [True]
+
+
+def test_a_missing_authority_file_names_the_setting(mail_server, environ, said, warned):
+    # Arrange
+    environ[_CA_FILE] = "/nowhere/ca.pem"
+    # Act
+    _sign_in(_SCREENSHOT)
+    # Assert
+    assert [_CA_FILE in text for text in warned] == [True]
+
+
+def test_a_plain_mail_to_an_unknown_certificate_names_the_setting(
+    mail_server, environ, said
+):
+    # Arrange
+    pytest.importorskip("scitex_notification")
+    del environ[_CA_FILE]
+    environ[_ASKED] = "email"
+    # Act
+    _sign_in()
+    # Assert
+    assert [_CA_FILE in text for text in said] == [True]
