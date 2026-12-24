@@ -26,6 +26,11 @@ this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - `Papers.filter(...)`, `Papers.sort_by("year")` and `Papers.summary()` work. They ended
   in an `ImportError`. A paper whose value is unknown never meets a bound and is sorted
   last; an unknown field is an error, and so is a misspelt criterion.
+- Titles from databases print as they read. `ZrO<sub>2</sub>bioceramics` appeared in reference
+  lists as "zro<sub>2</sub>bioceramics": markup becomes TeX, the lost space is put back and
+  words such as ZrO, DNA or mRNA keep their capitals. A title from your own `.bib` file is
+  not changed by the last rule.
+- A paper saved from the search keeps its volume, issue, pages and publisher.
 - `verify_cites` accepts a title without its subtitle when the registered title has the
   form "title: subtitle".
 - The documentation shows calls that exist. It named `Scholar.search()`, `single` and

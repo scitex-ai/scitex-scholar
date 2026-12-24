@@ -14,6 +14,8 @@ in DOI resolution, handling Unicode, LaTeX, and encoding issues.
 import re
 import unicodedata
 
+from ..._bibtex_text import space_after_index
+
 
 class TextNormalizer:
     """Normalize text for better matching in academic paper searches."""
@@ -421,7 +423,7 @@ class TextNormalizer:
 
         # Remove HTML/XML tags using regex
         # This pattern matches opening and closing tags
-        clean_text = re.sub(r"<[^>]+>", "", text)
+        clean_text = re.sub(r"<[^>]+>", "", space_after_index(text))
 
         # Clean up any HTML entities that might remain
         html_entities = {

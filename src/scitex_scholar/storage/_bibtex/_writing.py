@@ -9,7 +9,7 @@ from typing import TYPE_CHECKING, Any, Dict, List, Optional, Union
 
 import scitex_logging as logging
 
-from ..._bibtex_text import encode_bibtex_field
+from ..._bibtex_text import encode_bibtex_field, protect_title_case
 from ...metadata_engines.utils import format_pages
 from ._comments import sanitize_bibtex_comments
 
@@ -50,7 +50,10 @@ class BibTeXWritingMixin:
 
         # Basic fields
         if paper.metadata.basic.title:
-            fields["title"] = paper.metadata.basic.title
+            title = paper.metadata.basic.title
+            # A title read from a .bib file is the author's own BibTeX.
+            from_bib = hasattr(paper, "_bibtex_entry_type")
+            fields["title"] = title if from_bib else protect_title_case(title)
         if paper.metadata.basic.authors:
             fields["author"] = " and ".join(paper.metadata.basic.authors)
         if paper.metadata.basic.year:

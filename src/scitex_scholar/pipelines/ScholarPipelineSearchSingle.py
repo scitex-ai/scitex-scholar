@@ -564,6 +564,10 @@ class ScholarPipelineSearchSingle:
             "year": None,
             "abstract": "",
             "journal": "",
+            "volume": "",
+            "issue": "",
+            "pages": "",
+            "publisher": "",
             "impact_factor": None,
             "doi": "",
             "pmid": "",
@@ -601,6 +605,8 @@ class ScholarPipelineSearchSingle:
         if hasattr(meta, "publication"):
             result["journal"] = meta.publication.journal or ""
             result["impact_factor"] = meta.publication.impact_factor
+            for name in ("volume", "issue", "pages", "publisher"):
+                result[name] = getattr(meta.publication, name) or ""
 
         # Metrics
         if hasattr(meta, "citation_count"):
