@@ -13,8 +13,9 @@ __DIR__ = os.path.dirname(__FILE__)
 
 import re
 
-import bibtexparser
 import scitex_logging as logging
+
+from ._entries import bibtex_entries
 
 logger = logging.getLogger(__name__)
 
@@ -33,10 +34,10 @@ def parse_bibtex(bibtex_path):
     try:
         # Try standard parser first
         logger.info(f"Parsing {bibtex_path} using bibtexparser...")
-        bib_db = bibtexparser.loads(cleaned_content)
-        if len(bib_db.entries) > 0:
-            logger.info(f"Parsed to {len(bib_db.entries)} entries.")
-            return bib_db.entries
+        parsed = bibtex_entries(cleaned_content)
+        if parsed:
+            logger.info(f"Parsed to {len(parsed)} entries.")
+            return parsed
     except Exception as e:
         logger.fail(f"Parsing with bibtexparser failed {str(e)}")
 

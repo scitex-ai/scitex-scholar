@@ -20,6 +20,7 @@ This is a simplified version - reduced from 39 methods to ~15 methods.
 Business logic has been moved to Scholar and utility functions.
 """
 
+import re
 from pathlib import Path
 from typing import Any, Callable, Dict, Iterator, List, Optional, Union
 
@@ -384,7 +385,7 @@ class Papers:
     def from_bibtex(cls, bibtex_input: Union[str, Path]) -> "Papers":
         """Load papers from BibTeX.
 
-        DEPRECATED: Use Scholar.from_bibtex() instead.
+        DEPRECATED: Use Scholar.load_bibtex() instead.
         This method is kept for backward compatibility.
 
         Args:
@@ -394,72 +395,21 @@ class Papers:
             Papers collection
         """
         logger.warning(
-            "Papers.from_bibtex() is deprecated. Use Scholar.from_bibtex() instead."
+            "Papers.from_bibtex() is deprecated. Use Scholar.load_bibtex() instead."
         )
+        from scitex_scholar._utils.bibtex._entries import bibtex_entries
 
-        # Check if it's a file path
-        if isinstance(bibtex_input, (str, Path)):
-            path = Path(bibtex_input)
-            if path.exists():
-                return cls._from_bibtex_file(path)
+        text = str(bibtex_input)
+        # One line without an entry in it is a file name; the rest is BibTeX.
+        is_text = re.search(r"@\w+\s*[{(]|\n", text) or not text.strip()
+        if isinstance(bibtex_input, Path) or not is_text:
+            path = Path(bibtex_input).expanduser()
+            if not path.is_file():
+                raise FileNotFoundError(f"BibTeX file not found: {path}")
+            text = path.read_text(encoding="utf-8")
 
-        # Otherwise treat as BibTeX text
-        return cls._from_bibtex_text(str(bibtex_input))
-
-    @classmethod
-    def _from_bibtex_file(cls, file_path: Union[str, Path]) -> "Papers":
-        """Load papers from BibTeX file.
-
-        Args:
-            file_path: Path to BibTeX file
-
-        Returns:
-            Papers collection
-        """
-        import bibtexparser
-
-        file_path = Path(file_path)
-        if not file_path.exists():
-            raise FileNotFoundError(f"BibTeX file not found: {file_path}")
-
-        logger.info(f"Loading BibTeX from {file_path}")
-
-        with open(file_path, "r", encoding="utf-8") as f:
-            bib_db = bibtexparser.load(f)
-
-        logger.info(f"Loaded {len(bib_db.entries)} BibTeX entries from {file_path}")
-
-        papers = []
-        for entry in bib_db.entries:
-            paper = cls._bibtex_entry_to_paper(entry)
-            if paper:
-                papers.append(paper)
-
-        logger.success(f"Created {len(papers)} papers from BibTeX file")
-        return cls(papers)
-
-    @classmethod
-    def _from_bibtex_text(cls, bibtex_content: str) -> "Papers":
-        """Load papers from BibTeX text.
-
-        Args:
-            bibtex_content: BibTeX content as string
-
-        Returns:
-            Papers collection
-        """
-        import bibtexparser
-
-        bib_db = bibtexparser.loads(bibtex_content)
-        logger.info(f"Parsed {len(bib_db.entries)} BibTeX entries from text")
-
-        papers = []
-        for entry in bib_db.entries:
-            paper = cls._bibtex_entry_to_paper(entry)
-            if paper:
-                papers.append(paper)
-
-        logger.success(f"Created {len(papers)} papers from BibTeX text")
+        papers = [cls._bibtex_entry_to_paper(entry) for entry in bibtex_entries(text)]
+        logger.success(f"Created {len(papers)} papers from BibTeX")
         return cls(papers)
 
     @staticmethod
@@ -472,8 +422,12 @@ class Papers:
         Returns:
             Paper object
         """
+        from scitex_scholar._utils.bibtex._entries import unwrap_braces
+
         # Get fields from BibTeX entry
-        fields = {k.lower(): v for k, v in entry.items()}
+        fields = {
+            k.lower(): v for k, v in entry.items() if k not in ("ENTRYTYPE", "ID")
+        }
 
         # Parse authors
         authors = []
@@ -495,7 +449,7 @@ class Papers:
 
         # Create structured data for Paper
         basic_data = {
-            "title": fields.get("title", "").strip("{}"),
+            "title": unwrap_braces(fields.get("title", "")),
             "authors": authors,
             "abstract": fields.get("abstract", ""),
             "year": year,
@@ -541,8 +495,8 @@ class Papers:
 
         # Store original BibTeX fields for later reconstruction
         paper._original_bibtex_fields = fields.copy()
-        paper._bibtex_entry_type = entry.get("entry_type", "misc")
-        paper._bibtex_key = entry.get("key", "")
+        paper._bibtex_entry_type = entry.get("ENTRYTYPE", "misc")
+        paper._bibtex_key = entry.get("ID", "")
 
         return paper
 
