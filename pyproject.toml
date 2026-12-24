@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "scitex-scholar"
-version = "1.34.0"
+version = "1.34.1"
 description = "Scientific paper search, enrichment, download, and management for the SciTeX ecosystem"
 readme = "README.md"
 license = "AGPL-3.0-only"
@@ -101,7 +101,7 @@ dependencies = [
     # capabilities gated on `pip install scitex-scholar[all]`, so every
     # guard names that switch directly:
     #   django / scitex-sdk / fastmcp / watchdog / openpyxl /
-    #   pdfplumber / scitex-clew  ->  [all]
+    #   pdfplumber / pypdf / scitex-clew  ->  [all]
     #   numpy / scitex-config / scitex-dict -> named directly in the hint;
     #     they ship transitively anyway (pandas pulls numpy, scitex-dev
     #     pulls scitex-config, scitex-session pulls scitex-dict), so
@@ -151,6 +151,10 @@ dev = [
     # `[pdf]`-era completeness; pdfplumber is the bundled PDF text-layer
     # backend exercised by pdf_highlight/* code paths.
     "pdfplumber>=0.9.0",
+    # the DOI printed on a PDF; validation of PDFs
+    "pypdf>=3.0.0",
+    # sign-in notices (auth/_notice.py): the tests send to 127.0.0.1 only
+    "scitex-notification>=0.9.0",
 ]
 docs = [
     "sphinx>=7.0",
@@ -175,6 +179,8 @@ all = [
     "openpyxl>=3.1.0",
     "fastmcp>=2.0.0",
     "pdfplumber>=0.9.0",
+    # the DOI printed on a PDF; validation of PDFs
+    "pypdf>=3.0.0",
     "django>=4.2",
     # scitex-sdk supplies the standalone Django launcher (run_standalone)
     # and the guarded GUI lifecycle (`embed.serve_gui` / `gui_status` /
@@ -183,6 +189,8 @@ all = [
     "scitex-sdk>=0.5.34",
     # The SDK owns the standalone UI shell and canonical shared assets.
     "watchdog>=3.0.0",
+    # auth/_notice.py: sign-in notices to SCITEX_SCHOLAR_ALERT_BACKENDS
+    "scitex-notification>=0.9.0",
 ]
 
 [project.scripts]

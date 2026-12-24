@@ -72,7 +72,7 @@ async def search_by_queries(
     dict
         Search results containing metadata from multiple engines
     """
-    from scitex_scholar import ScholarEngine
+    from scitex_scholar.metadata_engines.ScholarEngine import ScholarEngine
 
     # Default queries if not provided
     search_title = title or "Attention is All You Need"

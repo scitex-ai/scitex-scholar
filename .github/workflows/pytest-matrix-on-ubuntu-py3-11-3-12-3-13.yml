@@ -17,9 +17,10 @@ on:
 jobs:
   pytest-matrix:
     # New required-status-check context: "pytest-matrix / pytest-matrix-on-ubuntu-py<X.YY>"
-    uses: scitex-ai/.github/.github/workflows/pytest-matrix.yml@main
+    uses: scitex-ai/.github/.github/workflows/pytest-matrix.yml@189c5334e052ca2b117dd13932f4a989ecc0e1fb
     with:
       # Real frontend sorter tests require Node on every Python matrix leg.
       # The preparation hook appends only a checksum-verified, job-owned runtime.
       pre_test_command: bash .github/ci/setup-node-owned.sh
-    secrets: inherit
+    secrets:
+      CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
