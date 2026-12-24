@@ -44,3 +44,25 @@ def test_search_row_formats_title_year_doi():
     line = _format_row(0, paper)
     # Assert
     assert line == "1. Seizure prediction (2024) 10.1/x"
+
+
+def _plan(*options):
+    return CliRunner().invoke(
+        cli, ["search", "hippocampus", "--dry-run", *options], prog_name="scitex-scholar"
+    )
+
+
+def test_search_takes_the_first_and_the_last_year():
+    # Arrange
+    # Act
+    result = _plan("--year-min", "2018", "--year-max", "2020")
+    # Assert
+    assert "year_min=2018, year_max=2020" in result.output
+
+
+def test_search_refuses_a_first_year_after_the_last():
+    # Arrange
+    # Act
+    result = _plan("--year-min", "2020", "--year-max", "2018")
+    # Assert
+    assert (result.exit_code, "--year-min must not exceed" in result.output) == (2, True)

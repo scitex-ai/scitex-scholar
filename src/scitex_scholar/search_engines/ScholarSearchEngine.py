@@ -32,6 +32,7 @@ from typing import Any, Callable, Dict, List, Literal, Optional
 
 import scitex_logging as logging
 
+from scitex_scholar.pipelines._search_thresholds import merge_filters
 from scitex_scholar.pipelines.ScholarPipelineSearchParallel import (
     ScholarPipelineSearchParallel,
 )
@@ -106,7 +107,10 @@ class ScholarSearchEngine:
         Args:
             query: Search query string (supports advanced syntax if parse_query=True)
             mode: Search mode ('parallel' or 'single'), defaults to default_mode
-            filters: Additional filters (merged with parsed query filters)
+            filters: Additional filters (merged with parsed query filters), such
+                as ``year_min`` and ``year_max``. They hold for the result
+                whatever a source sends; papers whose year is unknown are
+                left out as soon as a year bound is given.
             max_results: Maximum number of results to return
             parse_query: Whether to parse query for advanced syntax
             sources: Optional explicit source selection (old-direct Sources
@@ -137,7 +141,7 @@ class ScholarSearchEngine:
                 # Explicit filters (merged with parsed filters)
                 results = await engine.search(
                     "epilepsy",
-                    filters={'year_start': 2020, 'open_access': True}
+                    filters={'year_min': 2020, 'open_access': True}
                 )
         """
         start_time = datetime.now()
@@ -152,7 +156,7 @@ class ScholarSearchEngine:
             parsed_filters = parser.get_filters()
 
             # Merge filters (explicit filters override parsed)
-            combined_filters = {**parsed_filters, **(filters or {})}
+            combined_filters = merge_filters(parsed_filters, filters)
 
             # Build clean query from positive keywords
             clean_query = " ".join(parsed_filters.get("positive_keywords", [query]))

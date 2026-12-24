@@ -28,7 +28,7 @@ from scitex_scholar import ScholarSearchEngine
 hits = asyncio.run(
     ScholarSearchEngine().search(
         "circadian seizure forecasting",
-        filters={"year_start": 2018, "year_end": 2025},
+        filters={"year_min": 2018, "year_max": 2025},
         max_results=50,
     )
 )
@@ -36,7 +36,14 @@ for paper in hits["results"]:
     print(paper.get("title"), paper.get("doi"))
 ```
 
+A year bound holds for the result, whatever a source sends. A paper whose year is
+unknown is left out as soon as a bound is given.
+
 ## CLI / MCP
+
+```bash
+scitex-scholar search "circadian seizure forecasting" --year-min 2018 --max-results 20
+```
 
 ```
 scholar_search_papers(query, search_mode="local"|"external", sources=[...], year_min=, year_max=, limit=20)
@@ -47,11 +54,11 @@ scholar_search_papers(query, search_mode="local"|"external", sources=[...], year
 When the full-text databases are present, prefer them over the live APIs:
 
 ```bash
-scitex scholar crossref-scitex search "seizure forecasting" --limit 10
-scitex scholar openalex-scitex  search "seizure forecasting" --limit 10
+crossref-local search "seizure forecasting"
+openalex-local search "seizure forecasting"
 ```
 
-See [crossref-local](../../crossref-local/SKILL.md) and [openalex-local](../../openalex-local/SKILL.md) skills.
+These commands come with the `crossref-local` and `openalex-local` packages.
 
 ## GUI / Python local Crossref pages
 

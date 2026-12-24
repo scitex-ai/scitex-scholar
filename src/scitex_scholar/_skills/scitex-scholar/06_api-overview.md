@@ -75,7 +75,7 @@ Auxiliary scripts under `src/scitex_scholar/cli/` (`chrome.py`, `open_browser.py
 
 ## MCP tools
 
-`scitex_scholar/mcp_server.py` provides a stand-alone MCP server (marked deprecated in favour of the unified `scitex serve` server, which re-exports the same handlers via `_mcp/all_handlers.py`).
+`scitex-scholar mcp start` serves the handlers below, each with the prefix `scholar_`. `scitex-scholar mcp list-tools` prints the names. The older module `scitex_scholar.mcp_server` is deprecated.
 
 Standard handlers (`_mcp/handlers.py`):
 
@@ -90,7 +90,7 @@ Standard handlers (`_mcp/handlers.py`):
 | `validate_pdfs` | Validate stored PDFs |
 | `resolve_openurls` | Turn DOIs into institution-specific OpenURLs |
 | `authenticate` / `check_auth_status` / `logout` | Institutional auth state |
-| `export_papers` | Export project papers (bibtex/csv/json) |
+| `export_papers` | Export project papers (bibtex/csv/json/ris) |
 | `create_project` / `list_projects` / `add_papers_to_project` | Project management |
 | `parse_pdf_content` | Extract text from a stored PDF |
 
@@ -109,7 +109,7 @@ Provider-scoped tools:
 └── <project>/<human-label> -> ../MASTER/<HASH>   # Per-project symlinks
 ```
 
-Cache / state lives under `~/.scitex/scholar/cache/` (URL resolver, Chrome profiles, auth cookies). The root respects `SCITEX_DIR`.
+Cache / state lives under `~/.scitex/scholar/runtime/cache/` (URL resolver, Chrome profiles, auth cookies). The root respects `SCITEX_DIR`.
 
 ## Installation
 
@@ -122,6 +122,5 @@ pip install "scitex-scholar[all]"        # + gui (django/scitex-app/scitex-ui), 
 
 ## Status / caveats
 
-* The standalone `scitex_scholar.mcp_server` is deprecated; prefer the unified `scitex serve` server exposing the same handlers with `scholar_*` prefixes.
-* PDF download through institutional proxies requires a one-time interactive login (`scitex-scholar paper fetch --browser-mode interactive …`).
+* PDF download through institutional proxies requires a one-time interactive login (`scitex-scholar auth login --browser-mode interactive`).
 * Some CLI helpers in `src/scitex_scholar/cli/*.py` are experimental / internal and not part of the stable public API — prefer the documented subcommands.

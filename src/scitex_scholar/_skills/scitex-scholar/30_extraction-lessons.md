@@ -11,8 +11,6 @@ canonical-location: scitex-scholar/src/scitex_scholar/_skills/scitex-scholar/30_
 
 These are case-study lessons from extracting `scitex-scholar` (and `scitex-browser`) out of the scitex monolith in April 2026. They're scholar-specific lore: useful for anyone touching the download/enrichment pipeline or the OpenAthens auth flow, but **not** general SciTeX arch rules.
 
-For general arch rules, see [scitex-python `general/01_ecosystem_03_modules-and-standalone-packages.md`](../../../../scitex-python/src/scitex/_skills/general/01_ecosystem_03_modules-and-standalone-packages.md).
-
 ## 1. Record failure outcomes in metadata, not just logs
 
 Long-running pipelines (download, enrichment) should populate metadata fields like `access.pdf_download_{attempted_at, status, error}` on **every** terminal branch — success, no-URLs, auth-failed, download-failed. A project symlink to a paper without a PDF must be self-describing; otherwise consumers can't tell "paywalled" from "not yet attempted".
