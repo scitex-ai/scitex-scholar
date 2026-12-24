@@ -50,8 +50,12 @@ def entries(directory):
     return sorted(result)
 
 
+# Copying the example papers takes a second on a quiet disk and far more on a busy one.
+LOCK_WAIT_SECONDS = 120
+
+
 @contextlib.contextmanager
-def locked(root):
+def locked(root, wait=LOCK_WAIT_SECONDS):
     """Lock the library inode without changing a refused job's file inventory."""
     # Preserve the existing refusal of an unsafe legacy marker. Do not create
     # or delete one: unlinking a lock file can split concurrent waiters across
@@ -59,7 +63,7 @@ def locked(root):
     checked(root / ".mnist-showcase.lock", root)
     descriptor = os.open(root, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
     try:
-        deadline = time.monotonic() + 10
+        deadline = time.monotonic() + wait
         while True:
             try:
                 fcntl.flock(descriptor, fcntl.LOCK_EX | fcntl.LOCK_NB)

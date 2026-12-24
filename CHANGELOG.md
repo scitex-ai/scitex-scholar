@@ -13,6 +13,8 @@ this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Fixed
 
+- Two jobs that add the example papers to one library at the same time no longer fail on a
+  busy disk: the second one waits up to two minutes for the first, not ten seconds.
 - A search keeps to its years. `year_min`, `year_start` or `year:>2018` in the query was
   passed to the sources but not applied to what they sent, so a search from 2018 on could
   return papers of 2012. The bound now holds for the result under each of its names, from
