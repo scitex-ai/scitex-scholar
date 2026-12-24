@@ -151,6 +151,8 @@ dev = [
     # `[pdf]`-era completeness; pdfplumber is the bundled PDF text-layer
     # backend exercised by pdf_highlight/* code paths.
     "pdfplumber>=0.9.0",
+    # sign-in notices (auth/_notice.py): the tests send to 127.0.0.1 only
+    "scitex-notification>=0.9.0",
 ]
 docs = [
     "sphinx>=7.0",
@@ -183,6 +185,8 @@ all = [
     "scitex-sdk>=0.5.34",
     # The SDK owns the standalone UI shell and canonical shared assets.
     "watchdog>=3.0.0",
+    # auth/_notice.py: sign-in notices to SCITEX_SCHOLAR_ALERT_BACKENDS
+    "scitex-notification>=0.9.0",
 ]
 
 [project.scripts]

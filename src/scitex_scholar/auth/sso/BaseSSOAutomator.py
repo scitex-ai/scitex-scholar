@@ -21,6 +21,7 @@ if TYPE_CHECKING:
     from playwright.async_api import BrowserContext, Page
 from scitex_logging import getLogger
 
+from scitex_scholar.auth._notice import send_mail, send_notice, smtp_settings
 from scitex_scholar.config import ScholarConfig
 
 logger = getLogger(__name__)
@@ -222,7 +223,10 @@ class BaseSSOAutomator(ABC):
             return False
 
     async def notify_user_async(self, event_type: str, **kwargs) -> None:
-        """Send notification to user about SSO events.
+        """Tell the user about an SSO event, if asked to.
+
+        Only to the backends named in SCITEX_SCHOLAR_ALERT_BACKENDS; unset
+        means no notice (see ``auth/_notice.py``).
 
         Args:
             event_type: Type of event (2fa_required, authentication_success, etc.)
@@ -233,35 +237,27 @@ class BaseSSOAutomator(ABC):
             event_type, **kwargs
         )
 
-        # Audio alert (immediate feedback) - uses scitex.notify.alert
-        try:
-            from scitex.notify import alert_async  # type: ignore[import-not-found]
-
-            audio_msg = self._generate_audio_message(event_type, **kwargs)
-            level = "critical" if priority == "high" else "info"
-            await alert_async(audio_msg, title="SciTeX Scholar", level=level)
-            self.logger.info(f"Audio alert sent: {event_type}")
-        except Exception as e:
-            self.logger.debug(f"Audio alert skipped: {e}")
-
-        # Email notification (detailed record)
-        try:
-            from scitex.utils._email import send_email_async
-
-            success = await send_email_async(
-                from_email=self.notification_from_email_address,
-                to_email=self.notification_to_email_address,
-                subject=subject,
-                message=message,
-                password=self.notification_from_email_password,
-                smtp_server=self.notification_from_smtp_server,
-                smtp_port=self.notification_from_smtp_port,
+        async def _mail() -> None:
+            await send_mail(
+                subject,
+                message,
+                self.notification_to_email_address
+                or os.getenv("SCITEX_SCHOLAR_NOTIFICATION_EMAIL"),
+                smtp_settings(
+                    self.notification_from_smtp_server,
+                    self.notification_from_smtp_port,
+                    self.notification_from_email_address,
+                    self.notification_from_email_password,
+                ),
                 sender_name=self.notification_from_email_sender_name,
             )
-            if success:
-                self.logger.info(f"Email notification sent: {event_type}")
-        except Exception as e:
-            self.logger.debug(f"Email notification skipped: {e}")
+
+        await send_notice(
+            self._generate_audio_message(event_type, **kwargs),
+            title="SciTeX Scholar",
+            level="critical" if priority == "high" else "info",
+            send_mail=_mail,
+        )
 
     def _generate_audio_message(self, event_type: str, **kwargs) -> str:
         """Generate concise audio message for TTS."""
