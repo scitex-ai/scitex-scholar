@@ -1,7 +1,8 @@
 name: release
 
-# A tag grants no bypass: ordinary main promotion, exact source, native full
-# matrix, source-bound artifacts and the existing PyPI environment remain gates.
+# A tag grants no bypass: ordinary main promotion, exact source, full test matrix
+# (on GitHub's machines), native build, source-bound artifacts and the existing
+# PyPI environment remain gates.
 on:
   push:
     tags: ['v*']
@@ -49,6 +50,8 @@ jobs:
       - uses: astral-sh/setup-uv@v6
         with:
           version: 0.12.9
+          # A cache can be written by jobs that run test code; never release from one.
+          enable-cache: false
       - name: Resolve promoted main/tag and run real archive controls
         id: source
         env:
@@ -68,19 +71,23 @@ jobs:
           run_owned_body
 
   verify:
+    # The complete suite on GitHub's own machines: the same driver as before, on the
+    # commit preflight resolved. It gets no secret and hands nothing to the build.
     needs: [admission, preflight]
     if: needs.admission.outputs.native_authorized == 'true'
-    # The accepted central profile binds the qualified native image/runtime,
-    # exact eight-helper closure, private PostgreSQL and fixed runner policy.
-    uses: scitex-ai/.github/.github/workflows/leaf-release-sif.yml@f07514a894088e4e109c26b5a023f3f9868747ab
+    permissions:
+      contents: read
+    uses: ./.github/workflows/release-tests.yml
     with:
-      operation: test
       source_commit: ${{ needs.preflight.outputs.source_sha }}
       release_tag: ${{ needs.preflight.outputs.tag }}
 
   build:
+    # The accepted central profile binds the qualified native image/runtime, the
+    # exact eight-helper closure and the fixed runner policy: our own machines.
+    # A failed, skipped or cancelled test is not a passed test.
     needs: [admission, preflight, verify]
-    if: needs.admission.outputs.native_authorized == 'true'
+    if: needs.admission.outputs.native_authorized == 'true' && needs.verify.result == 'success'
     uses: scitex-ai/.github/.github/workflows/leaf-release-sif.yml@f07514a894088e4e109c26b5a023f3f9868747ab
     with:
       operation: build

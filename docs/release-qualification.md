@@ -26,7 +26,13 @@ Each Python 3.11/3.12/3.13 leg installs the complete declared `[all,dev]` closur
 once, runs `pip check`, prepares verified job-owned Node 20.20.2 for real JavaScript
 controls, and runs all tests with coverage. The registered worker cap is four,
 clamped further to actual affinity/cgroup allocation. There is no reduced-extra,
-interpreter, host-store, test-selection or bare-runner fallback.
+interpreter, host-store or test-selection fallback.
+
+In a release these three legs run on GitHub's machines (`release-tests.yml`), through
+the same `run-in-sif.sh`. That workflow prepares what the image supplies: the
+interpreters, uv, PostgreSQL 16.15 and fd. It gets no secret, hands nothing to the
+build and writes no cache. The build stays in the image on our own machines and starts
+only after all three legs passed.
 
 The build produces a real wheel and source distribution and normally resolves
 that wheel with its declared all/dev dependencies in a fresh environment. A thin
