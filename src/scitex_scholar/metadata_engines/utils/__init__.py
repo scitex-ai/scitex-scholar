@@ -13,7 +13,7 @@ __DIR__ = os.path.dirname(__FILE__)
 # Import TextNormalizer from central location
 from scitex_scholar._utils.text import TextNormalizer
 
-from ._metadata2bibtex import metadata2bibtex
+from ._metadata2bibtex import format_pages, metadata2bibtex, split_pages
 from ._PubMedConverter import PubMedConverter, pmid2doi
 from ._standardize_metadata import BASE_STRUCTURE, standardize_metadata
 from ._URLDOIExtractor import URLDOIExtractor
@@ -24,7 +24,9 @@ __all__ = [
     "TextNormalizer",
     "URLDOIExtractor",
     "standardize_metadata",
+    "format_pages",
     "metadata2bibtex",
+    "split_pages",
     "BASE_STRUCTURE",
 ]
 

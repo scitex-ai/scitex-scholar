@@ -14,6 +14,7 @@ __DIR__ = os.path.dirname(__FILE__)
 import json
 import time
 from typing import Dict, List, Optional, Union
+from urllib.parse import quote
 
 import scitex_logging as logging
 
@@ -60,23 +61,22 @@ class OpenAlexEngine(BaseDOIEngine):
         """Search by DOI directly"""
         doi = doi.replace("https://doi.org/", "").replace("http://doi.org/", "")
 
-        params = {
-            "filter": f"doi:{doi}",
-            "per_page": 1,
-        }
+        # One record by identifier, never a query over the index.
+        url = f"{self.base_url}/doi:{quote(doi, safe='/:')}"
 
         try:
             assert return_as in [
                 "dict",
                 "json",
             ], "return_as must be either of 'dict' or 'json'"
-            response = self.session.get(self.base_url, params=params, timeout=30)
+            response = self.session.get(url, timeout=30)
             response.raise_for_status()
 
-            data = response.json()
-            results = data.get("results", [])
-            if results:
-                return self._extract_metadata_from_work(results[0], return_as)
+            work = response.json()
+            found = (work.get("doi") or "").replace("https://doi.org/", "")
+            if found.lower() == doi.lower():
+                return self._extract_metadata_from_work(work, return_as)
+            logger.warning(f"OpenAlex answered {found or 'no DOI'} for DOI {doi}")
             return self._create_minimal_metadata(
                 doi=doi,
                 return_as=return_as,
@@ -185,13 +185,12 @@ class OpenAlexEngine(BaseDOIEngine):
         pdf_url = None
 
         primary_location = work.get("primary_location", {})
-        if primary_location and primary_location.get("engine"):
-            pdf_url = primary_location.get("pdf_url", None)
-            _engine = primary_location["engine"]
-            journal = _engine.get("display_name")
-            issn = _engine.get("issn_l")
-            if _engine.get("host_organization_name"):
-                publisher = _engine["host_organization_name"]
+        if primary_location:
+            pdf_url = primary_location.get("pdf_url")
+            venue = primary_location.get("source") or {}
+            journal = venue.get("display_name")
+            issn = venue.get("issn_l")
+            publisher = venue.get("host_organization_name")
 
         if not journal:
             host_venue = work.get("host_venue", {})

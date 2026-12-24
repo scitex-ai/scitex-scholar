@@ -15,26 +15,24 @@ see the `10_`–`16_` workflow leaves.
 
 ```python
 import asyncio
-from scitex_scholar import Scholar, ScholarSearchEngine, apply_filters
+from scitex_scholar import Scholar, ScholarSearchEngine
 
-# Search, then filter
 hits = asyncio.run(ScholarSearchEngine().search("deep learning EEG", max_results=20))
-recent = apply_filters(hits["results"], {"year_from": 2020})
 
-# Enrich a BibTeX file
+# Enrich, filter and export a BibTeX file
 scholar = Scholar(project="demo")
 papers = scholar.enrich_papers(scholar.load_bibtex("refs.bib"))
-scholar.save_papers_as_bibtex(papers, "results.bib")
+papers.filter(min_citations=50, min_impact_factor=5.0).save("top.bib")
 ```
 
 Top-level re-exports (`src/scitex_scholar/__init__.py`):
 
 | Symbol | Purpose |
 |--------|---------|
-| `Scholar` | Main entry point; load, enrich, download, save (mixin-composed) |
+| `Scholar` | Library facade; load, enrich, download, save (mixin-composed) |
+| `ScholarSearchEngine` | Search across sources |
 | `Paper`, `Papers` | Single paper / collection with filter/sort/export methods |
 | `ScholarConfig` | Paths, API keys, auto-enrich toggle, browser settings |
-| `ScholarSearchEngine` | Search the online and local databases |
 | `apply_filters` | Filter a list of paper dicts by year, citations, impact factor |
 | `to_bibtex`, `to_ris`, `to_endnote`, `to_text_citation`, `papers_to_format` | Export formats |
 | `generate_cite_key`, `make_citation_key` | Deterministic BibTeX keys |
@@ -55,19 +53,19 @@ Core subpackages:
 
 ## CLI
 
-Entry point: `scitex-scholar <group> <verb> [options]`. Full list: `04_cli-reference.md`.
+Entry point: `scitex-scholar <group> <verb> [options]`; see `04_cli-reference.md`.
 
 ```bash
 # Single paper by DOI or title
 scitex-scholar paper fetch --doi 10.1038/nature12373 --project demo
 
-# Batch via titles or DOIs, in parallel
-scitex-scholar paper fetch-batch --dois 10.1038/xxx --dois 10.1126/yyy --num-workers 4 --project demo
+# Whole BibTeX file: metadata, PDFs, library
+scitex-scholar bibtex import --bibtex refs.bib --project demo --num-workers 4
 
-# Whole BibTeX file
-scitex-scholar bibtex import --bibtex refs.bib --project demo --output refs.enriched.bib
+# Metadata only
+scitex-scholar bibtex enrich --bibtex refs.bib --output refs.enriched.bib
 
-# Start the MCP server
+# MCP server
 scitex-scholar mcp start
 ```
 

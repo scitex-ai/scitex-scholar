@@ -48,14 +48,14 @@ def get_bibtex_tool_schemas() -> list[types.Tool]:
         types.Tool(
             name="enrich_bibtex",
             description=(
-                "Upgrade a `.bib` file in place — fill in missing DOIs, abstracts, citation "
+                "Write an enriched copy of a `.bib` file — fill in missing DOIs, abstracts, citation "
                 "counts, and journal impact factors using CrossRef + OpenAlex + Semantic "
                 "Scholar. Drop-in replacement for manual metadata-completion scripts, "
                 "`betterbib`, and Zotero 'Retrieve Metadata'. Use whenever the user asks to "
                 "'enrich this BibTeX', 'fill in abstracts / citations / impact factors', "
                 "'complete my .bib file', 'add IF to each entry', or has a sparse BibTeX that "
-                "needs upgrading before a paper submission. Writes per-field provenance so "
-                "reviewers can see which source supplied each value."
+                "needs upgrading before a paper submission. Fields an entry already has are "
+                "kept."
             ),
             inputSchema={
                 "type": "object",

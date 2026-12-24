@@ -19,6 +19,7 @@ import nest_asyncio
 import scitex_logging as logging
 
 from scitex_scholar.impact_factor.ImpactFactorEngine import ImpactFactorEngine
+from scitex_scholar.metadata_engines.utils import format_pages
 
 if TYPE_CHECKING:
     from ..Paper import Paper
@@ -29,6 +30,21 @@ logger = logging.getLogger(__name__)
 
 class EnricherMixin:
     """Mixin providing paper enrichment methods."""
+
+    @staticmethod
+    def _enrichment_query(paper: Paper) -> Dict:
+        """What to ask the engines: the paper's DOI when it has one."""
+        basic = paper.metadata.basic
+        ids = paper.metadata.id
+        doi = ids.doi or (f"10.48550/arxiv.{ids.arxiv_id}" if ids.arxiv_id else None)
+        query = {
+            "title": basic.title,
+            "year": basic.year,
+            "authors": basic.authors[0] if basic.authors else None,
+        }
+        # With a DOI the engines look the record up by it; the title is then
+        # only used to check that the record is the right one.
+        return {"doi": doi, **query} if doi else query
 
     async def enrich_papers_async(self, papers: Papers) -> Papers:
         """Async version of enrich_papers for use in async contexts.
@@ -47,13 +63,7 @@ class EnricherMixin:
         for paper in papers:
             try:
                 results = await self._scholar_engine.search_async(
-                    title=paper.metadata.basic.title,
-                    year=paper.metadata.basic.year,
-                    authors=(
-                        paper.metadata.basic.authors[0]
-                        if paper.metadata.basic.authors
-                        else None
-                    ),
+                    **self._enrichment_query(paper)
                 )
 
                 enriched_paper = self._merge_enrichment_data(paper, results)
@@ -100,15 +110,7 @@ class EnricherMixin:
         for paper in papers:
             try:
                 results = asyncio.run(
-                    self._scholar_engine.search_async(
-                        title=paper.metadata.basic.title,
-                        year=paper.metadata.basic.year,
-                        authors=(
-                            paper.metadata.basic.authors[0]
-                            if paper.metadata.basic.authors
-                            else None
-                        ),
-                    )
+                    self._scholar_engine.search_async(**self._enrichment_query(paper))
                 )
 
                 enriched_paper = self._merge_enrichment_data(paper, results)
@@ -220,8 +222,8 @@ class EnricherMixin:
                 meta_pub.volume = pub["volume"]
             if pub.get("issue") and not meta_pub.issue:
                 meta_pub.issue = pub["issue"]
-            if pub.get("pages") and not meta_pub.pages:
-                meta_pub.pages = pub["pages"]
+            if format_pages(pub) and not meta_pub.pages:
+                meta_pub.pages = format_pages(pub)
 
         # Citation metadata
         if "citation_count" in results:
@@ -269,7 +271,7 @@ class EnricherMixin:
         enriched_count = sum(
             1
             for i, p in enumerate(enriched_papers)
-            if p.abstract and not papers[i].abstract
+            if p.metadata.basic.abstract and not papers[i].metadata.basic.abstract
         )
 
         saved_ids = self.save_papers_to_library(enriched_papers)

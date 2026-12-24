@@ -1,22 +1,25 @@
 ---
 description: |
   [TOPIC] Bibtex Enrichment
-  [DETAILS] Enrich BibTeX entries with metadata (DOI, abstract, citations, IF); sources per field in the library.
+  [DETAILS] Add metadata (abstract, citations, impact factor, pages, publisher) to BibTeX entries without changing the fields they already have.
 tags: [scitex-scholar-bibtex-enrichment, scitex-scholar]
 ---
 
 
 # BibTeX Enrichment
 
-Adds missing fields (DOI, abstract, citation count, journal impact factor, etc.) to the entries of a BibTeX file by asking CrossRef, OpenAlex, Semantic Scholar and other sources.
+Adds missing fields to the entries of a BibTeX file by asking CrossRef,
+OpenAlex, Semantic Scholar, PubMed and arXiv.
 
 ## CLI
 
 ```bash
-scitex-scholar bibtex enrich --bibtex refs.bib --project demo --output refs_enriched.bib
-```
+# Metadata only: no browser, no PDF; the input file is not changed
+scitex-scholar bibtex enrich --bibtex refs.bib --output refs.enriched.bib
 
-`refs.bib` is not changed, so its cite keys stay valid. The papers are saved to the library too. To download the PDFs as well, use `scitex-scholar bibtex import`.
+# Metadata, PDFs and the project library
+scitex-scholar bibtex import --bibtex refs.bib --project demo
+```
 
 ## Python
 
@@ -25,15 +28,22 @@ from scitex_scholar import Scholar
 
 scholar = Scholar(project="demo")
 papers = scholar.enrich_papers(scholar.load_bibtex("refs.bib"))
-scholar.save_papers_as_bibtex(papers, "refs_enriched.bib")
+papers.save("refs.enriched.bib")
 ```
 
-## MCP
+## What is asked, and what is kept
 
-```
-scholar_enrich_bibtex(bibtex_path="refs.bib", output_path="refs_enriched.bib")
-```
+- An entry with a `doi` (or an arXiv `eprint`) is looked up by it; the title
+  is searched only when there is neither.
+- A field the entry already has is never replaced: its year stays its year,
+  also when the arXiv record of the same work has another one. Fields come
+  out as they were written.
+- When sources disagree on the journal, publisher, volume, number or pages,
+  the order is CrossRef, OpenAlex, Semantic Scholar, PubMed/arXiv. First and
+  last page are taken from the same source.
+- Which source gave a value is recorded in the library's `metadata.json`
+  (`journal_engines`, `pages_engines`, ...), not in the BibTeX file.
 
-## Which source gave a value
-
-The library keeps the sources of each field in `~/.scitex/scholar/library/MASTER/<ID>/metadata.json`, for example `doi` and `doi_engines`. The BibTeX file holds only the values.
+A source that is rate-limited gives nothing for that run, so a field may be
+missing. Run it again later; answers already received are cached in
+`~/.scitex/scholar/runtime/cache/engine/`.

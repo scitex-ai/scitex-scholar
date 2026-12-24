@@ -1184,7 +1184,7 @@ def _degraded_payload() -> dict:
 
 
 def _strip_markup_from_search_abstracts(result: dict) -> None:
-    """Strip JATS/HTML markup from live-search abstracts, in place.
+    """Strip JATS/HTML markup from live-search titles and abstracts, in place.
 
     WHY (CCT 2759/2760, 2026-10-15): EuropePMC/PMC abstracts arrive with
     raw JATS XML tags (e.g. ``<jats:p>``); the leaf served them verbatim
@@ -1199,9 +1199,10 @@ def _strip_markup_from_search_abstracts(result: dict) -> None:
 
     for row in result.get("results") or []:
         if isinstance(row, dict):
-            abstract = row.get("abstract")
-            if isinstance(abstract, str) and abstract:
-                row["abstract"] = TextNormalizer.strip_html_tags(abstract)
+            for name in ("title", "abstract"):
+                text = row.get(name)
+                if isinstance(text, str) and text:
+                    row[name] = TextNormalizer.strip_html_tags(text)
 
 
 @require_GET
@@ -2143,6 +2144,9 @@ def _paper_obj_to_formatting_dict(paper) -> dict:
         "authors_str": " and ".join(names),
         "year": paper.metadata.basic.year,
         "journal": getattr(paper.metadata.publication, "journal", None),
+        "volume": paper.metadata.publication.volume,
+        "number": paper.metadata.publication.issue,
+        "pages": paper.metadata.publication.pages,
         "doi": paper.metadata.id.doi or "",
         "pmid": getattr(paper.metadata.id, "pmid", None),
         "abstract": paper.metadata.basic.abstract,
@@ -2711,7 +2715,14 @@ def _paper_from_save_payload(payload):
                     "abstract": payload.get("abstract"),
                     "authors": authors,
                 },
-                "publication": {"journal": payload.get("venue")},
+                "publication": {
+                    "journal": payload.get("venue"),
+                    **{
+                        name: str(payload[name])
+                        for name in ("volume", "issue", "pages", "publisher")
+                        if payload.get(name)
+                    },
+                },
                 "citation_count": {"total": payload.get("citation_count")},
             },
             "container": {"library_id": payload.get("paper_id")},

@@ -23,20 +23,17 @@ tags: [scitex-scholar-search, scitex-scholar]
 
 ```python
 import asyncio
-from scitex_scholar import Scholar, ScholarSearchEngine, apply_filters
+from scitex_scholar import ScholarSearchEngine
 
-# Your library
-papers = Scholar(project="demo").search_library("seizure prediction")
-
-# External, multi-source: {"results": [paper dict, ...], "metadata": {...}}
 hits = asyncio.run(
     ScholarSearchEngine().search(
         "circadian seizure forecasting",
-        sources=["CrossRef", "OpenAlex", "Semantic_Scholar"],
+        filters={"year_start": 2018, "year_end": 2025},
         max_results=50,
     )
 )
-recent = apply_filters(hits["results"], {"year_from": 2018, "year_to": 2025})
+for paper in hits["results"]:
+    print(paper.get("title"), paper.get("doi"))
 ```
 
 ## CLI / MCP

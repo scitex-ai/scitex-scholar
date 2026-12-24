@@ -17,7 +17,7 @@ from __future__ import annotations
 import re
 from typing import Dict, List
 
-from ._bibtex_text import encode_bibtex_field
+from ._bibtex_text import encode_bibtex_field, protect_title_case
 
 # ── Type mappings ───────────────────────────────────────────────
 
@@ -163,7 +163,7 @@ def to_bibtex(paper: dict) -> str:
 
     lines = [f"@{entry_type}{{{key},"]
 
-    title = text("title", paper.get("title"))
+    title = text("title", protect_title_case(str(paper.get("title") or "")))
     if title:
         lines.append(f"  title = {{{title}}},")
 

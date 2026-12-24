@@ -11,6 +11,7 @@ from __future__ import annotations
 import pytest
 
 from scitex_scholar._bibtex_text import escape_unbalanced_braces
+from scitex_scholar.core.Paper import Paper
 from scitex_scholar.storage import BibTeXHandler
 
 ARXIV_BIB = r"""@misc{lu2024aiscientist,
@@ -147,6 +148,22 @@ class TestMergedCopyKeepsTitleBraces:
         text = handler.papers_to_bibtex(papers)
         # Assert
         assert "title = {The {AI} {Scientist}: Towards" in text
+
+
+@pytest.mark.parametrize(
+    "line",
+    ["number = {11}", "publisher = {IEEE}", "pages = {2278--2324}"],
+)
+def test_fetched_publication_fields_are_written(line):
+    # Arrange
+    paper = Paper()
+    publication = paper.metadata.publication
+    publication.issue, publication.publisher = "11", "IEEE"
+    publication.first_page, publication.last_page = "2278", "2324"
+    # Act
+    text = BibTeXHandler().papers_to_bibtex([paper])
+    # Assert
+    assert line in text
 
 
 # EOF
