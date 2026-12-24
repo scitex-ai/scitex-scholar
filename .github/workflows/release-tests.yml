@@ -6,6 +6,10 @@ name: release-tests
 # the same install, store boundary, private PostgreSQL, Node and pytest command.
 # Only what the container image supplied is prepared here: Python, uv, PostgreSQL, fd.
 #
+# No test that ran in the sealed job may be skipped here. One exception: the live search
+# test (test_a_live_search_answers_papers_in_the_v1_envelope) skips itself while the
+# public search services do not answer. It depends on foreign services, not on us.
+#
 # Nothing made here may reach what is published: no secret, no output, no artifact and
 # no cache. tests/integration/test_release_workflow_contract.py holds that.
 on:
@@ -32,7 +36,10 @@ jobs:
       matrix:
         python-version: ['3.11', '3.12', '3.13']
     env:
-      POSTGRES_PACKAGE: 16.15-1.pgdg24.04+2
+      # with-test-postgres.py accepts exactly the 16.15 of the release image. The official
+      # image keeps every version; the package sources keep only the newest ones.
+      # bookworm, not trixie: its programs also run with the C library of ubuntu-24.04.
+      POSTGRES_IMAGE: postgres:16.15-bookworm@sha256:5264710be20f409750ac6dc4e5706dcef929c87e241605463f0f9aefa932a8d9
       PYTHON_VERSION: ${{ matrix.python-version }}
       RELEASE_COMMIT: ${{ inputs.source_commit }}
       RELEASE_TAG: ${{ inputs.release_tag }}
@@ -55,14 +62,36 @@ jobs:
         run: |
           set -euo pipefail
           sudo apt-get update -q
-          sudo apt-get install -y -q --no-install-recommends fd-find postgresql-common
-          # with-test-postgres.py accepts exactly the 16.15 of the release image. The
-          # PostgreSQL project keeps it in its package source; Ubuntu does not.
-          sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y
-          sudo apt-get install -y -q --no-install-recommends --allow-downgrades \
-            "postgresql-16=$POSTGRES_PACKAGE" "postgresql-client-16=$POSTGRES_PACKAGE"
+          sudo apt-get install -y -q --no-install-recommends fd-find
           sudo install -d -o "$(id -u)" -g "$(id -g)" "/opt/venv-$PYTHON_VERSION"
           python -m venv "/opt/venv-$PYTHON_VERSION"
+      - name: Take PostgreSQL from the official image
+        # The driver starts its own server from /usr/lib/postgresql/16, so the programs
+        # are copied to that place; no container runs. ICU and LDAP have other versions
+        # on ubuntu-24.04 and come along.
+        run: |
+          set -euo pipefail
+          from="$RUNNER_TEMP/postgres-image"
+          mkdir "$from"
+          container=$(docker create "$POSTGRES_IMAGE")
+          docker cp "$container:/usr/lib/postgresql/16" "$from/programs"
+          docker cp "$container:/usr/share/postgresql" "$from/share"
+          docker cp "$container:/usr/lib/x86_64-linux-gnu" "$from/libraries"
+          docker rm "$container" > /dev/null
+          sudo rm -rf /usr/lib/postgresql/16 /usr/share/postgresql
+          sudo mkdir -p /usr/lib/postgresql
+          sudo cp -af "$from/programs" /usr/lib/postgresql/16
+          sudo cp -af "$from/share" /usr/share/postgresql
+          sudo cp -af "$from"/libraries/lib{icudata,icui18n,icuuc}.so.72* /usr/local/lib/
+          sudo cp -af "$from"/libraries/lib{ldap,lber}-2.5.so.* /usr/local/lib/
+          sudo ldconfig
+          for program in postgres initdb pg_ctl pg_controldata; do
+            if ldd "/usr/lib/postgresql/16/bin/$program" | grep 'not found'; then
+              echo "::error::$program of $POSTGRES_IMAGE lacks a library here: copy it from the image in this step."
+              exit 1
+            fi
+          done
+          /usr/lib/postgresql/16/bin/postgres --version
       - name: Run the complete release suite
         # A clean environment, as in the image: a test cannot tell that it runs in CI.
         # `-rs` lists every skipped test with its reason, so that two runs can be compared.

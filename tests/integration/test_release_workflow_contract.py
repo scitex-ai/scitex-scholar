@@ -82,9 +82,10 @@ def test_the_release_tests_get_the_postgresql_the_driver_accepts():
     # Arrange
     guard = (ROOT / ".github/ci/with-test-postgres.py").read_text()
     # Act
-    version = _suite()["env"]["POSTGRES_PACKAGE"].split("-")[0]
+    image, digest = _suite()["env"]["POSTGRES_IMAGE"].split("@")
+    version = image.removeprefix("postgres:").split("-")[0]
     # Assert
-    assert f'"(PostgreSQL)", "{version}"]' in guard
+    assert (f'"(PostgreSQL)", "{version}"]' in guard, len(digest)) == (True, 71)
 
 
 # --- 1. no secret, read only ---------------------------------------------------
