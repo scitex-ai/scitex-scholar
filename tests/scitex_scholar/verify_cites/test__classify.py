@@ -221,4 +221,26 @@ def test_title_is_compared_with_and_without_the_subtitle(bib_title, expected):
     assert status == expected
 
 
+@pytest.mark.parametrize(
+    "bib_title, status",
+    [
+        ("noWorkflow", VERIFIED),
+        ("{noWorkflow}", VERIFIED),
+        ("noWorkflows for everyone", UNVERIFIED),
+    ],
+)
+def test_a_main_title_matches_the_title_registered_with_its_subtitle(bib_title, status):
+    # Arrange
+    entry = {"title": bib_title, "doi": "10.14778/3137765.3137789"}
+    resolved = ResolvedRef(
+        title="noWorkflow: a tool for collecting, analyzing, and managing provenance",
+        doi="10.14778/3137765.3137789",
+        source="openalex",
+    )
+    # Act
+    result = classify("k", entry, resolved)
+    # Assert
+    assert result.status == status
+
+
 # EOF

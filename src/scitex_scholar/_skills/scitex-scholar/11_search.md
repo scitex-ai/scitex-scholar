@@ -22,22 +22,18 @@ tags: [scitex-scholar-search, scitex-scholar]
 ## Python
 
 ```python
-from scitex_scholar import Scholar
+import asyncio
+from scitex_scholar import ScholarSearchEngine
 
-scholar = Scholar()
-
-# Local library
-papers = scholar.search("seizure prediction")
-
-# External, multi-source
-papers = scholar.search(
-    "circadian seizure forecasting",
-    sources=["crossref", "openalex", "semantic_scholar"],
-    year_min=2018,
-    year_max=2025,
-    limit=50,
+hits = asyncio.run(
+    ScholarSearchEngine().search(
+        "circadian seizure forecasting",
+        filters={"year_start": 2018, "year_end": 2025},
+        max_results=50,
+    )
 )
-papers.save("hits.bib")
+for paper in hits["results"]:
+    print(paper.get("title"), paper.get("doi"))
 ```
 
 ## CLI / MCP

@@ -207,7 +207,6 @@ class Papers:
         author: Optional[str] = None,
         keyword: Optional[str] = None,
         publisher: Optional[str] = None,
-        **kwargs,
     ) -> "Papers":
         """Filter papers by condition or criteria.
 
@@ -241,8 +240,6 @@ class Papers:
             Keyword (searches in keywords, title, abstract).
         publisher
             Publisher name (partial match).
-        **kwargs
-            Additional keyword arguments for backward compatibility.
 
         Returns
         -------
@@ -253,9 +250,9 @@ class Papers:
         --------
         Filter using a lambda condition::
 
-            high_impact = papers.filter(lambda p: p.journal_impact_factor and p.journal_impact_factor > 10)
-            highly_cited = papers.filter(lambda p: p.citation_count and p.citation_count > 500)
-            recent = papers.filter(lambda p: p.year and p.year >= 2020)
+            high_impact = papers.filter(lambda p: (p.metadata.publication.impact_factor or 0) > 10)
+            highly_cited = papers.filter(lambda p: (p.metadata.citation_count.total or 0) > 500)
+            recent = papers.filter(lambda p: (p.metadata.basic.year or 0) >= 2020)
 
         Filter using built-in parameters::
 
@@ -294,10 +291,10 @@ class Papers:
             has_doi=has_doi,
             has_abstract=has_abstract,
             has_pdf=has_pdf,
-            min_citations=min_citations or kwargs.get("min_citations"),
-            max_citations=max_citations or kwargs.get("max_citations"),
-            min_impact_factor=min_impact_factor or kwargs.get("min_impact_factor"),
-            max_impact_factor=max_impact_factor or kwargs.get("max_impact_factor"),
+            min_citations=min_citations,
+            max_citations=max_citations,
+            min_impact_factor=min_impact_factor,
+            max_impact_factor=max_impact_factor,
             journal=journal,
             author=author,
             keyword=keyword,
@@ -355,15 +352,12 @@ class Papers:
 
         Sort using a lambda function::
 
-            by_citations = papers.sort_by(lambda p: p.citation_count or 0, reverse=True)
-            by_year_safe = papers.sort_by(lambda p: p.year if p.year else 9999)
+            by_citations = papers.sort_by(lambda p: p.metadata.citation_count.total or 0, reverse=True)
+            by_year_safe = papers.sort_by(lambda p: p.metadata.basic.year or 9999)
 
         Sort by a computed value::
 
-            by_citation_per_year = papers.sort_by(
-                lambda p: (p.citation_count or 0) / (2024 - p.year) if p.year else 0,
-                reverse=True,
-            )
+            by_title_length = papers.sort_by(lambda p: len(p.metadata.basic.title or ""))
         """
         if not criteria:
             return Papers(self._papers, project=self.project, config=self.config)
@@ -376,7 +370,10 @@ class Papers:
         # Handle field names
         from scitex_scholar._utils.papers_utils import sort_papers_multi
 
-        return sort_papers_multi(self, list(criteria), reverse=reverse)
+        result = sort_papers_multi(self, list(criteria), reverse=reverse)
+        result.project = self.project
+        result.config = self.config
+        return result
 
     # =========================================================================
     # BACKWARD COMPATIBILITY METHODS

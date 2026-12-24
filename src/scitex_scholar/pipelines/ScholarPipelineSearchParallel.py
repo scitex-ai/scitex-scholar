@@ -824,6 +824,10 @@ class ScholarPipelineSearchParallel:
             "year": None,
             "abstract": "",
             "journal": "",
+            "volume": "",
+            "issue": "",
+            "pages": "",
+            "publisher": "",
             "impact_factor": None,
             "doi": "",
             "pmid": "",
@@ -864,6 +868,8 @@ class ScholarPipelineSearchParallel:
                 normalize_journal_name(journal_raw) if journal_raw else ""
             )
             result["impact_factor"] = meta.publication.impact_factor
+            for name in ("volume", "issue", "pages", "publisher"):
+                result[name] = getattr(meta.publication, name) or ""
 
         # Metrics
         if hasattr(meta, "citation_count"):

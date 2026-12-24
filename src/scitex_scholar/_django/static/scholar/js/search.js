@@ -437,6 +437,10 @@ document.addEventListener("DOMContentLoaded", () => {
       doi: paper.doi || "",
       abstract: paper.abstract || "",
       venue: paper.venue || paper.journal || "",
+      volume: paper.volume || "",
+      issue: paper.issue || "",
+      pages: paper.pages || "",
+      publisher: paper.publisher || "",
       citation_count: paper.citation_count || null,
       project: currentProject(),
     };
