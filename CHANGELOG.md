@@ -43,6 +43,8 @@ this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   A key that now belongs to another paper is told as such: "Key Smith2020 now means 'Kidney
   stones': for 'Sleep in mice' cite Smith20".
   Before, one key in two files stopped the merge, also when both files have the same paper.
+- The head of a merged .bib names Scholar, its version and the date. It named a developer of
+  Scholar as the author of your file.
 - The export of a project's library writes the papers. It said "No papers found" every time.
 - A year such as "in press" no longer makes a whole .bib file disappear from the merged file. A
   file that cannot be read is named at the head of the merged file.

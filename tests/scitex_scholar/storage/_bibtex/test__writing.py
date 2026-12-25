@@ -12,6 +12,7 @@ import re
 
 import pytest
 
+from scitex_scholar import __version__
 from scitex_scholar._bibtex_text import escape_unbalanced_braces
 from scitex_scholar.core.Paper import Paper
 from scitex_scholar.storage import BibTeXHandler
@@ -204,3 +205,16 @@ def test_one_paper_with_and_without_its_doi_keeps_its_key(dois, number):
     keys = set(re.findall(r"^@\w+\{(.*),$", written, re.MULTILINE))
     # Assert
     assert (len(keys), "smith2020" in keys) == (number, number == 1)
+
+
+def test_the_head_of_a_merged_file_names_the_tool_and_no_person(tmp_path):
+    # Arrange
+    paper = Paper()
+    paper.metadata.basic.title = "Sleep"
+    # Act
+    written = BibTeXHandler().papers_to_bibtex_with_sources(
+        [paper], tmp_path / "merged.bib"
+    )
+    head = written.split("\n@")[0]
+    # Assert
+    assert (f"SciTeX Scholar {__version__}" in head, "Author" in head) == (True, False)
