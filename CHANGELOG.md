@@ -7,8 +7,19 @@ this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Changed
+
+- **Citation keys of papers with several authors change.** "John Smith and Jane Doe" (2020) gave
+  `doe2020`, the last author; now it is `smith2020`, the first. This concerns the library export
+  of the web page, the Zotero and Connected Papers exports, `to_bibtex` and `generate_cite_key`.
+  An entry names its key up to 1.36 in a comment above it and in `ids`, so biblatex with biber
+  finds it under both. With BibTeX, export again and replace the old keys in your manuscript:
+  `scitex-scholar bibtex list-changed-keys library.bib` lists them (old key, tab, new key). No
+  paper gets a key that was another paper's before.
+
 ### Added
 
+- `scitex-scholar bibtex list-changed-keys` and `scitex_scholar.key_changes`: the list above.
 - `sign_in_wait_s` (`SCITEX_SCHOLAR_SIGN_IN_WAIT_S`, 300 seconds): how long Scholar waits for you
   to sign in, with `--browser-mode interactive`.
 
@@ -19,6 +30,7 @@ this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   you to sign in, says for how long, and goes on by itself when the PDF or the article is there.
 - Importing or downloading a PDF no longer drops the other PDFs from the record of the paper. The
   new one is named first, and `pdfs_engines` says for each how it came.
+- The Connected Papers export gives two papers of one author and year two keys.
 
 ## [1.36.0] - 2026-12-25
 
