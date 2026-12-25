@@ -19,6 +19,10 @@ this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   A `library_id` that comes with a paper and is in the library decides, as before, also when DOI
   or title were corrected.
 
+- Two papers of the same title without a DOI, for example two called "Editorial", are two records
+  when first author, year, volume or first page differ. Before, Save and the imports of the web page
+  put both into one record, and the second paper was lost.
+
 ### Changed
 
 - Save and Save of several no longer take a `library_id` from outside that the library does not

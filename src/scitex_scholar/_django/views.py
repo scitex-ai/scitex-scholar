@@ -2378,11 +2378,12 @@ def library_export(request):
     return resp
 
 
-def _derived_library_id(paper) -> str:
+def _derived_library_id(paper, number: int = 1) -> str:
     """The id for a new paper, from its DOI, or else its title.
 
     The same paper gets the same id again. An id that came with a paper that has
-    neither is not taken, but keeps such papers apart.
+    neither is not taken, but keeps such papers apart. ``number`` counts papers
+    of one title.
     """
     key = (
         paper.metadata.id.doi
@@ -2390,6 +2391,8 @@ def _derived_library_id(paper) -> str:
         or paper.container.library_id
         or ""
     )
+    if number > 1:
+        key = f"{key}\n{number}"
     import hashlib
 
     return hashlib.sha1(key.encode("utf-8")).hexdigest()[:8].upper()
@@ -2450,11 +2453,23 @@ def _id_in_library(paper, root: Path, stored=None) -> str:
     given = paper.container.library_id
     if given and _has_library_paper(root, _assert_safe_library_id(given)):
         return given
-    library_id = _derived_library_id(paper)
-    if _has_library_paper(root, library_id):
-        return library_id
     stored = _papers_in(root) if stored is None else stored
-    return stored.find(paper) or library_id
+    return stored.find(paper) or _free_library_id(paper, root, stored)
+
+
+def _free_library_id(paper, root: Path, stored) -> str:
+    """The id from DOI or title, or a further one if another paper has that.
+
+    Two papers called "Editorial" would be one record, and one of them lost.
+    """
+    number = 1
+    while True:
+        library_id = _derived_library_id(paper, number)
+        if not _has_library_paper(root, library_id):
+            return library_id
+        if not stored.is_another(library_id, paper):
+            return library_id
+        number += 1
 
 
 def _keep_own_key(paper, used: set) -> None:
