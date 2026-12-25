@@ -15,10 +15,17 @@ from typing import Any, Dict, List, Optional
 
 import scitex_logging as logging
 
-from scitex_scholar._library_files import write_record
+from scitex_scholar._library_files import read_record
 from scitex_scholar._utils import TextNormalizer
 
 logger = logging.getLogger(__name__)
+
+#: What the resolution knows of a paper, as ``save_resolved_paper`` takes it.
+_SAVED = (
+    "title title_source doi doi_source authors authors_source year year_source "
+    "journal journal_source abstract abstract_source volume issue pages publisher "
+    "issn short_journal"
+).split()
 
 
 class ResolutionMixin:
@@ -104,24 +111,27 @@ class ResolutionMixin:
                 storage_paths = self._call_path_manager_get_storage_paths(
                     paper_info=paper_info, collection_name="MASTER"
                 )
-                paper_id = storage_paths["unique_id"]
-                storage_path = storage_paths["storage_path"]
-                metadata_file = storage_path / "metadata.json"
-
                 complete_metadata = self._create_complete_metadata(
-                    paper, doi_result, paper_id, enhanced_metadata
+                    paper, doi_result, storage_paths["unique_id"], enhanced_metadata
                 )
-
-                write_record(metadata_file, complete_metadata)
-
-                logger.success(
-                    f"Saved metadata.json for {paper_id} ({len(complete_metadata)} fields)"
+                complete_metadata["doi"] = complete_metadata["doi"] or paper.get("doi")
+                known = {name: complete_metadata.get(name) for name in _SAVED}
+                # like an import: what the library has of the paper stays
+                paper_id = self.save_resolved_paper(**known, replace=False)
+                storage_path = self.library_master_dir / paper_id
+                metadata_file = storage_path / "metadata.json"
+                record = read_record(metadata_file)["metadata"]
+                readable_name = self._generate_readable_name(
+                    comprehensive_metadata={"metadata": record},
+                    master_storage_path=storage_path,
+                    authors=record["basic"].get("authors"),
+                    year=record["basic"].get("year"),
+                    journal=record["publication"].get("journal"),
                 )
-
                 project_symlink_path = self._create_project_symlink(
                     master_storage_path=storage_path,
                     project=project,
-                    readable_name=storage_paths["readable_name"],
+                    readable_name=readable_name,
                 )
 
                 bibtex_source_filename = getattr(self, "_source_filename", "papers")
@@ -140,7 +150,7 @@ class ResolutionMixin:
                     "project_symlink_path": (
                         str(project_symlink_path) if project_symlink_path else None
                     ),
-                    "readable_name": storage_paths["readable_name"],
+                    "readable_name": readable_name,
                     "metadata_file": str(metadata_file),
                     "info_dir": str(info_dir) if info_dir else None,
                 }

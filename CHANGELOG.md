@@ -26,6 +26,10 @@ this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Fixed
 
+- The resolution of DOIs from Python (`resolve_and_create_library_structure`,
+  `resolve_and_update_library`) adds to the record of a paper that the library has, like Save.
+  Before, it wrote the record anew: notes, tags, projects, the list of PDFs, the key of the `.bib`
+  file and fields of your own were lost.
 - The folder of a project may be a link, for example to another disk: `library refresh` keeps the
   project in the records of its papers and renews the links in it, which led nowhere after the
   move. Before, it took the project out of the records, and could remove a good link and write a

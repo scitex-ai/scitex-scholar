@@ -17,6 +17,8 @@ import scitex_logging as logging
 
 from scitex_scholar._library_files import read_record, write_record
 
+from ._stored_metadata import as_nested, fill_record
+
 logger = logging.getLogger(__name__)
 
 
@@ -31,7 +33,7 @@ class LibraryOperationsMixin:
         metadata: Dict[str, Any],
         create_structure: bool = True,
     ) -> bool:
-        """Update Scholar library metadata.json with resolved DOI."""
+        """Add a resolved DOI, and what else is known, to a record. What it has stays."""
         try:
             library_path = self.config.path_manager.library_dir
             paper_dir = library_path / project / paper_id
@@ -41,14 +43,20 @@ class LibraryOperationsMixin:
                 self.config.path_manager._ensure_directory(paper_dir)
                 logger.info(f"Created Scholar library structure: {paper_dir}")
 
-            existing_metadata = read_record(metadata_file)
-            updated_metadata = {
-                **existing_metadata,
+            stored = as_nested(
+                read_record(metadata_file), self._convert_to_standardized_metadata
+            )
+            found = {
                 **metadata,
                 "doi": doi,
                 "doi_resolved_at": datetime.now().isoformat(),
                 "doi_source": "batch_doi_resolver",
             }
+            found = as_nested(found, self._convert_to_standardized_metadata)
+            updated_metadata, differs = fill_record(stored, found)
+            if "doi" in differs:
+                logger.warning(f"{paper_id} has another DOI than {doi}. It was kept.")
+                return False
 
             write_record(metadata_file, updated_metadata)
 
