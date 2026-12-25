@@ -118,3 +118,12 @@ def test_a_downloaded_pdf_is_named_first_and_the_others_stay(scholar, address, c
         [str(folder / "main.pdf"), mine],
         ["automated", "zotero"],
     )
+
+
+def test_the_record_names_the_project_at_once(scholar):
+    # Arrange
+    record = scholar.config.get_library_master_dir() / "ABCD1234" / "metadata.json"
+    # Act
+    scholar.process_paper(doi=DOI)
+    # Assert
+    assert json.loads(record.read_text())["container"]["projects"] == ["p1"]

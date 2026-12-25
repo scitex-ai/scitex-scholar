@@ -442,6 +442,7 @@ def _paper_obj_to_dict(paper) -> dict:
     m = paper.metadata
     authors_list = getattr(m.basic, "authors", []) or []
     return {
+        "cite_key": getattr(getattr(paper, "container", None), "cite_key", None),
         "title": getattr(m.basic, "title", "") or "",
         "authors_str": " and ".join(authors_list),
         "year": str(getattr(m.basic, "year", "") or ""),

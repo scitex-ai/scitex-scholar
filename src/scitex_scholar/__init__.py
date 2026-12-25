@@ -52,7 +52,6 @@ __all__ = [
     "to_text_citation",
     "papers_to_format",
     "generate_cite_key",
-    "key_changes",
     "make_citation_key",
     "from_connected_papers",
     "to_connected_papers",
@@ -91,7 +90,6 @@ _LAZY: dict[str, tuple[str, str]] = {
     "to_text_citation": (".formatting", "to_text_citation"),
     "papers_to_format": (".formatting", "papers_to_format"),
     "generate_cite_key": (".formatting", "generate_cite_key"),
-    "key_changes": (".formatting", "key_changes"),
     "make_citation_key": (".formatting", "make_citation_key"),
     "from_connected_papers": (".migration", "from_connected_papers"),
     "to_connected_papers": (".migration", "to_connected_papers"),
@@ -153,7 +151,6 @@ if TYPE_CHECKING:
     from .filters import apply_filters  # noqa: F401
     from .formatting import (  # noqa: F401
         generate_cite_key,
-        key_changes,
         make_citation_key,
         papers_to_format,
         to_bibtex,

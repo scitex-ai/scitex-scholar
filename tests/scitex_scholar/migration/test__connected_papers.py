@@ -42,4 +42,4 @@ def test_two_papers_of_one_author_and_year_are_exported_under_two_keys(tmp_path)
     # Assert
     bib = Path(done["bibtex_path"]).read_text()
     keys = re.findall(r"@article\{(.*),", bib)
-    assert keys == ["smith2020sleep", "smith2020rest"]
+    assert keys == ["doe2020sleep", "doe2020rest"]

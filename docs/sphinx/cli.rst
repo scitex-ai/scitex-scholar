@@ -203,6 +203,29 @@ Share
    scitex-scholar library zotero export --project demo
    scitex-scholar library zotero diff --project demo
 
+Citation keys
+'''''''''''''
+
+The exports do not all give a paper the same key, so take the ``.bib`` file of a manuscript
+always from the same one. A paper of John Smith and Jane Doe from 2020 has these keys:
+
+.. list-table::
+   :header-rows: 1
+
+   * - Export
+     - Key
+   * - Web page, ``library zotero export``, Connected Papers
+     - ``doe2020``: last author, or the first where names are stored as "Smith, John". Papers
+       that share a key also get a word of their title.
+   * - ``library export --format bibtex``
+     - ``Smith2020_0725B623``: first author, year and the paper's ID in the library
+       (``John2020_0725B623`` where the name is stored as "Smith, John")
+   * - Python (``Papers.save``, ``save_papers_as_bibtex``) and MCP
+     - ``Smith-2020``: first author
+
+An entry imported from a ``.bib`` file keeps its own key in the Python and MCP exports. In those
+of the web page and for Zotero it does if it was imported on the web page with 1.37.1 or later.
+
 Database / integrity
 ''''''''''''''''''''
 
