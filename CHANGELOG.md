@@ -7,6 +7,13 @@ this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Changed
+
+- An entry of a `.bib` file imported on the web page keeps its own citation key, in the exports of
+  the web page, for Zotero and from Python. Before, the key was lost. If another paper of the
+  library has that key, the new one gets a key by author and year. Papers that are in the library
+  already keep the key they had, also when they are imported again.
+
 ### Fixed
 
 - `library refresh` keeps the projects of papers when `MASTER`, or the folder of a paper in it,
@@ -20,22 +27,26 @@ this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   link. Before, it was missing there until the index was next rebuilt.
 - A paper whose folder is a link has one link in each project. Before, each new name of the link
   (when its PDF arrives, for example) was added beside the old one.
+- `library refresh --library-root DIR` makes the links of the projects in that library. Before, it
+  made them in the default library, `~/.scitex/scholar/library`. After using this option with an
+  earlier version, look there for project folders that you did not make.
+- Fetching or importing a paper into a project enters the project in the record of the paper, so
+  `library list`, `library export` and `library open-urls` find it at once. Before, they did so
+  only after the next `library refresh`.
+- Importing a paper again on the web page keeps the projects in its record.
 
 ## [1.37.0] - 2026-12-25
 
+Tagged, not published on PyPI. Its changes reach PyPI with 1.37.1. The tagged version gave papers
+with several authors other citation keys; that change was taken back and is not listed here.
+
 ### Changed
 
-- **Citation keys of papers with several authors change.** "John Smith and Jane Doe" (2020) gave
-  `doe2020`, the last author; now it is `smith2020`, the first. This concerns the library export
-  of the web page, the Zotero and Connected Papers exports, `to_bibtex` and `generate_cite_key`.
-  An entry names its key up to 1.36 in a comment above it and in `ids`, so biblatex with biber
-  finds it under both. With BibTeX, export again and replace the old keys in your manuscript:
-  `scitex-scholar bibtex list-changed-keys library.bib` lists them (old key, tab, new key). No
-  paper gets a key that was another paper's before.
+- The Connected Papers export gives two papers of one author and year two keys, as the other
+  exports do.
 
 ### Added
 
-- `scitex-scholar bibtex list-changed-keys` and `scitex_scholar.key_changes`: the list above.
 - `sign_in_wait_s` (`SCITEX_SCHOLAR_SIGN_IN_WAIT_S`, 300 seconds): how long Scholar waits for you
   to sign in, with `--browser-mode interactive`.
 
@@ -47,7 +58,6 @@ this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   If you do not sign in, it does not wait again at that host in the same run.
 - Importing or downloading a PDF no longer drops the other PDFs from the record of the paper. The
   new one is named first, and `pdfs_engines` says for each how it came.
-- The Connected Papers export gives two papers of one author and year two keys.
 - `paper fetch` records each file that you give it (`--pdf-main`, supplements, attachments) with its
   role and checksum, as documented. Before, nothing was recorded, no error was shown, and
   `library audit-files` reported every imported file as unknown. Import a file again with `--force`
