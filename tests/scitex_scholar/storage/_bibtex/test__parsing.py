@@ -54,3 +54,13 @@ def test_an_unusual_year_does_not_stop_the_file(written, year):
 
 
 # EOF
+
+
+def test_an_entry_without_a_title_is_kept(tmp_path):
+    # Arrange
+    bib = tmp_path / "mine.bib"
+    bib.write_text("@misc{notitle, author = {Roe, Max}, year = {2020}}\n")
+    # Act
+    written = BibTeXHandler().papers_to_bibtex(BibTeXHandler().papers_from_bibtex(bib))
+    # Assert
+    assert ("@misc{notitle," in written, "author = {Roe, Max}" in written) == (True,) * 2

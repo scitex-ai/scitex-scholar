@@ -56,6 +56,19 @@ this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   a limit left out. Highlights in Zotero PDFs are read, tags find their papers, and files of
   group libraries get the right address. A misspelt Mendeley folder gives an error and no longer
   imports the whole library.
+- Enrichment fills gaps and replaces nothing. The title and the abstract in your entry were
+  exchanged for those of the record found, when its title was longer.
+- An entry without a title is kept, with a warning. It was dropped without a word.
+- A project takes several .bib files of one name, such as two `references.bib`. Only the first
+  one was used. A file of yours called `combined.bib` is no longer written over, and a file that
+  does not exist is named.
+- The RIS and EndNote export keeps "Smith, John" as one author. It gave the two authors "Smith"
+  and "John".
+- Two papers of one author and year get two keys in an exported .bib, each with a word of its
+  title: `smith2020sleep`, `smith2020rest`. Both were `smith2020`, and BibTeX cites the first for
+  both. The keys change only where papers shared one, and do not depend on the order.
+- `clean_bibtex_for_arxiv` removes a field whole, also when braces stand in its text. The rest
+  of such an abstract stayed behind and broke the entry.
 
 ## [1.34.2] - 2026-12-25
 

@@ -233,8 +233,7 @@ def bibtex_entries_enrich(
         A dict with ``bibtex`` (the enriched text), ``entries`` (entries
         read and written back), ``enriched`` (of them, changed by the
         lookup), ``timed_out`` (left as given at the deadline) and
-        ``skipped`` (input entries that could not be read; an entry needs a
-        title).
+        ``skipped`` (input entries that could not be read).
 
     Raises:
         ScholarInputError: not BibTeX, too large, or too many entries.

@@ -145,7 +145,10 @@ def test_the_combined_file_of_a_project_keeps_the_key_of_the_author(tmp_path):
     config = ScholarConfig(scholar_dir=tmp_path / "scholar")
     handler = BibTeXHandler(project="thesis", config=config)
     exported = MINE.replace("Hoch1997", "Hochreiter-1997")
-    files = _write(tmp_path, library_export=exported, refs=MINE)
+    folder = config.path_manager.get_library_project_dir("thesis")
+    (folder / "info" / "bibliography").mkdir(parents=True)
+    _write(folder / "info" / "bibliography", library_export=exported)
+    files = _write(tmp_path, refs=MINE)
     # Act
     combined = handler.setup_project_bibliography("thesis", files)
     # Assert

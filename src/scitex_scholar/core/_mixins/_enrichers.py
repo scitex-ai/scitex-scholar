@@ -189,14 +189,12 @@ class EnricherMixin:
 
         # Basic metadata section
         if "basic" in results:
-            if results["basic"].get("abstract"):
+            # What the author has stays: the found record may be another version
+            if results["basic"].get("abstract") and not enriched.metadata.basic.abstract:
                 enriched.metadata.basic.abstract = results["basic"]["abstract"]
 
-            if results["basic"].get("title"):
-                new_title = results["basic"]["title"]
-                current_title = enriched.metadata.basic.title or ""
-                if not current_title or len(new_title) > len(current_title):
-                    enriched.metadata.basic.title = new_title
+            if results["basic"].get("title") and not enriched.metadata.basic.title:
+                enriched.metadata.basic.title = results["basic"]["title"]
 
             if results["basic"].get("authors") and not enriched.metadata.basic.authors:
                 enriched.metadata.basic.authors = results["basic"]["authors"]

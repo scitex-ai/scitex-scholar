@@ -5,9 +5,16 @@ ties, accents, case-protecting braces, ``--`` ranges) is kept, and identifiers
 and URLs are written verbatim. Encoding is idempotent.
 """
 
+import re
+
 import pytest
 
-from scitex_scholar.formatting import to_bibtex, to_ris
+from scitex_scholar.formatting import (
+    clean_bibtex_for_arxiv,
+    papers_to_format,
+    to_bibtex,
+    to_ris,
+)
 
 
 @pytest.mark.parametrize(
@@ -91,3 +98,76 @@ def test_non_tex_export_keeps_plain_text_unchanged():
         True,
         False,
     )
+
+
+@pytest.mark.parametrize(
+    "fmt, expected",
+    [
+        ("ris", ["AU  - Smith, John", "AU  - Doe, Jane"]),
+        ("endnote", ["%A Smith, John", "%A Doe, Jane"]),
+    ],
+)
+def test_an_author_with_a_comma_stays_one_author(fmt, expected):
+    # Arrange
+    paper = {"title": "Sleep", "authors_str": "Smith, John and Doe, Jane"}
+    # Act
+    lines = papers_to_format([paper], fmt).splitlines()
+    # Assert
+    assert [x for x in lines if x.startswith(("AU", "%A"))] == expected
+
+
+def test_two_papers_of_one_author_and_year_are_exported_under_two_keys():
+    # Arrange
+    papers = [
+        {"title": title, "authors_str": "John Smith", "year": 2020}
+        for title in ("Sleep in mice", "Rest in men")
+    ]
+    # Act
+    bib = papers_to_format(papers, "bibtex")
+    # Assert
+    assert re.findall(r"@article\{(.*),", bib) == ["smith2020sleep", "smith2020rest"]
+
+
+ENTRY = "@article{roe,\n  title = {Sleep},\n%s  year = {2020},\n}\n"
+
+
+@pytest.mark.parametrize(
+    "field",
+    [
+        "  abstract = {The {EEG} of mice, title = {T}, and more},\n",
+        '  abstract = "He said {"}no{"}, twice",\n',
+        "  URL = {https://example.org/a_{b}},\n",
+        "  file = {:a.pdf:PDF},\n  urldate = {2020-01-01},\n",
+    ],
+)
+def test_the_arxiv_copy_loses_a_field_whole(field):
+    # Arrange
+    entry = ENTRY % field
+    # Act
+    cleaned = clean_bibtex_for_arxiv(entry)
+    # Assert
+    assert cleaned == "@article{roe,\n  title = {Sleep},\n  year = {2020}\n}\n"
+
+
+@pytest.mark.parametrize(
+    "entry, expected",
+    [
+        ("@book{a,\n  date = {2020}\n}", "@book{a,\n  year = {2020}\n}"),
+        (
+            "@book{a,\n  date = {2020-05-01},\n  year = {2020}\n}",
+            "@book{a,\n  year = {2020}\n}",
+        ),
+        # words in a value are no field names
+        ("@book{a,\n  note = {date = 5, }\n}", "@book{a,\n  note = {date = 5, }\n}"),
+        # an entry without its end stays as it is
+        ("@book{a,\n  url = {x}", "@book{a,\n  url = {x}"),
+        ("@book{a,\n url={x}\n}\n\n@book{b,\n url={y}\n}\n", "@book{a}\n\n@book{b}\n"),
+    ],
+)
+def test_the_arxiv_copy_renames_fields_and_nothing_else(entry, expected):
+    # Arrange
+    given = entry
+    # Act
+    cleaned = clean_bibtex_for_arxiv(given)
+    # Assert
+    assert cleaned.replace("{a\n}", "{a}").replace("{b\n}", "{b}") == expected
