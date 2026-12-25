@@ -28,6 +28,7 @@ this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - When a publisher shows a sign-in page, Scholar says so and goes on to the next paper at once.
   Before, it waited minutes for a PDF that could not come. In the "interactive" mode it waits for
   you to sign in, says for how long, and goes on by itself when the PDF or the article is there.
+  If you do not sign in, it does not wait again at that host in the same run.
 - Importing or downloading a PDF no longer drops the other PDFs from the record of the paper. The
   new one is named first, and `pdfs_engines` says for each how it came.
 - The Connected Papers export gives two papers of one author and year two keys.

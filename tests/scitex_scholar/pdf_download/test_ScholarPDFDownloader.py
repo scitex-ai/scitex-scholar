@@ -29,7 +29,9 @@ _TYPES = b"<script>setTimeout(() => {location = '/login/done'}, 7000)</script>"
 
 
 class _Press(BaseHTTPRequestHandler):
-    """Gives /open.pdf; for every other PDF one must sign in at /login.
+    """Gives /open.pdf; for every other PDF one must sign in below /login.
+
+    Each paper has a sign-in page with a path of its own, as many publishers do.
 
     The page there signs in by itself when the server has a ``user``, as a person
     would after some seconds: over a step without any sign, back to the article.
@@ -53,7 +55,8 @@ class _Press(BaseHTTPRequestHandler):
         if self.path == "/login/done":
             self.send_header("Set-Cookie", "session=1; Path=/")
         if not body:
-            self.send_header("Location", f"/login?back={self.path}")
+            paper = self.path.strip("/").removesuffix(".pdf")
+            self.send_header("Location", f"/login/{paper}?back={self.path}")
         self.send_header("Content-Type", kind)
         self.send_header("Content-Length", str(len(body)))
         self.end_headers()
@@ -146,7 +149,7 @@ def test_the_download_goes_on_when_the_user_has_signed_in(run, press, warned):
     )
 
 
-def test_a_user_who_does_not_sign_in_is_waited_for_once(run, warned):
+def test_a_user_who_does_not_sign_in_is_waited_for_once_per_host(run, warned):
     # Arrange
     limits = (20, 45)
     # Act
