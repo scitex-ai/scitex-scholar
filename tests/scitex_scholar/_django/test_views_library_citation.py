@@ -109,3 +109,24 @@ def test_citation_refuses_path_traversal_ids(tmp_path):
     )
     # Assert
     assert resp.status_code == 400
+
+
+def test_a_paper_has_the_same_key_alone_and_in_the_export_of_all(tmp_path):
+    # Arrange
+    ids = ["CIT00001", "CIT00002", "CIT00003"]
+    for number, paper_id in enumerate(ids):
+        _make_paper(tmp_path, paper_id)
+        record = tmp_path / "MASTER" / paper_id / "metadata.json"
+        text = record.read_text().replace("10.1/cite", f"10.1/cite{number}")
+        record.write_text(text.replace("Cited Paper", f"Paper {'ABC'[number]}"))
+    export = views.library_export(_req(tmp_path, {})).content.decode()
+    # Act
+    alone = [
+        json.loads(
+            views.library_citation(_req(tmp_path, {"library_id": paper_id})).content
+        )["citation"]
+        for paper_id in ids
+    ]
+    # Assert
+    heads = [text.lstrip().split("\n")[0] for text in alone]
+    assert [export.count(head) for head in heads] == [1, 1, 1]

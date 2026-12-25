@@ -156,3 +156,12 @@ def test_starting_the_display_ends_no_other_program(
         manager._verify_xvfb_running()
     # Assert
     assert other.poll() is None
+
+
+def test_without_a_mode_the_browser_is_interactive(tmp_path):
+    # Arrange
+    config = ScholarConfig(scholar_dir=tmp_path)
+    # Act
+    manager = browser.ScholarBrowserManager(chrome_profile_name="test", config=config)
+    # Assert
+    assert manager.display == 0

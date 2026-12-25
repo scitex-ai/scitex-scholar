@@ -414,23 +414,27 @@ _FORMAT_FUNCS = {
 }
 
 
+def cite_keys(papers: List[dict]) -> List[str]:
+    """The key of each paper in one bibliography: no two papers share one."""
+    return keys_apart(
+        [
+            (
+                p.get("cite_key") or generate_cite_key(p),
+                str(p.get("title") or ""),
+                str(p.get("doi") or ""),
+            )
+            for p in papers
+        ]
+    )
+
+
 def papers_to_format(papers: List[dict], fmt: str) -> str:
     """Format a list of paper dicts to the given format string."""
     func = _FORMAT_FUNCS.get(fmt)
     if not func:
         raise ValueError(f"Unsupported format: {fmt}. Use: {', '.join(_FORMAT_FUNCS)}")
     if fmt == "bibtex":
-        keys = keys_apart(
-            [
-                (
-                    p.get("cite_key") or generate_cite_key(p),
-                    str(p.get("title") or ""),
-                    str(p.get("doi") or ""),
-                )
-                for p in papers
-            ]
-        )
-        papers = [{**p, "cite_key": key} for p, key in zip(papers, keys)]
+        papers = [{**p, "cite_key": key} for p, key in zip(papers, cite_keys(papers))]
     return "\n\n".join(func(p) for p in papers)
 
 

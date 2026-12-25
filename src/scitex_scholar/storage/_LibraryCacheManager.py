@@ -13,7 +13,6 @@ __DIR__ = os.path.dirname(__FILE__)
 
 """Result caching and Scholar library management for DOI resolution."""
 
-import json
 import shutil
 from datetime import datetime
 from pathlib import Path
@@ -26,6 +25,16 @@ from scitex_scholar._library_names import family_name, link_name
 from scitex_scholar.config import ScholarConfig
 
 logger = logging.getLogger(__name__)
+
+
+def _read_fields(record_file: Path) -> Dict[str, Any]:
+    """A record's fields side by side, as records of earlier versions have them."""
+    record = read_record(record_file)
+    nested = record.get("metadata")
+    if not isinstance(nested, dict):
+        return record
+    sections = [nested.get(name) or {} for name in ("basic", "publication", "id")]
+    return {**record, **sections[0], **sections[1], **sections[2]}
 
 
 class LibraryCacheManager:
@@ -82,9 +91,8 @@ class LibraryCacheManager:
                     metadata_file = paper_dir / "metadata.json"
                     if metadata_file.exists():
                         try:
-                            with open(metadata_file, "r") as f:
-                                metadata = json.load(f)
-                            stored_title = metadata.get("title", "").lower().strip()
+                            metadata = _read_fields(metadata_file)
+                            stored_title = (metadata.get("title") or "").lower().strip()
                             stored_year = metadata.get("year")
                             stored_doi = metadata.get("doi")
 
@@ -101,7 +109,7 @@ class LibraryCacheManager:
                                 )
                                 return stored_doi
 
-                        except (json.JSONDecodeError, KeyError) as e:
+                        except (ValueError, KeyError) as e:
                             logger.debug(
                                 f"Error reading metadata from {metadata_file}: {e}"
                             )
@@ -145,8 +153,6 @@ class LibraryCacheManager:
                 authors,
                 source,
                 metadata,
-                bibtex_source,
-                force_symlink,
             )
         else:
             return self._save_unresolved_entry(
@@ -157,185 +163,32 @@ class LibraryCacheManager:
                 force_symlink,
             )
 
-    # def _save_resolved_entry(
-    #     self,
-    #     title: str,
-    #     doi: str,
-    #     year: Optional[int] = None,
-    #     authors: Optional[List[str]] = None,
-    #     source: str = None,
-    #     metadata: Optional[Dict] = None,
-    #     bibtex_source: Optional[str] = None,
-    #     force_symlink: Optional[bool] = True,
-    # ) -> bool:
-    #     try:
-    #         # Extract metadata fields if available
-    #         journal = metadata.get("journal") if metadata else None
-    #         publisher = metadata.get("publisher") if metadata else None
-    #         abstract = metadata.get("abstract") if metadata else None
-    #         issn = metadata.get("issn") if metadata else None
-    #         volume = metadata.get("volume") if metadata else None
-    #         issue = metadata.get("issue") if metadata else None
-
-    #         master_storage_path, master_readable_name, master_paper_id = (
-    #             self.config.path_manager.get_paper_storage_paths(
-    #                 doi=doi,
-    #                 title=title,
-    #                 authors=authors,
-    #                 journal=journal,
-    #                 year=year,
-    #                 project="primary",
-    #             )
-    #         )
-
-    #         # Ensure the primary-store directory exists BEFORE writing metadata
-    #         master_storage_path.mkdir(parents=True, exist_ok=True)
-
-    #         master_metadata_file = master_storage_path / "metadata.json"
-    #         existing_metadata = {}
-    #         if master_metadata_file.exists():
-    #             try:
-    #                 with open(master_metadata_file, "r") as file_:
-    #                     existing_metadata = json.load(file_)
-    #             except Exception as exc_:
-    #                 logger.warning(f"Error loading existing metadata: {exc_}")
-
-    #         comprehensive_metadata = {
-    #             **existing_metadata,
-    #             "title": title,
-    #             "title_source": source,
-    #             "year": year,
-    #             "year_source": source,
-    #             "authors": authors or [],
-    #             "authors_source": source,
-    #             "doi": doi,
-    #             "doi_source": source,
-    #             "doi_resolved_at": datetime.now().isoformat(),
-    #             "scholar_id": master_paper_id,
-    #             "created_at": existing_metadata.get(
-    #                 "created_at", datetime.now().isoformat()
-    #             ),
-    #             "updated_at": datetime.now().isoformat(),
-    #             "journal": journal,
-    #             "journal_source": source if journal else None,
-    #             "publisher": publisher,
-    #             "abstract": abstract,
-    #             "issn": issn,
-    #             "volume": volume,
-    #             "issue": issue,
-    #         }
-
-    #         with open(master_metadata_file, "w") as file_:
-    #             json.dump(comprehensive_metadata, file_, indent=2)
-
-    #         logger.success(f"Saved to: {master_metadata_file} ({doi})")
-
-    #         self._ensure_project_symlink(
-    #             title,
-    #             authors,
-    #             year,
-    #             journal,
-    #             master_paper_id,
-    #             force_symlink=force_symlink,
-    #         )
-    #         return True
-
-    #     except Exception as exc_:
-    #         logger.error(f"Error saving to Scholar library: {exc_}")
-    #         return False
-
     def _save_resolved_entry(
         self,
         title: str,
         doi: str,
         year: Optional[int] = None,
         authors: Optional[List[str]] = None,
-        source: str = None,
+        source: Optional[str] = None,
         metadata: Optional[Dict] = None,
-        bibtex_source: Optional[str] = None,
-        force_symlink: Optional[bool] = True,
     ) -> bool:
+        """Add what is given to the stored record; nothing in it is emptied."""
+        from ._LibraryManager import LibraryManager
+
+        names = ("journal", "publisher", "abstract", "issn", "volume", "issue")
+        given = {name: (metadata or {}).get(name) for name in names}
         try:
-            # Extract metadata fields if available
-            journal = metadata.get("journal") if metadata else None
-            publisher = metadata.get("publisher") if metadata else None
-            abstract = metadata.get("abstract") if metadata else None
-            issn = metadata.get("issn") if metadata else None
-            volume = metadata.get("volume") if metadata else None
-            issue = metadata.get("issue") if metadata else None
-
-            master_storage_path, master_readable_name, master_paper_id = (
-                self.config.path_manager.get_paper_storage_paths(
-                    doi=doi,
-                    title=title,
-                    authors=authors,
-                    journal=journal,
-                    year=year,
-                    project="MASTER",
-                )
-            )
-
-            # Ensure the primary-store directory exists BEFORE writing metadata
-            master_storage_path.mkdir(parents=True, exist_ok=True)
-            master_metadata_file = master_storage_path / "metadata.json"
-
-            existing_metadata = read_record(master_metadata_file)
-            comprehensive_metadata = {
-                **existing_metadata,
-                "title": title,
-                "title_source": source,
-                "year": year,
-                "year_source": source,
-                "authors": authors or [],
-                "authors_source": source,
-                "doi": doi,
-                "doi_source": source,
-                "doi_resolved_at": datetime.now().isoformat(),
-                "scholar_id": master_paper_id,
-                "created_at": existing_metadata.get(
-                    "created_at", datetime.now().isoformat()
-                ),
-                "updated_at": datetime.now().isoformat(),
-                "journal": journal,
-                "journal_source": source if journal else None,
-                "publisher": publisher,
-                "abstract": abstract,
-                "issn": issn if issn else None,
-                "volume": volume if volume else None,
-                "issue": issue if issue else None,
-            }
-
-            # Check if content changed (excluding timestamps)
-            is_new = not existing_metadata
-            if not is_new:
-                existing_copy = existing_metadata.copy()
-                new_copy = comprehensive_metadata.copy()
-                # Remove timestamps for comparison
-                existing_copy.pop("updated_at", None)
-                existing_copy.pop("doi_resolved_at", None)
-                new_copy.pop("updated_at", None)
-                new_copy.pop("doi_resolved_at", None)
-                content_changed = existing_copy != new_copy
-            else:
-                content_changed = True
-
-            write_record(master_metadata_file, comprehensive_metadata)
-
-            if is_new:
-                logger.success(f"Saved to: {master_metadata_file} ({doi})")
-            elif content_changed:
-                logger.success(f"Updated: {master_metadata_file} ({doi})")
-
-            self._ensure_project_symlink(
-                title,
-                authors,
-                year,
-                journal,
-                master_paper_id,
-                force_symlink=force_symlink,
+            manager = LibraryManager(project=self.project, config=self.config)
+            manager.save_resolved_paper(
+                title=title,
+                doi=doi,
+                year=year,
+                authors=authors,
+                source=source,
+                project=self.project,
+                **given,
             )
             return True
-
         except Exception as exc_:
             logger.error(f"Error saving to Scholar library: {exc_}")
             return False
@@ -565,29 +418,28 @@ class LibraryCacheManager:
                     metadata_file = paper_dir / "metadata.json"
                     if metadata_file.exists():
                         try:
-                            with open(metadata_file, "r") as f:
-                                metadata = json.load(f)
+                            metadata = _read_fields(metadata_file)
 
-                                # Check if entry is unresolved
-                                if (
-                                    metadata.get("doi_resolution_failed")
-                                    or metadata.get("resolution_status") == "unresolved"
-                                    or not metadata.get("doi")
-                                ):
-                                    unresolved_entries.append(
-                                        {
-                                            "paper_id": paper_dir.name,
-                                            "title": metadata.get("title", "Unknown"),
-                                            "year": metadata.get("year"),
-                                            "authors": metadata.get("authors", []),
-                                            "last_attempt": metadata.get(
-                                                "doi_last_attempt"
-                                            ),
-                                            "metadata_file": str(metadata_file),
-                                        }
-                                    )
+                            # Check if entry is unresolved
+                            if (
+                                metadata.get("doi_resolution_failed")
+                                or metadata.get("resolution_status") == "unresolved"
+                                or not metadata.get("doi")
+                            ):
+                                unresolved_entries.append(
+                                    {
+                                        "paper_id": paper_dir.name,
+                                        "title": metadata.get("title", "Unknown"),
+                                        "year": metadata.get("year"),
+                                        "authors": metadata.get("authors", []),
+                                        "last_attempt": metadata.get(
+                                            "doi_last_attempt"
+                                        ),
+                                        "metadata_file": str(metadata_file),
+                                    }
+                                )
 
-                        except (json.JSONDecodeError, KeyError) as e:
+                        except (ValueError, KeyError) as e:
                             logger.debug(
                                 f"Error reading metadata from {metadata_file}: {e}"
                             )
@@ -658,13 +510,12 @@ class LibraryCacheManager:
 
                     if metadata_file.exists():
                         try:
-                            with open(metadata_file, "r") as f:
-                                metadata = json.load(f)
+                            metadata = _read_fields(metadata_file)
 
-                                if metadata.get("doi"):
-                                    resolved_papers += 1
-                                else:
-                                    unresolved_papers += 1
+                            if metadata.get("doi"):
+                                resolved_papers += 1
+                            else:
+                                unresolved_papers += 1
                         except Exception as exc:
                             logger.debug(
                                 f"DOI-resolution scan: unreadable metadata "

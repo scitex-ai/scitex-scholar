@@ -7,6 +7,29 @@ this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.36.0] - 2026-12-25
+
+### Fixed
+
+- Downloading PDFs by DOI works again: `--doi ... --download`, `--dois`, a project and a .bib
+  file. The command called functions that do not exist, and every download ended in an error.
+  The PDF is now stored with the paper that has this DOI, also one stored by an earlier version,
+  and the record keeps all it had. When the first pages of the PDF show neither the DOI nor the
+  title, a message asks you to check it, and it never replaces a PDF stored before.
+  `Scholar.process_paper(doi=...)` had the same fault.
+- A PDF is stored whether the publisher sends it as a file, the browser shows it in its viewer,
+  or it stands in a frame of a page. Before, a file to download was taken for an error with
+  recent versions of Playwright, and a PDF in the viewer was not stored at all.
+- A large PDF on a slow line is no longer cut off after 5 seconds. Scholar waits as long as data
+  arrive, and gives up when nothing has come for a minute.
+- What is not a PDF, such as a sign-in page, is not stored as one by an automatic download.
+- `LibraryCacheManager.save_entry` no longer empties abstract, authors, year or journal of a
+  stored paper when they are not given again. It adds what is new and leaves the rest.
+- The web page gives a paper the same citation key alone as in the export of the whole library.
+  Before, two papers with one key (`smith2020`) were told apart only in the export.
+- `ScholarBrowserManager` can be made without a `browser_mode`; it is "interactive" then, as
+  documented. Before, it raised an error.
+
 ## [1.35.0] - 2026-12-25
 
 ### Fixed

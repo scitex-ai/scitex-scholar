@@ -143,7 +143,7 @@ class ScholarBrowserManager(BrowserMixin):
             "browser_mode", browser_mode, default="interactive"
         )
         super().__init__(mode=self.browser_mode)
-        self._set_interactive_or_stealth(browser_mode)
+        self._set_interactive_or_stealth(self.browser_mode)
 
         # Library Authentication
         self.auth_manager = auth_manager
@@ -188,7 +188,7 @@ class ScholarBrowserManager(BrowserMixin):
             self.display = 99
         else:
             raise ValueError(
-                "browser_mode must be eighther of 'interactive' or 'stealth'"
+                "browser_mode must be either 'interactive' or 'stealth'"
             )
         logger.debug(f"{self.name}: Browser initialized:")
         logger.debug(f"{self.name}: headless: {self.headless}")
