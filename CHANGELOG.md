@@ -16,6 +16,9 @@ this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 - `handle_project_operations` in `scitex_scholar.cli.handlers`. No command led to it, and its list
   of a project ended in a `TypeError`. Use `scitex-scholar library list PROJECT`.
+
+### Fixed
+
 - The folder of a project may be a link, for example to another disk: `library refresh` keeps the
   project in the records of its papers and renews the links in it, which led nowhere after the
   move. Before, it took the project out of the records, and could remove a good link and write a
@@ -34,9 +37,6 @@ this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   DOI that a library has already are found by `library dedupe`, which sets one of them aside.
   A `library_id` that comes with a paper and is in the library decides, as before, also when DOI
   or title were corrected.
-
-### Fixed
-
 - `add_paper` keeps the authors that are given next to the title, not in a section. Before, they
   were lost.
 - The MCP tool that reads a PDF finds it by the DOI of the paper. Before, it found none.
