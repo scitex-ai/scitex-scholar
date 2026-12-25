@@ -3,11 +3,16 @@
 from __future__ import annotations
 
 import json
+import os
 
 import pytest
 
 from scitex_scholar.config import ScholarConfig
-from scitex_scholar.integration.zotero._export_handler import ZoteroExportHandler
+from scitex_scholar.core import Paper
+from scitex_scholar.integration.zotero._export_handler import (
+    ZoteroExportHandler,
+    _scholar_pdf_name,
+)
 from scitex_scholar.storage import LibraryManager
 
 
@@ -48,3 +53,28 @@ def test_the_name_of_a_pdf_tells_its_paper(exported):
     names = sorted(p.name for p in folder.iterdir())
     # Assert
     assert names[0] == "John Smith-2020-Brain-Sleep in mice_AAAA1111.pdf"
+
+
+LONG = "睡眠と記憶の固定化に関する縦断的研究" * 4
+
+
+@pytest.mark.parametrize(
+    "author, title",
+    [("山田太郎", LONG), ("The Study Group of " + LONG, LONG), ("Smith, J", "a\u0301" * 90)],
+    ids=["japanese", "study-group", "accents"],
+)
+def test_the_files_of_a_paper_with_a_long_name_are_all_written(tmp_path, author, title):
+    # Arrange
+    paper = Paper()
+    paper.metadata.basic.title, paper.metadata.basic.authors = title, [author]
+    paper.metadata.publication.journal = "日本睡眠学会雑誌" * 9
+    stems = ["main", "補足資料" * 20 + "1", "補足資料" * 20 + "2"]
+    # Act
+    for stem in stems:
+        (tmp_path / _scholar_pdf_name(paper, f"AAAA1111-{stem}")).write_text(stem)
+    names = os.listdir(tmp_path)
+    # Assert
+    assert (
+        len(names),
+        all("_AAAA1111-" in name and name.endswith(".pdf") for name in names),
+    ) == (3, True)

@@ -409,3 +409,13 @@ def test_a_second_quarantine_keeps_the_first_copy(tmp_path: Path):
     notes = (tmp_path / "MASTER_quarantine").glob("*/my_notes.md")
     # Assert
     assert sorted(p.read_text() for p in notes) == ["first", "second"]
+
+
+def test_a_doi_written_as_an_address_is_the_same_doi(tmp_path: Path):
+    # Arrange
+    _write(tmp_path, "AAA", doi="https://doi.org/10.1/Same")
+    _write(tmp_path, "BBB", doi="10.1/same")
+    # Act
+    plan = plan_dedupe(tmp_path)
+    # Assert
+    assert [decision.doi for decision in plan.decisions] == ["10.1/same"]
