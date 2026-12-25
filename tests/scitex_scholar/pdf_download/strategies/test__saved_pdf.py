@@ -8,6 +8,7 @@ from pathlib import Path
 
 import pytest
 
+from scitex_scholar.pdf_download.strategies import _saved_pdf
 from scitex_scholar.pdf_download.strategies._saved_pdf import save_download_if_pdf
 
 PDF = b"%PDF-1.7 a paper"
@@ -68,3 +69,20 @@ def test_a_download_that_breaks_off_leaves_nothing(tmp_path):
         asyncio.run(save_download_if_pdf(download, tmp_path / "paper.pdf"))
     # Assert
     assert list(tmp_path.iterdir()) == []
+
+
+@pytest.mark.parametrize(
+    "message, download",
+    [
+        ("Page.goto: net::ERR_ABORTED at http://127.0.0.1/a.pdf", True),
+        ("Page.goto: Download is starting", True),
+        ("Page.goto: net::ERR_CONNECTION_REFUSED at http://127.0.0.1/a.pdf", False),
+    ],
+)
+def test_the_browser_tells_that_an_address_is_a_download(message, download):
+    # Arrange
+    error = RuntimeError(message)
+    # Act
+    told = _saved_pdf.tells_of_download(error)
+    # Assert
+    assert told is download

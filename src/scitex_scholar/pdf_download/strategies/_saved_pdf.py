@@ -10,12 +10,22 @@ import scitex_logging as logging
 
 logger = logging.getLogger(__name__)
 
-__all__ = ["looks_like_pdf", "save_download_if_pdf"]
+__all__ = ["looks_like_pdf", "save_download_if_pdf", "tells_of_download"]
 
 
 def looks_like_pdf(content: bytes) -> bool:
     """Whether the mark of a PDF stands near the beginning, as readers accept it."""
     return b"%PDF-" in content[:1024]
+
+
+def tells_of_download(error: Exception) -> bool:
+    """Whether a page did not open because its address is a file to download.
+
+    Playwright's words for it changed from the first to the second.
+    """
+    return any(
+        words in str(error) for words in ("ERR_ABORTED", "Download is starting")
+    )
 
 
 async def save_download_if_pdf(download: Any, output_path: Path) -> bool:

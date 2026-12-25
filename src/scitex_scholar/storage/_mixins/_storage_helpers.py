@@ -16,6 +16,8 @@ import scitex_logging as logging
 
 from scitex_scholar._library_files import read_record, write_record
 
+from ._stored_metadata import as_nested
+
 if TYPE_CHECKING:
     from scitex_scholar.core.Paper import Paper
 
@@ -78,6 +80,14 @@ class StorageHelpersMixin:
             logger.error(f"Failed to load paper {paper_id}: {e}")
             return None
 
+    def load_stored_paper(self, paper_id: str) -> Paper:
+        """The paper to add to; ValueError if its record cannot be read."""
+        from scitex_scholar.core.Paper import Paper
+
+        file = self.library_master_dir / paper_id / "metadata.json"
+        stored = as_nested(read_record(file), self._convert_to_standardized_metadata)
+        return Paper.from_dict(stored)
+
     def save_paper_incremental(self, paper_id: str, paper: Paper) -> None:
         """Save Paper object to storage (incremental update)."""
         storage_path = self.library_master_dir / paper_id
@@ -86,6 +96,10 @@ class StorageHelpersMixin:
         metadata_file = storage_path / "metadata.json"
 
         existing_data = read_record(metadata_file)
+        if existing_data:
+            existing_data = as_nested(
+                existing_data, self._convert_to_standardized_metadata
+            )
         new_data = paper.model_dump()
         merged_data = self._merge_metadata(existing_data, new_data)
 

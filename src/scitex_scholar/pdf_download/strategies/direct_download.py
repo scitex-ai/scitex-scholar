@@ -22,7 +22,7 @@ if TYPE_CHECKING:
 
 from scitex_scholar.browser import browser_logger
 
-from ._saved_pdf import save_download_if_pdf
+from ._saved_pdf import save_download_if_pdf, tells_of_download
 
 logger = logging.getLogger(__name__)
 
@@ -61,7 +61,7 @@ async def try_download_direct_async(
                 f"{func_name}: Direct Download: Loaded at {page.url[:80]}",
             )
         except Exception as ee:
-            if "ERR_ABORTED" in str(ee):
+            if tells_of_download(ee):
                 await browser_logger.info(
                     page,
                     f"{func_name}: Direct Download: ERR_ABORTED detected - likely direct download",
