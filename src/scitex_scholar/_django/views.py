@@ -376,8 +376,11 @@ class ScholarLocalProjectProvider(LocalProjectProvider):
     """
 
     def list_projects(self, request=None):
-        """Projects the picker may offer: real project dirs only."""
-        from scitex_scholar.storage._project_reconcile import RESERVED_LIBRARY_DIRS
+        """Projects the picker may offer (see ``is_project_dir``)."""
+        from scitex_scholar.storage._project_reconcile import (
+            RESERVED_LIBRARY_DIRS,
+            is_project_dir,
+        )
 
         reserved = {name.upper() for name in RESERVED_LIBRARY_DIRS}
         return [
@@ -386,7 +389,7 @@ class ScholarLocalProjectProvider(LocalProjectProvider):
             # Case-insensitive: the primary-store folder is the same internal store on
             # a case-insensitive filesystem, and MUST NOT slip through here.
             if entry.name.upper() not in reserved
-            and not (self.root / entry.name).is_symlink()
+            and is_project_dir(self.root, self.root / entry.name)
         ]
 
 

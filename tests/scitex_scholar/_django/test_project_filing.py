@@ -164,7 +164,8 @@ def test_symlinked_project_cannot_redirect_the_save(tmp_path):
     (root / "acceptance-project").symlink_to(outside, target_is_directory=True)
 
     # Act
-    response = views.library_save(request_for(root))
+    with override_settings(SCITEX_APP_MODE="hub"):
+        response = views.library_save(request_for(root))
     # Assert
     assert (
         response.status_code,

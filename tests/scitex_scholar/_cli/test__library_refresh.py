@@ -66,6 +66,7 @@ LINKED = [
     ".scitex/scholar/library",
     ".scitex/scholar/library/MASTER",
     ".scitex/scholar/library/MASTER/ABCD1234",
+    ".scitex/scholar/library/demo",
 ]
 
 
@@ -115,6 +116,17 @@ def test_one_refresh_fills_a_list_that_was_emptied(linked_home):
     _refresh_at_home(home)
     # Assert
     assert json.loads(record.read_text())["container"]["projects"] == ["demo"]
+
+
+def test_after_a_refresh_the_links_of_a_moved_project_lead_to_the_papers(linked_home):
+    # Arrange
+    home, _record = linked_home
+    project = home / ".scitex" / "scholar" / "library" / "demo"
+    # Act
+    _refresh_at_home(home)
+    # Assert
+    links = [path for path in project.iterdir() if path.is_symlink()]
+    assert [(path / "metadata.json").is_file() for path in links] == [True]
 
 
 def _tree(folder):

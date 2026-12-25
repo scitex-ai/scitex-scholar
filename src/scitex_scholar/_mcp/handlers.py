@@ -14,6 +14,7 @@ from datetime import datetime
 from pathlib import Path
 
 import scitex_logging as _slog
+
 from .._utils._env import resolve_env
 
 _logger = _slog.getLogger(__name__)
@@ -601,8 +602,10 @@ async def get_library_status_handler(
             }
 
         # Count PDFs
-        pdf_files = list(project_dir.rglob("*.pdf"))
-        metadata_files = list(project_dir.rglob("metadata.json"))
+        from ..storage._project_reconcile import files_of_papers
+
+        pdf_files = files_of_papers(library_dir, "*.pdf", project)
+        metadata_files = files_of_papers(library_dir, "metadata.json", project)
 
         status = {
             "success": True,
@@ -619,6 +622,7 @@ async def get_library_status_handler(
                 try:
                     with open(meta_file) as f:
                         meta = json.load(f)
+                    held = meta.get("metadata") or {}  # flat in early versions
                     pdf_exists = any(
                         (meta_file.parent / f).exists()
                         for f in meta_file.parent.glob("*.pdf")
@@ -626,8 +630,10 @@ async def get_library_status_handler(
                     entries.append(
                         {
                             "id": meta_file.parent.name,
-                            "title": meta.get("title", "Unknown"),
-                            "doi": meta.get("doi"),
+                            "title": (held.get("basic") or {}).get("title")
+                            or meta.get("title", "Unknown"),
+                            "doi": (held.get("id") or {}).get("doi")
+                            or meta.get("doi"),
                             "has_pdf": pdf_exists,
                         }
                     )
@@ -695,12 +701,11 @@ async def validate_pdfs_handler(
 
         if pdf_paths:
             paths = [Path(p) for p in pdf_paths]
-        elif project:
-            library_dir = _get_scholar_dir() / "library" / project
-            paths = list(library_dir.rglob("*.pdf"))
         else:
+            from ..storage._project_reconcile import files_of_papers
+
             library_dir = _get_scholar_dir() / "library"
-            paths = list(library_dir.rglob("*.pdf"))
+            paths = files_of_papers(library_dir, "*.pdf", project)
 
         results = {
             "total": len(paths),
