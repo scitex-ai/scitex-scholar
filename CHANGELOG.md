@@ -7,6 +7,40 @@ this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.37.0] - 2026-12-25
+
+### Changed
+
+- **Citation keys of papers with several authors change.** "John Smith and Jane Doe" (2020) gave
+  `doe2020`, the last author; now it is `smith2020`, the first. This concerns the library export
+  of the web page, the Zotero and Connected Papers exports, `to_bibtex` and `generate_cite_key`.
+  An entry names its key up to 1.36 in a comment above it and in `ids`, so biblatex with biber
+  finds it under both. With BibTeX, export again and replace the old keys in your manuscript:
+  `scitex-scholar bibtex list-changed-keys library.bib` lists them (old key, tab, new key). No
+  paper gets a key that was another paper's before.
+
+### Added
+
+- `scitex-scholar bibtex list-changed-keys` and `scitex_scholar.key_changes`: the list above.
+- `sign_in_wait_s` (`SCITEX_SCHOLAR_SIGN_IN_WAIT_S`, 300 seconds): how long Scholar waits for you
+  to sign in, with `--browser-mode interactive`.
+
+### Fixed
+
+- When a publisher shows a sign-in page, Scholar says so and goes on to the next paper at once.
+  Before, it waited minutes for a PDF that could not come. In the "interactive" mode it waits for
+  you to sign in, says for how long, and goes on by itself when the PDF or the article is there.
+  If you do not sign in, it does not wait again at that host in the same run.
+- Importing or downloading a PDF no longer drops the other PDFs from the record of the paper. The
+  new one is named first, and `pdfs_engines` says for each how it came.
+- The Connected Papers export gives two papers of one author and year two keys.
+- `paper fetch` records each file that you give it (`--pdf-main`, supplements, attachments) with its
+  role and checksum, as documented. Before, nothing was recorded, no error was shown, and
+  `library audit-files` reported every imported file as unknown. Import a file again with `--force`
+  to have it recorded; `--force` failed before on a main PDF, which is read-only.
+- The MCP tools `scholar_fetch_papers` and those for background jobs say in one sentence which
+  command is missing and what to use instead. Before, they answered with a bare error.
+
 ## [1.36.0] - 2026-12-25
 
 ### Fixed

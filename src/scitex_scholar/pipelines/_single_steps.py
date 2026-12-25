@@ -263,14 +263,11 @@ class PipelineStepsMixin:
 
         ts = datetime.now(timezone.utc).isoformat()
 
-        files_list = list(getattr(paper.metadata.path, "files", []) or [])
-
         if pdf_main:
             entry = self._import_one_file(io, pdf_main, role="main", force=force, ts=ts)
             if entry:
-                files_list.append(entry)
-                paper.metadata.path.pdfs = [str(io.get_pdf_path())]
-                paper.metadata.path.pdfs_engines = ["manual_import"]
+                paper.metadata.path.record_file(entry)
+                paper.metadata.path.name_first(io.get_pdf_path(), "manual_import")
                 paper.metadata.access.pdf_download_attempted_at = ts
                 paper.metadata.access.pdf_download_status = "success"
                 paper.metadata.access.pdf_download_error = None
@@ -286,26 +283,27 @@ class PipelineStepsMixin:
                 io, s, role="supplementary", force=force, ts=ts
             )
             if entry:
-                files_list.append(entry)
+                paper.metadata.path.record_file(entry)
                 supple_paths.append(entry["name"])
         if supple_paths:
             existing = list(paper.metadata.path.supplementary_files or [])
-            paper.metadata.path.supplementary_files = existing + supple_paths
+            paper.metadata.path.supplementary_files = [
+                *(name for name in existing if name not in supple_paths),
+                *supple_paths,
+            ]
 
         attach_paths = []
         for a in attachments or ():
             entry = self._import_one_file(io, a, role="additional", force=force, ts=ts)
             if entry:
-                files_list.append(entry)
+                paper.metadata.path.record_file(entry)
                 attach_paths.append(entry["name"])
         if attach_paths:
             existing = list(paper.metadata.path.additional_files or [])
-            paper.metadata.path.additional_files = existing + attach_paths
-
-        try:
-            paper.metadata.path.files = files_list
-        except Exception:
-            pass
+            paper.metadata.path.additional_files = [
+                *(name for name in existing if name not in attach_paths),
+                *attach_paths,
+            ]
 
         io.save_metadata()
         if pdf_main or pdf_supples or attachments:
@@ -349,7 +347,10 @@ class PipelineStepsMixin:
             )
             return None
 
-        shutil.copy2(str(src), str(dest))
+        # Beside it first: the file before may be read-only, or be ``src`` itself.
+        copy = dest.with_name(f".{dest.name}.new")
+        shutil.copy2(str(src), str(copy))
+        copy.replace(dest)
         size = dest.stat().st_size
         h = hashlib.sha256()
         with open(dest, "rb") as fh:
@@ -502,16 +503,14 @@ class PipelineStepsMixin:
         if downloaded_file == temp_pdf_path and temp_pdf_path.exists():
             main_pdf = io.get_pdf_path()
             shutil.move(str(temp_pdf_path), str(main_pdf))
-            paper.metadata.path.pdfs = [str(main_pdf)]
-            paper.metadata.path.pdfs_engines = [download_method]
+            paper.metadata.path.name_first(main_pdf, download_method)
             paper.container.pdf_size_bytes = main_pdf.stat().st_size
             io.save_metadata()
             logger.success(
                 f"{self.name}: PDF downloaded to MASTER via {download_method}"
             )
         else:
-            io.save_pdf(downloaded_file)
-            paper.metadata.path.pdfs_engines = [download_method]
+            io.save_pdf(downloaded_file, method=download_method)
             io.save_metadata()
         logger.info(f"{self.name}: PDF saved ({str(downloaded_file)})")
 
@@ -537,8 +536,7 @@ class PipelineStepsMixin:
         access.pdf_download_attempted_at = datetime.now(timezone.utc).isoformat()
         if fitting:
             logger.info(f"{self.name}: Found recent PDF: {fitting.name}")
-            io.save_pdf(fitting)
-            paper.metadata.path.pdfs_engines = ["manual_download"]
+            io.save_pdf(fitting, method="manual_download")
             access.pdf_download_status = "success"
             access.pdf_download_error = None
             logger.success(f"{self.name}: Manual PDF saved to MASTER")

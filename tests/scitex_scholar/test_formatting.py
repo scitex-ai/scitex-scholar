@@ -11,6 +11,8 @@ import pytest
 
 from scitex_scholar.formatting import (
     clean_bibtex_for_arxiv,
+    generate_cite_key,
+    key_changes,
     papers_to_format,
     to_bibtex,
     to_ris,
@@ -114,6 +116,75 @@ def test_an_author_with_a_comma_stays_one_author(fmt, expected):
     lines = papers_to_format([paper], fmt).splitlines()
     # Assert
     assert [x for x in lines if x.startswith(("AU", "%A"))] == expected
+
+
+@pytest.mark.parametrize(
+    "authors, key",
+    [
+        ("John Smith and Jane Doe", "smith2020"),
+        ("Ann Roe and Max Poe and Jo Lee", "roe2020"),
+        ("Jan van der Berg and Eva Kim", "berg2020"),
+        ("John Smith and others", "smith2020"),
+        ("{Sleep Study Group} and Max Roe", "group2020"),
+        # as before
+        ("Smith, John and Doe, Jane", "smith2020"),
+        ("John Smith, Jane Doe", "smith2020"),
+        ("John Smith", "smith2020"),
+        ("{Sleep and Rest Group}", "group2020"),
+        ("", "unknown2020"),
+        (" , ", "unknown2020"),
+    ],
+)
+def test_a_key_has_the_name_of_the_first_author(authors, key):
+    # Arrange
+    paper = {"authors_str": authors, "year": 2020}
+    # Act
+    found = generate_cite_key(paper)
+    # Assert
+    assert found == key
+
+
+ABOVE = "% Key up to SciTeX Scholar 1.36: "
+
+
+def test_an_entry_names_its_key_up_to_1_36():
+    # Arrange
+    paper = {"title": "Sleep", "authors_str": "John Smith and Jane Doe", "year": 2020}
+    # Act
+    lines = to_bibtex(paper).splitlines()
+    # Assert
+    assert lines[:3] == [f"{ABOVE}doe2020", "@article{smith2020,", "  ids = {doe2020},"]
+
+
+def test_an_entry_with_the_key_it_always_had_names_no_other():
+    # Arrange
+    paper = {"title": "Sleep", "authors_str": "Smith, John and Doe, Jane"}
+    # Act
+    bib = to_bibtex({**paper, "year": 2020})
+    # Assert
+    assert ("1.36" in bib, "ids" in bib) == (False, False)
+
+
+def test_the_changed_keys_of_an_export_are_listed():
+    # Arrange: the first paper and the third share a former key, so both had a
+    # word of the title; the second had the key that would now be the first's
+    papers = [
+        {"title": title, "authors_str": authors, "year": 2020}
+        for title, authors in [
+            ("Sleep in mice", "John Smith and Jane Doe"),
+            ("Rest in men", "Ann Roe and John Smith"),
+            ("Dreams", "Jane Doe"),
+            ("Walks", "Eva Kim"),
+        ]
+    ]
+    # Act
+    changes = key_changes(papers_to_format(papers, "bibtex"))
+    # Assert
+    assert changes == [
+        ("doe2020sleep", "smith2020sleep"),
+        ("smith2020", "roe2020"),
+        ("doe2020dreams", "doe2020"),
+    ]
 
 
 def test_two_papers_of_one_author_and_year_are_exported_under_two_keys():

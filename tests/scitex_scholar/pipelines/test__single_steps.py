@@ -1,12 +1,16 @@
 """The DOI printed on an imported PDF is compared with the DOI of the paper."""
 
 import asyncio
+import hashlib
+import json
 import logging
 import os
 import sys
 
 import pytest
+from click.testing import CliRunner
 
+from scitex_scholar._cli_main import cli
 from scitex_scholar.config import ScholarConfig
 from scitex_scholar.core import Paper
 from scitex_scholar.pipelines import _single_steps
@@ -169,6 +173,117 @@ def test_a_file_not_taken_is_named_in_the_metadata(downloads):
     _Steps()._check_manual_download(io, paper)
     # Assert
     assert "login.pdf" in paper.metadata.access.pdf_download_error
+
+
+def _imported(steps, io, paper, pdf):
+    steps._step_07_import_files(
+        paper, io, pdf_main=pdf, pdf_supples=(), attachments=(), force=True
+    )
+
+
+def _downloaded(steps, io, paper, pdf):
+    steps._handle_downloaded_pdf(paper, io, pdf, pdf, "automated")
+
+
+def _downloaded_elsewhere(steps, io, paper, pdf):
+    steps._handle_downloaded_pdf(paper, io, pdf, io.paper_dir / "none", "automated")
+
+
+def _saved_by_hand(steps, io, paper, pdf):
+    steps._check_manual_download(io, paper)
+
+
+@pytest.mark.parametrize(
+    "way, engine",
+    [
+        (_imported, "manual_import"),
+        (_downloaded, "automated"),
+        (_downloaded_elsewhere, "automated"),
+        (_saved_by_hand, "manual_download"),
+    ],
+)
+def test_a_pdf_the_record_names_already_stays_named(downloads, way, engine):
+    # Arrange
+    pytest.importorskip("pypdf")
+    pdf = downloads / "paper.pdf"
+    pdf.write_bytes(_pdf_of_one_page(f"doi {_PRINTED}", _LARGE))
+    paper, io = _stored_paper()
+    paper.metadata.path.pdfs = ["/moved/0A1B2C3D/mine.pdf"]
+    paper.metadata.path.pdfs_engines = ["zotero"]
+    # Act
+    way(_Steps(), io, paper, pdf)
+    # Assert
+    named = io.load_metadata().metadata.path
+    assert (named.pdfs, named.pdfs_engines) == (
+        [str(io.get_pdf_path()), "/moved/0A1B2C3D/mine.pdf"],
+        [engine, "zotero"],
+    )
+
+
+def _import(io, paper, folder, text, force=False):
+    """Import a main PDF, a supplement and an attachment with ``text`` in them."""
+    folder.mkdir(exist_ok=True)
+    for name in ("paper.pdf", "table.csv", "notes.txt"):
+        (folder / name).write_text(text)
+    _Steps()._step_07_import_files(
+        paper,
+        io,
+        pdf_main=folder / "paper.pdf",
+        pdf_supples=[folder / "table.csv"],
+        attachments=[folder / "notes.txt"],
+        force=force,
+    )
+    return PaperIO(paper).load_metadata().metadata.path
+
+
+def test_an_import_records_each_file_with_its_role_and_checksum(downloads, tmp_path):
+    # Arrange
+    paper, io = _stored_paper()
+    digest = hashlib.sha256(b"%PDF-1.4 one").hexdigest()
+    # Act
+    path = _import(io, paper, tmp_path / "given", "%PDF-1.4 one")
+    # Assert
+    recorded = [(f["role"], f["name"], f["sha256"]) for f in path.files]
+    assert recorded == [
+        ("main", io.get_pdf_path().name, digest),
+        ("supplementary", "supple-table.csv", digest),
+        ("additional", "additional-notes.txt", digest),
+    ]
+
+
+def test_an_import_by_force_replaces_the_files_and_their_records(downloads, tmp_path):
+    # Arrange
+    paper, io = _stored_paper()
+    _import(io, paper, tmp_path / "given", "%PDF-1.4 one")
+    # Act
+    path = _import(io, paper, tmp_path / "given", "%PDF-1.4 two", force=True)
+    # Assert
+    digest = hashlib.sha256(b"%PDF-1.4 two").hexdigest()
+    assert (
+        [f["sha256"] for f in path.files],
+        path.supplementary_files + path.additional_files,
+        io.get_pdf_path().read_text(),
+    ) == ([digest] * 3, ["supple-table.csv", "additional-notes.txt"], "%PDF-1.4 two")
+
+
+def test_the_audit_of_a_library_finds_nothing_wrong_after_an_import(
+    downloads, tmp_path
+):
+    # Arrange
+    paper, io = _stored_paper()
+    _import(io, paper, tmp_path / "given", "%PDF-1.4 one")
+    root = str(io.paper_dir.parent.parent)
+    # Act
+    result = CliRunner().invoke(
+        cli, ["library", "audit-files", "--library-root", root, "--json"]
+    )
+    # Assert
+    assert json.loads(result.stdout)["totals"] == {
+        "papers": 1,
+        "missing": 0,
+        "orphan": 0,
+        "hash_mismatch": 0,
+    }
 
 
 # ----------------------------------------

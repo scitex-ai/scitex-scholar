@@ -9,7 +9,8 @@ import asyncio
 import os
 import traceback
 from pathlib import Path
-from typing import TYPE_CHECKING, Any, List, Optional, Union
+from typing import TYPE_CHECKING, Any, List, Optional, Set, Union
+from urllib.parse import urlsplit
 
 import scitex_logging as logging
 
@@ -24,6 +25,10 @@ from scitex_scholar.pdf_download.strategies import (
     try_download_direct_async,
     try_download_open_access_async,
     try_download_response_body_async,
+)
+from scitex_scholar.pdf_download.strategies._sign_in_page import (
+    SignInNeeded,
+    without_query,
 )
 
 logger = logging.getLogger(__name__)
@@ -46,6 +51,11 @@ class ScholarPDFDownloader:
         self.config = config if config else ScholarConfig()
         self.context = context
         self.output_dir = self.config.get_library_downloads_dir()
+        self.sign_in_wait_s = self.config.resolve(
+            "sign_in_wait_s", default=300, type=float
+        )
+        # Hosts, as a sign-in page often has another path for each paper.
+        self._not_signed_in: Set[Optional[str]] = set()
 
         self.prefer_open_access = self.config.resolve(
             "prefer_open_access", default=True, type=bool
@@ -59,6 +69,24 @@ class ScholarPDFDownloader:
 
     async def __aexit__(self, exc_type, exc_val, exc_tb):
         pass
+
+    def _time_to_sign_in(self, address: str) -> float:
+        """Seconds to wait for the user at ``address``; tells the user of it.
+
+        None are given when the user cannot see the browser, or did not sign in
+        at that host for an earlier paper.
+        """
+        address = without_query(address)
+        if getattr(self.context, "_scitex_browser_mode", None) != "interactive":
+            return 0
+        if urlsplit(address).hostname in self._not_signed_in or self.sign_in_wait_s <= 0:
+            return 0
+        minutes = f"{self.sign_in_wait_s / 60:.1f}".removesuffix(".0")
+        logger.warning(
+            f"{self.name}: Please sign in in the browser window: {address}. Waiting "
+            f"up to {minutes} minutes; the download goes on by itself after that."
+        )
+        return self.sign_in_wait_s
 
     async def download_from_urls(
         self,
@@ -238,7 +266,13 @@ class ScholarPDFDownloader:
             )
 
         async def direct_download_wrapper(url, path):
-            return await try_download_direct_async(self.context, url, path, self.name)
+            return await try_download_direct_async(
+                self.context,
+                url,
+                path,
+                self.name,
+                time_to_sign_in=self._time_to_sign_in,
+            )
 
         async def response_body_wrapper(url, path):
             return await try_download_response_body_async(
@@ -282,6 +316,15 @@ class ScholarPDFDownloader:
                     return is_downloaded
                 else:
                     logger.debug(f"{self.name}: {method_name} returned None")
+            except SignInNeeded as page:
+                # The other ways would get the same page, after minutes.
+                if stop_event.is_set():
+                    break
+                host = urlsplit(page.address).hostname
+                if host not in self._not_signed_in:
+                    self._not_signed_in.add(host)
+                    logger.warning(f"{self.name}: {page}. Going on without it.")
+                return None
             except Exception as e:
                 logger.warning(f"{self.name}: {method_name} raised exception: {e}")
                 logger.debug(f"{self.name}: Traceback: {traceback.format_exc()}")

@@ -225,6 +225,8 @@ class ScholarBrowserManager(BrowserMixin):
 
             context = await self._new_context_async(browser, **context_options)
 
+        # A user who sees the browser can sign in when a publisher asks for it.
+        context._scitex_browser_mode = self.browser_mode
         return browser, context
 
     async def _new_context_async(

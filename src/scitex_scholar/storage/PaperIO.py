@@ -277,11 +277,14 @@ class PaperIO:
         logger.debug(f"{self.name}: Saved metadata: {path}")
         return path
 
-    def save_pdf(self, pdf_path: Path, *, clew_module=_CLEW_UNSET) -> Path:
+    def save_pdf(
+        self, pdf_path: Path, *, method: str = "unknown", clew_module=_CLEW_UNSET
+    ) -> Path:
         """Copy PDF to paper directory as main.pdf
 
         Args:
             pdf_path: Source PDF file path
+            method: How the PDF came (``metadata.path.pdfs_engines``)
             clew_module: Test seam — pass an explicit scitex_clew-shaped
                 module (or ``None`` to simulate "clew not installed").
                 Production callers never pass this; the default lazily
@@ -298,7 +301,7 @@ class PaperIO:
         dest = self.get_pdf_path()
         shutil.copy2(pdf_path, dest)
 
-        self.paper.metadata.path.pdfs = [str(dest)]
+        self.paper.metadata.path.name_first(dest, method)
         self.paper.container.pdf_size_bytes = dest.stat().st_size
 
         # Optional scitex-clew provenance (silent fallback if not installed).

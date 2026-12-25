@@ -93,6 +93,27 @@ def test_download_pdfs_fetches_oa_papers(tmp_path):
     ) == (200, [{"library_id": "PDF00001"}], [], True)
 
 
+def test_download_pdfs_keeps_the_pdfs_named_already(tmp_path):
+    # Arrange
+    _make_paper(tmp_path, oa_url="https://example.org/a.pdf")
+    record = tmp_path / "MASTER" / "PDF00001" / "metadata.json"
+    data = json.loads(record.read_text())
+    mine = "/moved/PDF00001/mine.pdf"
+    data["metadata"]["path"] = {"pdfs": [mine], "pdfs_engines": ["zotero"]}
+    record.write_text(json.dumps(data))
+    # Act
+    views.library_download_pdfs(
+        _post(tmp_path, {"library_ids": ["PDF00001"]}), _fetch=_StubFetch()
+    )
+    # Assert
+    path = json.loads(record.read_text())["metadata"]["path"]
+    stored = [str(pdf) for pdf in record.parent.glob("*.pdf")]
+    assert (path["pdfs"], path["pdfs_engines"]) == (
+        [*stored, mine],
+        ["automated", "zotero"],
+    )
+
+
 def test_download_pdfs_skips_papers_without_oa_url(tmp_path):
     # Arrange
     _make_paper(tmp_path)
