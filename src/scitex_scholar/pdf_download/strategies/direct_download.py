@@ -17,6 +17,7 @@ from typing import TYPE_CHECKING, Any, List, Optional
 import scitex_logging as logging
 
 from ._saved_pdf import save_download_if_pdf, tells_of_download
+from ._sign_in_page import SignInNeeded, asks_to_sign_in
 
 if TYPE_CHECKING:
     from playwright.async_api import BrowserContext, Page
@@ -48,7 +49,8 @@ async def try_download_direct_async(
     """Store the PDF at ``pdf_url`` in ``output_path``; None if there is none.
 
     A running download may take as long as it needs. It is given up when
-    nothing has arrived for ``no_progress_s`` seconds.
+    nothing has arrived for ``no_progress_s`` seconds. A page to sign in on is
+    a :class:`SignInNeeded`.
     """
     page = await context.new_page()
     try:
@@ -61,8 +63,12 @@ async def try_download_direct_async(
             if await fetch.save_shown(address):
                 logger.info(f"{func_name}: Downloaded {address} to {output_path}")
                 return Path(output_path)
+        if not fetch.shown and await asks_to_sign_in(page):
+            raise SignInNeeded(page.url)
         logger.info(f"{func_name}: No PDF is at {pdf_url}")
         return None
+    except SignInNeeded:
+        raise
     except Exception as exc:
         logger.warning(f"{func_name}: Direct download failed: {exc}")
         return None

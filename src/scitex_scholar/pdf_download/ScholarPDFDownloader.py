@@ -9,7 +9,7 @@ import asyncio
 import os
 import traceback
 from pathlib import Path
-from typing import TYPE_CHECKING, Any, List, Optional, Union
+from typing import TYPE_CHECKING, Any, List, Optional, Set, Union
 
 import scitex_logging as logging
 
@@ -25,6 +25,7 @@ from scitex_scholar.pdf_download.strategies import (
     try_download_open_access_async,
     try_download_response_body_async,
 )
+from scitex_scholar.pdf_download.strategies._sign_in_page import SignInNeeded
 
 logger = logging.getLogger(__name__)
 
@@ -46,6 +47,7 @@ class ScholarPDFDownloader:
         self.config = config if config else ScholarConfig()
         self.context = context
         self.output_dir = self.config.get_library_downloads_dir()
+        self._told_to_sign_in: Set[str] = set()
 
         self.prefer_open_access = self.config.resolve(
             "prefer_open_access", default=True, type=bool
@@ -282,6 +284,14 @@ class ScholarPDFDownloader:
                     return is_downloaded
                 else:
                     logger.debug(f"{self.name}: {method_name} returned None")
+            except SignInNeeded as page:
+                # The other ways would get the same page, after minutes.
+                if stop_event.is_set():
+                    break
+                if page.address not in self._told_to_sign_in:
+                    self._told_to_sign_in.add(page.address)
+                    logger.warning(f"{self.name}: {page}")
+                return None
             except Exception as e:
                 logger.warning(f"{self.name}: {method_name} raised exception: {e}")
                 logger.debug(f"{self.name}: Traceback: {traceback.format_exc()}")
