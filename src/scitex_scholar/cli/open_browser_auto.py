@@ -25,6 +25,7 @@ sys.path.insert(0, str(Path(__file__).parent.parent.parent))
 
 from scitex_logging import getLogger
 
+from scitex_scholar._library_files import write_record
 from scitex_scholar.cli._url_utils import get_best_url
 from scitex_scholar.config import ScholarConfig
 
@@ -128,8 +129,7 @@ def handle_download(download, paper_id: str, paper_title: str, config: ScholarCo
             metadata["container"]["pdf_downloaded_at"] = datetime.now().isoformat()
             metadata["container"]["pdf_download_method"] = "manual_browser_auto"
 
-            with open(metadata_file, "w") as f:
-                json.dump(metadata, f, indent=2)
+            write_record(metadata_file, metadata)
 
         logger.success(f"Successfully linked PDF for {paper_id}")
 

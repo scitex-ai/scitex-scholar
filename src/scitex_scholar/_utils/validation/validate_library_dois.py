@@ -19,6 +19,7 @@ from typing import Dict, Optional
 
 import scitex_logging as logging
 
+from scitex_scholar._library_files import write_record
 from scitex_scholar.config import ScholarConfig
 
 from .DOIValidator import DOIValidator
@@ -133,8 +134,7 @@ def validate_library_dois(
                 metadata["metadata"]["url"]["doi"] = None
                 metadata["metadata"]["url"]["doi_engines"] = []
 
-                with open(metadata_file, "w") as f:
-                    json.dump(metadata, f, indent=2, ensure_ascii=False)
+                write_record(metadata_file, metadata)
 
                 logger.info("  ✓ Removed invalid DOI from metadata")
 

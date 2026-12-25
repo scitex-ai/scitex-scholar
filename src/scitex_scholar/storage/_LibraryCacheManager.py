@@ -21,6 +21,7 @@ from typing import Any, Dict, List, Optional
 
 import scitex_logging as logging
 
+from scitex_scholar._library_files import write_record
 from scitex_scholar._library_names import family_name, link_name
 from scitex_scholar.config import ScholarConfig
 
@@ -325,8 +326,7 @@ class LibraryCacheManager:
             else:
                 content_changed = True
 
-            with open(master_metadata_file, "w") as file_:
-                json.dump(comprehensive_metadata, file_, indent=2)
+            write_record(master_metadata_file, comprehensive_metadata)
 
             if is_new:
                 logger.success(f"Saved to: {master_metadata_file} ({doi})")
@@ -389,8 +389,7 @@ class LibraryCacheManager:
                 "journal": None,
             }
 
-            with open(metadata_file, "w") as file_:
-                json.dump(unresolved_metadata, file_, indent=2)
+            write_record(metadata_file, unresolved_metadata)
 
             logger.info(f"Saved unresolved entry: {paper_id} ({title[:50]}...)")
 

@@ -128,7 +128,7 @@ def test_an_entry_past_the_deadline_comes_back_unchanged_with_its_key():
     ) == (True, 1, 1)
 
 
-def test_an_entry_without_a_title_is_counted_as_skipped():
+def test_an_entry_without_a_title_comes_back():
     # Arrange
     from scitex_scholar import bibtex_entries_enrich
 
@@ -136,7 +136,11 @@ def test_an_entry_without_a_title_is_counted_as_skipped():
     # Act
     out = bibtex_entries_enrich(text, timeout=0)
     # Assert
-    assert (out["entries"], out["skipped"]) == (1, 1)
+    assert (out["entries"], out["skipped"], "@misc{notitle," in out["bibtex"]) == (
+        2,
+        0,
+        True,
+    )
 
 
 @pytest.fixture

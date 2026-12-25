@@ -16,6 +16,7 @@ from typing import TYPE_CHECKING, Any, Dict, List, Optional
 
 import scitex_logging as logging
 
+from scitex_scholar._library_files import write_record
 from scitex_scholar._utils import TextNormalizer
 
 from ._stored_metadata import add_metadata, as_nested, bibtex_record
@@ -212,8 +213,7 @@ class PaperSavingMixin:
                     final_structure["container"][name] = container[name]
             final_structure = add_metadata(stored, final_structure)
 
-        with open(master_metadata_file, "w") as file_:
-            json.dump(final_structure, file_, indent=2, ensure_ascii=False)
+        write_record(master_metadata_file, final_structure)
 
         logger.success(f"Saved paper to MASTER Scholar library: {paper_id}")
 

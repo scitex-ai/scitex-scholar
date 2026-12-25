@@ -40,6 +40,8 @@ this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   listed twice in two spellings. When a paper came with two keys, the first one stays, and the
   other is kept in the field `ids`, which biblatex reads. BibTeX does not, so the head of the
   file and a warning name each such key. Two papers under one key get two keys, also named.
+  A key that now belongs to another paper is told as such: "Key Smith2020 now means 'Kidney
+  stones': for 'Sleep in mice' cite Smith20".
   Before, one key in two files stopped the merge, also when both files have the same paper.
 - The export of a project's library writes the papers. It said "No papers found" every time.
 - A year such as "in press" no longer makes a whole .bib file disappear from the merged file. A
@@ -47,6 +49,7 @@ this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Saving a paper that is already in the library adds to its record. Before, abstract, volume,
   citations and the path of the PDF were erased when the new source did not have them, and the
   paper left the project it was in. A record that cannot be read is not written over.
+  A save that is interrupted leaves the earlier record, not half of the new one.
 - Two papers of the same surname, year and journal are both in the project. The second one was
   stored but not linked, so it was missing from the project and its bibliography.
 - A paper read from a .bib file is saved with volume, issue, pages, PMID, arXiv number, keywords
@@ -56,6 +59,20 @@ this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   a limit left out. Highlights in Zotero PDFs are read, tags find their papers, and files of
   group libraries get the right address. A misspelt Mendeley folder gives an error and no longer
   imports the whole library.
+- Enrichment fills gaps and replaces nothing. The title and the abstract in your entry were
+  exchanged for those of the record found, when its title was longer.
+- An entry without a title is kept, with a warning. It was dropped without a word.
+- A project takes several .bib files of one name, such as two `references.bib`. Only the first
+  one was used. A file of yours called `combined.bib` is no longer written over, and a file that
+  does not exist is named.
+- The RIS and EndNote export keeps "Smith, John" as one author. It gave the two authors "Smith"
+  and "John".
+- Two papers of one author and year get two keys in an exported .bib, each with a word of its
+  title: `smith2020sleep`, `smith2020rest`. Both were `smith2020`, and BibTeX cites the first for
+  both. The keys change only where papers shared one, and do not depend on the order. One paper
+  that is there twice, with and without its DOI, keeps its key.
+- `clean_bibtex_for_arxiv` removes a field whole, also when braces stand in its text. The rest
+  of such an abstract stayed behind and broke the entry.
 
 ## [1.34.2] - 2026-12-25
 

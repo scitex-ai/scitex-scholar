@@ -15,6 +15,7 @@ from pathlib import Path
 
 import click
 
+from .._library_files import write_record
 from ._library_shared import default_library_root as _default_library_root
 from ._scaffolding import spec_command_kwargs
 
@@ -45,7 +46,7 @@ def _load_project_metadata(library_root: Path, project: str) -> dict:
 def _save_project_metadata(library_root: Path, project: str, data: dict) -> None:
     p = _project_metadata_path(library_root, project)
     p.parent.mkdir(parents=True, exist_ok=True)
-    p.write_text(_json.dumps(data, indent=2, ensure_ascii=False))
+    write_record(p, data)
 
 
 @click.command(

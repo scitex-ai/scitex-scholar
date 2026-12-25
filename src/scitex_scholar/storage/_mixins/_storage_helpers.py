@@ -14,6 +14,8 @@ from typing import TYPE_CHECKING, Dict, Optional
 
 import scitex_logging as logging
 
+from scitex_scholar._library_files import write_record
+
 if TYPE_CHECKING:
     from scitex_scholar.core.Paper import Paper
 
@@ -102,8 +104,7 @@ class StorageHelpersMixin:
             merged_data["container"] = {}
         merged_data["container"]["updated_at"] = datetime.now().isoformat()
 
-        with open(metadata_file, "w") as f:
-            json.dump(merged_data, f, indent=2, ensure_ascii=False)
+        write_record(metadata_file, merged_data)
 
         logger.debug(f"Saved paper {paper_id} to storage")
 

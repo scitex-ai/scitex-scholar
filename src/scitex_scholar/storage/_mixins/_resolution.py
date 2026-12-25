@@ -15,6 +15,7 @@ from typing import Any, Dict, List, Optional
 
 import scitex_logging as logging
 
+from scitex_scholar._library_files import write_record
 from scitex_scholar._utils import TextNormalizer
 
 logger = logging.getLogger(__name__)
@@ -111,8 +112,7 @@ class ResolutionMixin:
                     paper, doi_result, paper_id, enhanced_metadata
                 )
 
-                with open(metadata_file, "w") as file_:
-                    json.dump(complete_metadata, file_, indent=2)
+                write_record(metadata_file, complete_metadata)
 
                 logger.success(
                     f"Saved metadata.json for {paper_id} ({len(complete_metadata)} fields)"

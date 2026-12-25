@@ -8,6 +8,8 @@ commands and genuinely literal braces.
 
 from __future__ import annotations
 
+import re
+
 import pytest
 
 from scitex_scholar._bibtex_text import escape_unbalanced_braces
@@ -167,3 +169,38 @@ def test_fetched_publication_fields_are_written(line):
 
 
 # EOF
+
+
+@pytest.mark.parametrize(
+    "author, titles, keys",
+    [
+        ("Smith, John", ["Sleep", "Rest"], ["Smith-2020sleep", "Smith-2020rest"]),
+        ("John Smith", ["Sleep"], ["Smith-2020"]),
+    ],
+)
+def test_each_exported_paper_has_its_own_key(author, titles, keys):
+    # Arrange
+    papers = [Paper() for _ in titles]
+    for paper, title in zip(papers, titles):
+        paper.metadata.basic.title = title
+        paper.metadata.basic.authors = [author]
+        paper.metadata.basic.year = 2020
+    # Act
+    written = BibTeXHandler().papers_to_bibtex(papers)
+    # Assert
+    assert re.findall(r"^@\w+\{(.*),$", written, re.MULTILINE) == keys
+
+
+@pytest.mark.parametrize("dois, number", [(("10.1/a", None), 1), (("10.1/a", "10.1/b"), 2)])
+def test_one_paper_with_and_without_its_doi_keeps_its_key(dois, number):
+    # Arrange
+    papers = [Paper() for _ in dois]
+    for paper, doi in zip(papers, dois):
+        paper.metadata.basic.title = "Sleep"
+        paper.metadata.id.doi = doi
+        paper._bibtex_key = "smith2020"
+    # Act
+    written = BibTeXHandler().papers_to_bibtex(papers)
+    keys = set(re.findall(r"^@\w+\{(.*),$", written, re.MULTILINE))
+    # Assert
+    assert (len(keys), "smith2020" in keys) == (number, number == 1)
