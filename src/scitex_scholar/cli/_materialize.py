@@ -20,7 +20,7 @@ from typing import Iterable
 
 import scitex_logging as logging
 
-from ._link_instead import link_instead
+from ._link_instead import link_instead, swap_in
 from ._project_tree import _home_library
 
 logger = logging.getLogger(__name__)
@@ -91,8 +91,7 @@ def materialize(link_path: Path, bib_path: Path) -> tuple[int, Path]:
         dst_entry = staging / "MASTER" / paper_id
         shutil.copytree(src_entry, dst_entry, symlinks=False)
 
-    link_path.unlink()
-    staging.rename(link_path)
+    swap_in(link_path, staging.rename)
     logger.success(f"Materialized {len(mapping)} papers at {link_path}")
     return len(mapping), link_path
 

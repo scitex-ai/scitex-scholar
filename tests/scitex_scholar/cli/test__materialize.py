@@ -4,10 +4,12 @@
 from __future__ import annotations
 
 import json
+from contextlib import suppress
 from pathlib import Path
 
 import pytest
 
+from scitex_scholar.cli._link_instead import swap_in
 from scitex_scholar.cli._materialize import (
     _iter_bib_dois,
     _resolve_paper_ids_by_doi,
@@ -222,3 +224,15 @@ def test_dematerialize_rejects_symlink(tmp_path: Path):
     # Assert
     with pytest.raises(FileExistsError):
         dematerialize(link)
+
+
+def test_the_link_comes_back_when_the_copy_cannot_take_its_place(tmp_path: Path):
+    # Arrange
+    library = _make_library(tmp_path / "home", [("AAAA1111", "10.1/aaa")])
+    link = tmp_path / "library"
+    link.symlink_to(library)
+    # Act
+    with suppress(OSError):
+        swap_in(link, (tmp_path / "not-there").rename)
+    # Assert
+    assert link.is_symlink() and link.resolve() == library.resolve()

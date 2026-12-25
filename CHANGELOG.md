@@ -47,6 +47,20 @@ this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Two papers of the same title without a DOI, for example two called "Editorial", are two records
   when first author, year, volume or first page differ. Before, Save and the imports of the web page
   put both into one record, and the second paper was lost.
+- `bibliography.bib` and `info/<project>.bib` of a project, and a file at the place of a link to a
+  paper, are only replaced when Scholar made them. Before, a file of your own could be deleted. Now
+  it stays, and a line says what was not written. A file that Scholar wrote may have your entries in
+  it: it is kept beside the link as `<name>.replaced-<date>.bib`, and a line names it.
+  (`merged.bib` and `combined.bib`, to which the links lead, are generated anew by each run: put
+  your entries into a `.bib` file of your own.)
+- `--bibtex FILE --project NAME` writes the bibliography of the project. Before, it ended in a
+  `TypeError` when the papers were saved.
+- `dev skills install --force` and `library materialize` keep the old folder or link until the new
+  one is there. Before, both were gone when that failed.
+- Save refuses a DOI that another record of the library has, and names that record. Before, there
+  were two records of one DOI, and the page did not list the library any more. Now it lists both and
+  names `library dedupe`.
+- The list of resources of the MCP server counts the PDFs of a project. Before, it was always 0.
 - The `library` commands and the web page on your own machine take the library in `SCITEX_DIR`
   when that is set, as the rest of Scholar does. Before, they always took `~/.scitex`. If you have
   set it and papers were saved there from the web page, name that library with

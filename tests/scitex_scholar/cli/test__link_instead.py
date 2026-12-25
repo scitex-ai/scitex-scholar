@@ -5,7 +5,12 @@ from contextlib import suppress
 
 import pytest
 
-from scitex_scholar.cli._link_instead import _advice, _swap, link_instead, only_in
+from scitex_scholar.cli._link_instead import (
+    _advice,
+    link_instead,
+    only_in,
+    swap_in,
+)
 from scitex_scholar.cli._materialize import dematerialize
 
 
@@ -174,7 +179,7 @@ def test_when_the_link_cannot_be_made_the_copy_goes_back(copy):
     before = _tree(copy.parent)
     # Act
     with suppress(OSError):
-        _swap(copy, "x" * 100_000)
+        swap_in(copy, lambda place: place.symlink_to("x" * 100_000))
     # Assert
     assert _tree(copy.parent) == before
 

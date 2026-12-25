@@ -252,4 +252,16 @@ def test_the_tools_count_no_file_that_is_not_of_the_library(foreign, project):
     assert (status.get("entry_count"), status.get("pdf_count")) == (1, 1), status
 
 
+def test_the_projects_are_listed_with_the_number_of_their_pdfs(demo):
+    # Arrange
+    from scitex_scholar._mcp.handlers import projects_with_pdfs
+
+    (demo / "downloads").mkdir()
+    (demo / "empty").mkdir()
+    # Act
+    listed = projects_with_pdfs(demo)
+    # Assert
+    assert listed == [("MASTER", 1), ("demo", 1), ("empty", 0)]
+
+
 # EOF

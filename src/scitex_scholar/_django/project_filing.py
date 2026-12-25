@@ -91,9 +91,10 @@ def _checked_project_dir(root: Path, project: str, *, request=None) -> Path:
     """Validate a filing/filter target and return its directory.
 
     Unsafe, reserved and non-directory targets fail before a paper is written,
-    and a link that is no project folder (in a host: any link). With a request, a missing directory may be provisioned only
-    for a project offered by that request's SDK provider. Without a request,
-    this remains a check of an existing directory.
+    and a link that is no project folder (in a host: any link). With a request,
+    a missing directory may be provisioned only for a project offered by that
+    request's SDK provider. Without a request, this remains a check of an
+    existing directory.
     """
     from scitex_scholar.storage._project_reconcile import is_project_dir
 

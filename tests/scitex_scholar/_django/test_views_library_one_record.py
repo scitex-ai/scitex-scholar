@@ -265,4 +265,76 @@ def test_a_paper_with_only_a_title_is_stored_once(tmp_path):
     assert len(_ids(tmp_path)) == 1
 
 
+@pytest.fixture
+def two_papers(tmp_path):
+    """The ids of two stored papers with the DOIs 10.5/a and 10.5/b."""
+    rows = [{**FOUND, "title": f"Paper {n}", "doi": f"10.5/{n}"} for n in ("a", "b")]
+    return [_save(tmp_path, row)["library_id"] for row in rows]
+
+
+def test_a_doi_of_another_record_is_refused_with_its_id(tmp_path, two_papers):
+    # Arrange
+    first, second = two_papers
+    # Act
+    answer = _save(tmp_path, {"doi": "10.5/A", "title": "Paper b", "paper_id": second})
+    # Assert
+    assert (answer.get("saved"), answer.get("library_id")) == (None, first)
+
+
+def test_a_doi_of_another_record_is_refused_in_a_bulk_save(tmp_path, two_papers):
+    # Arrange
+    first, second = two_papers
+    # Act
+    answer = _save_bulk(tmp_path, {"doi": "10.5/a", "paper_id": second})
+    # Assert
+    assert [first in row["error"] for row in answer["failed"]] == [True]
+
+
+@pytest.fixture
+def doubled(tmp_path):
+    """A library that has two records of one DOI already."""
+    for paper_id in ("AAAA0001", "AAAA0002"):
+        folder = tmp_path / "MASTER" / paper_id
+        folder.mkdir(parents=True)
+        held = {"id": {"doi": "10.5/a"}, "basic": {"title": "Sleep", "year": 2020}}
+        (folder / "metadata.json").write_text(json.dumps({"metadata": held}))
+    return tmp_path
+
+
+def _asked(view, root, path, **query):
+    request = RequestFactory().get(path, query)
+    request.scholar_library_root = root
+    return view(request)
+
+
+def test_two_records_of_one_doi_are_both_listed_and_named(doubled):
+    # Arrange
+    root = doubled
+    # Act
+    answer = json.loads(_asked(views.library_list, root, "/api/library").content)
+    # Assert
+    listed = sorted(paper["paper_id"] for paper in answer["papers"])
+    assert (listed, answer["duplicates"]) == (["AAAA0001", "AAAA0002"], ["10.5/a"])
+
+
+def test_a_library_with_two_records_of_one_doi_is_exported(doubled):
+    # Arrange
+    root = doubled
+    # Act
+    answer = _asked(views.library_export, root, "/api/library/export", format="bibtex")
+    # Assert
+    assert answer.status_code == 200
+
+
+@pytest.mark.parametrize("way", [_save, _save_bulk])
+def test_either_of_two_records_of_one_doi_can_still_be_changed(doubled, way):
+    # Arrange
+    row = {"doi": "10.5/a", "paper_id": "AAAA0002", "abstract": "Mine"}
+    # Act
+    way(doubled, row)
+    # Assert
+    record = json.loads((doubled / "MASTER" / "AAAA0002" / "metadata.json").read_text())
+    assert record["metadata"]["basic"].get("abstract") == "Mine"
+
+
 # EOF

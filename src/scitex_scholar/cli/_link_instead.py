@@ -13,13 +13,13 @@ import shlex
 import shutil
 import uuid
 from pathlib import Path
-from typing import List, Tuple
+from typing import Callable, List, Tuple
 
 import scitex_logging as logging
 
 logger = logging.getLogger(__name__)
 
-__all__ = ["OnlyCopyError", "link_instead", "only_in"]
+__all__ = ["OnlyCopyError", "link_instead", "only_in", "swap_in"]
 
 _SHOWN = 20
 _LEADS_BACK = "is a link into this folder"
@@ -103,19 +103,26 @@ def _advice(folder: Path, library: Path, alone: List[Tuple[str, str]]) -> str:
     )
 
 
-def _swap(folder: Path, library: Path) -> None:
-    """The folder steps aside, and goes only when the link is there."""
-    aside = folder.with_name(f"{folder.name}.replaced-{uuid.uuid4().hex[:8]}")
-    folder.rename(aside)
+def swap_in(place: Path, make: Callable[[Path], object]) -> None:
+    """Replace what is at ``place`` by what ``make(place)`` puts there.
+
+    What is there steps aside, and goes only when the new one is there. If that
+    cannot be made, it comes back.
+    """
+    aside = place.with_name(f"{place.name}.replaced-{uuid.uuid4().hex[:8]}")
+    place.rename(aside)
     try:
-        folder.symlink_to(library)
+        make(place)
     except BaseException:
-        aside.rename(folder)
+        aside.rename(place)
         raise
     try:
-        shutil.rmtree(aside)
+        if aside.is_symlink() or aside.is_file():
+            aside.unlink()
+        else:
+            shutil.rmtree(aside)
     except OSError as exc:
-        logger.warning(f"The link is made, but {aside} could not be removed: {exc}")
+        logger.warning(f"{place} is replaced, but {aside} could not be removed: {exc}")
 
 
 def link_instead(folder: Path, library: Path) -> None:
@@ -126,7 +133,7 @@ def link_instead(folder: Path, library: Path) -> None:
     """
     folder, library = Path(folder), Path(library)
     _check(folder, library)
-    _swap(folder, library)
+    swap_in(folder, lambda place: place.symlink_to(library))
 
 
 # EOF

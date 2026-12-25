@@ -21,7 +21,8 @@ from typing import Any, Dict, List, Optional
 import scitex_logging as logging
 
 from scitex_scholar._library_files import read_record, write_record
-from scitex_scholar._library_names import family_name, link_name
+from scitex_scholar._library_names import family_name, leads_to, link_name
+from scitex_scholar._own_links import put_link
 from scitex_scholar.config import ScholarConfig
 
 logger = logging.getLogger(__name__)
@@ -318,19 +319,12 @@ class LibraryCacheManager:
             project_dir = self.config.path_manager.get_library_project_dir(self.project)
             readable_name = link_name(project_dir, readable_name, paper_id)
             symlink_path = project_dir / readable_name
-            relative_path = f"../MASTER/{paper_id}"
-
-            # Check if symlink already points to correct target
-            if symlink_path.is_symlink():
-                existing_target = symlink_path.readlink()
-                if str(existing_target) == relative_path:
-                    return True
-                symlink_path.unlink()
-            elif symlink_path.exists():
-                symlink_path.unlink()
-
-            symlink_path.symlink_to(relative_path)
-            logger.success(f"Created symlink:\n{symlink_path} -> {relative_path}")
+            target = f"../MASTER/{paper_id}"
+            if symlink_path.is_symlink() and str(symlink_path.readlink()) == target:
+                return True
+            if not put_link(symlink_path, target, leads_to(symlink_path, paper_id)):
+                return False
+            logger.success(f"Created symlink:\n{symlink_path} -> {target}")
 
             # Sync container.projects in primary metadata so the field stays
             # consistent with the filesystem symlink.

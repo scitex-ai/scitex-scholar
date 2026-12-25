@@ -145,7 +145,7 @@ class StoredPapers:
 
     def __init__(self, root: Path) -> None:
         self._entries: Dict[str, SimpleNamespace] = {}
-        self._by_doi: Dict[str, str] = {}
+        self._by_doi: Dict[str, List[str]] = defaultdict(list)
         self._by_title: Dict[str, List[Tuple[str, SimpleNamespace]]] = defaultdict(list)
         for paper_id, record in _records(root):
             self._add(paper_id, record)
@@ -154,7 +154,8 @@ class StoredPapers:
         if record.entry is not _NOTHING:
             self._entries[paper_id] = record.entry
         if record.doi:
-            self._by_doi.setdefault(record.doi, paper_id)
+            if paper_id not in self._by_doi[record.doi]:
+                self._by_doi[record.doi].append(paper_id)
         if record.title:
             self._by_title[record.title].append((paper_id, record.entry))
 
@@ -166,13 +167,19 @@ class StoredPapers:
         """The id of the record that is ``paper``; None if there is none."""
         new = _named(paper.to_dict()["metadata"])
         if new.doi and new.doi in self._by_doi:
-            return self._by_doi[new.doi]
+            return self._by_doi[new.doi][0]
         same = {
             paper_id
             for paper_id, held in self._by_title.get(new.title, [])
             if is_same_entry(held, new.entry) and _known_on_both(held, new.entry)
         }
         return same.pop() if len(same) == 1 else None
+
+    def other_with_doi(self, paper_id: str, paper: Any) -> Optional[str]:
+        """The id of another record that has the DOI of ``paper``, if this one has not."""
+        doi = plain_doi(_text(paper.metadata.id.doi))
+        held = self._by_doi.get(doi, []) if doi else []
+        return held[0] if held and paper_id not in held else None
 
     def is_another(self, paper_id: str, paper: Any) -> bool:
         """Whether the record with this id contradicts ``paper``.
