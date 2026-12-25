@@ -105,6 +105,33 @@ def test_only_a_lock_left_behind_here_is_removed(manager, program, tmp_path, hos
     assert os.path.lexists(profile / "SingletonLock") == locked
 
 
+@pytest.mark.parametrize(
+    "name, option, in_use",
+    [
+        # opened through a link or another spelling of the path
+        ("chrome", "--user-data-dir=another/spelling", True),
+        ("chromium-browser", "--headless", True),
+        # the number went to a tab of another browser, or to another program
+        ("chrome", "--type=renderer", False),
+        ("chromatin", "--headless", False),
+    ],
+)
+def test_a_running_chrome_counts_as_the_one_that_has_the_profile(
+    tmp_path, name, option, in_use
+):
+    # Arrange
+    (tmp_path / name).symlink_to("/bin/sh")
+    running = subprocess.Popen(
+        [tmp_path / name, "-c", "read line", "sh", option], stdin=subprocess.PIPE
+    )
+    profile = _profile(tmp_path / "profile", running.pid)
+    # Act
+    found = browser._browser_using(profile)
+    running.communicate()
+    # Assert
+    assert found == (running.pid if in_use else None)
+
+
 @pytest.fixture
 def machine_without_xvfb(tmp_path):
     """Programs can be ended here, but no display can be started."""
