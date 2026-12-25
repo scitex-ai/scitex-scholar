@@ -5,13 +5,13 @@
 
 from __future__ import annotations
 
-import hashlib
 from functools import lru_cache
 from pathlib import Path
 from typing import TYPE_CHECKING, Optional
 
 import scitex_logging as logging
 
+from scitex_scholar.config.core._path_helpers import stored_paper_id
 from scitex_scholar.core import Paper
 from scitex_scholar.metadata_engines.utils import format_pages
 from scitex_scholar.pipelines._pdf_identity import is_pdf_of
@@ -600,8 +600,10 @@ class PipelineHelpersMixin:
             logger.debug(f"{self.name}: Screenshot capture failed: {e}")
 
     def _generate_paper_id(self, doi: str) -> str:
-        """Generate 8-digit library ID from DOI."""
-        return hashlib.md5(f"DOI:{doi}".encode()).hexdigest()[:8].upper()
+        """The 8-digit library ID of a DOI."""
+        from scitex_scholar.config import ScholarConfig
+
+        return stored_paper_id(doi, ScholarConfig().get_library_master_dir())
 
     def _link_to_project(
         self, paper: Paper, project: str, io: PaperIO

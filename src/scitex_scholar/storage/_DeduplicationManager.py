@@ -562,6 +562,10 @@ class DeduplicationManager:
             try:
                 with open(metadata_file) as f:
                     existing_metadata = json.load(f)
+                nested = existing_metadata.get("metadata")
+                if isinstance(nested, dict):
+                    basic, ids = nested.get("basic") or {}, nested.get("id") or {}
+                    existing_metadata = {**basic, "doi": ids.get("doi")}
 
                 existing_fingerprint = self._generate_paper_fingerprint(
                     existing_metadata

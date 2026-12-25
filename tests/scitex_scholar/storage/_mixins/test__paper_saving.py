@@ -227,3 +227,26 @@ def test_a_save_that_is_killed_leaves_the_record_as_it_was(tmp_path):
     abstract = _record(tmp_path)["metadata"]["basic"]["abstract"]
     # Assert
     assert (ended, abstract) == (-signal.SIGXFSZ, "We slept.")
+
+
+@pytest.mark.parametrize("again", ["10.5/A", "https://doi.org/10.5/a"])
+def test_one_doi_in_two_spellings_is_one_paper(tmp_path, again):
+    # Arrange
+    manager = LibraryManager(project="p1", config=ScholarConfig(scholar_dir=tmp_path))
+    first = manager.save_resolved_paper(title="Sleep in mice", doi="10.5/a")
+    # Act
+    second = manager.save_resolved_paper(title="Sleep in mice", doi=again)
+    # Assert
+    assert second == first
+
+
+def test_a_paper_stored_under_a_doi_in_capitals_is_found(tmp_path):
+    # Arrange
+    manager = LibraryManager(project="p1", config=ScholarConfig(scholar_dir=tmp_path))
+    paper_id = manager.save_resolved_paper(title="Sleep in mice", doi="10.5/A")
+    master = tmp_path / "scholar" / "library" / "MASTER"
+    (master / paper_id).rename(master / "OLDID123")  # as an earlier version named it
+    # Act
+    again = manager.save_resolved_paper(title="Sleep in mice", doi="10.5/a")
+    # Assert
+    assert again == "OLDID123"

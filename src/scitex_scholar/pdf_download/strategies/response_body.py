@@ -23,6 +23,8 @@ if TYPE_CHECKING:
 
 from scitex_scholar.browser import browser_logger
 
+from ._saved_pdf import looks_like_pdf, save_download_if_pdf
+
 logger = logging.getLogger(__name__)
 
 
@@ -66,8 +68,8 @@ async def try_download_response_body_async(
                 return
 
             if download_handler_active:
-                await download.save_as(output_path)
-                download_path = output_path
+                if await save_download_if_pdf(download, output_path):
+                    download_path = output_path
 
         page.on("download", handle_download)
 
@@ -139,7 +141,7 @@ async def try_download_response_body_async(
         content = await response.body()
         content_type = response.headers.get("content-type", "")
 
-        is_pdf = content[:4] == b"%PDF" or "application/pdf" in content_type
+        is_pdf = looks_like_pdf(content)
 
         is_html = (
             content[:15].lower().startswith(b"<!doctype html")

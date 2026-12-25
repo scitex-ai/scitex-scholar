@@ -114,3 +114,16 @@ class TestPapersCollection:
         col = Papers([data])
         # Assert
         assert len(col) == 1
+
+
+def test_a_condition_and_a_criterion_must_both_hold():
+    # Arrange
+    papers = Papers([Paper(), Paper(), Paper()])
+    for paper, (title, year) in zip(
+        papers, [("Sleep", 2020), ("Sleep", 1990), ("Rest", 2021)]
+    ):
+        paper.metadata.basic.title, paper.metadata.basic.year = title, year
+    # Act
+    found = papers.filter(lambda p: p.metadata.basic.title == "Sleep", year_min=2010)
+    # Assert
+    assert [p.metadata.basic.year for p in found] == [2020]

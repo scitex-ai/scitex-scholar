@@ -128,12 +128,13 @@ class ZoteroExportHandler:
     def _copy_pdfs(entry_dir: Path, paper: Paper, pdf_dir: Path) -> int:
         """Copy PDFs from a primary entry to the export pdf_dir. Returns count."""
         copied = 0
-        for pdf_file in entry_dir.glob("*.pdf"):
-            dest_name = _scholar_pdf_name(paper, pdf_file.name)
-            dest = pdf_dir / dest_name
-            if not dest.exists():
-                shutil.copy2(pdf_file, dest)
-                copied += 1
+        pdf_files = sorted(entry_dir.glob("*.pdf"))
+        for pdf_file in pdf_files:
+            # The id tells two papers apart, the file's own name two files
+            own = f"{entry_dir.name}-{pdf_file.stem}"
+            name = _scholar_pdf_name(paper, own if len(pdf_files) > 1 else entry_dir.name)
+            shutil.copy2(pdf_file, pdf_dir / name)
+            copied += 1
         return copied
 
     @staticmethod
@@ -166,15 +167,15 @@ class ZoteroExportHandler:
             return None
 
 
-def _scholar_pdf_name(paper: Paper, fallback: str = "paper.pdf") -> str:
-    """Generate a standardized PDF filename from paper metadata."""
+def _scholar_pdf_name(paper: Paper, own: str) -> str:
+    """Author, year, journal and title of the paper, and what is ``own`` to the file."""
     authors = getattr(paper.metadata.basic, "authors", []) or []
     first_author = authors[0].split(",")[0].strip() if authors else "Unknown"
     year = getattr(paper.metadata.basic, "year", None) or "NoYear"
     journal = getattr(paper.metadata.publication, "journal", None) or "NoJournal"
-    name = f"{first_author}-{year}-{journal}.pdf"
-    name = re.sub(r'[<>:"/\\|?*]', "_", name)
-    return name if name != "Unknown-NoYear-NoJournal.pdf" else fallback
+    title = " ".join((paper.metadata.basic.title or "NoTitle").split())[:60].strip()
+    name = f"{first_author}-{year}-{journal[:60]}-{title}"
+    return re.sub(r'[<>:"/\\|?*]', "_", name) + f"_{own[:80]}.pdf"
 
 
 # EOF

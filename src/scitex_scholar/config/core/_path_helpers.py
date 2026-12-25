@@ -116,6 +116,26 @@ def sanitize_collection_name(
     return collection_name
 
 
+def _bare_doi(doi: str) -> str:
+    return re.sub(r"^(https?://(dx\.)?doi\.org/|doi:\s*)", "", doi.strip(), flags=re.I)
+
+
+def stored_paper_id(doi: str, master_dir: Path) -> str:
+    """The id of the paper with this DOI in the library in ``master_dir``.
+
+    A DOI means the same in capitals and in small letters, and so gives one id.
+    Earlier versions made the id from the DOI as it was written: a paper stored
+    then keeps its id.
+    """
+    paper_id = generate_paper_id(doi=doi)
+    for spelling in (_bare_doi(doi), doi.strip()):
+        earlier = hashlib.md5(f"DOI:{spelling}".encode()).hexdigest()[:8].upper()
+        if earlier != paper_id and not (master_dir / paper_id / "metadata.json").exists():
+            if (master_dir / earlier / "metadata.json").exists():
+                return earlier
+    return paper_id
+
+
 def generate_paper_id(
     doi: Optional[str] = None,
     title: Optional[str] = None,
@@ -128,10 +148,7 @@ def generate_paper_id(
     year = str(year) if year else ""
 
     if doi:
-        clean_doi = doi.replace("https://doi.org/", "").replace(
-            "http://dx.doi.org/", ""
-        )
-        content = f"DOI:{clean_doi}"
+        content = f"DOI:{_bare_doi(doi).lower()}"
     else:
         first_author = "unknown"
         if authors and len(authors) > 0:

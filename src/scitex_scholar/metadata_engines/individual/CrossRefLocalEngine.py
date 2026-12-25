@@ -213,6 +213,8 @@ class CrossRefLocalEngine(BaseDOIEngine):
                     extracted_authors.append(f"{given} {family}")
                 else:
                     extracted_authors.append(family)
+            elif author.get("name"):  # a group
+                extracted_authors.append(author["name"])
 
         container_titles = data.get("container-title", [])
         short_container_titles = data.get("short-container-title", [])

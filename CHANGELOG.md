@@ -73,6 +73,19 @@ this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   that is there twice, with and without its DOI, keeps its key.
 - `clean_bibtex_for_arxiv` removes a field whole, also when braces stand in its text. The rest
   of such an abstract stayed behind and broke the entry.
+- An abstract from PubMed is whole. Only its first part was kept, so "RESULTS: It raised
+  mortality." could be missing. Study groups are among the authors, also from CrossRef, and
+  PubMed's page numbers are read.
+- One DOI is one paper in the library, in capitals or in small letters. Papers stored by earlier
+  versions keep their id and are found.
+- A download of the browser is stored as the PDF only when it is a PDF. An archive or a sign-in
+  page was stored as `paper.pdf`, and could replace the right one.
+- The package for Zotero holds the PDF of every paper, also of two papers of one author, year and
+  journal, and every supplement. The title of the paper is in the file name.
+- Papers in the trash of Zotero are not imported from its local database.
+- `dedupe` keeps what it has set aside before. A second run removed the first copy, with the
+  notes in it.
+- `papers.filter(condition, year_min=2010)` applies both. It ignored the year.
 
 ## [1.34.2] - 2026-12-25
 

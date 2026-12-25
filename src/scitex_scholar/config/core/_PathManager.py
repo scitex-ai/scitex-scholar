@@ -29,6 +29,7 @@ from ._path_helpers import (
     TidinessConstraints,
     cleanup_old_files,
     generate_paper_id,
+    stored_paper_id,
     sanitize_collection_name as _sanitize_collection_name,
     sanitize_filename as _sanitize_filename,
 )
@@ -353,9 +354,10 @@ class PathManager:
             Tuple of (storage_path, readable_name, paper_id)
         """
         # Generate unique paper ID
-        paper_id = generate_paper_id(
-            doi=doi, title=title, authors=authors, year=year
-        )
+        if isinstance(doi, str) and doi.strip():
+            paper_id = stored_paper_id(doi, self.dirs["library_master_dir"])
+        else:
+            paper_id = generate_paper_id(title=title, authors=authors, year=year)
 
         # Get storage path (always in the primary-store directory)
         storage_path = self.get_library_master_paper_dir(paper_id)

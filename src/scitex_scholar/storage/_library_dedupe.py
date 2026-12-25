@@ -188,9 +188,11 @@ def apply_plan(library_root: Path, plan: DedupePlan, hard_delete: bool = False) 
                 shutil.rmtree(src)
             else:
                 dst = quarantine / loser["paper_id"]
-                if dst.exists():
-                    # Already quarantined in a prior run — clean up old copy.
-                    shutil.rmtree(dst)
+                number = 2
+                while dst.exists() or dst.is_symlink():
+                    # Set aside in an earlier run: it may hold the user's notes.
+                    dst = quarantine / f"{loser['paper_id']}-{number}"
+                    number += 1
                 shutil.move(str(src), str(dst))
             moved += 1
     plan.quarantined_count = moved
