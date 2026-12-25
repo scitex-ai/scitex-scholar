@@ -5,6 +5,8 @@ from __future__ import annotations
 
 from typing import Any, Callable, Dict, List, Mapping, Optional, Tuple
 
+from pydantic import BaseModel
+
 from scitex_scholar._library_names import family_name
 from scitex_scholar._utils.text._cite_keys import plain_doi
 
@@ -149,17 +151,27 @@ def fill_record(
     return _filled(stored, new), differs
 
 
-def with_unknown_fields(
-    stored: Mapping[str, Any], new: Mapping[str, Any]
-) -> Dict[str, Any]:
-    """``new`` with the fields of ``stored`` that this version does not know."""
-    whole = dict(new)
-    for name, old in stored.items():
-        if name not in new:
-            whole[name] = old
-        elif isinstance(old, Mapping) and isinstance(new[name], Mapping):
-            whole[name] = with_unknown_fields(old, new[name])
-    return whole
+def with_unknown_fields(stored: Mapping[str, Any], paper: Any) -> Dict[str, Any]:
+    """The record of ``paper``, with the fields of ``stored`` its model lacks.
+
+    A newer version, or a person, put those there. A value of the model counts
+    as a whole: what is missing in the .bib entry of ``container.bibtex`` was
+    removed, and does not come back.
+    """
+
+    def joined(
+        old: Mapping[str, Any], new: Mapping[str, Any], model: Any
+    ) -> Dict[str, Any]:
+        whole = dict(new)
+        for name, value in old.items():
+            part = getattr(model, name, None)
+            if name not in new:
+                whole[name] = value
+            elif isinstance(part, BaseModel) and isinstance(value, Mapping):
+                whole[name] = joined(value, new[name], part)
+        return whole
+
+    return joined(stored, paper.to_dict(), paper)
 
 
 def as_nested(

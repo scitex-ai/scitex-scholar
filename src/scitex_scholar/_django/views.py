@@ -1861,7 +1861,7 @@ def _save_library_paper(paper, root: Path) -> Path:
 
     library_id = _assert_safe_library_id(paper.container.library_id)
     name = library_files.paper_name(library_id)
-    record = with_unknown_fields(_stored_record(root, library_id), paper.to_dict())
+    record = with_unknown_fields(_stored_record(root, library_id), paper)
     library_files.write_text(root, name, json.dumps(record, indent=2))
     return root / name
 

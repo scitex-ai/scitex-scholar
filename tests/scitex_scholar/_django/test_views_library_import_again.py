@@ -6,6 +6,7 @@ import pytest
 from django.test import RequestFactory
 
 from scitex_scholar._django import views
+from scitex_scholar.storage.PaperIO import PaperIO
 
 SPARSE = """@article{Later99,
   title = {%s}, author = {Smith, John}, year = {%s}, doi = {10.5/a}, volume = {%s},
@@ -148,4 +149,29 @@ def test_what_an_enrichment_does_not_know_stays(tmp_path, record):
     assert (data["my_note"], data["metadata"]["citation_count"]["total"]) == (
         "read again",
         60,
+    )
+
+
+@pytest.mark.parametrize(
+    "save",
+    [
+        views._save_library_paper,
+        lambda paper, root: PaperIO(paper, base_dir=root / "MASTER").save_metadata(),
+    ],
+    ids=["web page", "PaperIO"],
+)
+def test_a_field_removed_from_the_bib_entry_stays_removed(tmp_path, record, save):
+    # Arrange
+    data = json.loads(record.read_text())
+    data["container"]["of_a_newer_version"] = 5
+    record.write_text(json.dumps(data))
+    paper = views._load_library_paper(tmp_path, record.parent.name)
+    del paper.container.bibtex["fields"]["volume"]
+    # Act
+    save(paper, tmp_path)
+    # Assert
+    held = json.loads(record.read_text())["container"]
+    assert ("volume" in held["bibtex"]["fields"], held.get("of_a_newer_version")) == (
+        False,
+        5,
     )

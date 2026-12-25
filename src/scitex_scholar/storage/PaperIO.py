@@ -276,7 +276,7 @@ class PaperIO:
             Path to saved metadata.json
         """
         path = self.get_metadata_path()
-        record = with_unknown_fields(read_record(path), self.paper.to_dict())
+        record = with_unknown_fields(read_record(path), self.paper)
         _atomic_write_json(path, record)
         logger.debug(f"{self.name}: Saved metadata: {path}")
         return path
