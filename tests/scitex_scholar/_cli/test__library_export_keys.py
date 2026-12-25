@@ -2,6 +2,7 @@
 
 import json
 import re
+from contextlib import suppress
 
 import pytest
 
@@ -196,6 +197,81 @@ def test_a_library_that_cannot_be_written_to_is_still_exported(tmp_path):
     file.parent.chmod(0o755)
     # Assert
     assert keys == ["John2020_ABCD1234"]
+
+
+ODD_AUTHORS = [[None], [""], [{}], [" , "], [{"family": None}], [{"name": 7}], [7], [["Lee"]]]
+
+
+@pytest.mark.parametrize("authors", ODD_AUTHORS)
+def test_an_author_without_a_name_is_unknown_in_the_key(tmp_path, authors):
+    # Arrange
+    file = tmp_path / "MASTER" / "ABCD1234" / "metadata.json"
+    file.parent.mkdir(parents=True)
+    # Act
+    write_record(file, _record(authors, 2020))
+    # Assert
+    assert _kept(tmp_path) in ("Unknown2020_ABCD1234", "Lee2020_ABCD1234")
+
+
+@pytest.mark.parametrize(
+    "year,part",
+    [("2020", "2020"), ("2020 (online)", "2020online"), ("{2020}", "2020"), ("?", "0000")],
+)
+def test_a_year_as_text_makes_a_key_that_can_be_cited(tmp_path, year, part):
+    # Arrange
+    file = tmp_path / "MASTER" / "ABCD1234" / "metadata.json"
+    file.parent.mkdir(parents=True)
+    # Act
+    write_record(file, _record(["Smith, John"], year))
+    # Assert
+    assert _kept(tmp_path) == f"Smith{part}_ABCD1234"
+
+
+@pytest.mark.parametrize("authors", [*ODD_AUTHORS, 7, {"family": "Lee"}])
+def test_a_stored_paper_with_odd_authors_is_exported(tmp_path, authors):
+    # Arrange
+    _put(tmp_path, "ABCD1234", _record(authors, 2020))
+    # Act
+    keys = _keys(tmp_path)
+    # Assert
+    assert len(keys) == 1
+
+
+def test_keys_that_could_not_be_kept_are_told_in_one_line(tmp_path, capsys):
+    # Arrange
+    files = [_put(tmp_path, f"PAPER{n}", _record(["Lee, Ann"], 2020)) for n in range(3)]
+    for file in files:
+        file.parent.chmod(0o555)
+    # Act
+    _keys(tmp_path)
+    for file in files:
+        file.parent.chmod(0o755)
+    # Assert
+    (line,) = capsys.readouterr().err.splitlines()
+    assert line.startswith("3 of 3 keys could not be kept")
+
+
+def _new_record(file, record):
+    write_record(file, record)
+
+
+def _new_paper(file, record):
+    paper = Paper.from_dict(record)
+    paper.container.library_id = file.parent.name
+    PaperIO(paper, base_dir=file.parent.parent).save_metadata()
+
+
+@pytest.mark.parametrize("save", [_new_record, _new_paper])
+def test_a_record_that_cannot_be_read_is_not_written_over(tmp_path, save):
+    # Arrange
+    file = _put(tmp_path, "ABCD1234", _record(["Smith, John"], 2020))
+    file.write_text(file.read_text()[:-5])
+    before = file.read_text()
+    # Act
+    with suppress(ValueError):
+        save(file, _record(["Lee, Ann"], 2021))
+    # Assert
+    assert file.read_text() == before
 
 
 # EOF

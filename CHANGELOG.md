@@ -14,6 +14,8 @@ this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   the key that every earlier export gave it, also where that is the given name ("Smith, John" is
   `John2020_...`), so no manuscript has to change. A paper that is saved from now on gets the family
   name.
+- No record that cannot be read is written over, by any part of Scholar. Before, the resolution of
+  the DOIs of a `.bib` file could do so.
 
 ## [1.37.1] - 2026-12-26
 

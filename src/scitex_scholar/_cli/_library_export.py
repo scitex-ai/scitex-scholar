@@ -62,8 +62,8 @@ def _author_name(author) -> str:
         given = author.get("given") or author.get("first") or ""
         if family and given:
             return f"{family}, {given}"
-        return family or given or author.get("name") or ""
-    return str(author)
+        author = family or given or author.get("name")
+    return str(author or "")
 
 
 def _metadata_to_bibtex(paper_id: str, data: dict) -> str:
@@ -105,27 +105,29 @@ def _metadata_to_bibtex(paper_id: str, data: dict) -> str:
     return "\n".join(lines)
 
 
-def _keep_key(record: Path, key: str) -> None:
-    """The record keeps the key that this export gives. Reading alone is enough
-    to export, so a library that cannot be written to is only a warning."""
-    try:
-        library_files.keep_export_key(record, key)
-    except (OSError, ValueError) as exc:
-        click.echo(f"The key {key} could not be kept in the library: {exc}", err=True)
-
-
 def _export_bibtex(library_root: Path, project: str, out: Path) -> int:
     n = 0
+    not_kept = []
     with out.open("w", encoding="utf-8") as f:
         f.write("% Exported by scitex-scholar library export\n")
         f.write(f"% project = {project}\n")
         f.write(f"% generated_at = {datetime.now(timezone.utc).isoformat()}\n\n")
         for paper_id, paper_dir, data in _project_papers(library_root, project):
-            if not stored_key(data):
-                _keep_key(paper_dir / "metadata.json", key_as_before(paper_id, data))
+            if not stored_key(data):  # from now on the record keeps it
+                key = key_as_before(paper_id, data)
+                try:
+                    library_files.keep_export_key(paper_dir / "metadata.json", key)
+                except (OSError, ValueError) as exc:
+                    not_kept.append(exc)
             f.write(_metadata_to_bibtex(paper_id, data))
             f.write("\n\n")
             n += 1
+    if not_kept:  # reading is enough to export
+        click.echo(
+            f"{len(not_kept)} of {n} keys could not be kept in the library. "
+            f"First reason: {not_kept[0]}",
+            err=True,
+        )
     return n
 
 

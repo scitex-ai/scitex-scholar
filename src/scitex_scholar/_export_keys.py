@@ -41,7 +41,7 @@ def key_as_before(paper_id: str, record: Mapping[str, Any]) -> str:
     """
     basic = _part(record, "metadata", "basic")
     authors = basic.get("authors") or []
-    first = authors[0] if authors else None
+    first = authors[0] if authors and isinstance(authors, (list, str)) else None
     name = "Unknown"
     if isinstance(first, str):
         name = (first.replace(",", " ").split() or [name])[-1]
@@ -55,10 +55,11 @@ def _new_key(paper_id: str, record: Mapping[str, Any]) -> str:
     basic = _part(record, "metadata", "basic")
     first = basic["authors"][0]
     if isinstance(first, dict):
-        first = first.get("family") or first.get("last") or first.get("name") or ""
-    plain = unicodedata.normalize("NFKD", family_name(first))
+        first = first.get("family") or first.get("last") or first.get("name")
+    plain = unicodedata.normalize("NFKD", family_name(first or ""))
     name = re.sub(r"[^A-Za-z-]", "", plain) or "Unknown"
-    return f"{name}{basic['year']}_{paper_id}"
+    year = re.sub(r"[^0-9A-Za-z-]", "", str(basic["year"])) or "0000"
+    return f"{name}{year}_{paper_id}"
 
 
 def _names_it(record: Mapping[str, Any]) -> bool:

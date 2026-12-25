@@ -144,14 +144,11 @@ def write_record(path: PathLike, record: Any) -> None:
 
     A program that ends in the middle leaves the earlier record, not half of
     the new one, which no later save could read or would write over. The key that
-    the paper has in an export stays, whatever changed in the record.
+    the paper has in an export stays, whatever changed in the record. ValueError,
+    and nothing written, if there is a record that cannot be read.
     """
     path = Path(path)
-    try:
-        record = with_export_key(path.parent.name, read_record(path), record)
-    except ValueError:
-        pass  # what is there cannot be read, so its key is not known
-    _put_record(path, record)
+    _put_record(path, with_export_key(path.parent.name, read_record(path), record))
 
 
 def keep_export_key(path: PathLike, key: str) -> None:
