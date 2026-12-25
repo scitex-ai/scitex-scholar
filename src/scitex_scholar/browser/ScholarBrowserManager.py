@@ -14,11 +14,13 @@ __DIR__ = os.path.dirname(__FILE__)
 __FILE__ = __file__
 
 import asyncio
+import signal
+import socket
 import subprocess
 import time
 from datetime import datetime
 from pathlib import Path
-from typing import Union
+from typing import Optional, Set, Tuple, Union
 
 import scitex_logging as logging
 from playwright.async_api import Browser, BrowserContext, async_playwright
@@ -71,6 +73,38 @@ if hasattr(self, "_persistent_context") and self._persistent_context:
 
 `_persistent_context` is set in `_launch_persistent_context_async()` and reused in `get_authenticated_browser_and_context_async()`. This allows multiple pages to share the same authenticated, extension-enabled browser session.
 """
+
+
+#: The browsers this Python process started, by number
+_OWN_BROWSERS: Set[int] = set()
+
+
+def _lock_of(profile_dir: Path) -> Tuple[str, str]:
+    """Host and process that Chrome wrote into the lock; "" if there is none."""
+    try:
+        host, _, pid = os.readlink(profile_dir / "SingletonLock").rpartition("-")
+    except OSError:
+        return "", ""
+    return host, pid
+
+
+def _browser_using(profile_dir: Path) -> Optional[int]:
+    """The process here that has the profile open, None if there is none.
+
+    Chrome keeps the link "SingletonLock" to "<host>-<process>" while it runs,
+    and leaves it behind when it crashes.
+    """
+    host, pid = _lock_of(profile_dir)
+    if host != socket.gethostname() or not pid.isdigit():
+        return None
+    try:
+        arguments = subprocess.run(
+            ["ps", "-ww", "-o", "args=", "-p", pid], capture_output=True, text=True
+        ).stdout
+    except OSError:
+        return int(pid)
+    # The number may belong to another program by now
+    return int(pid) if str(profile_dir) in arguments else None
 
 
 class ScholarBrowserManager(BrowserMixin):
@@ -237,52 +271,7 @@ class ScholarBrowserManager(BrowserMixin):
         # # Create preferences to disable PDF viewer and force downloads
         # self._set_pdf_download_preferences()
 
-        # Clean up any existing singleton lock files that might prevent browser launch
-        profile_dir = self.chrome_profile_manager.profile_dir
-
-        # Multiple possible lock file locations
-        lock_files = [
-            profile_dir / "SingletonLock",
-            profile_dir / "SingletonSocket",
-            profile_dir / "SingletonCookie",
-            profile_dir / "lockfile",
-        ]
-
-        removed_locks = 0
-        for lock_file in lock_files:
-            if lock_file.exists():
-                try:
-                    lock_file.unlink()
-                    logger.debug(
-                        f"{self.name}: Removed Chrome lock file: {lock_file.name}"
-                    )
-                    removed_locks += 1
-                except Exception as e:
-                    logger.warning(
-                        f"{self.name}: Could not remove {lock_file.name}: {e}"
-                    )
-
-        if removed_locks > 0:
-            logger.debug(f"{self.name}: Cleaned up {removed_locks} Chrome lock files")
-            # Wait a moment for the system to release file handles
-            time.sleep(1)
-
-        # Kill any lingering Chrome processes using this profile
-        try:
-            profile_path_str = str(profile_dir)
-            # Find and kill Chrome processes using this profile
-            result = subprocess.run(
-                ["pkill", "-f", f"user-data-dir={profile_path_str}"],
-                capture_output=True,
-                text=True,
-            )
-            if result.returncode == 0:
-                logger.debug(
-                    f"{self.name}: Killed lingering Chrome processes for this profile"
-                )
-                time.sleep(2)  # Give processes time to fully terminate
-        except Exception as e:
-            logger.debug(f"{self.name}: Chrome process cleanup attempt: {e}")
+        self._free_profile(self.chrome_profile_manager.profile_dir)
 
         # This show_asyncs a small screen with 4 extensions show_asyncn
         persistent_context_launch_options["headless"] = False
@@ -291,6 +280,9 @@ class ScholarBrowserManager(BrowserMixin):
                 **persistent_context_launch_options
             )
         )
+        started = _browser_using(self.chrome_profile_manager.profile_dir)
+        if started is not None:
+            _OWN_BROWSERS.add(started)
         try:
             # First cleanup run (immediate, non-continuous)
             await close_unwanted_pages(
@@ -319,6 +311,33 @@ class ScholarBrowserManager(BrowserMixin):
                 )
             raise
 
+    def _free_profile(self, profile_dir: Path) -> None:
+        """Make the profile ready for a new browser.
+
+        A browser this program started earlier and lost is ended. Any other one
+        belongs to the user or to another run, and is left alone.
+        """
+        host, _ = _lock_of(profile_dir)
+        if host and host != socket.gethostname():
+            logger.warning(f"{self.name}: {profile_dir} was last used on {host}")
+            return  # whether it still is, Chrome has to decide
+        pid = _browser_using(profile_dir)
+        if pid is not None and pid not in _OWN_BROWSERS:
+            raise RuntimeError(
+                f"The browser profile {profile_dir} is in use by process {pid}. "
+                "Close that browser, or choose another profile."
+            )
+        if pid is not None:
+            os.kill(pid, signal.SIGTERM)
+            deadline = time.monotonic() + 10
+            while _browser_using(profile_dir) == pid and time.monotonic() < deadline:
+                time.sleep(0.2)
+            _OWN_BROWSERS.discard(pid)
+            logger.debug(f"{self.name}: Ended the browser of the lost connection")
+        for name in ("SingletonLock", "SingletonSocket", "SingletonCookie", "lockfile"):
+            # They are links that lead nowhere, for which exists() is False
+            (profile_dir / name).unlink(missing_ok=True)
+
     def _verify_xvfb_running(self, _recursed=False):
         """Verify Xvfb virtual display is running; auto-start if absent."""
         try:
@@ -341,8 +360,6 @@ class ScholarBrowserManager(BrowserMixin):
             return False
 
         logger.debug(f"{self.name}: Starting Xvfb display :{self.display}")
-        subprocess.run(["pkill", "-f", f"Xvfb.*:{self.display}"], capture_output=True)
-        time.sleep(0.5)
         subprocess.Popen(
             [
                 "Xvfb",
