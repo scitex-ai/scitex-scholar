@@ -159,7 +159,7 @@ def to_connected_papers(
         {success, bibtex_path, json_path, paper_count} or {success: False, error}.
     """
     try:
-        from scitex_scholar import to_bibtex
+        from scitex_scholar import papers_to_format
 
         out_dir = Path(output) if output else Path.cwd()
         out_dir.mkdir(parents=True, exist_ok=True)
@@ -181,10 +181,9 @@ def to_connected_papers(
                     "authors_str": " and ".join(authors) if authors else "",
                     "journal": getattr(node, "journal", ""),
                 }
-                bib = to_bibtex(paper_dict)
-                entries.append(bib)
+                entries.append(paper_dict)
 
-        bibtex_path.write_text("\n\n".join(entries), encoding="utf-8")
+        bibtex_path.write_text(papers_to_format(entries, "bibtex"), encoding="utf-8")
 
         return {
             "success": True,

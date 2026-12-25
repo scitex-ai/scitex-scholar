@@ -82,18 +82,23 @@ def _which_papers(keys: List[str], papers: Sequence[Tuple[str, str, str]]) -> Li
     return [doi or known.get(place, place[1]) for place, doi in zip(places, dois)]
 
 
-def keys_apart(papers: Sequence[Tuple[str, str, str]]) -> List[str]:
+def keys_apart(
+    papers: Sequence[Tuple[str, str, str]], former: Sequence[str] = ()
+) -> List[str]:
     """One key for each (key, title, DOI), so that no two papers share a key.
 
     When papers share a key, each of them gets a word of its title. None keeps
     the shared key: which one that is could change with the order of the
-    papers, and a citation would then point to the other paper unnoticed.
+    papers, and a citation would then point to the other paper unnoticed. For
+    the same reason a key in ``former``, the earlier key of each paper, is not
+    given to another paper.
     """
     keys = [key for key, _, _ in papers]
 
     def shared() -> Set[str]:
         held: Dict[str, Set[str]] = defaultdict(set)
-        for key, identity in zip(keys, _which_papers(keys, papers)):
+        which = _which_papers(keys, papers)
+        for key, identity in [*zip(keys, which), *zip(former, which)]:
             held[key.lower()].add(identity)  # BibTeX does not tell case apart
         return {key for key, papers_ in held.items() if len(papers_) > 1}
 

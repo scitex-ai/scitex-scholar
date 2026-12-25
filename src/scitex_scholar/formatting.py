@@ -15,7 +15,7 @@ Standard paper dict keys::
 from __future__ import annotations
 
 import re
-from typing import Dict, List
+from typing import Dict, List, Tuple
 
 from ._bibtex_text import encode_bibtex_field, protect_title_case
 from ._utils.text._cite_keys import author_names, keys_apart
@@ -56,6 +56,9 @@ FORMAT_EXTENSIONS = {
     "csv": ".csv",
     "json": ".json",
 }
+
+#: The line above an entry whose key by the rule up to 1.36 was another one.
+FORMER_KEY = "% Key up to SciTeX Scholar 1.36: "
 
 # ── Text citation style templates ───────────────────────────────
 
@@ -103,13 +106,21 @@ def clean_text(text: str) -> str:
     return re.sub(r"\s+", " ", text).strip()
 
 
+def _key_from(name: str, paper: dict) -> str:
+    """The last word before a comma, and the year: "Smith, John" (2020)."""
+    words = name.split(",")[0].split() or ["unknown"]
+    family = re.sub(r"[^a-zA-Z]", "", words[-1]).lower()
+    return f"{family}{paper.get('year') or 'XXXX'}"
+
+
 def generate_cite_key(paper: dict) -> str:
-    """Generate a BibTeX citation key from a paper dict."""
-    authors = paper.get("authors_str") or "unknown"
-    first_author = authors.split(",")[0].split()[-1] if authors else "unknown"
-    first_author = re.sub(r"[^a-zA-Z]", "", first_author).lower()
-    year = str(paper.get("year") or "XXXX")
-    return f"{first_author}{year}"
+    """The BibTeX citation key of a paper: its first author and the year."""
+    return _key_from(next(iter(author_names(paper.get("authors_str"))), ""), paper)
+
+
+def _former_cite_key(paper: dict) -> str:
+    """The key up to 1.36, for which "Ann Roe and Max Doe" was one name."""
+    return _key_from(paper.get("authors_str") or "", paper)
 
 
 def paper_normalize(data: dict) -> dict:
@@ -150,11 +161,15 @@ def to_bibtex(paper: dict) -> str:
     Field values go through :func:`encode_bibtex_field`, the package's single
     BibTeX encoder: a bare ``&``/``%``/``#`` is escaped, TeX markup is kept,
     and identifiers/URLs are verbatim. Text fields are whitespace-normalized
-    and abstracts limited to 500 characters before encoding.
+    and abstracts limited to 500 characters before encoding. An entry with
+    another key up to 1.36 names it above and, for biblatex, in ``ids``.
     """
     doc_type = paper.get("document_type", "article")
     entry_type = DOC_TYPE_TO_BIBTEX.get(doc_type, "article")
     key = paper.get("cite_key") or generate_cite_key(paper)
+    former = paper.get("former_cite_key")
+    if not former:
+        former = paper.get("cite_key") or _former_cite_key(paper)
 
     def text(field, value, limit=None):
         value = re.sub(r"\s+", " ", str(value or "")).strip()
@@ -163,6 +178,8 @@ def to_bibtex(paper: dict) -> str:
         return encode_bibtex_field(field, value)
 
     lines = [f"@{entry_type}{{{key},"]
+    if former != key:
+        lines = [f"{FORMER_KEY}{former}", *lines, f"  ids = {{{former}}},"]
 
     title = text("title", protect_title_case(str(paper.get("title") or "")))
     if title:
@@ -414,18 +431,29 @@ _FORMAT_FUNCS = {
 }
 
 
-def cite_keys(papers: List[dict]) -> List[str]:
-    """The key of each paper in one bibliography: no two papers share one."""
-    return keys_apart(
-        [
-            (
-                p.get("cite_key") or generate_cite_key(p),
-                str(p.get("title") or ""),
-                str(p.get("doi") or ""),
-            )
-            for p in papers
-        ]
+def cite_keys(papers: List[dict]) -> List[Tuple[str, str]]:
+    """The key of each paper in one bibliography, and its key up to 1.36.
+
+    No two papers share a key, and none gets the former key of another: a text
+    that still cites the former key would then cite the wrong paper unnoticed.
+    """
+    works = [(str(p.get("title") or ""), str(p.get("doi") or "")) for p in papers]
+    own = [p.get("cite_key") for p in papers]
+    former = keys_apart(
+        [(k or _former_cite_key(p), *w) for k, p, w in zip(own, papers, works)]
     )
+    former = [p.get("former_cite_key") or key for p, key in zip(papers, former)]
+    keys = keys_apart(
+        [(k or generate_cite_key(p), *w) for k, p, w in zip(own, papers, works)],
+        former,
+    )
+    return list(zip(keys, former))
+
+
+def key_changes(bibtex: str) -> List[Tuple[str, str]]:
+    """``(former key, key)`` of the entries of a .bib file that name both."""
+    pattern = rf"^{re.escape(FORMER_KEY)}(\S+)\s+@\w+\{{([^,\s]+)"
+    return re.findall(pattern, bibtex, re.M)
 
 
 def papers_to_format(papers: List[dict], fmt: str) -> str:
@@ -434,7 +462,10 @@ def papers_to_format(papers: List[dict], fmt: str) -> str:
     if not func:
         raise ValueError(f"Unsupported format: {fmt}. Use: {', '.join(_FORMAT_FUNCS)}")
     if fmt == "bibtex":
-        papers = [{**p, "cite_key": key} for p, key in zip(papers, cite_keys(papers))]
+        papers = [
+            {**paper, "cite_key": key, "former_cite_key": former}
+            for paper, (key, former) in zip(papers, cite_keys(papers))
+        ]
     return "\n\n".join(func(p) for p in papers)
 
 
@@ -508,6 +539,7 @@ def sanitize_filename(filename: str, max_length: int = 50) -> str:
 __all__ = [
     "clean_text",
     "generate_cite_key",
+    "key_changes",
     "paper_normalize",
     "paper_from_search_result",
     "make_citation_key",
