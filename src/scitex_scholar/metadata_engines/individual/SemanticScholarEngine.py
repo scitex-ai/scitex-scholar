@@ -174,35 +174,16 @@ class SemanticScholarEngine(S2BatchMixin, BaseDOIEngine):
             data = response.json()
             papers = data.get("data", [])
 
-            for paper in papers:
-                paper_title = paper.get("title", "")
-                paper_year = paper.get("year")
-                paper_authors = [
-                    author.get("name", "") for author in paper.get("authors", [])
-                ]
-
-                # Check title match
-                if not self._is_title_match(title, paper_title):
-                    continue
-
-                # Check year match if provided
-                if year and paper_year and int(year) != int(paper_year):
-                    continue
-
-                # Check author match if provided
-                if authors and paper_authors:
-                    # Check if any provided author appears in paper authors
-                    author_match = any(
-                        any(
-                            provided_author.lower() in paper_author.lower()
-                            for paper_author in paper_authors
-                        )
-                        for provided_author in authors
-                    )
-                    if not author_match:
-                        continue
-
-                return self._extract_metadata_from_paper(paper, return_as)
+            found = self._first_asked_paper(
+                papers,
+                self._extract_metadata_from_paper,
+                title,
+                year,
+                authors,
+                return_as,
+            )
+            if found:
+                return found
 
             return None
 

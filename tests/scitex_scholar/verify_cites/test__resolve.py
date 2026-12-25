@@ -318,6 +318,37 @@ class TestDefaultResolverUnderRateLimit:
         # Assert
         assert (resolved.source, resolved.title) == ("openalex", "A Real Title")
 
+    def test_author_and_year_of_the_source_are_kept(self):
+        # Arrange
+        entry = {"title": "A Real Title", "doi": "10.1/x"}
+        work = {
+            "DOI": "10.1/x",
+            "title": ["A Real Title"],
+            "author": [{"given": "Jane", "family": "Doe"}],
+            "published-print": {"date-parts": [[2020]]},
+        }
+        with _Service(200, {"message": work}) as svc:
+            engines = {"crossref": _crossref_at(svc.url)}
+            # Act
+            resolved = default_resolver(entry, engines=engines)
+        # Assert
+        assert (resolved.authors, resolved.year) == (["Jane Doe"], 2020)
+
+    def test_a_title_by_other_authors_is_found_and_not_called_made_up(self):
+        # Arrange
+        entry = {"title": "A Real Title", "author": "Roe, Richard", "year": "2020"}
+        work = {
+            "DOI": "10.1/x",
+            "title": ["A Real Title"],
+            "author": [{"given": "Jane", "family": "Doe"}],
+        }
+        with _Service(200, {"message": {"items": [work]}}) as svc:
+            engines = {"crossref": _crossref_at(svc.url)}
+            # Act
+            resolved = default_resolver(entry, engines=engines)
+        # Assert
+        assert resolved.authors == ["Jane Doe"]
+
     def test_genuine_miss_everywhere_is_none_not_a_failure(self):
         # Arrange
         entry = {"title": "A Real Title", "doi": "10.1/x"}

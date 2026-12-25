@@ -93,7 +93,7 @@ class CrossRefEngine(BaseDOIEngine):
 
         params = {
             "query.title": title,  # Use query.title for more precise title-based search
-            "rows": max_results,
+            "rows": max(5, max_results),
             "select": "DOI,title,subtitle,page,published-print,published-online,container-title,short-container-title,publisher,volume,issue,ISSN,abstract,author,is-referenced-by-count",
             "mailto": self.email,
         }
@@ -111,22 +111,16 @@ class CrossRefEngine(BaseDOIEngine):
             data = response.json()
 
             items = data.get("message", {}).get("items", [])
-            for item in items:
-                item_title = " ".join(item.get("title", []))
-                if item_title.endswith("."):
-                    item_title = item_title[:-1]
-
-                # Enhanced title matching for better compatibility with shortened titles
-                # Check if search title is a substring of result title (common with shortened BibTeX titles)
-                if title.lower() in item_title.lower():
-                    logger.debug(
-                        f"Title substring match: '{title}' found in '{item_title}'"
-                    )
-                    return self._extract_metadata_from_item(item, return_as)
-
-                # Fall back to similarity matching with lower threshold (85% instead of 95%)
-                if self._is_title_match(title, item_title, threshold=0.85):
-                    return self._extract_metadata_from_item(item, return_as)
+            found = self._first_asked_paper(
+                items,
+                self._extract_metadata_from_item,
+                title,
+                year,
+                authors,
+                return_as,
+            )
+            if found:
+                return found
             return self._create_minimal_metadata(
                 title=title,
                 year=year,

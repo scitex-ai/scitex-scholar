@@ -21,7 +21,7 @@ import scitex_logging as logging
 from scitex_scholar.core import Paper
 from scitex_scholar.pipelines._background import in_background
 from scitex_scholar.pipelines._engine_results import read_answer
-from scitex_scholar.pipelines._title_match import (
+from scitex_scholar._utils.text._title_match import (
     SAME_TITLE,
     looks_like_title,
     may_be_title,

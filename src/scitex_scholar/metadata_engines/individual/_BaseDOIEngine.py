@@ -12,7 +12,7 @@ __DIR__ = os.path.dirname(__FILE__)
 # ----------------------------------------
 
 import json
-from typing import Dict, Optional
+from typing import Any, Callable, Dict, Iterable, List, Optional, Union
 
 """
 Abstract base class for DOI engines with enhanced rate limit handling.
@@ -25,11 +25,11 @@ import asyncio
 import re
 import time
 from abc import ABC, abstractmethod
-from typing import List
 
 import requests
 import scitex_logging as logging
 
+from ..._utils.text._same_paper import is_same_paper
 from ..utils import (
     PubMedConverter,
     TextNormalizer,
@@ -366,16 +366,48 @@ class BaseDOIEngine(ABC):
 
         return None
 
-    def _is_title_match(
-        self, title1: str, title2: str, threshold: float = 0.95
+    @staticmethod
+    def _is_asked_paper(
+        metadata: Optional[Dict],
+        title: str,
+        year: Optional[Union[int, str]] = None,
+        authors: Union[None, str, List[str]] = None,
     ) -> bool:
-        """
-        Check if two titles match using the enhanced TextNormalizer utility.
+        """Whether the record of a title search is the paper asked for.
 
-        DEPRECATED: Use self.text_normalizer.is_likely_same_title() directly in new code.
-        This method is kept for backward compatibility.
+        A search answers with its best hits, whatever they are: the title, the
+        first author and the year decide.
         """
-        return self.text_normalizer.is_likely_same_title(title1, title2, threshold)
+        basic = (metadata or {}).get("basic") or {}
+        return is_same_paper(
+            title,
+            basic.get("title"),
+            subtitle=basic.get("subtitle"),
+            year=year,
+            found_year=basic.get("year"),
+            authors=authors,
+            found_authors=basic.get("authors"),
+        )
+
+    def _first_asked_paper(
+        self,
+        records: Iterable[Any],
+        extract: Callable[[Any, str], Any],
+        title: str,
+        year: Optional[Union[int, str]],
+        authors: Union[None, str, List[str]],
+        return_as: str,
+    ) -> Dict | str | None:
+        """The metadata of the first record that is the paper asked for."""
+        for record in records:
+            try:
+                metadata = extract(record, "dict")
+            except (AttributeError, KeyError, IndexError, TypeError) as exc:
+                logger.debug(f"{self.name}: record not readable: {exc!r}")
+                continue
+            if self._is_asked_paper(metadata, title, year, authors):
+                return json.dumps(metadata, indent=2) if return_as == "json" else metadata
+        return None
 
     def _create_minimal_metadata(
         self,

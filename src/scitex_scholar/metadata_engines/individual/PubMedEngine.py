@@ -114,12 +114,7 @@ class PubMedEngine(BaseDOIEngine):
         for pmid in pmids:
             metadata = self._search_by_pmid(pmid, "dict")
 
-            if (
-                metadata
-                and metadata.get("basic")
-                and metadata.get("basic").get("title")
-                and self._is_title_match(title, metadata.get("basic").get("title"))
-            ):
+            if self._is_asked_paper(metadata, title, year, authors):
                 if return_as == "dict":
                     return metadata
                 if return_as == "json":

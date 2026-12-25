@@ -2,7 +2,7 @@
 
 import pytest
 
-from scitex_scholar.pipelines._title_match import (
+from scitex_scholar._utils.text._title_match import (
     looks_like_title,
     may_be_title,
     rank_by_title,

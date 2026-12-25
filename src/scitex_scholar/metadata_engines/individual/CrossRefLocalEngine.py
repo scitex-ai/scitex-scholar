@@ -22,6 +22,10 @@ from ._BaseDOIEngine import BaseDOIEngine
 logger = logging.getLogger(__name__)
 
 
+#: So many hits of a title search are looked at. Each costs one request.
+MAX_HITS = 5
+
+
 class CrossRefLocalEngine(BaseDOIEngine):
     """CrossRef Local Engine using local Django API or external public API
 
@@ -105,10 +109,36 @@ class CrossRefLocalEngine(BaseDOIEngine):
         if not params:
             return self._create_minimal_metadata(return_as=return_as)
 
-        return self._make_search_request(params, return_as)
+        if doi:
+            return self._make_search_request(params, return_as)
+        return self._search_by_title(params, title, year, authors, return_as)
+
+    def _search_by_title(self, params, title, year, authors, return_as: str):
+        """The first of the best hits that is the paper asked for."""
+        for found in self._search_hits(params):
+            if self._is_asked_paper(found, title, year, authors):
+                return json.dumps(found, indent=2) if return_as == "json" else found
+        return self._create_minimal_metadata(return_as=return_as)
+
+    def _search_hits(self, params: dict):
+        """The records of the best hits, one after the other."""
+        url = self._build_endpoint_url("search")
+        try:
+            response = self.session.get(url, params=params, timeout=10)
+            response.raise_for_status()
+            data = response.json()
+        except Exception as exc:
+            logger.warning(f"CrossRef Local search error: {exc}")
+            return
+        if "results" not in data:
+            yield self._extract_metadata_from_crossref_data(data, "dict")
+            return
+        for hit in (data["results"] or [])[:MAX_HITS]:
+            if hit.get("doi"):
+                yield self._search_by_doi_only(hit["doi"], "dict")
 
     def _make_search_request(self, params: dict, return_as: str) -> Dict | str | None:
-        """Make search request to local or external API"""
+        """The record of one DOI from the local or external API"""
         url = self._build_endpoint_url("search")
 
         try:
@@ -121,15 +151,7 @@ class CrossRefLocalEngine(BaseDOIEngine):
             response.raise_for_status()
             data = response.json()
 
-            if "doi" in params and isinstance(data, dict) and not data.get("error"):
-                return self._extract_metadata_from_crossref_data(data, return_as)
-
-            elif "results" in data and data["results"]:
-                first_result = data["results"][0]
-                if first_result.get("doi"):
-                    return self._search_by_doi_only(first_result["doi"], return_as)
-
-            elif isinstance(data, dict) and not data.get("error"):
+            if isinstance(data, dict) and not data.get("error"):
                 return self._extract_metadata_from_crossref_data(data, return_as)
 
             return self._create_minimal_metadata(return_as=return_as)
@@ -209,6 +231,8 @@ class CrossRefLocalEngine(BaseDOIEngine):
             "basic": {
                 "title": title if title else None,
                 "title_engines": [self.name] if title else None,
+                # CrossRef keeps a subtitle apart from the title.
+                "subtitle": " ".join(data.get("subtitle") or []) or None,
                 "year": pub_year if pub_year else None,
                 "year_engines": [self.name] if pub_year else None,
                 "authors": extracted_authors if extracted_authors else None,

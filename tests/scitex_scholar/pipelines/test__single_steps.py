@@ -1,17 +1,21 @@
 """The DOI printed on an imported PDF is compared with the DOI of the paper."""
 
+import asyncio
 import logging
+import os
 import sys
 
 import pytest
 
+from scitex_scholar.config import ScholarConfig
 from scitex_scholar.core import Paper
 from scitex_scholar.pipelines import _single_steps
+from scitex_scholar.storage import PaperIO
 
 _PRINTED = "10.1234/printed"
 
 
-class _Steps(_single_steps.PipelineStepsMixin):
+class _Steps(_single_steps.PipelineStepsMixin, _single_steps.PipelineHelpersMixin):
     name = "steps"
 
 
@@ -44,10 +48,9 @@ def without_pypdf():
         sys.modules["pypdf"] = before
 
 
-@pytest.fixture
-def pdf(tmp_path):
-    """A PDF of one page with a DOI on it."""
-    text = f"BT /F1 12 Tf 20 100 Td (doi {_PRINTED}) Tj ET"
+def _pdf_of_one_page(printed, padding=0):
+    """The bytes of a PDF with one line of text, ``padding`` bytes larger."""
+    text = f"BT /F1 12 Tf 20 100 Td ({printed}) Tj ET"
     objects = [
         "<< /Type /Catalog /Pages 2 0 R >>",
         "<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
@@ -56,7 +59,7 @@ def pdf(tmp_path):
         f"<< /Length {len(text)} >>\nstream\n{text}\nendstream",
         "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>",
     ]
-    out, offsets = "%PDF-1.4\n", []
+    out, offsets = f"%PDF-1.4\n%{'-' * padding}\n", []
     for number, body in enumerate(objects, 1):
         offsets.append(len(out))
         out += f"{number} 0 obj\n{body}\nendobj\n"
@@ -65,8 +68,14 @@ def pdf(tmp_path):
         f"xref\n0 6\n0000000000 65535 f \n{table}"
         f"trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n{len(out)}\n%%EOF\n"
     )
+    return out.encode("ascii")
+
+
+@pytest.fixture
+def pdf(tmp_path):
+    """A PDF of one page with a DOI on it."""
     path = tmp_path / "paper.pdf"
-    path.write_bytes(out.encode("ascii"))
+    path.write_bytes(_pdf_of_one_page(f"doi {_PRINTED}"))
     return path
 
 
@@ -102,3 +111,97 @@ def test_without_pypdf_the_skipped_check_is_said_once(pdf, warned, without_pypdf
         steps._check_doi_sanity(_paper(doi), pdf)
     # Assert
     assert ["scitex-scholar[all]" in text for text in warned] == [True]
+
+
+# ----------------------------------------
+# A PDF the user saved by hand
+# ----------------------------------------
+_LARGE = 120_000
+_LOGIN = b"<html>Please sign in" + b" " * _LARGE
+
+
+@pytest.fixture
+def downloads(tmp_path):
+    """The downloads folder of a library of its own."""
+    before = os.environ.get("SCITEX_DIR")
+    os.environ["SCITEX_DIR"] = str(tmp_path / "scitex")
+    yield ScholarConfig().get_library_downloads_dir()
+    del os.environ["SCITEX_DIR"]
+    if before is not None:
+        os.environ["SCITEX_DIR"] = before
+
+
+def _stored_paper(doi=_PRINTED):
+    paper = _paper(doi)
+    paper.metadata.basic.title = "Long ripples in sleep and waking"
+    paper.container.library_id = "0A1B2C3D"
+    return paper, PaperIO(paper)
+
+
+@pytest.mark.parametrize(
+    "content, stored",
+    [
+        (_pdf_of_one_page(f"doi {_PRINTED}", _LARGE), True),
+        (_pdf_of_one_page("Long ripples in sleep and waking", _LARGE), True),
+        (_pdf_of_one_page("Cooking with gas, doi 10.1234/gas", _LARGE), False),
+        (_LOGIN, False),
+    ],
+    ids=["its-doi", "its-title", "another-paper", "login-page"],
+)
+def test_only_the_pdf_of_the_paper_is_taken_from_the_downloads(
+    downloads, content, stored
+):
+    # Arrange
+    pytest.importorskip("pypdf")
+    (downloads / "saved-just-now.pdf").write_bytes(content)
+    paper, io = _stored_paper()
+    # Act
+    _Steps()._check_manual_download(io, paper)
+    # Assert
+    assert io.has_pdf() is stored
+
+
+def test_a_file_not_taken_is_named_in_the_metadata(downloads):
+    # Arrange
+    (downloads / "login.pdf").write_bytes(_LOGIN)
+    paper, io = _stored_paper()
+    # Act
+    _Steps()._check_manual_download(io, paper)
+    # Assert
+    assert "login.pdf" in paper.metadata.access.pdf_download_error
+
+
+# ----------------------------------------
+# Metadata of a paper no database answered for
+# ----------------------------------------
+class _Databases:
+    """All databases: down at first, back when ``answer`` is set."""
+
+    answer = None
+
+    async def search_async(self, **_):
+        return self.answer
+
+
+@pytest.mark.parametrize("title", [None, "Pending metadata resolution"])
+def test_a_paper_stored_without_an_answer_is_asked_for_again(downloads, title):
+    # Arrange
+    databases = _Databases()
+    paper, io = _stored_paper()
+    paper.metadata.basic.title = title
+    io.save_metadata()
+    databases.answer = {"basic": {"title": "Long ripples", "title_engines": ["X"]}}
+    # Act
+    asyncio.run(_Steps()._step_04_resolve_metadata(paper, io, False, databases))
+    # Assert
+    assert io.load_metadata().metadata.basic.title == "Long ripples"
+
+
+def test_without_an_answer_no_title_is_made_up(downloads):
+    # Arrange
+    paper, io = _stored_paper()
+    paper.metadata.basic.title = None
+    # Act
+    asyncio.run(_Steps()._step_04_resolve_metadata(paper, io, False, _Databases()))
+    # Assert
+    assert io.load_metadata().metadata.basic.title is None

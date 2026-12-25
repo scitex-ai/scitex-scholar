@@ -19,7 +19,7 @@ import scitex_logging as logging
 
 from scitex_scholar.metadata_engines.individual.OpenAlexEngine import OpenAlexEngine
 
-from scitex_scholar.pipelines._title_match import title_words
+from scitex_scholar._utils.text._title_match import title_words
 from .._BaseSearchEngine import BaseSearchEngine
 
 logger = logging.getLogger(__name__)

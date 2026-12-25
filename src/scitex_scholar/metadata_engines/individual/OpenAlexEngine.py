@@ -125,12 +125,16 @@ class OpenAlexEngine(BaseDOIEngine):
             data = response.json()
             results = data.get("results", [])
 
-            for work in results:
-                work_title = work.get("title", "")
-                if work_title and work_title.endswith("."):
-                    work_title = work_title[:-1]
-                if work_title and self._is_title_match(title, work_title):
-                    return self._extract_metadata_from_work(work, return_as)
+            found = self._first_asked_paper(
+                results,
+                self._extract_metadata_from_work,
+                title,
+                year,
+                authors,
+                return_as,
+            )
+            if found:
+                return found
             return self._create_minimal_metadata(
                 title=title,
                 year=year,

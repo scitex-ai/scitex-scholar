@@ -25,7 +25,7 @@ from __future__ import annotations
 
 import dataclasses
 import re
-from typing import Callable, List, Optional
+from typing import Any, Callable, List, Optional
 
 ResolverFn = Callable[[dict], "Optional[ResolvedRef]"]
 
@@ -63,6 +63,9 @@ class ResolvedRef:
     # CrossRef registers a subtitle in a field of its own, while a bib entry
     # usually holds "Title: Subtitle"; classify() compares with both forms.
     subtitle: Optional[str] = None
+    # Compared by classify(): a sister paper has nearly the same title.
+    year: Any = None
+    authors: Optional[List[str]] = None
 
 
 def _authors_list(entry: dict) -> List[str]:
@@ -100,6 +103,8 @@ def _std(
         source=source,
         identifier_based=identifier_based,
         subtitle=(basic.get("subtitle") or None),
+        year=basic.get("year"),
+        authors=basic.get("authors"),
     )
 
 
@@ -198,7 +203,6 @@ def default_resolver(
     eprint = (entry.get("eprint") or "").strip()
     title = entry.get("title")
     year = entry.get("year")
-    authors = _authors_list(entry)
 
     if engines is None:
         engines = _default_engines()
@@ -253,6 +257,8 @@ def default_resolver(
     # OpenAlex's title index is not stable across calls for the identical
     # query, so classify() must never treat a hit from this step as
     # deterministic evidence -- caps at UNVERIFIED regardless of similarity.
+    # The authors are not sent: a paper of this title by others is not "no
+    # such paper"; classify() tells that the first author is another one.
     if title:
         for name in ("crossref", "openalex"):
             got = _try(
@@ -260,7 +266,6 @@ def default_resolver(
                 identifier_based=False,
                 title=title,
                 year=year,
-                authors=authors,
                 max_results=1,
             )
             if got:

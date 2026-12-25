@@ -8,8 +8,17 @@ from __future__ import annotations
 import datetime as _dt
 import difflib
 import re
-from typing import Callable, Optional
+from typing import Callable, List, Optional
 
+from .._utils.text._same_paper import (
+    PUBLICATION_LAG_YEARS,
+    is_cut_short,
+    is_cut_title,
+    other_first_author,
+    other_words,
+    other_year,
+)
+from .._utils.text._title_match import main_title
 from ._model import (
     HALLUCINATED,
     LOOKUP_FAILED,
@@ -18,7 +27,7 @@ from ._model import (
     VERIFIED,
     CiteStatus,
 )
-from ._resolve import LookupFailed, ResolvedRef
+from ._resolve import LookupFailed, ResolvedRef, _authors_list
 
 # Markers auto-writers leave on placeholder entries.
 _STUB_JOURNAL = "pending scitex-scholar"
@@ -43,12 +52,35 @@ def title_similarity(a: Optional[str], b: Optional[str]) -> float:
     return round(difflib.SequenceMatcher(None, na, nb).ratio(), 3)
 
 
-def _is_main_title(bib_title: Optional[str], resolved_title: Optional[str]) -> bool:
-    """True if the bib title is exactly the part before "``: subtitle``"."""
-    main, colon, _ = (resolved_title or "").partition(": ")
-    return bool(colon and normalize_title(main)) and normalize_title(
-        bib_title
-    ) == normalize_title(main)
+def _differences(entry: dict, resolved: ResolvedRef, sim: float) -> List[str]:
+    """What speaks against the entry being the resolved paper, in words.
+
+    One other word ("men" for "women", "Part I" for "Part II") makes another
+    paper, while the letters stay nearly the same. The bib title may be cut
+    short, and one of the two may lack the subtitle: then ``sim`` alone decides.
+    """
+    found = []
+    title = entry.get("title")
+    titles = [resolved.title]
+    if resolved.subtitle:
+        titles.append(f"{resolved.title}: {resolved.subtitle}")
+    cut = any(
+        is_cut_short(title, full)
+        or is_cut_title(title, full)
+        or is_cut_title(full, title)
+        for full in titles
+    )
+    others = min((other_words(title, full) for full in titles), key=len)
+    # A scorer of the caller that calls the titles the same has the last word.
+    if title and others and not cut and sim < 1.0:
+        found.append(f"title words differ (bib / source): {others}")
+    authors = _authors_list(entry)
+    if other_first_author(authors, resolved.authors):
+        found.append(f"first author differs: {authors[0]} / {resolved.authors[0]}")
+    lag = PUBLICATION_LAG_YEARS if resolved.source == "arxiv" else 1
+    if other_year(entry.get("year"), resolved.year, lag):
+        found.append(f"year differs: {entry['year']} / {resolved.year}")
+    return found
 
 
 def is_stub_entry(entry: dict) -> bool:
@@ -89,8 +121,10 @@ def classify(
     so every check reads the same title the same way.
 
     - stub          : placeholder entry (no real metadata to check)
-    - verified      : resolver hit AND title matches >= min_confidence
-    - unverified    : has an identifier but resolver missed / weak title match
+    - verified      : resolver hit, title matches >= min_confidence with the same
+                      words, and first author and year do not contradict
+    - unverified    : has an identifier but resolver missed / weak title match /
+                      another word, first author or year (named in provenance)
     - hallucinated  : searched by title+author+year, nothing plausible found
     """
     bib_title = entry.get("title")
@@ -109,9 +143,10 @@ def classify(
         if resolved.subtitle:
             full = f"{resolved.title}: {resolved.subtitle}"
             sim = max(sim, score(bib_title, full))
-        if _is_main_title(bib_title, resolved.title):
+        if is_cut_title(bib_title, resolved.title):
             # OpenAlex keeps "Title: Subtitle" in one field.
-            sim = max(sim, score(bib_title, resolved.title.partition(": ")[0]))
+            sim = max(sim, score(bib_title, main_title(resolved.title)))
+        differences = _differences(entry, resolved, sim)
         if not resolved.identifier_based:
             # Title/author/year fuzzy search only (no doi/arxiv/corpus_id).
             # CrossRef/OpenAlex's title index is not stable across identical
@@ -125,13 +160,16 @@ def classify(
                 "unverified: no doi/arxiv/corpus_id identifier, title search "
                 "alone is non-deterministic"
             )
+        elif sim < min_confidence:
+            status = UNVERIFIED
+            provenance = f"{resolved.source} hit but weak title match (sim={sim} < {min_confidence})"
+        elif differences:
+            status = UNVERIFIED
+            provenance = f"{resolved.source} hit but another paper (title_sim={sim})"
         else:
-            status = VERIFIED if sim >= min_confidence else UNVERIFIED
-            provenance = (
-                f"{resolved.source} match (title_sim={sim})"
-                if status == VERIFIED
-                else f"{resolved.source} hit but weak title match (sim={sim} < {min_confidence})"
-            )
+            status = VERIFIED
+            provenance = f"{resolved.source} match (title_sim={sim})"
+        provenance = "; ".join([provenance, *differences])
         return CiteStatus(
             key=key,
             status=status,
