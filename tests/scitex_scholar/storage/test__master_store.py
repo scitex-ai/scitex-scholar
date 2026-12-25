@@ -10,6 +10,7 @@ files still land).
 from __future__ import annotations
 
 import json
+from contextlib import suppress
 from pathlib import Path
 
 from scitex_scholar.storage import _master_store as ms
@@ -218,6 +219,31 @@ def test_index_hook_failure_is_silent(tmp_path):
         assert (tmp_path / "MASTER" / "doi-10.1000_q").is_dir()
     finally:
         idx._open_store = original
+
+
+def test_a_paper_added_again_keeps_its_record_and_entry(tmp_path):
+    # Arrange
+    folder = tmp_path / _add_demo_paper(tmp_path)["bibtex"].parent
+    record = json.loads((folder / "metadata.json").read_text())
+    record["container"] = {"projects": ["thesis"]}
+    (folder / "metadata.json").write_text(json.dumps(record))
+    before = (folder / "doi-10.1000_demo.bib").read_text()
+    # Act
+    ms.add_paper(tmp_path, "10.1000/demo", "doi", None, "@misc{x}", {"title": "Other"})
+    # Assert
+    after = json.loads((folder / "metadata.json").read_text())
+    assert (after, (folder / "doi-10.1000_demo.bib").read_text()) == (record, before)
+
+
+def test_a_paper_added_over_a_broken_record_is_refused(tmp_path):
+    # Arrange
+    folder = tmp_path / _add_demo_paper(tmp_path)["bibtex"].parent
+    (folder / "metadata.json").write_text("{ half")
+    # Act
+    with suppress(ValueError):
+        _add_demo_paper(tmp_path)
+    # Assert
+    assert (folder / "metadata.json").read_text() == "{ half"
 
 
 # EOF

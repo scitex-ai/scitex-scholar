@@ -108,15 +108,16 @@ class PipelineStepsMixin:
         """Ask ``engine`` (default: all databases) for the metadata of the DOI.
 
         A paper without a title had no answer the last time: it is asked for
-        again.
+        again. ``force`` asks again too, and keeps what the answer does not give.
         """
         doi = paper.metadata.id.doi
-        if io.has_metadata() and not force:
+        if io.has_metadata():
             logger.info(f"{self.name}: Metadata exists, loading...")
             paper = io.load_metadata()
-            if paper.metadata.basic.title not in (None, "", _PENDING):
+            if paper.metadata.basic.title in (None, "", _PENDING):
+                paper.metadata.basic.title = None
+            elif not force:
                 return paper
-            paper.metadata.basic.title = None
 
         logger.info(f"{self.name}: Resolving metadata...")
         if engine is None:

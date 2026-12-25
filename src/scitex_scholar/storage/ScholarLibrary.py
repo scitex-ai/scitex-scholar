@@ -93,13 +93,16 @@ class ScholarLibrary:
     def save_paper(self, paper: "Paper", force: bool = False) -> Optional[str]:
         """Save paper to library with explicit parameters.
 
+        A paper that is there already is only filled where its record is empty,
+        unless ``paper`` was read from the library, or with ``force``.
+
         Supports both old flat Paper and new Pydantic Paper structures.
         """
         # Check if this is a Pydantic Paper (has metadata attribute)
         if hasattr(paper, "metadata"):
             # New Pydantic Paper structure
             return self._library_manager.save_resolved_paper(
-                paper_data=paper, project=self.project
+                paper_data=paper, project=self.project, replace=force or None
             )
         else:
             # Old flat Paper structure (legacy support)

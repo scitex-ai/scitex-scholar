@@ -9,9 +9,63 @@ Subprocess coverage is configured in pyproject.toml via coverage.py's subprocess
 
 from __future__ import annotations
 
+import os
+import tempfile
 from pathlib import Path
 
 _PROJECT_ROOT = Path(__file__).resolve().parent.parent
+
+
+# ---------------------------------------------------------------------------
+# NO TEST REACHES THE LIBRARY OF THE PERSON WHO RUNS THE SUITE.
+#
+# The home of all tests, and of the programs they start, is a folder that goes
+# with the run. Set here, before anything is imported, because some modules
+# compute a place below the home when they are imported.
+# ---------------------------------------------------------------------------
+def _home_of_the_account() -> Path:
+    """The real home, also when HOME was changed for this run."""
+    try:
+        import pwd
+    except ImportError:  # Windows
+        return Path.home()
+    return Path(pwd.getpwuid(os.getuid()).pw_dir)
+
+
+REAL_HOME = _home_of_the_account()
+_REAL_LIBRARY = REAL_HOME / ".scitex" / "scholar" / "library"
+_throwaway = tempfile.TemporaryDirectory(prefix="scholar-tests-home-")
+os.environ.setdefault(
+    "PLAYWRIGHT_BROWSERS_PATH", str(REAL_HOME / ".cache" / "ms-playwright")
+)
+for _name in ("HOME", "USERPROFILE"):
+    os.environ[_name] = _throwaway.name
+for _name in ("SCITEX_DIR", "SCITEX_SCHOLAR_LIBRARY_ROOT"):
+    os.environ.pop(_name, None)
+
+
+def _names_in(library: Path) -> set:
+    """The projects and papers of a library, and what is named in them."""
+    if not library.is_dir():
+        return set()
+    folders = [entry for entry in library.iterdir() if entry.is_dir()]
+    inside = [entry for folder in folders for entry in folder.iterdir()]
+    return {str(entry.relative_to(library)) for entry in [*folders, *inside]}
+
+
+_names_before = _names_in(_REAL_LIBRARY)
+
+
+def pytest_sessionfinish(session, exitstatus) -> None:
+    """Fail the run when a name came or went in the real library meanwhile."""
+    changed = sorted(_names_before ^ _names_in(_REAL_LIBRARY))
+    if changed:
+        session.exitstatus = 1
+        print(
+            f"\nThe library in {_REAL_LIBRARY} changed during the tests: "
+            f"{len(changed)} name(s), such as {', '.join(changed[:5])}. Look whether "
+            "a test wrote there, or a person used it meanwhile."
+        )
 
 
 # ---------------------------------------------------------------------------

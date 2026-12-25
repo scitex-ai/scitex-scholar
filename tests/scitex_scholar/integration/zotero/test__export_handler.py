@@ -78,3 +78,20 @@ def test_the_files_of_a_paper_with_a_long_name_are_all_written(tmp_path, author,
         len(names),
         all("_AAAA1111-" in name and name.endswith(".pdf") for name in names),
     ) == (3, True)
+
+
+def test_the_package_uses_the_key_that_the_library_keeps(tmp_path):
+    # Arrange
+    config = ScholarConfig(scholar_dir=tmp_path / "scholar")
+    paper = config.path_manager.get_library_master_dir() / "AAAA1111"
+    paper.mkdir()
+    record = {
+        "metadata": {"basic": {"title": "Sleep", "authors": ["Ann Roe"], "year": 2020}},
+        "container": {"cite_key": "MyKey:99"},
+    }
+    (paper / "metadata.json").write_text(json.dumps(record))
+    handler = ZoteroExportHandler(LibraryManager(project="p", config=config), "p")
+    # Act
+    package = handler.export_for_import(output_dir=tmp_path / "package")
+    # Assert
+    assert "{MyKey:99," in package.bibtex_path.read_text()

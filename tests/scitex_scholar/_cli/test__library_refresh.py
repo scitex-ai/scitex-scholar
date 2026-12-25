@@ -85,11 +85,11 @@ def linked_home(tmp_path, request):
     return home, record
 
 
-def _refresh_at_home(home):
+def _refresh_at_home(home, *arguments):
     """``scitex-scholar library refresh`` as this person types it."""
     kept = {k: v for k, v in os.environ.items() if not k.startswith("SCITEX_")}
     return subprocess.run(
-        [sys.executable, "-m", "scitex_scholar", "library", "refresh"],
+        [sys.executable, "-m", "scitex_scholar", "library", "refresh", *arguments],
         env={**kept, "HOME": str(home)},
         cwd=home,
         capture_output=True,
@@ -115,3 +115,43 @@ def test_one_refresh_fills_a_list_that_was_emptied(linked_home):
     _refresh_at_home(home)
     # Assert
     assert json.loads(record.read_text())["container"]["projects"] == ["demo"]
+
+
+def _tree(folder):
+    """Every name below a folder, with the text of links and files."""
+    return {
+        str(path.relative_to(folder)): os.readlink(path)
+        if path.is_symlink()
+        else path.is_file() and path.read_text()
+        for path in folder.rglob("*")
+    }
+
+
+@pytest.fixture
+def other_library(tmp_path_factory):
+    """The home of a person with a library of their own; refresh gets another."""
+    home = tmp_path_factory.mktemp("home")
+    paper = home / ".scitex" / "scholar" / "library" / "MASTER" / "WXYZ9876"
+    paper.mkdir(parents=True)
+    (paper / "metadata.json").write_text(json.dumps({"container": {"projects": ["p"]}}))
+    return paper.parent.parent
+
+
+def test_a_refresh_of_another_library_leaves_the_default_one(library_root, other_library):
+    # Arrange
+    before = _tree(other_library)
+    # Act
+    _refresh_at_home(other_library.parents[2], "--library-root", str(library_root))
+    # Assert
+    assert _tree(other_library) == before
+
+
+def test_a_refresh_of_another_library_renews_the_links_in_it(library_root, other_library):
+    # Arrange
+    project = library_root / "whole"
+    # Act
+    _refresh_at_home(other_library.parents[2], "--library-root", str(library_root))
+    # Assert
+    links = [os.readlink(p) for p in project.iterdir() if p.is_symlink()]
+    names = [p.name for p in project.iterdir() if p.is_symlink()]
+    assert (links, names == ["Smith-2020"]) == (["../MASTER/ABCD1231"], False)

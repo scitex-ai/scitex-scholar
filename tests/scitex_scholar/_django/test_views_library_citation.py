@@ -15,6 +15,7 @@ a single tuple comparison.
 import csv
 import io
 import json
+import re
 from pathlib import Path
 
 from django.test import RequestFactory
@@ -132,20 +133,87 @@ def test_a_paper_has_the_same_key_alone_and_in_the_export_of_all(tmp_path):
     assert [export.count(head) for head in heads] == [1, 1, 1]
 
 
-def test_a_paper_alone_names_the_former_key_it_had_in_the_export_of_all(tmp_path):
-    # Arrange: both papers were doe2022, so each had a word of its title
-    ids = ["CIT00001", "CIT00002"]
-    for paper_id, title, authors in zip(
-        ids, ["Sleep", "Rest"], [["John Smith", "Jane Doe"], ["Jane Doe"]]
-    ):
-        _make_paper(tmp_path, paper_id)
-        record = tmp_path / "MASTER" / paper_id / "metadata.json"
-        data = json.loads(record.read_text())["metadata"]
-        data["id"]["doi"] = f"10.1/{title}"
-        data["basic"].update(title=title, authors=authors)
-        record.write_text(json.dumps({"metadata": data}))
+def _keys(root):
+    export = views.library_export(_req(root, {})).content.decode()
+    return re.findall(r"@\w+\{([^,]+),", export)
+
+
+def _import(root, bibtex):
+    request = RequestFactory().post("/api/library/import", {"bibtex": bibtex})
+    request.scholar_library_root = str(root)
+    return views.library_import(request)
+
+
+OWN = """@article{MyKey:99,
+  title = {Sleep in mice},
+  author = {Smith, John and Doe, Jane},
+  year = {2020},
+  doi = {10.5000/%s},
+}
+"""
+
+
+def test_a_paper_of_an_earlier_library_keeps_its_key(tmp_path):
+    # Arrange: as 1.36 stored it, and exported it as doe2022
+    _make_paper(tmp_path)
+    record = tmp_path / "MASTER" / "CIT00001" / "metadata.json"
+    data = json.loads(record.read_text())
+    data["metadata"]["basic"]["authors"] = ["John Smith", "Jane Doe"]
+    record.write_text(json.dumps(data))
     # Act
-    response = views.library_citation(_req(tmp_path, {"library_id": ids[0]}))
+    keys = _keys(tmp_path)
     # Assert
-    lines = json.loads(response.content)["citation"].splitlines()
-    assert (lines[0].split()[-1], lines[1]) == ("doe2022sleep", "@article{smith2022,")
+    assert keys == ["doe2022"]
+
+
+def test_an_imported_entry_keeps_its_own_key(tmp_path):
+    # Arrange
+    _import(tmp_path, OWN % "sleep")
+    # Act
+    keys = _keys(tmp_path)
+    # Assert
+    assert keys == ["MyKey:99"]
+
+
+def test_an_imported_entry_has_its_own_key_alone_too(tmp_path):
+    # Arrange
+    _import(tmp_path, OWN % "sleep")
+    paper_id = next((tmp_path / "MASTER").iterdir()).name
+    # Act
+    answer = views.library_citation(_req(tmp_path, {"library_id": paper_id}))
+    # Assert
+    assert json.loads(answer.content)["citation"].startswith("@article{MyKey:99,")
+
+
+def test_a_paper_that_is_in_the_library_keeps_its_key_when_imported(tmp_path):
+    # Arrange: stored without a key of its own, so it is exported as smith2020
+    _import(tmp_path, OWN % "sleep")
+    record = next((tmp_path / "MASTER").iterdir()) / "metadata.json"
+    data = json.loads(record.read_text())
+    data["container"].update(cite_key=None, bibtex=None, projects=["thesis"])
+    record.write_text(json.dumps(data))
+    # Act
+    _import(tmp_path, OWN % "sleep")
+    # Assert
+    projects = json.loads(record.read_text())["container"]["projects"]
+    assert (_keys(tmp_path), projects) == (["smith2020"], ["thesis"])
+
+
+def test_an_imported_key_that_another_paper_has_is_not_taken(tmp_path):
+    # Arrange
+    _import(tmp_path, OWN % "sleep")
+    second = (OWN % "rest").replace("MyKey:99", "mykey:99").replace("Sleep", "Rest")
+    # Act
+    _import(tmp_path, second)
+    # Assert
+    assert sorted(_keys(tmp_path)) == ["MyKey:99", "smith2020"]
+
+
+def test_an_imported_key_stays_when_a_paper_computes_the_same(tmp_path):
+    # Arrange
+    _import(tmp_path, (OWN % "sleep").replace("MyKey:99", "Itation2022"))
+    # Act
+    _make_paper(tmp_path)
+    # Assert
+    kept = [key for key in _keys(tmp_path) if key == "Itation2022"]
+    assert (len(kept), len(set(_keys(tmp_path)))) == (1, 2)

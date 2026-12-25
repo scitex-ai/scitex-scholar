@@ -8,7 +8,11 @@ import re
 from collections import defaultdict
 from typing import Dict, List, Optional, Sequence, Set, Tuple
 
+import scitex_logging as logging
+
 from ._same_paper import paper_words
+
+logger = logging.getLogger(__name__)
 
 __all__ = ["author_names", "keys_apart", "plain_doi"]
 
@@ -82,33 +86,42 @@ def _which_papers(keys: List[str], papers: Sequence[Tuple[str, str, str]]) -> Li
     return [doi or known.get(place, place[1]) for place, doi in zip(places, dois)]
 
 
+def _shared(keys: List[str], papers: Sequence[Tuple[str, str, str]]) -> Set[str]:
+    """The keys that more than one paper has, in lower case as BibTeX compares."""
+    held: Dict[str, Set[str]] = defaultdict(set)
+    for key, identity in zip(keys, _which_papers(keys, papers)):
+        held[key.lower()].add(identity)
+    return {key for key, which in held.items() if len(which) > 1}
+
+
 def keys_apart(
-    papers: Sequence[Tuple[str, str, str]], former: Sequence[str] = ()
+    papers: Sequence[Tuple[str, str, str]], kept: Sequence[bool] = ()
 ) -> List[str]:
     """One key for each (key, title, DOI), so that no two papers share a key.
 
     When papers share a key, each of them gets a word of its title. None keeps
     the shared key: which one that is could change with the order of the
-    papers, and a citation would then point to the other paper unnoticed. For
-    the same reason a key in ``former``, the earlier key of each paper, is not
-    given to another paper.
+    papers, and a citation would then point to the other paper unnoticed.
+
+    ``kept`` says for each paper whether its key is one that it keeps: then only
+    the others move away from it. Papers that keep the same key are told apart
+    like all others, with a warning.
     """
     keys = [key for key, _, _ in papers]
+    kept = list(kept) or [False] * len(papers)
+    holders = [paper for paper, keeps in zip(papers, kept) if keeps]
+    twice = _shared([key for key, _, _ in holders], holders)
+    for key in sorted(twice):
+        logger.warning(f"Several papers keep the citation key {key}: each gets another")
+    moves = [not keeps or key.lower() in twice for key, keeps in zip(keys, kept)]
 
-    def shared() -> Set[str]:
-        held: Dict[str, Set[str]] = defaultdict(set)
-        which = _which_papers(keys, papers)
-        for key, identity in [*zip(keys, which), *zip(former, which)]:
-            held[key.lower()].add(identity)  # BibTeX does not tell case apart
-        return {key for key, papers_ in held.items() if len(papers_) > 1}
-
-    clashing = shared()
+    clashing = _shared(keys, papers)
     for i, (key, title, _) in enumerate(papers):
-        if key.lower() in clashing:
+        if moves[i] and key.lower() in clashing:
             words = [w for w in paper_words(title) if w not in _LITTLE_WORDS]
             keys[i] += re.sub(r"[^a-z0-9]", "", words[0]) if words else ""
-    clashing = shared()
+    clashing = _shared(keys, papers)
     for i, identity in enumerate(_which_papers(keys, papers)):
-        if keys[i].lower() in clashing:
+        if moves[i] and keys[i].lower() in clashing:
             keys[i] += "-" + hashlib.sha1(identity.encode()).hexdigest()[:6]
     return keys

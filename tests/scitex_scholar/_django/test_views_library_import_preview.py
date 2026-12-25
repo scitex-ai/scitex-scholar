@@ -97,7 +97,12 @@ def test_confirm_path_still_imports(tmp_path):
         ).content
     )
     # Assert
-    assert body == {"ok": True, "imported": 1}
+    assert body == {
+        "ok": True,
+        "imported": 1,
+        "differs": [],
+        "not_imported": [],
+    }
 
 
 def test_library_io_carries_preview_panel():

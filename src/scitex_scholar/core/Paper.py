@@ -507,6 +507,8 @@ class ContainerMetadata(BaseModel):
     pdf_sha256: Optional[str] = None  # optional scitex-clew provenance hash
     # The .bib entry the paper was read from: key, entry_type and fields.
     bibtex: Optional[Dict[str, Any]] = None
+    # The key an export of the library gives this paper, where one is kept.
+    cite_key: Optional[str] = None
 
     @field_validator("pdf_size_bytes")
     @classmethod
