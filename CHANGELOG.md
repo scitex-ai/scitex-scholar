@@ -31,6 +31,12 @@ this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Importing or downloading a PDF no longer drops the other PDFs from the record of the paper. The
   new one is named first, and `pdfs_engines` says for each how it came.
 - The Connected Papers export gives two papers of one author and year two keys.
+- `paper fetch` records each file that you give it (`--pdf-main`, supplements, attachments) with its
+  role and checksum, as documented. Before, nothing was recorded, no error was shown, and
+  `library audit-files` reported every imported file as unknown. Import a file again with `--force`
+  to have it recorded; `--force` failed before on a main PDF, which is read-only.
+- The MCP tools `scholar_fetch_papers` and those for background jobs say in one sentence which
+  command is missing and what to use instead. Before, they answered with a bare error.
 
 ## [1.36.0] - 2026-12-25
 
