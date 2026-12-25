@@ -92,7 +92,9 @@ this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   journal, and every supplement. The title of the paper is in the file name.
 - Papers in the trash of Zotero are not imported from its local database.
 - `dedupe` keeps what it has set aside before. A second run removed the first copy, with the
-  notes in it.
+  notes in it. The links of your projects lead to the kept paper afterwards, also those that an
+  earlier run left dead; the paper was missing from the project and its bibliography. PDFs and
+  notes that only the paper set aside has are named with their place, and nothing is joined.
 - `papers.filter(condition, year_min=2010)` applies both. It ignored the year.
 
 ## [1.34.2] - 2026-12-25

@@ -249,6 +249,10 @@ def library_dedupe(library_root, mode, hard_delete):
                 quarantined, or none to begin with); non-zero only if
                 conflicts remain unresolved or an error occurs.
 
+    Links of projects to a duplicate lead to the kept paper afterwards, also
+    those that an earlier run left dead. PDFs and notes that only the duplicate
+    has are named, not joined.
+
     \b
     Examples:
       $ scitex-scholar library dedupe --dry-run
@@ -267,6 +271,7 @@ def library_dedupe(library_root, mode, hard_delete):
 
         if mode == "apply":
             moved = apply_plan(root, plan, hard_delete=hard_delete)
+            click.echo(format_plan(plan))
             verb = "deleted" if hard_delete else "quarantined"
             click.echo(f"{moved} entries {verb}.")
             residual = plan_dedupe(root)
@@ -278,7 +283,7 @@ def library_dedupe(library_root, mode, hard_delete):
             return
 
         click.echo(format_plan(plan))
-        if plan.decisions:
+        if plan.decisions or plan.links:
             sys.exit(1)
     except (click.ClickException, SystemExit):
         raise

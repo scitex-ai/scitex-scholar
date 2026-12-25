@@ -12,6 +12,8 @@ Strategy:
    - +mtime / 1e12     (secondary tiebreaker: prefer newer on ties)
 3. Move the **losers** to `<library_root>/MASTER_quarantine/<paper_id>/`.
    Reversible by moving them back. No deletion by default.
+4. Links of projects to a loser lead to its winner. Nothing else is joined:
+   PDFs and notes that only the loser has are named in the output.
 
 `--apply` executes; default is dry-run so the user can preview the plan.
 `--hard-delete` is available but off-by-default — only the user opts in.
@@ -30,6 +32,15 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from scitex_scholar._utils.text._cite_keys import plain_doi
+
+from ._library_dedupe_links import (
+    LinkChange,
+    change_links,
+    dead_link_text,
+    files_only_in,
+    links_to_change,
+    set_aside_earlier,
+)
 
 # ─────────────────────────────────────────────────────────────────────────
 # Scoring
@@ -102,7 +113,8 @@ class Decision:
     doi: str
     winner_paper_id: str
     winner_score: float
-    losers: list[dict] = field(default_factory=list)  # [{paper_id, score, breakdown}]
+    # [{paper_id, score, breakdown, only_here}], and "place" once it is set aside
+    losers: list[dict] = field(default_factory=list)
     winner_breakdown: dict = field(default_factory=dict)
 
 
@@ -111,6 +123,8 @@ class DedupePlan:
     decisions: list[Decision] = field(default_factory=list)
     quarantined_count: int = 0
     dry_run: bool = True
+    links: list[LinkChange] = field(default_factory=list)
+    dead_links: list[Path] = field(default_factory=list)  # nothing is known of these
 
     @property
     def loser_paper_ids(self) -> list[str]:
@@ -153,8 +167,13 @@ def plan_dedupe(library_root: Path) -> DedupePlan:
         scored.sort(key=lambda t: t[0], reverse=True)
         winner_score, winner_br, winner_pid, _ = scored[0]
         losers = [
-            {"paper_id": pid, "score": round(score, 2), "breakdown": br}
-            for (score, br, pid, _) in scored[1:]
+            {
+                "paper_id": pid,
+                "score": round(score, 2),
+                "breakdown": br,
+                "only_here": files_only_in(entry_dir, scored[0][3]),
+            }
+            for (score, br, pid, entry_dir) in scored[1:]
         ]
         plan.decisions.append(
             Decision(
@@ -165,6 +184,17 @@ def plan_dedupe(library_root: Path) -> DedupePlan:
                 losers=losers,
             )
         )
+
+    kept_by_doi = {doi: entries[0][0] for doi, entries in by_doi.items()}
+    kept_by_doi.update({d.doi: d.winner_paper_id for d in plan.decisions})
+    instead = {
+        old: kept
+        for old, kept in set_aside_earlier(library_root, kept_by_doi).items()
+        if not (master / old).exists()
+    }
+    for d in plan.decisions:
+        instead.update({lo["paper_id"]: d.winner_paper_id for lo in d.losers})
+    plan.links, plan.dead_links = links_to_change(library_root, instead)
     return plan
 
 
@@ -180,6 +210,9 @@ def apply_plan(library_root: Path, plan: DedupePlan, hard_delete: bool = False) 
     if not hard_delete:
         quarantine.mkdir(exist_ok=True)
 
+    # Links first: if this ends in the middle, no project has lost a paper
+    plan.links = change_links(library_root, plan.links)
+
     moved = 0
     for decision in plan.decisions:
         for loser in decision.losers:
@@ -188,6 +221,7 @@ def apply_plan(library_root: Path, plan: DedupePlan, hard_delete: bool = False) 
                 continue
             if hard_delete:
                 shutil.rmtree(src)
+                loser["place"] = ""
             else:
                 dst = quarantine / loser["paper_id"]
                 number = 2
@@ -196,6 +230,7 @@ def apply_plan(library_root: Path, plan: DedupePlan, hard_delete: bool = False) 
                     dst = quarantine / f"{loser['paper_id']}-{number}"
                     number += 1
                 shutil.move(str(src), str(dst))
+                loser["place"] = str(dst)
             moved += 1
     plan.quarantined_count = moved
     plan.dry_run = False
@@ -208,10 +243,15 @@ def apply_plan(library_root: Path, plan: DedupePlan, hard_delete: bool = False) 
 
 
 def format_plan(plan: DedupePlan) -> str:
-    if not plan.decisions:
-        return "No duplicate DOIs found. Nothing to do."
+    dead = [
+        "Links to a paper that is not in the library, left as they are:",
+        *(f"  {dead_link_text(link)}" for link in plan.dead_links),
+    ]
+    if not plan.decisions and not plan.links:
+        lines = ["No duplicate DOIs found. Nothing to do."]
+        return "\n".join(lines + ([""] + dead if plan.dead_links else []))
 
-    lines: list[str] = []
+    lines = []
     mode = "DRY RUN" if plan.dry_run else "APPLIED"
     lines.append(f"[{mode}] {len(plan.decisions)} duplicate DOI group(s) found.")
     lines.append("")
@@ -233,10 +273,24 @@ def format_plan(plan: DedupePlan) -> str:
                 f"ids={br.get('other_ids', 0)}, "
                 f"cites={(br.get('citation_count') or {}).get('total', 0)})"
             )
+            if lo.get("only_here"):
+                place = lo.get("place", f"MASTER/{lo['paper_id']}")
+                where = f"copy what you need from {place}" if place else "deleted"
+                lines.append(f"    not in {d.winner_paper_id}, {where}:")
+                lines.extend(f"      {name}" for name in lo["only_here"])
         lines.append("")
 
+    if plan.links:
+        lines.append("Links of projects to a paper set aside:")
+        lines.extend(f"  {change}" for change in plan.links)
+        lines.append("")
+    if plan.dead_links:
+        lines.extend([*dead, ""])
+
     if plan.dry_run:
-        lines.append("Re-run with --apply to quarantine the losers.")
+        lines.append(
+            "Re-run with --apply to quarantine the losers and to change the links."
+        )
     else:
         lines.append(f"Moved {plan.quarantined_count} entries to MASTER_quarantine/.")
     return "\n".join(lines).rstrip()
