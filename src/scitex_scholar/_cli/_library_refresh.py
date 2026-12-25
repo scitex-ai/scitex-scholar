@@ -134,7 +134,6 @@ def library_refresh(project, library_root, sync_hosts, pull, delete, dry_run, as
     from ..storage._LibraryManager import LibraryManager
 
     cfg = ScholarConfig()
-    cfg.library_dir = str(root)
 
     symlink_stats = {"updated": 0, "errors": 0}
     master = root / "MASTER"
