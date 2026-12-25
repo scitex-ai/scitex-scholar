@@ -7,6 +7,8 @@ this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.34.2] - 2026-12-25
+
 ### Changed
 - The tests of a release run on GitHub's machines, with the same driver and private PostgreSQL
   as before. The package is still built on our own machines, and only after every test passed.
