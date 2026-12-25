@@ -9,12 +9,13 @@ Library operations mixin for LibraryManager.
 from __future__ import annotations
 
 import asyncio
-import json
 from datetime import datetime
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
 import scitex_logging as logging
+
+from scitex_scholar._library_files import read_record, write_record
 
 logger = logging.getLogger(__name__)
 
@@ -40,14 +41,7 @@ class LibraryOperationsMixin:
                 self.config.path_manager._ensure_directory(paper_dir)
                 logger.info(f"Created Scholar library structure: {paper_dir}")
 
-            existing_metadata = {}
-            if metadata_file.exists():
-                try:
-                    with open(metadata_file) as file_:
-                        existing_metadata = json.load(file_)
-                except Exception as exc_:
-                    logger.warning(f"Error loading existing metadata: {exc_}")
-
+            existing_metadata = read_record(metadata_file)
             updated_metadata = {
                 **existing_metadata,
                 **metadata,
@@ -56,8 +50,7 @@ class LibraryOperationsMixin:
                 "doi_source": "batch_doi_resolver",
             }
 
-            with open(metadata_file, "w") as file_:
-                json.dump(updated_metadata, file_, indent=2)
+            write_record(metadata_file, updated_metadata)
 
             logger.success(f"Updated metadata for {paper_id}: DOI {doi}")
             return True

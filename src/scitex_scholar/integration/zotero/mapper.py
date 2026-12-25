@@ -7,14 +7,46 @@ Maps between Zotero's item format and Scholar's Paper format.
 Handles field translations, data normalization, and metadata enrichment.
 """
 
+import re
 from datetime import datetime
 from typing import Any, Dict, Optional
 
 import scitex_logging as logging
 
+from scitex_scholar._utils.text._same_paper import is_group_name
 from scitex_scholar.core.Paper import Paper
 
 logger = logging.getLogger(__name__)
+
+_PARTICLES = frozenset(
+    "af al bin da das de del della den der di dos du el la le ten ter van von zu".split()
+)
+_FAMILY_FIRST = re.compile(r"[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af]")
+
+
+def split_name(author: str) -> Dict[str, str]:
+    """An author as Zotero keeps it: ``firstName`` and ``lastName``, or ``name``.
+
+    Reads "Smith, John", "John Smith", "Smith J", "Jan van der Berg" and
+    "山田 太郎". A group or a single word stays whole, as ``name``.
+    """
+    author = " ".join(author.split())
+    family, _, given = (part.strip() for part in author.partition(","))
+    if not given:
+        words = author.split()
+        if len(words) == 1 or is_group_name(author):
+            return {"name": author}
+        if words[-1].isupper() and len(words[-1].replace(".", "")) <= 2:
+            cut = len(words) - 1
+            family, given = " ".join(words[:cut]), words[-1]
+        elif _FAMILY_FIRST.search(author):
+            family, given = words[0], " ".join(words[1:])
+        else:
+            cut = len(words) - 1
+            while cut > 1 and words[cut - 1].lower() in _PARTICLES:
+                cut -= 1
+            family, given = " ".join(words[cut:]), " ".join(words[:cut])
+    return {"firstName": given, "lastName": family}
 
 
 class ZoteroMapper:
@@ -64,7 +96,7 @@ class ZoteroMapper:
         for creator in creators:
             if creator.get("creatorType") in ["author", "contributor"]:
                 first = creator.get("firstName", "")
-                last = creator.get("lastName", "")
+                last = creator.get("lastName", "") or creator.get("name", "")
                 if first and last:
                     authors.append(f"{last}, {first}")
                 elif last:
@@ -178,7 +210,7 @@ class ZoteroMapper:
             paper: Paper object
 
         Returns:
-            Dict in Zotero API item format
+            Dict in Zotero API item format, with the known fields only
         """
         # Determine Zotero item type from Scholar type
         paper_type = paper.metadata.basic.type or "article"
@@ -189,26 +221,11 @@ class ZoteroMapper:
                 break
 
         # Build creators list
-        creators = []
-        if paper.metadata.basic.authors:
-            for author in paper.metadata.basic.authors:
-                # Parse "Last, First" format
-                parts = author.split(",")
-                if len(parts) == 2:
-                    last_name = parts[0].strip()
-                    first_name = parts[1].strip()
-                    creators.append(
-                        {
-                            "creatorType": "author",
-                            "firstName": first_name,
-                            "lastName": last_name,
-                        }
-                    )
-                else:
-                    # Single name - treat as lastName
-                    creators.append(
-                        {"creatorType": "author", "lastName": author.strip()}
-                    )
+        creators = [
+            {"creatorType": "author", **split_name(author)}
+            for author in paper.metadata.basic.authors or []
+            if author and author.strip()
+        ]
 
         # Build tags list
         tags = []
@@ -263,6 +280,9 @@ class ZoteroMapper:
         if extra_lines:
             zotero_item["extra"] = "\n".join(extra_lines)
 
+        # An empty field would erase the one in the library.
+        zotero_item = {name: value for name, value in zotero_item.items() if value}
+
         logger.debug(f"Converted Paper '{paper.metadata.basic.title}' to Zotero item")
 
         return zotero_item
@@ -276,8 +296,6 @@ class ZoteroMapper:
         Returns:
             Year as int, or None if not found
         """
-        import re
-
         # Try to find 4-digit year
         match = re.search(r"\b(19|20)\d{2}\b", date_str)
         if match:

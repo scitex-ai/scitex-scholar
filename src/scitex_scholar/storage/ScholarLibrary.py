@@ -99,30 +99,7 @@ class ScholarLibrary:
         if hasattr(paper, "metadata"):
             # New Pydantic Paper structure
             return self._library_manager.save_resolved_paper(
-                # Required fields
-                title=paper.metadata.basic.title or "",
-                doi=paper.metadata.id.doi or "",
-                # Optional bibliographic fields
-                year=paper.metadata.basic.year,
-                authors=paper.metadata.basic.authors,
-                journal=paper.metadata.publication.journal,
-                abstract=paper.metadata.basic.abstract,
-                # Additional bibliographic fields
-                volume=paper.metadata.publication.volume,
-                issue=paper.metadata.publication.issue,
-                pages=(
-                    f"{paper.metadata.publication.first_page or ''}-{paper.metadata.publication.last_page or ''}"
-                    if paper.metadata.publication.first_page
-                    else None
-                ),
-                publisher=paper.metadata.publication.publisher,
-                issn=paper.metadata.publication.issn,
-                # Enrichment fields
-                citation_count=paper.metadata.citation_count.total,
-                impact_factor=paper.metadata.publication.impact_factor,
-                # Library management
-                library_id=paper.container.library_id,
-                project=self.project,
+                paper_data=paper, project=self.project
             )
         else:
             # Old flat Paper structure (legacy support)

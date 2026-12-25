@@ -491,6 +491,9 @@ class BibTeXValidator:
         """
         Validate files before merging operation.
 
+        One key in two files is no error: it is mostly the same paper, and the
+        merge gives a new key to another paper.
+
         Args:
             file_paths: List of paths to .bib files to merge
 
@@ -498,43 +501,7 @@ class BibTeXValidator:
             Tuple of (can_merge, list of validation results)
         """
         results = self.validate_files(file_paths)
-        can_merge = all(r.is_valid for r in results)
-
-        # Check for cross-file duplicate keys
-        all_keys: Set[str] = set()
-        cross_file_duplicates: List[str] = []
-
-        for result in results:
-            # Get keys from this file's content
-            if result.file_path:
-                try:
-                    content = Path(result.file_path).read_text()
-                    entries, _ = self._parse_entries(content)
-                    for entry in entries:
-                        key = entry.get("key", "").lower()
-                        if key:
-                            if key in all_keys:
-                                cross_file_duplicates.append(entry.get("key", ""))
-                            all_keys.add(key)
-                except Exception as exc:
-                    logger.debug(
-                        f"Cross-file dup check: failed reading "
-                        f"{result.file_path} ({type(exc).__name__}: {exc})"
-                    )
-
-        if cross_file_duplicates:
-            can_merge = False
-            # Add cross-file duplicate warning to first result
-            if results:
-                results[0].issues.append(
-                    ValidationIssue(
-                        severity=ValidationSeverity.ERROR,
-                        message=f"Cross-file duplicate keys found: {', '.join(cross_file_duplicates)}",
-                    )
-                )
-                results[0].is_valid = False
-
-        return can_merge, results
+        return all(r.is_valid for r in results), results
 
 
 def validate_bibtex_file(

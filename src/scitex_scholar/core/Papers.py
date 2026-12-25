@@ -214,7 +214,8 @@ class Papers:
         Parameters
         ----------
         condition
-            Function that takes a Paper and returns bool.
+            Function that takes a Paper and returns bool. The criteria below
+            apply as well.
         year_min
             Minimum year.
         year_max
@@ -276,17 +277,19 @@ class Papers:
 
             elite_recent = papers.filter(min_impact_factor=10).filter(year_min=2020)
         """
-        # If a lambda/function condition is provided, use it
-        if condition is not None and callable(condition):
-            filtered = [p for p in self._papers if condition(p)]
-            logger.info(f"Lambda filter: {len(self._papers)} -> {len(filtered)} papers")
-            return Papers(filtered, project=self.project, config=self.config)
+        # The condition and the criteria must all hold
+        chosen = self
+        if condition is not None:
+            chosen = Papers(
+                [p for p in self._papers if condition(p)],
+                project=self.project,
+                config=self.config,
+            )
 
-        # Otherwise use criteria-based filtering
         from scitex_scholar._utils.papers_utils import filter_papers_advanced
 
         result = filter_papers_advanced(
-            self,
+            chosen,
             year_min=year_min,
             year_max=year_max,
             has_doi=has_doi,

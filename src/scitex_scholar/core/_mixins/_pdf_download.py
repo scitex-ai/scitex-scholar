@@ -19,6 +19,7 @@ from typing import TYPE_CHECKING, Dict, List, Optional, Union
 
 import scitex_logging as logging
 
+from scitex_scholar._library_files import write_record
 from scitex_scholar.auth.core.AuthenticationGateway import AuthenticationGateway
 from scitex_scholar.pdf_download.ScholarPDFDownloader import ScholarPDFDownloader
 
@@ -112,8 +113,7 @@ class PDFDownloadMixin:
                         metadata["pdf_size_bytes"] = master_pdf_path.stat().st_size
                         metadata["updated_at"] = datetime.now().isoformat()
 
-                        with open(metadata_file, "w") as f:
-                            json.dump(metadata, f, indent=2, ensure_ascii=False)
+                        write_record(metadata_file, metadata)
 
                         if self.project not in ["master", "MASTER"]:
                             self._library_manager.update_symlink(
@@ -312,8 +312,7 @@ class PDFDownloadMixin:
         metadata["pdf_size_bytes"] = master_pdf_path.stat().st_size
         metadata["updated_at"] = datetime.now().isoformat()
 
-        with open(metadata_file, "w") as f:
-            json.dump(metadata, f, indent=2, ensure_ascii=False)
+        write_record(metadata_file, metadata)
 
         if self.project not in ["master", "MASTER"]:
             self._library_manager.update_symlink(

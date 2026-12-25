@@ -145,7 +145,7 @@ def reconcile_projects(library_root: Path, *, dry_run: bool = False) -> Reconcil
             continue
 
         container["projects"] = new
-        meta_file.write_text(json.dumps(data, indent=2, ensure_ascii=False))
+        library_files.write_record(meta_file, data)
 
     return report
 

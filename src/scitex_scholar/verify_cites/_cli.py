@@ -19,6 +19,7 @@ from pathlib import Path
 import click
 
 from ._core import DEFAULT_CLEW_SIDECAR, compute_exit_code, verify_cites
+from ._model import UNVERIFIED
 
 
 @click.command("verify-cites")
@@ -92,6 +93,9 @@ def verify_cites_command(
             keys = report.by_status(bad)
             if keys:
                 click.echo(f"{bad.upper()}: {', '.join(keys)}")
+        for status in report.statuses:
+            if status.status == UNVERIFIED:
+                click.echo(f"  {status.key}: {status.provenance}")
 
     sys.exit(compute_exit_code(report, fail_set))
 

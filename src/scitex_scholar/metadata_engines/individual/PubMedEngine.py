@@ -23,7 +23,7 @@ This module provides DOI resolution through the PubMed/NCBI E-utilities API.
 import json
 import re
 import xml.etree.ElementTree as ET
-from typing import List, Optional
+from typing import List, Optional, Tuple
 
 import scitex_logging as logging
 
@@ -49,6 +49,31 @@ def _publication_year(root: ET.Element) -> Optional[int]:
         if found:
             return int(found.group(1))
     return None
+
+
+def _whole_abstract(root) -> Optional[str]:
+    """All parts of the abstract, with their headings: "RESULTS: ...".
+
+    That of an article or a book; a translation stands in "OtherAbstract".
+    """
+    parts = []
+    for part in root.findall(".//Abstract/AbstractText"):
+        text = " ".join("".join(part.itertext()).split())
+        label = part.get("Label")
+        if text:
+            parts.append(f"{label}: {text}" if label else text)
+    return " ".join(parts) or None
+
+
+def _pages(root) -> Tuple[Optional[str], Optional[str]]:
+    """First and last page. PubMed writes the last one short: "1123-8"."""
+    pages = root.findtext(".//Article/Pagination/MedlinePgn") or ""
+    first, _, last = pages.split(",")[0].split(";")[0].strip().partition("-")
+    first = first or root.findtext(".//Article/Pagination/StartPage") or ""
+    last = last or root.findtext(".//Article/Pagination/EndPage") or ""
+    if first.isdigit() and last.isdigit() and len(last) < len(first):
+        last = first[: len(first) - len(last)] + last
+    return first.strip() or None, last.strip() or None
 
 
 class PubMedEngine(BaseDOIEngine):
@@ -114,12 +139,7 @@ class PubMedEngine(BaseDOIEngine):
         for pmid in pmids:
             metadata = self._search_by_pmid(pmid, "dict")
 
-            if (
-                metadata
-                and metadata.get("basic")
-                and metadata.get("basic").get("title")
-                and self._is_title_match(title, metadata.get("basic").get("title"))
-            ):
+            if self._is_asked_paper(metadata, title, year, authors):
                 if return_as == "dict":
                     return metadata
                 if return_as == "json":
@@ -225,16 +245,17 @@ class PubMedEngine(BaseDOIEngine):
         for author_elem in root.findall(".//Author"):
             lastname = author_elem.find("LastName")
             forename = author_elem.find("ForeName")
+            group = author_elem.find("CollectiveName")
             if lastname is not None:
                 if forename is not None:
                     authors.append(f"{forename.text} {lastname.text}")
                 else:
                     authors.append(lastname.text)
+            elif group is not None:
+                authors.append("".join(group.itertext()).strip())
 
-        abstract = None
-        abstract_elem = root.find(".//AbstractText")
-        if abstract_elem is not None:
-            abstract = abstract_elem.text
+        abstract = _whole_abstract(root)
+        first_page, last_page = _pages(root)
 
         mesh_terms = []
         for mesh_elem in root.findall(".//MeshHeading/DescriptorName"):
@@ -269,6 +290,10 @@ class PubMedEngine(BaseDOIEngine):
                 "volume_engines": [self.name] if volume else None,
                 "issue": issue,
                 "issue_engines": [self.name] if issue else None,
+                "first_page": first_page,
+                "first_page_engines": [self.name] if first_page else None,
+                "last_page": last_page,
+                "last_page_engines": [self.name] if last_page else None,
             },
             "url": {
                 "doi": f"https://doi.org/{doi}" if doi else None,

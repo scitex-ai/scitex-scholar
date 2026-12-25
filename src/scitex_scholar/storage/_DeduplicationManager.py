@@ -10,6 +10,7 @@ from typing import Dict, List, Optional, Tuple
 
 import scitex_logging as logging
 
+from scitex_scholar._library_files import write_record
 from scitex_scholar.config import ScholarConfig
 
 logger = logging.getLogger(__name__)
@@ -253,8 +254,7 @@ class DeduplicationManager:
         shutil.copy2(metadata_file, metadata_backup)
 
         # Write merged metadata
-        with open(metadata_file, "w") as f:
-            json.dump(merged_metadata, f, indent=2)
+        write_record(metadata_file, merged_metadata)
 
         # Merge any PDFs or other files
         self._merge_files(keep_dir, remove_dirs)
@@ -562,6 +562,10 @@ class DeduplicationManager:
             try:
                 with open(metadata_file) as f:
                     existing_metadata = json.load(f)
+                nested = existing_metadata.get("metadata")
+                if isinstance(nested, dict):
+                    basic, ids = nested.get("basic") or {}, nested.get("id") or {}
+                    existing_metadata = {**basic, "doi": ids.get("doi")}
 
                 existing_fingerprint = self._generate_paper_fingerprint(
                     existing_metadata

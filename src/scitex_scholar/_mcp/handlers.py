@@ -8,7 +8,6 @@
 from __future__ import annotations
 
 import asyncio
-import hashlib
 import json
 import os
 from datetime import datetime
@@ -395,8 +394,7 @@ async def download_pdf_handler(
         auth_method: Authentication method ("none", "openathens", "shibboleth")
     """
     try:
-        import hashlib
-
+        from scitex_scholar.config.core._path_helpers import stored_paper_id
         from scitex_scholar.pipelines import ScholarPipelineSingle
 
         # Use ScholarPipelineSingle - same as CLI, has AuthenticationGateway
@@ -414,10 +412,10 @@ async def download_pdf_handler(
         )
 
         # Compute paper ID from DOI (same algorithm as pipeline)
-        paper_id = hashlib.md5(f"DOI:{doi}".encode()).hexdigest()[:8].upper()
+        library_dir = _get_scholar_dir() / "library" / "MASTER"
+        paper_id = stored_paper_id(doi, library_dir)
 
         # Construct PDF path directly from library structure
-        library_dir = _get_scholar_dir() / "library" / "MASTER"
         paper_dir = library_dir / paper_id
 
         # Find PDF file in paper directory
@@ -465,6 +463,7 @@ async def download_pdfs_batch_handler(
     """
     try:
         from scitex_scholar import Scholar
+        from scitex_scholar.config.core._path_helpers import stored_paper_id
         from scitex_scholar.pipelines import ScholarPipelineParallel
 
         # Collect DOIs
@@ -532,7 +531,7 @@ async def download_pdfs_batch_handler(
             processed_dois.add(doi)
 
             # Compute paper ID from DOI (same algorithm as pipeline)
-            paper_id = hashlib.md5(f"DOI:{doi}".encode()).hexdigest()[:8].upper()
+            paper_id = stored_paper_id(doi, library_dir)
             paper_dir = library_dir / paper_id
 
             # Find PDF file in paper directory

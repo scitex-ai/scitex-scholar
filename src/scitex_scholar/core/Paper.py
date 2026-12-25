@@ -480,6 +480,8 @@ class ContainerMetadata(BaseModel):
     pdf_downloaded_at: Optional[str] = None
     pdf_size_bytes: Optional[int] = None
     pdf_sha256: Optional[str] = None  # optional scitex-clew provenance hash
+    # The .bib entry the paper was read from: key, entry_type and fields.
+    bibtex: Optional[Dict[str, Any]] = None
 
     @field_validator("pdf_size_bytes")
     @classmethod

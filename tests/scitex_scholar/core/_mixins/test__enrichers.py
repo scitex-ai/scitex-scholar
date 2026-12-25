@@ -59,3 +59,26 @@ def test_pages_of_the_entry_are_kept():
     merged = EnricherMixin()._merge_enrichment_data(paper, RECORD)
     # Assert
     assert merged.metadata.publication.pages == "1--2"
+
+
+@pytest.mark.parametrize(
+    "field, own, expected",
+    [
+        ("title", "Attention is all you need", "Attention is all you need"),
+        ("abstract", "We attend.", "We attend."),
+        ("title", None, "A review of attention is all you need and its limits"),
+        ("abstract", None, "We criticise."),
+    ],
+)
+def test_enrichment_fills_gaps_and_replaces_nothing(field, own, expected):
+    # Arrange
+    paper = Paper()
+    setattr(paper.metadata.basic, field, own)
+    found = {
+        "title": "A review of attention is all you need and its limits",
+        "abstract": "We criticise.",
+    }
+    # Act
+    merged = EnricherMixin()._merge_enrichment_data(paper, {"basic": found})
+    # Assert
+    assert getattr(merged.metadata.basic, field) == expected

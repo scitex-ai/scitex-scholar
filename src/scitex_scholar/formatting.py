@@ -18,6 +18,7 @@ import re
 from typing import Dict, List
 
 from ._bibtex_text import encode_bibtex_field, protect_title_case
+from ._utils.text._cite_keys import author_names, keys_apart
 
 # ── Type mappings ───────────────────────────────────────────────
 
@@ -211,12 +212,8 @@ def to_ris(paper: dict) -> str:
     if title:
         lines.append(f"TI  - {title}")
 
-    authors = paper.get("authors_str") or ""
-    if authors:
-        for author in re.split(r"\s+and\s+|,\s*", authors):
-            author = author.strip()
-            if author:
-                lines.append(f"AU  - {author}")
+    for author in author_names(paper.get("authors_str")):
+        lines.append(f"AU  - {author}")
 
     journal = clean_text(paper.get("journal") or "")
     if journal:
@@ -250,12 +247,8 @@ def to_endnote(paper: dict) -> str:
     if title:
         lines.append(f"%T {title}")
 
-    authors = paper.get("authors_str") or ""
-    if authors:
-        for author in re.split(r"\s+and\s+|,\s*", authors):
-            author = author.strip()
-            if author:
-                lines.append(f"%A {author}")
+    for author in author_names(paper.get("authors_str")):
+        lines.append(f"%A {author}")
 
     journal = clean_text(paper.get("journal") or "")
     if journal:
@@ -350,27 +343,66 @@ _BIBLATEX_TO_BIBTEX = {
 _ARXIV_UNSUPPORTED_FIELDS = ["url", "urldate", "file", "abstract"]
 
 
+def _bibtex_fields(entry: str) -> List[tuple]:
+    """``(start, name end, end, name)`` of each field; [] if it cannot be read.
+
+    ``end`` lies behind the comma after the value.
+    """
+    head = re.match(r"\s*@\w+\s*\{[^,{}]*,", entry)
+    fields: List[tuple] = []
+    at = head.end() if head else len(entry)
+    while at < len(entry):
+        name = re.compile(r"\s*([\w:.+/-]+)(\s*=)").match(entry, at)
+        if not name:
+            break
+        end, depth, quoted = name.end(), 0, False
+        while end < len(entry):
+            char = entry[end]
+            if char == "\\":
+                end += 1
+            elif char == '"' and not depth:
+                quoted = not quoted
+            elif char == "{":
+                depth += 1
+            elif char == "}" and depth:
+                depth -= 1
+            elif char in ",}" and not depth and not quoted:
+                break
+            end += 1
+        if end >= len(entry):
+            return []
+        end += entry[end] == ","
+        fields.append((at, name.end(1), end, name.group(1)))
+        at = end
+    return fields if entry[at:].strip() == "}" else []
+
+
 def clean_bibtex_for_arxiv(bibtex_entry: str) -> str:
-    """Clean a BibTeX entry for arXiv compatibility.
+    """Clean BibTeX entries for arXiv compatibility.
 
     Converts biblatex fields to standard bibtex and removes
-    unsupported fields (url, urldate, file, abstract).
+    unsupported fields (url, urldate, file, abstract). An entry that cannot
+    be read stays as it is.
     """
-    for biblatex_field, bibtex_field in _BIBLATEX_TO_BIBTEX.items():
-        bibtex_entry = re.sub(
-            rf"\b{biblatex_field}\s*=", f"{bibtex_field} =", bibtex_entry
-        )
-
-    for field in _ARXIV_UNSUPPORTED_FIELDS:
-        bibtex_entry = re.sub(
-            rf"\s*{field}\s*=\s*\{{[^}}]*\}},?\s*",
-            "",
-            bibtex_entry,
-            flags=re.IGNORECASE,
-        )
-
-    bibtex_entry = re.sub(r",\s*}", "\n}", bibtex_entry)
-    return bibtex_entry
+    starts = [m.start() for m in re.finditer(r"^[ \t]*@\w+\s*\{", bibtex_entry, re.M)]
+    if not starts:
+        return bibtex_entry
+    cleaned = bibtex_entry[: starts[0]]
+    for start, end in zip(starts, [*starts[1:], len(bibtex_entry)]):
+        entry = bibtex_entry[start:end]
+        body = entry[: entry.rfind("}") + 1]
+        fields = _bibtex_fields(body)
+        names = {name.lower() for *_, name in fields}
+        for at, name_end, stop, name in reversed(fields):
+            other = _BIBLATEX_TO_BIBTEX.get(name.lower())
+            if name.lower() in _ARXIV_UNSUPPORTED_FIELDS or other in names:
+                body = body[:at] + body[stop:]
+            elif other:
+                body = body[: name_end - len(name)] + other + body[name_end:]
+        if fields:
+            body = re.sub(r",\s*\}$", "\n}", body)
+        cleaned += body + entry[entry.rfind("}") + 1 :]
+    return cleaned
 
 
 # ── Batch helpers ───────────────────────────────────────────────
@@ -387,6 +419,18 @@ def papers_to_format(papers: List[dict], fmt: str) -> str:
     func = _FORMAT_FUNCS.get(fmt)
     if not func:
         raise ValueError(f"Unsupported format: {fmt}. Use: {', '.join(_FORMAT_FUNCS)}")
+    if fmt == "bibtex":
+        keys = keys_apart(
+            [
+                (
+                    p.get("cite_key") or generate_cite_key(p),
+                    str(p.get("title") or ""),
+                    str(p.get("doi") or ""),
+                )
+                for p in papers
+            ]
+        )
+        papers = [{**p, "cite_key": key} for p, key in zip(papers, keys)]
     return "\n\n".join(func(p) for p in papers)
 
 

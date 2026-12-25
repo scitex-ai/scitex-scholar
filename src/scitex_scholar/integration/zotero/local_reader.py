@@ -107,8 +107,7 @@ class ZoteroLocalReader:
                 """,
                 (name,),
             ).fetchall()
-        item_ids = [r[0] for r in rows]
-        return self._build_papers(item_ids)
+        return self._build_papers(self._not_in_trash([r[0] for r in rows]))
 
     def read_by_tags(self, tags: List[str], match_all: bool = False) -> Papers:
         """Read items matching given tags.
@@ -140,7 +139,7 @@ class ZoteroLocalReader:
 
         required = len(tags) if match_all else 1
         item_ids = [r[0] for r in rows if r[1] >= required]
-        return self._build_papers(item_ids)
+        return self._build_papers(self._not_in_trash(item_ids))
 
     def list_collections(self) -> List[str]:
         """Return all collection names in the Zotero library, sorted alphabetically.
@@ -209,7 +208,6 @@ class ZoteroLocalReader:
     def _fetch_item_ids(self, limit: Optional[int] = None) -> List[int]:
         """Fetch IDs of all non-attachment, non-note items."""
         skip = ",".join(f"'{t}'" for t in _SKIP_TYPES)
-        limit_clause = f"LIMIT {limit}" if limit else ""
         with self._connect() as conn:
             rows = conn.execute(
                 f"""
@@ -218,10 +216,15 @@ class ZoteroLocalReader:
                 JOIN itemTypes it ON i.itemTypeID = it.itemTypeID
                 WHERE it.typeName NOT IN ({skip})
                 ORDER BY i.itemID
-                {limit_clause}
                 """
             ).fetchall()
-        return [r[0] for r in rows]
+        return self._not_in_trash([r[0] for r in rows])[: limit or None]
+
+    def _not_in_trash(self, item_ids: List[int]) -> List[int]:
+        """The items the user has not deleted; Zotero keeps the others a while."""
+        with self._connect() as conn:
+            deleted = {r[0] for r in conn.execute("SELECT itemID FROM deletedItems")}
+        return [item_id for item_id in item_ids if item_id not in deleted]
 
     def _build_papers(self, item_ids: List[int]) -> Papers:
         """Batch-load all data for the given item IDs and convert to Papers."""

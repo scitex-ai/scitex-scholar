@@ -4,14 +4,19 @@
 
 from __future__ import annotations
 
+import re
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, Dict, List, Optional, Union
 
 import scitex_logging as logging
 
 from ..._bibtex_text import encode_bibtex_field, protect_title_case
+from ..._library_names import family_name
+from ..._utils.text._cite_keys import keys_apart
 from ...metadata_engines.utils import format_pages
+from .._mixins._stored_metadata import bibtex_record
 from ._comments import sanitize_bibtex_comments
+from ._entries import EntryIndex, moved_key_text
 
 if TYPE_CHECKING:
     from scitex_scholar.core.Paper import Paper
@@ -32,18 +37,22 @@ class BibTeXWritingMixin:
 
     def paper_to_bibtex_entry(self, paper: Paper) -> Dict[str, Any]:
         """Convert a Paper object to a BibTeX entry dictionary."""
-        # Create entry type based on available data
-        entry_type = getattr(paper, "_bibtex_entry_type", "misc")
-        if paper.metadata.publication.journal:
+        # The entry it was read from, now or when it was saved into the library
+        source = bibtex_record(paper) or {}
+        if source.get("entry_type"):
+            entry_type = source["entry_type"]
+        elif paper.metadata.publication.journal:
             entry_type = "article"
         elif hasattr(paper, "booktitle") and paper.booktitle:
             entry_type = "inproceedings"
+        else:
+            entry_type = "misc"
 
         # Create a unique key from authors and year
         authors = paper.metadata.basic.authors
-        first_author = authors[0].split()[-1] if authors else "Unknown"
+        first_author = family_name(authors[0]) if authors else "Unknown"
         year = paper.metadata.basic.year or "NoYear"
-        key = getattr(paper, "_bibtex_key", f"{first_author}-{year}")
+        key = source.get("key") or re.sub(r"[\s{},\\]+", "", f"{first_author}-{year}")
 
         # Build fields dictionary with all available data
         fields = {}
@@ -52,8 +61,7 @@ class BibTeXWritingMixin:
         if paper.metadata.basic.title:
             title = paper.metadata.basic.title
             # A title read from a .bib file is the author's own BibTeX.
-            from_bib = hasattr(paper, "_bibtex_entry_type")
-            fields["title"] = title if from_bib else protect_title_case(title)
+            fields["title"] = title if source else protect_title_case(title)
         if paper.metadata.basic.authors:
             fields["author"] = " and ".join(paper.metadata.basic.authors)
         if paper.metadata.basic.year:
@@ -99,14 +107,15 @@ class BibTeXWritingMixin:
             pdf_url = paper.metadata.url.pdfs[0].get("url")
             if pdf_url:
                 fields["url"] = pdf_url if isinstance(pdf_url, str) else str(pdf_url)
+        elif paper.metadata.url.publisher:
+            fields["url"] = paper.metadata.url.publisher
 
         # A paper read from BibTeX keeps every field it was read with, as
         # written: the source text carries markup (`{DNA}`, `{\'e}`, `\&`,
         # `1--10`, `~`, multi-line author lists) that the metadata model
         # normalises away. Metadata (enrichment) only adds the fields the
         # source did not have.
-        if hasattr(paper, "_original_bibtex_fields"):
-            fields.update(paper._original_bibtex_fields)
+        fields.update(source.get("fields") or {})
 
         return {"entry_type": entry_type, "key": key, "fields": fields}
 
@@ -131,10 +140,18 @@ class BibTeXWritingMixin:
             paper_list = papers
 
         # Convert each paper to a BibTeX entry and render it
-        bibtex_lines = [
-            self._format_bibtex_entry(self.paper_to_bibtex_entry(paper))
-            for paper in paper_list
-        ]
+        entries = [self.paper_to_bibtex_entry(paper) for paper in paper_list]
+        keys = keys_apart(
+            [
+                (e["key"], e["fields"].get("title", ""), e["fields"].get("doi", ""))
+                for e in entries
+            ]
+        )
+        for entry, key in zip(entries, keys):
+            if entry["key"] != key:
+                logger.warning(f"Several papers have the key {entry['key']}: now {key}")
+                entry["key"] = key
+        bibtex_lines = [self._format_bibtex_entry(entry) for entry in entries]
 
         bibtex_content = sanitize_bibtex_comments("\n".join(bibtex_lines))
 
@@ -169,6 +186,8 @@ class BibTeXWritingMixin:
         """
         from datetime import datetime
 
+        from scitex_scholar import __version__
+
         # Handle Papers object
         if hasattr(papers, "papers"):
             paper_list = papers.papers
@@ -182,11 +201,10 @@ class BibTeXWritingMixin:
         bibtex_lines.append(
             "% ============================================================"
         )
-        bibtex_lines.append("% SciTeX Scholar - Merged BibTeX File")
+        bibtex_lines.append(f"% Merged by SciTeX Scholar {__version__}")
         bibtex_lines.append(
             f"% Generated: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}"
         )
-        bibtex_lines.append("% Author: Yusuke Watanabe")
         bibtex_lines.append(
             "% ============================================================"
         )
@@ -213,6 +231,15 @@ class BibTeXWritingMixin:
                 bibtex_lines.append(
                     f"%   Duplicates merged: {stats['duplicates_merged']}"
                 )
+            for path in stats.get("files_failed", []):
+                bibtex_lines.append(f"%   NOT READ, entries missing: {Path(path).name}")
+            for old, new, title in stats.get("renamed_keys", []):
+                title = " ".join((title or "").split())
+                bibtex_lines.append(f"%   Key {old} was taken, now {new}: {title}")
+            for moved in stats.get("moved_keys", []):
+                bibtex_lines.append(f"%   {moved_key_text(*moved)}")
+            for old, new in stats.get("merged_keys", {}).items():
+                bibtex_lines.append(f"%   Key {old} is the same paper as {new}")
 
         bibtex_lines.append(
             "% ============================================================"
@@ -221,60 +248,28 @@ class BibTeXWritingMixin:
 
         # Group papers by source file if available
         if file_papers:
-            for source_name, source_papers in file_papers.items():
-                # Add section comment
-                bibtex_lines.append("")
-                bibtex_lines.append(
-                    "% ============================================================"
-                )
-                bibtex_lines.append(f"% Source: {source_name}.bib")
-                bibtex_lines.append(f"% Entries: {len(source_papers)}")
-                bibtex_lines.append(
-                    "% ============================================================"
-                )
-                bibtex_lines.append("")
-
-                # Add papers from this source
-                source_paper_set = set(
-                    p.metadata.basic.title
-                    for p in source_papers
-                    if p.metadata.basic.title
-                )
-                for paper in paper_list:
-                    title = paper.metadata.basic.title
-                    if title and title in source_paper_set:
-                        entry = self.paper_to_bibtex_entry(paper)
-                        bibtex_lines.append(self._format_bibtex_entry(entry))
-                        # Remove from set to avoid duplicates
-                        source_paper_set.discard(title)
-
-            # Add any papers not assigned to a source (e.g., merged duplicates)
-            all_source_titles = set()
-            for source_papers in file_papers.values():
-                all_source_titles.update(
-                    p.metadata.basic.title
-                    for p in source_papers
-                    if p.metadata.basic.title
-                )
-
-            unassigned = [
-                p
-                for p in paper_list
-                if not p.metadata.basic.title
-                or p.metadata.basic.title not in all_source_titles
-            ]
+            # Every paper once, below the first file that holds it
+            sections = {name: [] for name in file_papers}
+            unassigned = []
+            index = EntryIndex()
+            for name, held in file_papers.items():
+                for paper in held:
+                    index.add(paper, name)
+            for paper in paper_list:
+                sections.get(index.find(paper), unassigned).append(paper)
+            named = [(f"Source: {name}.bib", held) for name, held in sections.items()]
             if unassigned:
-                bibtex_lines.append("")
-                bibtex_lines.append(
-                    "% ============================================================"
-                )
-                bibtex_lines.append("% Merged/Unassigned Entries")
-                bibtex_lines.append(f"% Entries: {len(unassigned)}")
-                bibtex_lines.append(
-                    "% ============================================================"
-                )
-                bibtex_lines.append("")
-                for paper in unassigned:
+                named.append(("Merged/Unassigned Entries", unassigned))
+            for heading, held in named:
+                bibtex_lines += [
+                    "",
+                    "% ============================================================",
+                    f"% {heading}",
+                    f"% Entries: {len(held)}",
+                    "% ============================================================",
+                    "",
+                ]
+                for paper in held:
                     entry = self.paper_to_bibtex_entry(paper)
                     bibtex_lines.append(self._format_bibtex_entry(entry))
         else:

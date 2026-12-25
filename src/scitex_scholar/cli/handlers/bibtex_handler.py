@@ -144,8 +144,9 @@ async def handle_bibtex_operations(args, scholar):
         if bibtex_files:
             merged_path = project_bibtex_dir / "merged.bib"
             # Use the merge_bibtex_files method which handles duplicates and adds separators
-            merged_papers = bibtex_handler.merge_bibtex_files(bibtex_files)
-            bibtex_handler.papers_to_bibtex(merged_papers, merged_path)
+            merged_papers = bibtex_handler.merge_bibtex_files(
+                sorted(bibtex_files), output_path=merged_path
+            )
             logger.info(
                 f"Created merged.bib from {len(bibtex_files)} BibTeX files with {len(merged_papers)} unique papers: {merged_path}"
             )

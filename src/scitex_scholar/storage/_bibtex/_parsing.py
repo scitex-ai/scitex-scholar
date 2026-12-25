@@ -5,11 +5,14 @@
 from __future__ import annotations
 
 import os
+import re
 import tempfile
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, Dict, List, Optional, Union
 
 import scitex_logging as logging
+
+from .._mixins._metadata_conversion import split_pages
 
 if TYPE_CHECKING:
     from scitex_scholar.core.Paper import Paper
@@ -17,6 +20,16 @@ if TYPE_CHECKING:
 logger = logging.getLogger(__name__)
 
 __all__ = ["BibTeXParsingMixin"]
+
+
+def _year(fields: Dict[str, Any]) -> Optional[int]:
+    """The year of an entry: "2020", "2020a", "c. 1905", or biblatex ``date``.
+
+    "in press" is no year, and no reason to lose the entry or its file.
+    """
+    text = str(fields.get("year") or fields.get("date") or "")
+    match = re.search(r"(?<!\d)(1\d{3}|20\d{2})(?!\d)", text)
+    return int(match.group()) if match else None
 
 
 class BibTeXParsingMixin:
@@ -138,14 +151,16 @@ class BibTeXParsingMixin:
         from ...core.Paper import Paper
 
         fields = entry.get("fields", {})
+        if not fields:
+            return None
         title = fields.get("title", "")
         if not title:
-            return None
+            logger.warning(f"BibTeX: entry {entry.get('key', '?')} has no title")
 
         author_str = fields.get("author", "")
         authors = []
         if author_str:
-            authors = [a.strip() for a in author_str.split(" and ")]
+            authors = [a.strip() for a in re.split(r"\s+and\s+", author_str)]
 
         basic_data = {
             "title": title,
@@ -154,10 +169,12 @@ class BibTeXParsingMixin:
             "authors_source": "input" if authors else None,
             "abstract": fields.get("abstract", ""),
             "abstract_source": "input" if fields.get("abstract") else None,
-            "year": int(fields.get("year")) if fields.get("year") else None,
+            "year": _year(fields),
             "year_source": "input" if fields.get("year") else None,
             "keywords": (
-                fields.get("keywords", "").split(", ") if fields.get("keywords") else []
+                [k for k in re.split(r"\s*[,;]\s*", fields["keywords"].strip()) if k]
+                if fields.get("keywords")
+                else []
             ),
         }
 
@@ -165,8 +182,6 @@ class BibTeXParsingMixin:
         corpus_id = None
         url_field = fields.get("url", "")
         if url_field and "CorpusId" in url_field:
-            import re
-
             match = re.search(r"CorpusId:(\d+)", url_field)
             if match:
                 corpus_id = match.group(1)
@@ -178,8 +193,6 @@ class BibTeXParsingMixin:
         if not arxiv_id:
             volume_field = fields.get("volume", "")
             if volume_field:
-                import re
-
                 # Match patterns like "abs/2503.04921" or "2503.04921"
                 match = re.search(r"(?:abs/)?(\d{4}\.\d+)", volume_field)
                 if match:
@@ -224,10 +237,6 @@ class BibTeXParsingMixin:
             except (ValueError, TypeError, json.JSONDecodeError):
                 pass
 
-        url_data = {
-            "pdf": fields.get("url"),
-        }
-
         # Create Paper with Pydantic structure
         paper = Paper()
 
@@ -252,10 +261,14 @@ class BibTeXParsingMixin:
             paper.metadata.id.corpus_id_engines = ["url"]
 
         # Set publication metadata
-        paper.metadata.publication.journal = publication_data.get("journal")
-        paper.metadata.publication.volume = publication_data.get("volume")
-        paper.metadata.publication.issue = publication_data.get("issue")
-        paper.metadata.publication.publisher = publication_data.get("publisher")
+        publication = paper.metadata.publication
+        publication.journal = publication_data.get("journal")
+        publication.volume = fields.get("volume")
+        publication.issue = fields.get("number") or fields.get("issue")
+        publication.publisher = fields.get("publisher")
+        publication.issn = fields.get("issn")
+        for name, value in split_pages(fields.get("pages")).items():
+            setattr(publication, name, value)
 
         # Set citation count
         if citation_count_data and citation_count_data.get("total") is not None:
@@ -268,8 +281,11 @@ class BibTeXParsingMixin:
                 paper.metadata.publication.impact_factor = float(impact_str)
 
         # Set URL metadata
-        if url_data.get("pdf"):
-            paper.metadata.url.pdfs.append({"url": url_data["pdf"], "source": "bibtex"})
+        # A web page taken for the PDF would end the search for the PDF.
+        if re.search(r"\.pdf\b|/pdf/", url_field, re.IGNORECASE):
+            paper.metadata.url.pdfs.append({"url": url_field, "source": "bibtex"})
+        elif url_field:
+            paper.metadata.url.publisher = url_field
 
         # Set container metadata
         paper.container.projects = [self.project] if self.project else []
@@ -314,24 +330,6 @@ class BibTeXParsingMixin:
                     break
                 except AttributeError:
                     pass
-
-        if "volume" in fields:
-            try:
-                paper.publication.volume = fields["volume"]
-            except AttributeError:
-                pass
-        if "pages" in fields:
-            try:
-                # Split pages into first_page and last_page
-                pages = fields["pages"]
-                if pages and "-" in str(pages):
-                    first, last = str(pages).split("-", 1)
-                    paper.publication.first_page = first.strip()
-                    paper.publication.last_page = last.strip()
-                else:
-                    paper.publication.first_page = pages
-            except AttributeError:
-                pass
 
 
 # EOF

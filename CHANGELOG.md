@@ -7,6 +7,101 @@ this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.35.0] - 2026-12-25
+
+### Fixed
+
+- A search by title gives the paper of that title, or nothing. A review with your title inside
+  its own, "... after surgery" for "... before surgery", or simply the first hit of the local
+  databases was taken for the paper. Now all words must be the same, and the first author and
+  the year must not contradict. Accents, hyphens, TeX and HTML markup make no difference, and
+  a subtitle may be left out when the author or the year confirms the paper.
+- When no database has the paper, no metadata is returned. Before, everything the databases had
+  answered with was mixed into one record of several wrong papers. A second paper of the same
+  title no longer adds its volume or abstract to the right one either.
+- A failed request is no longer remembered as an answer. A paper looked up while a database was
+  down stayed without DOI and title for good; now the next run asks again, also for papers and
+  cached answers stored by earlier versions.
+- After a download that failed, the newest file of the downloads folder was stored as the PDF of
+  the paper, even another paper or a sign-in page. Now it must be a PDF whose first pages show
+  the DOI or the title of the paper. A file that is not taken is named in the message;
+  `--pdf-main` imports it. This needs pypdf (`pip install 'scitex-scholar[all]'`).
+- `verify-cites` no longer says "verified" for the DOI of a sister paper ("Part I" for
+  "Part II", "men" for "women"), of another first author or of another year. Such an entry is
+  "unverified", and the command shows the words, names or years that differ.
+- An export to Zotero takes nothing away from an item that is already there: tags, collections,
+  notes in "Extra" and fields scholar does not know stay as they are. The item is found by
+  comparing the DOI, or title, author and year, no longer by the first search hit. "John Smith"
+  arrives as first and last name. Updates of existing items were refused by pyzotero because the
+  key of the item was missing.
+- Correct references are not called "unverified" because a database leaves out the subtitle, puts
+  the number of an old volume before the title ("IX. On the problem ..."), or has the year of
+  the e-book for a book. A subtitle that the database does not have is named in the message.
+- Merging .bib files writes every paper once. Papers with one title but different DOIs, such as
+  two editorials, no longer replace each other, and the authors of one paper are no longer
+  listed twice in two spellings. When a paper came with two keys, the first one stays, and the
+  other is kept in the field `ids`, which biblatex reads. BibTeX does not, so the head of the
+  file and a warning name each such key. Two papers under one key get two keys, also named.
+  A key that now belongs to another paper is told as such: "Key Smith2020 now means 'Kidney
+  stones': for 'Sleep in mice' cite Smith20".
+  Before, one key in two files stopped the merge, also when both files have the same paper.
+- The head of a merged .bib names Scholar, its version and the date. It named a developer of
+  Scholar as the author of your file.
+- The export of a project's library writes the papers. It said "No papers found" every time.
+- A year such as "in press" no longer makes a whole .bib file disappear from the merged file. A
+  file that cannot be read is named at the head of the merged file.
+- Saving a paper that is already in the library adds to its record. Before, abstract, volume,
+  citations and the path of the PDF were erased when the new source did not have them, and the
+  paper left the project it was in. A record that cannot be read is not written over, by no
+  command; `library refresh` names such files and does the others.
+  A save that is interrupted leaves the earlier record, not half of the new one.
+- Two papers of the same surname, year and journal are both in the project. The second one was
+  stored but not linked, so it was missing from the project and its bibliography.
+- A paper read from a .bib file is saved with volume, issue, pages, PMID, arXiv number, keywords
+  and web address, and with the entry itself: the library exports it under your own key, with
+  all its fields. The web address of an entry is taken for a PDF only when it looks like one.
+- An import from Zotero or Mendeley brings all papers, not the first 100 or 20, and says how many
+  a limit left out. Highlights in Zotero PDFs are read, tags find their papers, and files of
+  group libraries get the right address. A misspelt Mendeley folder gives an error and no longer
+  imports the whole library.
+- Scholar ends only browsers it started itself. Opening a browser profile that was in use closed
+  the browser of the user or of another run; now a message names the process that has it open. The
+  lock of a running Chrome is not removed, also when it opened the profile through a link.
+  Starting the virtual display no longer ends other programs either. The unused function
+  `cleanup_scholar_processes`, which closed every Chrome and every virtual display of the user,
+  is gone.
+- Enrichment fills gaps and replaces nothing. The title and the abstract in your entry were
+  exchanged for those of the record found, when its title was longer.
+- An entry without a title is kept, with a warning. It was dropped without a word.
+- A project takes several .bib files of one name, such as two `references.bib`. Only the first
+  one was used. A file of yours called `combined.bib` is no longer written over, and a file that
+  does not exist is named.
+- The RIS and EndNote export keeps "Smith, John" as one author. It gave the two authors "Smith"
+  and "John".
+- Two papers of one author and year get two keys in an exported .bib, each with a word of its
+  title: `smith2020sleep`, `smith2020rest`. Both were `smith2020`, and BibTeX cites the first for
+  both. The keys change only where papers shared one, and do not depend on the order. One paper
+  that is there twice, with and without its DOI, keeps its key.
+- `clean_bibtex_for_arxiv` removes a field whole, also when braces stand in its text. The rest
+  of such an abstract stayed behind and broke the entry.
+- An abstract from PubMed is whole. Only its first part was kept, so "RESULTS: It raised
+  mortality." could be missing. Study groups are among the authors, also from CrossRef, and
+  PubMed's page numbers are read.
+- One DOI is one paper in the library, in capitals or in small letters. Papers stored by earlier
+  versions keep their id and are found, in whatever spelling the DOI was stored. `dedupe` also
+  recognises a pair of which one has the DOI as a web address.
+- A download of the browser is stored as the PDF only when it is a PDF. An archive or a sign-in
+  page was stored as `paper.pdf`, and could replace the right one.
+- The package for Zotero holds the PDF of every paper, also of two papers of one author, year and
+  journal, and every supplement. The title of the paper is in the file name.
+- Papers in the trash of Zotero are not imported from its local database.
+- `dedupe` keeps what it has set aside before. A second run removed the first copy, with the
+  notes in it. The links of your projects lead to the kept paper afterwards, also those that an
+  earlier run left dead; the paper was missing from the project and its bibliography. PDFs and
+  notes that only the paper set aside has are named with their place, and nothing is joined.
+  Of two equal records the newer one is kept; it was a matter of chance.
+- `papers.filter(condition, year_min=2010)` applies both. It ignored the year.
+
 ## [1.34.2] - 2026-12-25
 
 ### Changed

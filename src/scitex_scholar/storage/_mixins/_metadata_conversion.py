@@ -9,10 +9,19 @@ Metadata conversion mixin for LibraryManager.
 from __future__ import annotations
 
 import copy
+import re
 from collections import OrderedDict
 from typing import Any, Dict
 
 from scitex_scholar.metadata_engines.utils import BASE_STRUCTURE
+
+
+def split_pages(pages: Any) -> Dict[str, Any]:
+    """``pages``, and the first and last page of a range: "101--110", "e1-e9"."""
+    text = str(pages or "").strip()
+    parts = re.split(r"\s*[-\u2010-\u2015]+\s*", text)
+    first, last = parts if len(parts) == 2 and all(parts) else (text, None)
+    return {"pages": text or None, "first_page": first or None, "last_page": last}
 
 
 class MetadataConversionMixin:
@@ -168,11 +177,7 @@ class MetadataConversionMixin:
         if "issue" in flat_metadata:
             standardized["publication"]["issue"] = flat_metadata["issue"]
         if "pages" in flat_metadata:
-            pages = flat_metadata["pages"]
-            if pages and "-" in str(pages):
-                first, last = str(pages).split("-", 1)
-                standardized["publication"]["first_page"] = first.strip()
-                standardized["publication"]["last_page"] = last.strip()
+            standardized["publication"].update(split_pages(flat_metadata["pages"]))
         if "publisher" in flat_metadata:
             standardized["publication"]["publisher"] = flat_metadata["publisher"]
 

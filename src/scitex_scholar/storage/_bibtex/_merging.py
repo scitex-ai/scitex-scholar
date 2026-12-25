@@ -9,6 +9,8 @@ from typing import TYPE_CHECKING, Any, Dict, List, Optional, Union
 
 import scitex_logging as logging
 
+from ._entries import EntryIndex, add_keys, alias_keys, free_key, merge, moved_key_text
+
 if TYPE_CHECKING:
     from scitex_scholar.core.Paper import Paper
     from scitex_scholar.core.Papers import Papers
@@ -75,6 +77,7 @@ class BibTeXMergingMixin:
             "duplicates_merged": 0,
             "unique_papers": 0,
             "files_processed": [],
+            "files_failed": [],
         }
 
         # Load all papers from files
@@ -83,21 +86,21 @@ class BibTeXMergingMixin:
             try:
                 papers = self.papers_from_bibtex(file_path)
                 all_papers.extend(papers)
-                file_papers[file_path.stem] = papers  # Store papers by source file
+                file_papers.setdefault(file_path.stem, []).extend(papers)
                 duplicate_stats["total_input"] += len(papers)
                 duplicate_stats["files_processed"].append(file_path)
                 logger.info(f"Loaded {len(papers)} papers from {file_path}")
             except Exception as e:
-                logger.warning(f"Failed to load {file_path}: {e}")
+                duplicate_stats["files_failed"].append(file_path)
+                logger.error(f"The entries of {file_path} are missing: {e}")
 
-        if dedup_strategy == "keep_all":
-            merged_papers = Papers(all_papers)
-        else:
-            # Deduplicate papers
-            unique_papers = self._deduplicate_papers(
+        if dedup_strategy != "keep_all":
+            all_papers = self._deduplicate_papers(
                 all_papers, strategy=dedup_strategy, stats=duplicate_stats
             )
-            merged_papers = Papers(unique_papers)
+        duplicate_stats["unique_papers"] = len(all_papers)
+        self._separate_keys(all_papers, duplicate_stats)
+        merged_papers = Papers(all_papers)
 
         # Save if output path provided
         if output_path:
@@ -131,210 +134,88 @@ class BibTeXMergingMixin:
         strategy: str = "smart",
         stats: Optional[Dict] = None,
     ) -> List[Paper]:
-        """Deduplicate a list of papers based on strategy.
+        """One entry per paper, in the order they came.
 
         Args:
             papers: List of Paper objects
-            strategy: 'smart' or 'keep_first'
+            strategy: 'smart' joins the entries of a paper, 'keep_first' keeps
+                the first one; both keep the keys of all of them
             stats: Optional dict to track statistics
 
         Returns:
             List of unique papers
         """
-        if not stats:
-            stats = {"duplicates_found": 0, "duplicates_merged": 0}
-
-        unique_papers = []
-        paper_index = {}  # Track papers by DOI and title
-
+        stats = {} if stats is None else stats
+        found = 0
+        unique: List[Paper] = []
+        index = EntryIndex()
         for paper in papers:
-            # Create keys for indexing
-            doi = paper.metadata.id.doi
-            doi_key = doi.lower() if doi else None
-            title = paper.metadata.basic.title
-            title_key = self._normalize_title(title) if title else None
-
-            is_duplicate = False
-            merge_with = None
-
-            # Check by DOI first (most reliable)
-            if doi_key and doi_key in paper_index:
-                is_duplicate = True
-                merge_with = paper_index[doi_key]
-
-            # Check by title if no DOI match
-            elif title_key and title_key in paper_index:
-                existing = paper_index[title_key]
-                if self._are_same_paper(existing, paper):
-                    is_duplicate = True
-                    merge_with = existing
-
-            if is_duplicate and merge_with:
-                stats["duplicates_found"] += 1
-
-                if strategy == "smart":
-                    # Merge metadata from both papers
-                    merged = self._merge_paper_metadata(merge_with, paper)
-                    # Update the paper in our list
-                    idx = unique_papers.index(merge_with)
-                    unique_papers[idx] = merged
-                    # Update index
-                    if doi_key:
-                        paper_index[doi_key] = merged
-                    if title_key:
-                        paper_index[title_key] = merged
-                    stats["duplicates_merged"] += 1
-                # else: keep_first - do nothing
-
+            at = index.find(paper)
+            if at is None:
+                index.add(paper, len(unique))
+                unique.append(paper)
+                continue
+            found += 1
+            if strategy == "smart":
+                unique[at] = merge(unique[at], paper)
+                index.add(unique[at], at)
             else:
-                # New unique paper
-                unique_papers.append(paper)
-                if doi_key:
-                    paper_index[doi_key] = paper
-                if title_key:
-                    paper_index[title_key] = paper
+                key = getattr(paper, "_bibtex_key", None)
+                add_keys(unique[at], [*([key] if key else []), *alias_keys(paper)])
+        stats["duplicates_found"] = found
+        stats["duplicates_merged"] = found if strategy == "smart" else 0
+        stats["unique_papers"] = len(unique)
+        return unique
 
-        stats["unique_papers"] = len(unique_papers)
-        return unique_papers
+    def _separate_keys(self, papers: List[Paper], stats: Dict) -> None:
+        """Give every entry a key of its own, and say which keys changed.
 
-    def _normalize_title(self, title: str) -> str:
-        """Normalize title for comparison."""
-        if not title:
-            return ""
-        # Remove punctuation, lowercase, collapse whitespace
-        import re
-
-        normalized = re.sub(r"[^\w\s]", "", title.lower())
-        normalized = " ".join(normalized.split())
-        return normalized
-
-    def _are_same_paper(self, paper1: Paper, paper2: Paper) -> bool:
-        """Determine if two papers are the same based on metadata."""
-        # If both have DOIs and they match
-        doi1 = paper1.metadata.id.doi
-        doi2 = paper2.metadata.id.doi
-        if doi1 and doi2:
-            return doi1.lower() == doi2.lower()
-
-        # Check title similarity
-        title1_raw = paper1.metadata.basic.title
-        title2_raw = paper2.metadata.basic.title
-        if title1_raw and title2_raw:
-            title1 = self._normalize_title(title1_raw)
-            title2 = self._normalize_title(title2_raw)
-
-            if title1 == title2:
-                # Check year (allow 1 year difference for online vs print)
-                year1 = paper1.metadata.basic.year
-                year2 = paper2.metadata.basic.year
-                if year1 and year2:
-                    if abs(year1 - year2) <= 1:
-                        return True
-                else:
-                    # No year to compare, assume same if title matches
-                    return True
-
-        return False
-
-    def _merge_paper_metadata(self, paper1: Paper, paper2: Paper) -> Paper:
-        """Merge metadata from two papers, keeping the most complete information."""
-        from copy import deepcopy
-
-        # Calculate completeness score for each paper
-        score1 = sum(
-            [
-                1
-                for field in [
-                    paper1.metadata.id.doi,
-                    paper1.metadata.basic.abstract,
-                    paper1.metadata.publication.journal,
-                    paper1.metadata.citation_count.total,
-                    paper1.metadata.url.pdfs,
-                    paper1.metadata.basic.authors,
-                ]
-                if field
-            ]
-        )
-        score2 = sum(
-            [
-                1
-                for field in [
-                    paper2.metadata.id.doi,
-                    paper2.metadata.basic.abstract,
-                    paper2.metadata.publication.journal,
-                    paper2.metadata.citation_count.total,
-                    paper2.metadata.url.pdfs,
-                    paper2.metadata.basic.authors,
-                ]
-                if field
-            ]
-        )
-
-        # Start with the more complete paper
-        if score1 >= score2:
-            merged = deepcopy(paper1)
-            donor = paper2
-        else:
-            merged = deepcopy(paper2)
-            donor = paper1
-
-        # Fill in missing fields from donor
-        if not merged.metadata.id.doi and donor.metadata.id.doi:
-            merged.metadata.set_doi(donor.metadata.id.doi)
-        if not merged.metadata.basic.abstract and donor.metadata.basic.abstract:
-            merged.metadata.basic.abstract = donor.metadata.basic.abstract
-        if (
-            not merged.metadata.publication.journal
-            and donor.metadata.publication.journal
-        ):
-            merged.metadata.publication.journal = donor.metadata.publication.journal
-        if (
-            not merged.metadata.publication.publisher
-            and donor.metadata.publication.publisher
-        ):
-            merged.metadata.publication.publisher = donor.metadata.publication.publisher
-        if not merged.metadata.publication.volume and donor.metadata.publication.volume:
-            merged.metadata.publication.volume = donor.metadata.publication.volume
-        if not merged.metadata.publication.issue and donor.metadata.publication.issue:
-            merged.metadata.publication.issue = donor.metadata.publication.issue
-        if not merged.metadata.publication.pages and donor.metadata.publication.pages:
-            merged.metadata.publication.pages = donor.metadata.publication.pages
-        # Merge PDF URLs (union)
-        for donor_pdf in donor.metadata.url.pdfs:
-            if not any(
-                p.get("url") == donor_pdf.get("url") for p in merged.metadata.url.pdfs
-            ):
-                merged.metadata.url.pdfs.append(donor_pdf)
-        if not merged.metadata.url.publisher and donor.metadata.url.publisher:
-            merged.metadata.url.publisher = donor.metadata.url.publisher
-
-        # Take maximum citation count
-        donor_cc = donor.metadata.citation_count.total or 0
-        merged_cc = merged.metadata.citation_count.total or 0
-
-        if donor_cc > merged_cc:
-            merged.metadata.citation_count.total = donor_cc
-
-        # Merge authors (union, preserving order)
-        if donor.metadata.basic.authors and not merged.metadata.basic.authors:
-            merged.metadata.basic.authors = donor.metadata.basic.authors
-        elif donor.metadata.basic.authors and merged.metadata.basic.authors:
-            # Add unique authors from donor
-            for author in donor.metadata.basic.authors:
-                if author not in merged.metadata.basic.authors:
-                    merged.metadata.basic.authors.append(author)
-
-        # Merge keywords (union)
-        donor_keywords = donor.metadata.basic.keywords
-        merged_keywords = merged.metadata.basic.keywords
-        if donor_keywords:
-            if merged_keywords:
-                all_keywords = list(set(merged_keywords + donor_keywords))
-                merged.metadata.basic.keywords = sorted(all_keywords)
-            else:
-                merged.metadata.basic.keywords = donor_keywords
-
-        return merged
+        BibTeX refuses a file in which two entries have one key, and a paper
+        would be cited as another.
+        """
+        used: Dict[str, Paper] = {}
+        stats["renamed_keys"], stats["merged_keys"] = [], {}
+        stats["moved_keys"] = []
+        for paper in papers:
+            key = self.paper_to_bibtex_entry(paper)["key"]
+            own = free_key(key, used)
+            if own != key:
+                paper._bibtex_key = own
+                stats["renamed_keys"].append((key, own, paper.metadata.basic.title))
+            used[own.lower()] = paper
+        holders: Dict[str, List[Paper]] = {}
+        for paper in papers:
+            for key in {key.lower() for key in alias_keys(paper)}:
+                holders.setdefault(key, []).append(paper)
+        for paper in papers:
+            aliases = alias_keys(paper)
+            if not aliases:
+                continue
+            paper._original_bibtex_fields.pop("ids")
+            kept = []
+            for key in aliases:
+                now = used.get(key.lower())
+                if now is None and len(holders[key.lower()]) == 1:
+                    kept.append(key)
+                elif now is not paper:
+                    meaning = now.metadata.basic.title if now is not None else None
+                    stats["moved_keys"].append(
+                        (key, meaning, paper._bibtex_key, paper.metadata.basic.title)
+                    )
+            add_keys(paper, kept)
+            stats["merged_keys"].update(dict.fromkeys(kept, paper._bibtex_key))
+        for old, new, title in stats["renamed_keys"]:
+            logger.warning(
+                f"Two papers have the key {old}: cite '{title}' as {new} from now on"
+            )
+        for moved in stats["moved_keys"]:
+            logger.warning(moved_key_text(*moved))
+        if stats["merged_keys"]:
+            pairs = ", ".join(f"{k} -> {v}" for k, v in stats["merged_keys"].items())
+            logger.warning(
+                "Papers that came with several keys are in the file once. biblatex "
+                f"finds them by every key, BibTeX only by the last one: {pairs}"
+            )
 
 
 # EOF

@@ -21,6 +21,8 @@ from typing import Any, Dict, List, Optional
 
 import scitex_logging as logging
 
+from scitex_scholar._library_files import read_record, write_record
+from scitex_scholar._library_names import family_name, link_name
 from scitex_scholar.config import ScholarConfig
 
 logger = logging.getLogger(__name__)
@@ -277,14 +279,7 @@ class LibraryCacheManager:
             master_storage_path.mkdir(parents=True, exist_ok=True)
             master_metadata_file = master_storage_path / "metadata.json"
 
-            existing_metadata = {}
-            if master_metadata_file.exists():
-                try:
-                    with open(master_metadata_file, "r") as file_:
-                        existing_metadata = json.load(file_)
-                except Exception as exc_:
-                    logger.warning(f"Error loading existing metadata: {exc_}")
-
+            existing_metadata = read_record(master_metadata_file)
             comprehensive_metadata = {
                 **existing_metadata,
                 "title": title,
@@ -324,8 +319,7 @@ class LibraryCacheManager:
             else:
                 content_changed = True
 
-            with open(master_metadata_file, "w") as file_:
-                json.dump(comprehensive_metadata, file_, indent=2)
+            write_record(master_metadata_file, comprehensive_metadata)
 
             if is_new:
                 logger.success(f"Saved to: {master_metadata_file} ({doi})")
@@ -388,8 +382,7 @@ class LibraryCacheManager:
                 "journal": None,
             }
 
-            with open(metadata_file, "w") as file_:
-                json.dump(unresolved_metadata, file_, indent=2)
+            write_record(metadata_file, unresolved_metadata)
 
             logger.info(f"Saved unresolved entry: {paper_id} ({title[:50]}...)")
 
@@ -470,6 +463,7 @@ class LibraryCacheManager:
 
             readable_name = self._generate_readable_name(authors, year, journal)
             project_dir = self.config.path_manager.get_library_project_dir(self.project)
+            readable_name = link_name(project_dir, readable_name, paper_id)
             symlink_path = project_dir / readable_name
             relative_path = f"../MASTER/{paper_id}"
 
@@ -523,11 +517,7 @@ class LibraryCacheManager:
         """
         # Get first author's last name
         if authors and len(authors) > 0:
-            author_parts = authors[0].split()
-            if len(author_parts) > 1:
-                first_author = author_parts[-1]  # Last name
-            else:
-                first_author = author_parts[0]
+            first_author = family_name(authors[0])
         else:
             first_author = "Unknown"
 

@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import json
+import os
 from pathlib import Path
 
 import pytest
@@ -394,3 +395,44 @@ def test_dedupe_plan_dataclass_defaults_p_loser_paper_ids_equals_case():
     assert p.loser_paper_ids == []
 
 
+
+
+def test_a_second_quarantine_keeps_the_first_copy(tmp_path: Path):
+    # Arrange
+    for note in ("first", "second"):
+        _write(tmp_path, f"KEEP_{note}", doi="10.1/x", with_pdf=True)
+        entry = _write(tmp_path, "LOSER", doi="10.1/X")
+        (entry / "my_notes.md").write_text(note)
+        plan = plan_dedupe(tmp_path)
+        # Act
+        apply_plan(tmp_path, plan)
+        (tmp_path / "MASTER" / f"KEEP_{note}").rename(tmp_path / f"gone_{note}")
+    notes = (tmp_path / "MASTER_quarantine").glob("*/my_notes.md")
+    # Assert
+    assert sorted(p.read_text() for p in notes) == ["first", "second"]
+
+
+def test_a_doi_written_as_an_address_is_the_same_doi(tmp_path: Path):
+    # Arrange
+    _write(tmp_path, "AAA", doi="https://doi.org/10.1/Same")
+    _write(tmp_path, "BBB", doi="10.1/same")
+    # Act
+    plan = plan_dedupe(tmp_path)
+    # Assert
+    assert [decision.doi for decision in plan.decisions] == ["10.1/same"]
+
+
+@pytest.mark.parametrize("order", ["ABCDEFGH", "HGFEDCBA", "DHAGBFCE"])
+@pytest.mark.parametrize("newest, winner", [(None, "H"), ("C", "C"), ("F", "F")])
+def test_of_equal_records_the_same_one_is_always_kept(
+    tmp_path: Path, order, newest, winner
+):
+    # Arrange
+    for paper_id in order:
+        record = _write(tmp_path, paper_id, doi="10.1/same", with_pdf=True)
+        time_ns = 1_700_000_000_000_000_000 + 100_000 * (paper_id == newest)
+        os.utime(record / "metadata.json", ns=(time_ns, time_ns))
+    # Act
+    plan = plan_dedupe(tmp_path)
+    # Assert
+    assert plan.decisions[0].winner_paper_id == winner
