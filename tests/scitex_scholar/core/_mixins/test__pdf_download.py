@@ -109,6 +109,22 @@ def test_a_pdf_that_may_be_of_another_paper_replaces_none(scholar, server):
     )
 
 
+@pytest.mark.parametrize("engines", [["automated", "manual_import"], []])
+def test_a_pdf_the_record_names_already_stays_named(scholar, server, engines):
+    # Arrange
+    old = ["/moved/ABCD1234/DOI_10.5000_ripples.2020.pdf", "/moved/ABCD1234/mine.pdf"]
+    path = {"pdfs": old, "pdfs_engines": engines}
+    folder = _store(scholar, {"metadata": {**RECORD["metadata"], "path": path}})
+    # Act
+    stored = _download(scholar, f"{server}/paper.pdf")
+    # Assert
+    named = json.loads((folder / "metadata.json").read_text())["metadata"]["path"]
+    assert (named["pdfs"], named["pdfs_engines"]) == (
+        [str(stored), "/moved/ABCD1234/mine.pdf"],
+        ["automated", *(engines[1:] or ["unknown"])],
+    )
+
+
 def test_no_paper_is_made_when_nothing_could_be_downloaded(scholar, server):
     # Arrange
     master = scholar.config.get_library_master_dir()

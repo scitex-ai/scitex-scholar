@@ -13,6 +13,7 @@ from __future__ import annotations
 import asyncio
 import shutil
 import tempfile
+from itertools import islice, zip_longest
 from pathlib import Path
 from typing import TYPE_CHECKING, Dict, List, Optional, Tuple, Union
 
@@ -23,10 +24,26 @@ from scitex_scholar.config.core._path_helpers import stored_paper_id
 from scitex_scholar.pdf_download.ScholarPDFDownloader import ScholarPDFDownloader
 
 if TYPE_CHECKING:
-    from ..Paper import Paper
+    from ..Paper import Paper, PathMetadata
     from ..Papers import Papers
 
 logger = logging.getLogger(__name__)
+
+
+def _name_first(record: PathMetadata, pdf: Path, method: str) -> None:
+    """Name ``pdf`` first in a paper's record, before the PDFs named already.
+
+    ``pdfs_engines`` says for each of ``pdfs`` how it came into the library.
+    """
+    # A library may have moved: the folder and the name tell the file.
+    old = zip_longest(record.pdfs, record.pdfs_engines, fillvalue="unknown")
+    others = [
+        (path, engine)
+        for path, engine in islice(old, len(record.pdfs))
+        if Path(path).parts[-2:] != pdf.parts[-2:]
+    ]
+    record.pdfs = [str(pdf), *(path for path, _ in others)]
+    record.pdfs_engines = [method, *(engine for _, engine in others)]
 
 
 class PDFDownloadMixin:
@@ -94,7 +111,12 @@ class PDFDownloadMixin:
                 )
                 if pdf and Path(pdf).exists():
                     paper_id, paper = await self._paper_with_doi(doi)
-                    return self._store_downloaded_pdf(paper_id, paper, Path(pdf))
+                    context = getattr(downloader, "context", None)
+                    by_hand = getattr(context, "_scitex_is_manual_mode", False)
+                    method = "manual_download" if by_hand else "automated"
+                    return self._store_downloaded_pdf(
+                        paper_id, paper, Path(pdf), method
+                    )
         logger.warning(f"{self.name}: No PDF could be downloaded for DOI: {doi}")
         return None
 
@@ -113,7 +135,7 @@ class PDFDownloadMixin:
         return paper_id, paper
 
     def _store_downloaded_pdf(
-        self, paper_id: str, paper: Paper, pdf: Path
+        self, paper_id: str, paper: Paper, pdf: Path, method: str = "automated"
     ) -> Optional[Path]:
         """Put ``pdf`` beside the record of ``paper`` and name it there.
 
@@ -136,7 +158,7 @@ class PDFDownloadMixin:
         folder.mkdir(parents=True, exist_ok=True)
         shutil.copy2(pdf, stored)
 
-        paper.metadata.path.pdfs = [str(stored)]
+        _name_first(paper.metadata.path, stored, method)
         paper.container.pdf_size_bytes = stored.stat().st_size
         self._library_manager.save_paper_incremental(paper_id, paper)
         if self.project not in ["master", "MASTER"]:
