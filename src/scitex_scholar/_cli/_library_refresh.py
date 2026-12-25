@@ -161,6 +161,7 @@ def library_refresh(project, library_root, sync_hosts, pull, delete, dry_run, as
                         master_storage_path=entry_dir,
                         project=proj,
                         metadata=data,
+                        library=root,
                     )
                     symlink_stats["updated"] += 1
                 except Exception:
