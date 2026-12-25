@@ -19,7 +19,7 @@ import os
 from collections import defaultdict
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Dict, List, Set
+from typing import Dict, List, Optional, Set
 
 from scitex_scholar import _library_files as library_files
 from scitex_scholar._library_names import (
@@ -135,6 +135,37 @@ def build_project_membership(
             membership[paper_id].add(proj_dir.name)
 
     return membership, broken
+
+
+def files_of_papers(
+    library_root: Path, pattern: str, project: Optional[str] = None
+) -> List[Path]:
+    """The files of this name in the folders of the papers, each paper once.
+
+    ``project`` limits it to the papers that ``library refresh`` finds in that
+    project. Only ``MASTER/<paper>/`` is looked in, so a link to another place is
+    not entered. In a host a paper or file that lies outside the library is left
+    out: it could be another user's.
+    """
+    master = library_root / "MASTER"
+    if not master.is_dir():
+        return []
+    papers = sorted(folder.name for folder in master.iterdir())
+    if project not in (None, "MASTER"):
+        membership, _ = build_project_membership(library_root)
+        papers = [paper for paper in papers if project in membership.get(paper, ())]
+    # A paper may have a second name in the store, which is a link to the first
+    papers = list({(master / paper).resolve(): paper for paper in papers}.values())
+    files = [
+        file
+        for paper in papers
+        for file in sorted((master / paper).glob(pattern))
+        if file.is_file()
+    ]
+    if library_files.serves_users():
+        inside = library_root.resolve()
+        files = [file for file in files if file.resolve().is_relative_to(inside)]
+    return files
 
 
 def reconcile_projects(library_root: Path, *, dry_run: bool = False) -> ReconcileReport:

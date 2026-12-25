@@ -16,6 +16,7 @@ pytest.importorskip("django")
 from django.test import RequestFactory, override_settings
 
 from scitex_scholar._django import views
+from scitex_scholar.storage._project_reconcile import files_of_papers
 
 PAPER = {
     "metadata": {
@@ -255,6 +256,21 @@ def test_a_project_folder_that_is_a_link_is_not_read_in_a_host(library, other):
     papers = json.loads(views.library_list(request).content)["papers"]
     # Assert
     assert [paper["projects"] for paper in papers] == [[]]
+
+
+@pytest.mark.parametrize("linked", ["paper", "file"])
+def test_the_files_of_another_user_are_not_found_in_a_host(library, other, linked):
+    # Arrange
+    paper = library / "MASTER" / "PAPER1"
+    theirs = other / "MASTER" / "PAPER1"
+    if_file = linked == "file"
+    (paper if if_file else paper.parent).mkdir(parents=True)
+    name = "metadata.json" if if_file else ""
+    (paper / name).symlink_to(theirs / name)
+    # Act
+    found = files_of_papers(library, "metadata.json")
+    # Assert
+    assert found == []
 
 
 # EOF

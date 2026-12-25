@@ -178,4 +178,60 @@ def test_the_check_of_pdfs_reads_each_pdf_once(demo, project):
     assert checked["total"] == 1
 
 
+@pytest.fixture
+def foreign(demo, tmp_path):
+    """The project also links to a large folder that is not of the library."""
+    place = tmp_path / "home-folder"
+    for number in range(300):
+        folder = place / f"d{number % 20}" / f"{number}"
+        folder.mkdir(parents=True)
+        (folder / "metadata.json").write_text("{}")
+        (folder / "private.pdf").write_bytes(b"%PDF")
+    (demo / "demo" / "everything").symlink_to(place)
+    return place
+
+
+def _entered(place, run):
+    """What Python opens below ``place`` while ``run`` works."""
+    seen, active = [], [True]
+
+    def hook(event, args):
+        if active and event in ("open", "os.listdir", "os.scandir") and args:
+            path = os.path.realpath(str(args[0]))
+            if path.startswith(str(place)):
+                seen.append(path)
+
+    sys.addaudithook(hook)
+    run()
+    active.clear()
+    return seen
+
+
+@pytest.mark.parametrize("project", ["demo", None])
+def test_the_tools_do_not_enter_a_folder_that_is_not_of_the_library(foreign, project):
+    # Arrange
+    pytest.importorskip("pypdf")
+    from scitex_scholar._mcp import handlers
+
+    def both():
+        asyncio.run(handlers.get_library_status_handler(project, include_details=True))
+        asyncio.run(handlers.validate_pdfs_handler(project))
+
+    # Act
+    entered = _entered(foreign, both)
+    # Assert
+    assert entered == []
+
+
+@pytest.mark.parametrize("project", ["demo", None])
+def test_the_tools_count_no_file_that_is_not_of_the_library(foreign, project):
+    # Arrange
+    from scitex_scholar._mcp.handlers import get_library_status_handler
+
+    # Act
+    status = asyncio.run(get_library_status_handler(project))
+    # Assert
+    assert (status.get("entry_count"), status.get("pdf_count")) == (1, 1), status
+
+
 # EOF

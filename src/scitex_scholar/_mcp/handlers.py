@@ -15,7 +15,6 @@ from pathlib import Path
 
 import scitex_logging as _slog
 
-from .._library_names import files_through_links, id_of_folder
 from .._utils._env import resolve_env
 
 _logger = _slog.getLogger(__name__)
@@ -603,8 +602,10 @@ async def get_library_status_handler(
             }
 
         # Count PDFs
-        pdf_files = files_through_links(project_dir, "*.pdf")
-        metadata_files = files_through_links(project_dir, "metadata.json")
+        from ..storage._project_reconcile import files_of_papers
+
+        pdf_files = files_of_papers(library_dir, "*.pdf", project)
+        metadata_files = files_of_papers(library_dir, "metadata.json", project)
 
         status = {
             "success": True,
@@ -628,7 +629,7 @@ async def get_library_status_handler(
                     )
                     entries.append(
                         {
-                            "id": id_of_folder(meta_file.parent),
+                            "id": meta_file.parent.name,
                             "title": (held.get("basic") or {}).get("title")
                             or meta.get("title", "Unknown"),
                             "doi": (held.get("id") or {}).get("doi")
@@ -700,12 +701,11 @@ async def validate_pdfs_handler(
 
         if pdf_paths:
             paths = [Path(p) for p in pdf_paths]
-        elif project:
-            library_dir = _get_scholar_dir() / "library" / project
-            paths = files_through_links(library_dir, "*.pdf")
         else:
+            from ..storage._project_reconcile import files_of_papers
+
             library_dir = _get_scholar_dir() / "library"
-            paths = files_through_links(library_dir, "*.pdf")
+            paths = files_of_papers(library_dir, "*.pdf", project)
 
         results = {
             "total": len(paths),
