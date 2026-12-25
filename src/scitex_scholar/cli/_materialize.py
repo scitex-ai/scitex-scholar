@@ -20,6 +20,8 @@ from typing import Iterable
 
 import scitex_logging as logging
 
+from ._project_tree import _home_library
+
 logger = logging.getLogger(__name__)
 
 
@@ -96,7 +98,7 @@ def materialize(link_path: Path, bib_path: Path) -> tuple[int, Path]:
 
 def dematerialize(materialized_path: Path, target: Path | None = None) -> Path:
     """Replace real directory at ``materialized_path`` with a symlink to
-    ``target`` (defaults to ``~/.scitex/scholar/library``). The original
+    ``target`` (defaults to the library of this account). The original
     real directory is deleted.
     """
     materialized_path = Path(materialized_path)
@@ -105,10 +107,7 @@ def dematerialize(materialized_path: Path, target: Path | None = None) -> Path:
     if not materialized_path.is_dir():
         raise FileNotFoundError(materialized_path)
 
-    if target is None:
-        target = Path("~/.scitex/scholar/library").expanduser().resolve()
-    else:
-        target = Path(target).expanduser().resolve()
+    target = _home_library(target)
 
     shutil.rmtree(materialized_path)
     materialized_path.symlink_to(target)

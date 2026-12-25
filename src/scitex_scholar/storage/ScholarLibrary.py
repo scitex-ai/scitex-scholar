@@ -11,10 +11,12 @@ __FILE__ = __file__
 __DIR__ = os.path.dirname(__FILE__)
 # ----------------------------------------
 
+from copy import copy
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, Dict, List, Optional, Union
 
 from scitex_scholar.config import ScholarConfig
+from scitex_scholar.config.core._PathManager import PathManager
 
 if TYPE_CHECKING:
     from scitex_scholar.core.Paper import Paper
@@ -22,6 +24,15 @@ if TYPE_CHECKING:
 from ._LibraryCacheManager import LibraryCacheManager
 from ._LibraryManager import LibraryManager
 from .BibTeXHandler import BibTeXHandler
+
+
+def _config_for(library: Path, config: ScholarConfig) -> ScholarConfig:
+    """``config`` with the library in the folder ``library``; itself unchanged."""
+    if library.resolve() == config.path_manager.dirs["library_dir"].resolve():
+        return config
+    config = copy(config)
+    config.path_manager = PathManager(scholar_dir=library.parent)
+    return config
 
 
 class ScholarLibrary:
@@ -38,22 +49,18 @@ class ScholarLibrary:
         """
         self.config = config or ScholarConfig()
 
-        # Handle both project name and library directory path
         if isinstance(project, Path):
-            # If Path is the library root dir (e.g., ~/.scitex/scholar/library)
-            # use the default project from config
-            if project.name == "library":
-                self.project = self.config.resolve("project", None)
-                self.config.library_dir = str(project)
-            else:
-                # Path points to specific project dir
-                # e.g., /home/user/.scitex/scholar/library/myproject -> "myproject"
-                self.project = project.name if project.is_dir() else project.stem
-                # Set library_dir to parent if it's named 'library'
-                if project.parent.name == "library":
-                    self.config.library_dir = str(project.parent)
+            # The folder of a library, or of a project in one
+            whole = project.name == "library"
+            library = project if whole else project.parent
+            if library.name == "library":
+                self.config = _config_for(library, self.config)
+            self.project = (
+                self.config.resolve("project", None)
+                if whole
+                else project.name if project.is_dir() else project.stem
+            )
         else:
-            # Standard project name
             self.project = self.config.resolve("project", project)
 
         self._cache_manager = LibraryCacheManager(

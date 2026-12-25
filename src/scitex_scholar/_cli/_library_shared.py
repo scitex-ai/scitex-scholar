@@ -12,12 +12,17 @@ from __future__ import annotations
 
 from pathlib import Path
 
+from scitex_scholar.cli._project_tree import _home_library
+
 __all__ = ["default_library_root"]
 
 
 def default_library_root() -> Path:
-    """The home library every ``library`` subcommand falls back to."""
-    return Path("~/.scitex/scholar/library").expanduser().resolve()
+    """The library every ``library`` subcommand falls back to.
+
+    ``SCITEX_DIR`` moves it, as it does for all other parts of Scholar.
+    """
+    return _home_library()
 
 
 # EOF

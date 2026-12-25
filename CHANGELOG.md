@@ -7,6 +7,16 @@ this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Fixed
+
+- The `library` commands and the web page on your own machine take the library in `SCITEX_DIR`
+  when that is set, as the rest of Scholar does. Before, they always took `~/.scitex`. If you have
+  set it and papers were saved there from the web page, name that library with
+  `--library-root ~/.scitex/scholar/library`, or for the web page with
+  `SCITEX_SCHOLAR_LIBRARY_ROOT`.
+- `ScholarLibrary(Path(...))` works in the library that is named. Before, it read and wrote the
+  default library.
+
 ## [1.37.1] - 2026-12-26
 
 ### Changed
