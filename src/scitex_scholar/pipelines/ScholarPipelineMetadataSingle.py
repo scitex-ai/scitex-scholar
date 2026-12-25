@@ -98,13 +98,10 @@ class ScholarPipelineMetadataSingle:
             logger.info(
                 f"{self.name}: Searching by Corpus ID: {paper.metadata.id.corpus_id}"
             )
-        elif paper.metadata.url.pdfs and len(paper.metadata.url.pdfs) > 0:
+        elif paper.metadata.url.pdfs or paper.metadata.url.publisher:
             # Try to extract DOI from URL
-            url = (
-                paper.metadata.url.pdfs[0].get("url")
-                if isinstance(paper.metadata.url.pdfs[0], dict)
-                else paper.metadata.url.pdfs[0]
-            )
+            url = (paper.metadata.url.pdfs or [paper.metadata.url.publisher])[0]
+            url = url.get("url") if isinstance(url, dict) else url
             if url:
                 search_query["url"] = url
                 logger.info(f"{self.name}: Searching by URL: {url[:50]}...")

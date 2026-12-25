@@ -32,6 +32,30 @@ this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   comparing the DOI, or title, author and year, no longer by the first search hit. "John Smith"
   arrives as first and last name. Updates of existing items were refused by pyzotero because the
   key of the item was missing.
+- Correct references are not called "unverified" because a database leaves out the subtitle, puts
+  the number of an old volume before the title ("IX. On the problem ..."), or has the year of
+  the e-book for a book. A subtitle that the database does not have is named in the message.
+- Merging .bib files writes every paper once. Papers with one title but different DOIs, such as
+  two editorials, no longer replace each other, and the authors of one paper are no longer
+  listed twice in two spellings. When a paper came with two keys, the first one stays, and the
+  other is kept in the field `ids`, which biblatex reads. BibTeX does not, so the head of the
+  file and a warning name each such key. Two papers under one key get two keys, also named.
+  Before, one key in two files stopped the merge, also when both files have the same paper.
+- The export of a project's library writes the papers. It said "No papers found" every time.
+- A year such as "in press" no longer makes a whole .bib file disappear from the merged file. A
+  file that cannot be read is named at the head of the merged file.
+- Saving a paper that is already in the library adds to its record. Before, abstract, volume,
+  citations and the path of the PDF were erased when the new source did not have them, and the
+  paper left the project it was in. A record that cannot be read is not written over.
+- Two papers of the same surname, year and journal are both in the project. The second one was
+  stored but not linked, so it was missing from the project and its bibliography.
+- A paper read from a .bib file is saved with volume, issue, pages, PMID, arXiv number, keywords
+  and web address, and with the entry itself: the library exports it under your own key, with
+  all its fields. The web address of an entry is taken for a PDF only when it looks like one.
+- An import from Zotero or Mendeley brings all papers, not the first 100 or 20, and says how many
+  a limit left out. Highlights in Zotero PDFs are read, tags find their papers, and files of
+  group libraries get the right address. A misspelt Mendeley folder gives an error and no longer
+  imports the whole library.
 
 ## [1.34.2] - 2026-12-25
 

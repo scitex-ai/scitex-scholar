@@ -18,6 +18,8 @@ import scitex_logging as logging
 
 from scitex_scholar._utils import TextNormalizer
 
+from ._stored_metadata import add_metadata, as_nested, bibtex_record
+
 if TYPE_CHECKING:
     from scitex_scholar.core.Paper import Paper
 
@@ -58,7 +60,11 @@ class PaperSavingMixin:
         paper_id: Optional[str] = None,
         **kwargs,
     ) -> Optional[str]:
-        """Save successfully resolved paper to Scholar library."""
+        """Save a paper, or add what is given to the paper already stored.
+
+        A given value replaces the stored one; a missing one erases nothing.
+        The paper stays in the projects it is in.
+        """
         # Extract fields from paper_data if provided
         if paper_data is not None:
             (
@@ -138,16 +144,19 @@ class PaperSavingMixin:
 
         master_metadata_file = master_storage_path / "metadata.json"
 
-        existing_metadata = {}
+        stored = {}
         if master_metadata_file.exists():
             try:
                 with open(master_metadata_file) as file_:
-                    existing_metadata = json.load(file_)
-            except (OSError, json.JSONDecodeError):
-                existing_metadata = {}
+                    stored = json.load(file_)
+            except (OSError, ValueError) as exc_:
+                raise ValueError(
+                    f"The stored record of {paper_id} cannot be read, so nothing "
+                    f"was saved over it ({master_metadata_file}: {exc_})"
+                ) from exc_
 
         comprehensive_metadata = self._build_comprehensive_metadata(
-            existing_metadata=existing_metadata,
+            existing_metadata={},
             title=title,
             doi=doi,
             authors=authors,
@@ -189,6 +198,19 @@ class PaperSavingMixin:
             readable_name,
             master_metadata_file,
         )
+        if hasattr(paper_data, "metadata"):
+            known = {
+                "metadata": paper_data.metadata.model_dump(),
+                "container": {"bibtex": bibtex_record(paper_data)},
+            }
+            final_structure = add_metadata(known, final_structure)
+        if stored:
+            stored = as_nested(stored, self._convert_to_standardized_metadata)
+            container = stored.get("container") or {}
+            for name in ("scitex_id", "created_at", "created_by"):
+                if container.get(name):
+                    final_structure["container"][name] = container[name]
+            final_structure = add_metadata(stored, final_structure)
 
         with open(master_metadata_file, "w") as file_:
             json.dump(final_structure, file_, indent=2, ensure_ascii=False)
@@ -198,12 +220,13 @@ class PaperSavingMixin:
         # Create project symlinks if needed
         if self.project and self.project not in ["master", "MASTER"]:
             try:
+                saved = final_structure["metadata"]
                 readable_name = self._generate_readable_name(
-                    comprehensive_metadata=comprehensive_metadata,
+                    comprehensive_metadata=final_structure,
                     master_storage_path=master_storage_path,
-                    authors=authors,
-                    year=year,
-                    journal=journal,
+                    authors=saved["basic"].get("authors"),
+                    year=saved["basic"].get("year"),
+                    journal=saved["publication"].get("journal"),
                 )
                 # ~/.scitex/scholar/library/{project}/ view
                 self._create_project_symlink(

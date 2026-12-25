@@ -99,4 +99,49 @@ class TestGenerateReadableNameJournalSanitization:
         # Assert
         assert "Unknown" in name
 
+
+TWO_SMITHS = [
+    ("Sleep and memory in mice", "10.5/a", ["John Smith"]),
+    ("Kidney stones in cats", "10.5/b", ["Smith, Anna"]),
+]
+
+
+def _linked_papers(root, save, times=1):
+    """The papers that the links of the project lead to."""
+    for _ in range(times):
+        for title, doi, authors in TWO_SMITHS:
+            save(title=title, doi=doi, authors=authors, year=2020)
+    links = [p for p in (root / "scholar" / "library" / "thesis").iterdir() if p.is_symlink()]
+    records = [(link / "metadata.json").read_text() for link in links]
+    return sorted(t for t, _, _ in TWO_SMITHS for r in records if f'"{t}"' in r)
+
+
+@pytest.mark.parametrize("manager", ["LibraryManager", "LibraryCacheManager"])
+@pytest.mark.parametrize("times", [1, 2])
+def test_two_papers_of_one_name_and_year_are_both_in_the_project(
+    tmp_path, manager, times
+):
+    # Arrange
+    storage = pytest.importorskip("scitex_scholar.storage")
+    config_class = pytest.importorskip("scitex_scholar.config").ScholarConfig
+    config = config_class(scholar_dir=tmp_path)
+    library = getattr(storage, manager)(project="thesis", config=config)
+    save = getattr(library, "save_resolved_paper", None) or library.save_entry
+    # Act
+    papers = _linked_papers(tmp_path, save, times)
+    # Assert
+    assert papers == sorted(title for title, _, _ in TWO_SMITHS)
+
+
+def test_the_link_carries_the_family_name(tmp_path):
+    # Arrange
+    from scitex_scholar.config.core._PathManager import PathManager
+
+    host = _Host(PathManager(scholar_dir=tmp_path))
+    # Act
+    name = host._generate_readable_name({}, tmp_path, authors=["Name0, Ann"], year=2020)
+    # Assert
+    assert name.endswith("_2020_Name0_Unknown")
+
+
 # EOF

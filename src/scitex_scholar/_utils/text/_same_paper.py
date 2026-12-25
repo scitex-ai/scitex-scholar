@@ -49,9 +49,10 @@ _GROUP = re.compile(
 )
 #: What tells a sister paper from the paper, right after the common title.
 _SISTER = frozenset(
-    "part i ii iii iv v vi 1 2 3 4 5 6 erratum corrigendum correction addendum "
-    "retraction reply response comment commentary".split()
+    "part erratum corrigendum correction addendum retraction reply response "
+    "comment commentary".split()
 )
+_NUMBER = frozenset("i ii iii iv v vi 1 2 3 4 5 6".split())
 
 Authors = Union[None, str, Iterable[Any]]
 
@@ -88,7 +89,7 @@ def same_title(one: Optional[str], other: Optional[str]) -> bool:
 
 def _is_other_part(rest: List[str]) -> bool:
     """Whether the rest of a title names a sister paper: "Part II", "Reply"."""
-    return not _SISTER.isdisjoint(rest[:2])
+    return not (_SISTER.isdisjoint(rest[:2]) and _NUMBER.isdisjoint(rest[:1]))
 
 
 def is_cut_title(short: Optional[str], full: Optional[str]) -> bool:
