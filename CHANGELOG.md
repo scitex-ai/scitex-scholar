@@ -7,6 +7,10 @@ this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.38.0] - 2026-12-26
+
+Save no longer writes a paper twice, keys stay.
+
 ### Changed
 
 - The key of a paper in `library export --format bibtex` stays when author or year are corrected
@@ -14,8 +18,6 @@ this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   the key that every earlier export gave it, also where that is the given name ("Smith, John" is
   `John2020_...`), so no manuscript has to change. A paper that is saved from now on gets the family
   name.
-- No record that cannot be read is written over, by any part of Scholar. Before, the resolution of
-  the DOIs of a `.bib` file could do so.
 - Save and Save of several no longer take a `library_id` from outside that the library does not
   have. The paper gets an id from its DOI or title; the answer names it.
 
@@ -47,9 +49,11 @@ this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Two papers of the same title without a DOI, for example two called "Editorial", are two records
   when first author, year, volume or first page differ. Before, Save and the imports of the web page
   put both into one record, and the second paper was lost.
+- No record that cannot be read is written over, by any part of Scholar. Before, the resolution of
+  the DOIs of a `.bib` file could do so.
 - `bibliography.bib` and `info/<project>.bib` of a project, and a file at the place of a link to a
-  paper, are only replaced when Scholar made them. Before, a file of your own was deleted. Now it
-  stays, and a line says what was not written.
+  paper, are only replaced when Scholar made them. Before, a file of your own could be deleted. Now
+  it stays, and a line says what was not written.
 - `--bibtex FILE --project NAME` writes the bibliography of the project. Before, it ended in a
   `TypeError` when the papers were saved.
 - `dev skills install --force` and `library materialize` keep the old folder or link until the new
@@ -67,7 +71,8 @@ this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - `library dematerialize`, and `library link-project-tree --force` on a folder, remove the folder
   only when every file of it is in the library with the same content. Before, the only copy of a
   PDF or a note could be deleted. Now such files are listed and nothing is changed; so too when the
-  library is not there, lies in the folder, or has only a link into the folder. The folder goes only after the link is made.
+  library is not there, lies in the folder, or has only a link into the folder. The folder goes only
+  after the link is made.
 - An empty `SCITEX_DIR` counts as not set. Before, Scholar ended in an error.
 - `ScholarLibrary(Path(...))` works in the library that is named. Before, it read and wrote the
   default library.
