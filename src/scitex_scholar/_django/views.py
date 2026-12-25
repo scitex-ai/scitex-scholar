@@ -21,6 +21,7 @@ import asyncio
 import hashlib
 import json
 import os
+import re
 import time
 from pathlib import Path
 from typing import Dict, Optional
@@ -2143,6 +2144,20 @@ def _row_to_formatting_dict(row: dict) -> dict:
     }
 
 
+def _rows_to_formatting_dicts(root: Path, rows: list) -> list:
+    """All papers of the library for one bibliography, with the keys that are kept."""
+    papers = []
+    for row in rows:
+        name = library_files.paper_name(row["paper_id"])
+        try:
+            record = json.loads(library_files.read_text(root, name))
+        except (OSError, ValueError):
+            record = {}
+        key = (record.get("container") or {}).get("cite_key")
+        papers.append({**_row_to_formatting_dict(row), "cite_key": key})
+    return papers
+
+
 def _paper_obj_to_formatting_dict(paper) -> dict:
     """Map a loaded Paper object to the dict shape papers_to_format expects.
 
@@ -2183,7 +2198,7 @@ def _key_in_library(root, library_id: str) -> Optional[str]:
         rows = idx.collect_rows(root)
     except (FileNotFoundError, ValueError):
         return None
-    keys = cite_keys([_row_to_formatting_dict(row) for row in rows])
+    keys = cite_keys(_rows_to_formatting_dicts(root, rows))
     return dict(zip((row["paper_id"] for row in rows), keys)).get(library_id)
 
 
@@ -2301,7 +2316,7 @@ def library_export(request):
                 writer.writerow(to_csv_row(_row_to_formatting_dict(row)))
             content = buffer.getvalue()
         else:
-            content = papers_to_format([_row_to_formatting_dict(r) for r in rows], fmt)
+            content = papers_to_format(_rows_to_formatting_dicts(root, rows), fmt)
     except Exception as e:
         logger.error(f"library export ({fmt}) failed: {e}", exc_info=True)
         return JsonResponse({"error": "Export failed. Try again later."}, status=500)
@@ -2352,6 +2367,29 @@ def _preview_import_entry(paper, root: Path) -> dict:
         "doi": paper.metadata.id.doi or "",
         "exists": _has_library_paper(root, library_id),
     }
+
+
+def _keys_in_use(root: Path) -> set:
+    """The keys of an export of the library, in lower case: BibTeX ignores case."""
+    from scitex_scholar.formatting import cite_keys
+    from scitex_scholar.storage import _library_index as idx
+
+    try:
+        rows = idx.collect_rows(root)
+    except (FileNotFoundError, ValueError):
+        return set()
+    return {key.lower() for key in cite_keys(_rows_to_formatting_dicts(root, rows))}
+
+
+def _keep_own_key(paper, used: set) -> None:
+    """Let a new paper keep the key of its .bib entry, unless another has it."""
+    from scitex_scholar.storage._mixins._stored_metadata import bibtex_record
+
+    paper.container.bibtex = bibtex_record(paper)
+    key = (paper.container.bibtex or {}).get("key") or ""
+    if re.fullmatch(r"[^\s,{}%#~\\\"'()=]+", key) and key.lower() not in used:
+        paper.container.cite_key = key
+        used.add(key.lower())
 
 
 @require_POST
@@ -2430,10 +2468,16 @@ def library_import(request):
             )
 
         imported = []
+        used = _keys_in_use(root)
         for paper in papers:
             # Validate the id is a single safe path component BEFORE persisting,
             # so MASTER/<library_id> can never escape the library root.
             library_id = _assert_safe_library_id(_derived_library_id(paper))
+            if _has_library_paper(root, library_id):
+                # Its key is in a manuscript already, and its projects are its own
+                paper.container = _load_library_paper(root, library_id).container
+            else:
+                _keep_own_key(paper, used)
             paper.container.library_id = library_id
             _save_library_paper(paper, root)
             imported.append(library_id)
