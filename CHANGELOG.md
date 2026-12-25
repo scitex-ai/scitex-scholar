@@ -10,6 +10,8 @@ this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 ### Changed
 - The tests of a release run on GitHub's machines, with the same driver and private PostgreSQL
   as before. The package is still built on our own machines, and only after every test passed.
+- An open-access PDF is fetched with `scitex_web.public_fetch` (scitex-web 0.3.1): public
+  addresses only, as before, and now without the proxy and the `.netrc` of the machine.
 
 ## [1.34.1] - 2026-12-25
 
