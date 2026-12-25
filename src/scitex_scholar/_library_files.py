@@ -22,7 +22,7 @@ import os
 import shutil
 import stat
 import uuid
-from contextlib import contextmanager
+from contextlib import contextmanager, suppress
 from pathlib import Path
 from typing import Any, Iterator, Union
 
@@ -127,17 +127,31 @@ def write_record(path: PathLike, record: Any) -> None:
 
 
 def _replace(path: Path, data: bytes) -> None:
+    """Put ``data`` at ``path``. A replaced file keeps its rights and its group.
+
+    On a person's own machine a link stays a link: the file it names is written.
+    """
+    if path.is_symlink() and not serves_users():
+        path = path.resolve()
     unfinished = path.with_name(f".writing-{uuid.uuid4().hex}")
     try:
         with unfinished.open("xb") as stream:
+            if path.exists():  # before there is anything in it to read
+                _give_same_rights(path, unfinished)
             stream.write(data)
             stream.flush()
             os.fsync(stream.fileno())
-        if path.exists():  # a replaced file keeps its rights
-            shutil.copymode(path, unfinished)
         os.replace(unfinished, path)
     finally:
         unfinished.unlink(missing_ok=True)
+
+
+def _give_same_rights(path: Path, new: Path) -> None:
+    group = path.stat().st_gid
+    if new.stat().st_gid != group:
+        with suppress(PermissionError):  # a group the user does not belong to
+            os.chown(new, -1, group)
+    shutil.copymode(path, new)
 
 
 def write_text(root: PathLike, name: str, text: str) -> None:

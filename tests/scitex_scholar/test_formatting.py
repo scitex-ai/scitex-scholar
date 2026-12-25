@@ -128,6 +128,17 @@ def test_two_papers_of_one_author_and_year_are_exported_under_two_keys():
     assert re.findall(r"@article\{(.*),", bib) == ["smith2020sleep", "smith2020rest"]
 
 
+@pytest.mark.parametrize("dois, number", [(("10.1/a", ""), 1), (("10.1/a", "10.1/b"), 2)])
+def test_one_paper_with_and_without_its_doi_is_exported_under_its_key(dois, number):
+    # Arrange
+    paper = {"title": "Sleep", "authors_str": "John Smith", "year": 2020}
+    # Act
+    bib = papers_to_format([{**paper, "doi": doi} for doi in dois], "bibtex")
+    keys = set(re.findall(r"@article\{(.*),", bib))
+    # Assert
+    assert (len(keys), "smith2020" in keys) == (number, number == 1)
+
+
 ENTRY = "@article{roe,\n  title = {Sleep},\n%s  year = {2020},\n}\n"
 
 

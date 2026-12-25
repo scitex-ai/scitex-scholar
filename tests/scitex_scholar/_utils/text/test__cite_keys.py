@@ -55,6 +55,13 @@ def test_a_comma_belongs_to_the_name(text, names):
         # no clash, or the same paper twice
         ([("a1", "Sleep", ""), ("b1", "Sleep", "")], ["a1", "b1"]),
         ([("a1", "Sleep", "10.1/X"), ("a1", "Sleep.", "10.1/x")], ["a1", "a1"]),
+        ([("a1", "Sleep", "https://doi.org/10.1/x"), ("a1", "Rest", "10.1/x")], ["a1"] * 2),
+        # the same paper with and without its DOI
+        ([("a1", "Sleep", "10.1/x"), ("a1", "{Sleep}.", "")], ["a1", "a1"]),
+        ([("a1", "Meta-analysis", ""), ("A1", "Metaanalysis", "10.1/x")], ["a1", "A1"]),
+        # an entry without DOI says nothing about a paper of another title
+        ([("a1", "Sleep", "10.1/x"), ("a1", "Rest", "")], ["a1sleep", "a1rest"]),
+        ([("a1", "Sleep", "10.1/x"), ("a1", "", "")], ["a1sleep", "a1"]),
     ],
 )
 def test_a_key_names_one_paper(papers, keys):
@@ -73,3 +80,17 @@ def test_papers_of_one_first_word_get_keys_that_do_not_depend_on_the_order():
     forth, back = keys_apart(papers), keys_apart(papers[::-1])
     # Assert
     assert (forth == back[::-1], len(set(forth))) == (True, 2)
+
+
+@pytest.mark.parametrize("order", [(0, 1, 2), (1, 0, 2), (2, 1, 0), (0, 2, 1)])
+def test_two_dois_are_two_papers_also_with_an_entry_that_fits_both(order):
+    # Arrange
+    papers = [("s1", "Sleep", "10.1/a"), ("s1", "Sleep", ""), ("s1", "Sleep", "10.1/c")]
+    # Act
+    found = dict(zip(order, keys_apart([papers[i] for i in order])))
+    # Assert
+    assert (found[0] == found[2], found[1] == found[0], "s1" in found.values()) == (
+        False,
+        True,
+        False,
+    )

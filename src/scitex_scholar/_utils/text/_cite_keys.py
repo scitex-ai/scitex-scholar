@@ -10,7 +10,7 @@ from typing import Dict, List, Optional, Sequence, Set, Tuple
 
 from ._same_paper import paper_words
 
-__all__ = ["author_names", "keys_apart"]
+__all__ = ["author_names", "keys_apart", "plain_doi"]
 
 _LITTLE_WORDS = {"a", "an", "and", "in", "of", "on", "the", "to"}
 _JUNIOR = re.compile(r"(?:jr|sr)\.?|i{2,3}|iv", re.IGNORECASE)
@@ -59,6 +59,29 @@ def author_names(text: Optional[str]) -> List[str]:
     ]
 
 
+def plain_doi(text: Optional[str]) -> str:
+    """The DOI in one spelling; "" if there is none."""
+    doi = (text or "").strip().lower()
+    return re.sub(r"^(https?://(dx\.)?doi\.org/|doi:\s*)", "", doi)
+
+
+def _which_papers(keys: List[str], papers: Sequence[Tuple[str, str, str]]) -> List[str]:
+    """What tells the papers of one key apart: the DOI, else the title.
+
+    An entry without DOI is the paper of the same title and key that has one.
+    Two DOIs stay two papers, also when such an entry fits both: it then
+    counts with the first DOI in the alphabet, whatever the order.
+    """
+    titles = ["".join(paper_words(title)) for _, title, _ in papers]
+    places = [(key.lower(), title) for key, title in zip(keys, titles)]
+    dois = [plain_doi(doi) for _, _, doi in papers]
+    known: Dict[Tuple[str, str], str] = {}
+    for place, doi in zip(places, dois):
+        if doi and place[1]:
+            known[place] = min(doi, known.get(place, doi))
+    return [doi or known.get(place, place[1]) for place, doi in zip(places, dois)]
+
+
 def keys_apart(papers: Sequence[Tuple[str, str, str]]) -> List[str]:
     """One key for each (key, title, DOI), so that no two papers share a key.
 
@@ -67,13 +90,10 @@ def keys_apart(papers: Sequence[Tuple[str, str, str]]) -> List[str]:
     papers, and a citation would then point to the other paper unnoticed.
     """
     keys = [key for key, _, _ in papers]
-    identities = [
-        doi.strip().lower() or " ".join(paper_words(title)) for _, title, doi in papers
-    ]
 
     def shared() -> Set[str]:
         held: Dict[str, Set[str]] = defaultdict(set)
-        for key, identity in zip(keys, identities):
+        for key, identity in zip(keys, _which_papers(keys, papers)):
             held[key.lower()].add(identity)  # BibTeX does not tell case apart
         return {key for key, papers_ in held.items() if len(papers_) > 1}
 
@@ -83,7 +103,7 @@ def keys_apart(papers: Sequence[Tuple[str, str, str]]) -> List[str]:
             words = [w for w in paper_words(title) if w not in _LITTLE_WORDS]
             keys[i] += re.sub(r"[^a-z0-9]", "", words[0]) if words else ""
     clashing = shared()
-    for i, identity in enumerate(identities):
+    for i, identity in enumerate(_which_papers(keys, papers)):
         if keys[i].lower() in clashing:
             keys[i] += "-" + hashlib.sha1(identity.encode()).hexdigest()[:6]
     return keys

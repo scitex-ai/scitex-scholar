@@ -69,7 +69,8 @@ this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   and "John".
 - Two papers of one author and year get two keys in an exported .bib, each with a word of its
   title: `smith2020sleep`, `smith2020rest`. Both were `smith2020`, and BibTeX cites the first for
-  both. The keys change only where papers shared one, and do not depend on the order.
+  both. The keys change only where papers shared one, and do not depend on the order. One paper
+  that is there twice, with and without its DOI, keeps its key.
 - `clean_bibtex_for_arxiv` removes a field whole, also when braces stand in its text. The rest
   of such an abstract stayed behind and broke the entry.
 
