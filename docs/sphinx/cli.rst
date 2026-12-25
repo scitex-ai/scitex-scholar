@@ -206,8 +206,8 @@ Share
 Citation keys
 '''''''''''''
 
-The exports do not all give a paper the same key. For a paper of John Smith and Jane Doe from
-2020, so take the ``.bib`` file of a manuscript always from the same export:
+The exports do not all give a paper the same key, so take the ``.bib`` file of a manuscript
+always from the same one. A paper of John Smith and Jane Doe from 2020 has these keys:
 
 .. list-table::
    :header-rows: 1
@@ -219,6 +219,7 @@ The exports do not all give a paper the same key. For a paper of John Smith and 
        that share a key also get a word of their title.
    * - ``library export --format bibtex``
      - ``Smith2020_0725B623``: first author, year and the paper's ID in the library
+       (``John2020_0725B623`` where the name is stored as "Smith, John")
    * - Python (``Papers.save``, ``save_papers_as_bibtex``) and MCP
      - ``Smith-2020``: first author
 
