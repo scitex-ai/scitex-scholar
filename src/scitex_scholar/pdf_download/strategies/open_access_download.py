@@ -12,12 +12,14 @@ import asyncio
 from pathlib import Path
 from typing import Any, Dict, Optional
 
-import aiohttp
+import requests
 import scitex_logging as logging
-
-from .._public_fetch import AddressRefused, fetch_public
+from scitex_web.public_fetch import AddressRefused, BodyRefused, fetch_public
 
 logger = logging.getLogger(__name__)
+
+#: Largest PDF taken.
+MAX_BYTES = 200 * 1024 * 1024
 
 
 # Known OA source patterns and their handlers
@@ -73,13 +75,14 @@ async def try_download_open_access_async(
     metadata: Optional[Dict[str, Any]] = None,
     func_name: str = "try_download_open_access_async",
     timeout: int = 60,
+    fetch=fetch_public,
 ) -> Optional[Path]:
     """
     Download PDF from an Open Access URL.
 
     This strategy is simpler than browser-based strategies because OA PDFs
     are typically directly accessible without authentication. Only public
-    addresses are asked (see :mod:`.._public_fetch`).
+    addresses are asked (see ``scitex_web.public_fetch``).
 
     Args:
         oa_url: Open Access URL (from OpenAlex oa_url, arXiv, PMC, etc.)
@@ -87,6 +90,7 @@ async def try_download_open_access_async(
         metadata: Optional paper metadata for logging
         func_name: Function name for logging
         timeout: Download timeout in seconds
+        fetch: What fetches the address (given by tests)
 
     Returns:
         Path to downloaded PDF if successful, None otherwise
@@ -112,7 +116,14 @@ async def try_download_open_access_async(
             "User-Agent": "SciTeX/1.0 (Academic Research Tool; mailto:contact@scitex.io)",
             "Accept": "application/pdf,*/*",
         }
-        fetched = await fetch_public(pdf_url, headers=headers, timeout=timeout)
+        fetched = await asyncio.to_thread(
+            fetch,
+            pdf_url,
+            headers=headers,
+            timeout=timeout,
+            seconds=timeout,
+            max_bytes=MAX_BYTES,
+        )
         if fetched.status != 200:
             logger.warning(f"{func_name}: HTTP {fetched.status} from {pdf_url}")
             return None
@@ -143,14 +154,11 @@ async def try_download_open_access_async(
         )
         return output_path
 
-    except AddressRefused as e:
+    except (AddressRefused, BodyRefused) as e:
         logger.warning(f"{func_name}: {e}")
         return None
-    except aiohttp.ClientError as e:
+    except requests.RequestException as e:
         logger.warning(f"{func_name}: HTTP client error: {e}")
-        return None
-    except (TimeoutError, asyncio.TimeoutError):
-        logger.warning(f"{func_name}: Download timed out after {timeout}s")
         return None
     except Exception as e:
         logger.error(f"{func_name}: Download failed: {e}")
