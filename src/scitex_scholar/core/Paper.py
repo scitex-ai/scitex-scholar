@@ -260,7 +260,15 @@ class PathMetadata(BaseModel):
     additional_files: List[str] = Field(default_factory=list)
     additional_files_engines: List[str] = Field(default_factory=list)
 
+    #: Each imported file: role, name, sha256, size, added_at, source, immutable.
+    files: List[Dict[str, Any]] = Field(default_factory=list)
+
     model_config = ConfigDict(populate_by_name=True, validate_assignment=True)
+
+    def record_file(self, entry: Dict[str, Any]) -> None:
+        """Record an imported file, in place of an earlier one of its name."""
+        others = [file for file in self.files if file.get("name") != entry["name"]]
+        self.files = [*others, entry]
 
     def name_first(self, pdf: Path, method: str = "unknown") -> None:
         """Name ``pdf`` first, before the PDFs that are named already.

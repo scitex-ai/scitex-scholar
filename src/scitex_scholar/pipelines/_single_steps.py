@@ -263,12 +263,10 @@ class PipelineStepsMixin:
 
         ts = datetime.now(timezone.utc).isoformat()
 
-        files_list = list(getattr(paper.metadata.path, "files", []) or [])
-
         if pdf_main:
             entry = self._import_one_file(io, pdf_main, role="main", force=force, ts=ts)
             if entry:
-                files_list.append(entry)
+                paper.metadata.path.record_file(entry)
                 paper.metadata.path.name_first(io.get_pdf_path(), "manual_import")
                 paper.metadata.access.pdf_download_attempted_at = ts
                 paper.metadata.access.pdf_download_status = "success"
@@ -285,26 +283,27 @@ class PipelineStepsMixin:
                 io, s, role="supplementary", force=force, ts=ts
             )
             if entry:
-                files_list.append(entry)
+                paper.metadata.path.record_file(entry)
                 supple_paths.append(entry["name"])
         if supple_paths:
             existing = list(paper.metadata.path.supplementary_files or [])
-            paper.metadata.path.supplementary_files = existing + supple_paths
+            paper.metadata.path.supplementary_files = [
+                *(name for name in existing if name not in supple_paths),
+                *supple_paths,
+            ]
 
         attach_paths = []
         for a in attachments or ():
             entry = self._import_one_file(io, a, role="additional", force=force, ts=ts)
             if entry:
-                files_list.append(entry)
+                paper.metadata.path.record_file(entry)
                 attach_paths.append(entry["name"])
         if attach_paths:
             existing = list(paper.metadata.path.additional_files or [])
-            paper.metadata.path.additional_files = existing + attach_paths
-
-        try:
-            paper.metadata.path.files = files_list
-        except Exception:
-            pass
+            paper.metadata.path.additional_files = [
+                *(name for name in existing if name not in attach_paths),
+                *attach_paths,
+            ]
 
         io.save_metadata()
         if pdf_main or pdf_supples or attachments:
@@ -348,7 +347,10 @@ class PipelineStepsMixin:
             )
             return None
 
-        shutil.copy2(str(src), str(dest))
+        # Beside it first: the file before may be read-only, or be ``src`` itself.
+        copy = dest.with_name(f".{dest.name}.new")
+        shutil.copy2(str(src), str(copy))
+        copy.replace(dest)
         size = dest.stat().st_size
         h = hashlib.sha256()
         with open(dest, "rb") as fh:

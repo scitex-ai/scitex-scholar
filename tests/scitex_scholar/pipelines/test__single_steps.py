@@ -1,12 +1,16 @@
 """The DOI printed on an imported PDF is compared with the DOI of the paper."""
 
 import asyncio
+import hashlib
+import json
 import logging
 import os
 import sys
 
 import pytest
+from click.testing import CliRunner
 
+from scitex_scholar._cli_main import cli
 from scitex_scholar.config import ScholarConfig
 from scitex_scholar.core import Paper
 from scitex_scholar.pipelines import _single_steps
@@ -214,6 +218,72 @@ def test_a_pdf_the_record_names_already_stays_named(downloads, way, engine):
         [str(io.get_pdf_path()), "/moved/0A1B2C3D/mine.pdf"],
         [engine, "zotero"],
     )
+
+
+def _import(io, paper, folder, text, force=False):
+    """Import a main PDF, a supplement and an attachment with ``text`` in them."""
+    folder.mkdir(exist_ok=True)
+    for name in ("paper.pdf", "table.csv", "notes.txt"):
+        (folder / name).write_text(text)
+    _Steps()._step_07_import_files(
+        paper,
+        io,
+        pdf_main=folder / "paper.pdf",
+        pdf_supples=[folder / "table.csv"],
+        attachments=[folder / "notes.txt"],
+        force=force,
+    )
+    return PaperIO(paper).load_metadata().metadata.path
+
+
+def test_an_import_records_each_file_with_its_role_and_checksum(downloads, tmp_path):
+    # Arrange
+    paper, io = _stored_paper()
+    digest = hashlib.sha256(b"%PDF-1.4 one").hexdigest()
+    # Act
+    path = _import(io, paper, tmp_path / "given", "%PDF-1.4 one")
+    # Assert
+    recorded = [(f["role"], f["name"], f["sha256"]) for f in path.files]
+    assert recorded == [
+        ("main", io.get_pdf_path().name, digest),
+        ("supplementary", "supple-table.csv", digest),
+        ("additional", "additional-notes.txt", digest),
+    ]
+
+
+def test_an_import_by_force_replaces_the_files_and_their_records(downloads, tmp_path):
+    # Arrange
+    paper, io = _stored_paper()
+    _import(io, paper, tmp_path / "given", "%PDF-1.4 one")
+    # Act
+    path = _import(io, paper, tmp_path / "given", "%PDF-1.4 two", force=True)
+    # Assert
+    digest = hashlib.sha256(b"%PDF-1.4 two").hexdigest()
+    assert (
+        [f["sha256"] for f in path.files],
+        path.supplementary_files + path.additional_files,
+        io.get_pdf_path().read_text(),
+    ) == ([digest] * 3, ["supple-table.csv", "additional-notes.txt"], "%PDF-1.4 two")
+
+
+def test_the_audit_of_a_library_finds_nothing_wrong_after_an_import(
+    downloads, tmp_path
+):
+    # Arrange
+    paper, io = _stored_paper()
+    _import(io, paper, tmp_path / "given", "%PDF-1.4 one")
+    root = str(io.paper_dir.parent.parent)
+    # Act
+    result = CliRunner().invoke(
+        cli, ["library", "audit-files", "--library-root", root, "--json"]
+    )
+    # Assert
+    assert json.loads(result.stdout)["totals"] == {
+        "papers": 1,
+        "missing": 0,
+        "orphan": 0,
+        "hash_mismatch": 0,
+    }
 
 
 # ----------------------------------------

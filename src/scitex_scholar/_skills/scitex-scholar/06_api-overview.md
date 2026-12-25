@@ -95,6 +95,8 @@ Standard handlers (`_mcp/handlers.py`):
 | `parse_pdf_content` | Extract text from a stored PDF |
 
 Job-management handlers (`_mcp/job_handlers.py`): `fetch_papers`, `list_jobs`, `get_job_status`, `start_job`, `cancel_job`, `get_job_result`.
+They run `scitex scholar fetch` and `scitex scholar jobs`. An installation without these
+commands answers with the commands to use instead.
 
 Provider-scoped tools:
 

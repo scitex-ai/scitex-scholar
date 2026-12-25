@@ -12,6 +12,7 @@ CLI with --async flag and exposing job management functionality.
 from __future__ import annotations
 
 import json
+import re
 import subprocess
 import sys
 from datetime import datetime
@@ -26,8 +27,15 @@ __all__ = [
 ]
 
 
+_COMMAND_IS_MISSING = re.compile(r"No module named scitex$|No such command", re.M)
+_NOT_HERE = (
+    "This installation has no `scitex scholar {command}` command, which this tool "
+    "needs: use `scitex-scholar paper fetch` or `scitex-scholar bibtex import`."
+)
+
+
 def _run_cli_json(*args: str) -> dict:
-    """Run CLI command with --json and return parsed result."""
+    """Run ``scitex scholar`` with --json and return its result."""
     cmd = [sys.executable, "-m", "scitex", "scholar", *args, "--json"]
     try:
         result = subprocess.run(
@@ -38,6 +46,8 @@ def _run_cli_json(*args: str) -> dict:
         )
         if result.stdout:
             return json.loads(result.stdout)
+        elif _COMMAND_IS_MISSING.search(result.stderr):
+            return {"success": False, "error": _NOT_HERE.format(command=args[0])}
         elif result.stderr:
             return {"success": False, "error": result.stderr}
         else:
