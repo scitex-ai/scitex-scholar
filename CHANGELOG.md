@@ -18,7 +18,7 @@ this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - `library dematerialize`, and `library link-project-tree --force` on a folder, remove the folder
   only when every file of it is in the library with the same content. Before, the only copy of a
   PDF or a note could be deleted. Now such files are listed and nothing is changed; so too when the
-  library is not there or lies in the folder. The folder goes only after the link is made.
+  library is not there, lies in the folder, or has only a link into the folder. The folder goes only after the link is made.
 - An empty `SCITEX_DIR` counts as not set. Before, Scholar ended in an error.
 - `ScholarLibrary(Path(...))` works in the library that is named. Before, it read and wrote the
   default library.

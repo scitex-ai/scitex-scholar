@@ -5,7 +5,7 @@ from contextlib import suppress
 
 import pytest
 
-from scitex_scholar.cli._link_instead import _swap, link_instead, only_in
+from scitex_scholar.cli._link_instead import _advice, _swap, link_instead, only_in
 from scitex_scholar.cli._materialize import dematerialize
 
 
@@ -93,7 +93,35 @@ def _the_copy_itself(copy):
     return copy.parent / "way"
 
 
+def _library_links_to_the_paper(copy):
+    paper = copy.parent / "library" / "MASTER" / "ABCD1234"
+    paper.rename(copy.parent / "set-aside")
+    paper.symlink_to(copy / "MASTER" / "ABCD1234")
+    return copy.parent / "library"
+
+
+def _library_links_to_the_file(copy):
+    file = copy.parent / "library" / "MASTER" / "ABCD1234" / "main.pdf"
+    file.unlink()
+    file.symlink_to(copy / "MASTER" / "ABCD1234" / "main.pdf")
+    return copy.parent / "library"
+
+
+def _equal_links_into_the_copy(copy):
+    for root in (copy, copy.parent / "library"):
+        (root / "demo" / "Lee-2021").symlink_to(copy / "MASTER" / "ABCD1234")
+    return copy.parent / "library"
+
+
+LEADS_BACK = [
+    (_library_links_to_the_paper, "MASTER/ABCD1234"),
+    (_library_links_to_the_file, "MASTER/ABCD1234/main.pdf"),
+    (_equal_links_into_the_copy, "demo/Lee-2021"),
+]
 REFUSED = [
+    _library_links_to_the_paper,
+    _library_links_to_the_file,
+    _equal_links_into_the_copy,
     _changed,
     _extra,
     _extra_link,
@@ -136,8 +164,8 @@ def test_what_is_only_in_the_copy_is_named(copy):
     named = only_in(copy, copy.parent / "library")
     # Assert
     assert named == [
-        "MASTER/ABCD1234/main.pdf (differs)",
-        "MASTER/ABCD1234/notes/more.txt (missing)",
+        ("MASTER/ABCD1234/main.pdf", "differs"),
+        ("MASTER/ABCD1234/notes/more.txt", "missing"),
     ]
 
 
@@ -149,6 +177,37 @@ def test_when_the_link_cannot_be_made_the_copy_goes_back(copy):
         _swap(copy, "x" * 100_000)
     # Assert
     assert _tree(copy.parent) == before
+
+
+@pytest.mark.parametrize("case,name", LEADS_BACK)
+def test_a_link_of_the_library_into_the_copy_is_named_as_such(copy, case, name):
+    # Arrange
+    library = case(copy)
+    # Act
+    named = only_in(copy, library)
+    # Assert
+    assert (name, "is a link into this folder") in named
+
+
+@pytest.mark.parametrize("case,name", LEADS_BACK)
+def test_copying_is_not_advised_where_the_library_links_to_the_copy(copy, case, name):
+    # Arrange
+    library = case(copy)
+    # Act
+    said = _advice(copy, library, only_in(copy, library))
+    # Assert
+    assert "cp -Rn" not in said
+
+
+def test_a_file_that_the_library_has_on_another_disk_is_the_same(copy):
+    # Arrange
+    file = copy.parent / "library" / "MASTER" / "ABCD1234" / "main.pdf"
+    file.rename(copy.parent / "other-disk.pdf")
+    file.symlink_to(copy.parent / "other-disk.pdf")
+    # Act
+    named = only_in(copy, copy.parent / "library")
+    # Assert
+    assert named == []
 
 
 # EOF
