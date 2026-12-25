@@ -124,15 +124,51 @@ def test_a_bibliography_of_the_person_stays(tmp_path, put):
     assert (info / "thesis.bib").read_text() == OWN
 
 
-def test_a_copy_that_scholar_wrote_is_replaced_by_the_link(tmp_path):
-    # Arrange
+MINE = "\n@article{added, title = {Added by me}}\n"
+
+
+@pytest.fixture
+def edited(tmp_path):
+    """info/thesis.bib is a copy of what Scholar wrote, with an entry added."""
     handler = _handler(tmp_path)
     files = _files(tmp_path, "references.bib")
     combined = handler.setup_project_bibliography("thesis", files)
-    link = combined.parent.parent / "thesis.bib"
-    link.unlink()
-    link.write_text(combined.read_text())
+    place = combined.parent.parent / "thesis.bib"
+    place.unlink()
+    place.write_text(combined.read_text() + MINE)
+    return place, lambda: handler.setup_project_bibliography("thesis", files)
+
+
+def test_an_entry_that_was_added_to_our_file_stays_on_disk(edited):
+    # Arrange
+    place, run = edited
+    before = place.read_text()
     # Act
-    handler.setup_project_bibliography("thesis", files)
+    run()
     # Assert
-    assert link.is_symlink() and link.resolve() == combined.resolve()
+    kept = place.parent.glob("thesis.replaced-*.bib")
+    assert [file.read_text() for file in kept] == [before]
+
+
+def test_the_link_is_made_where_our_file_was(edited):
+    # Arrange
+    place, run = edited
+    # Act
+    run()
+    # Assert
+    assert place.is_symlink() and place.resolve().name == "combined.bib"
+
+
+def test_a_file_kept_earlier_is_not_written_over(edited):
+    # Arrange
+    place, run = edited
+    before = place.read_text()
+    run()
+    place.unlink()
+    place.write_text(before + "% second")
+    # Act
+    run()
+    # Assert
+    kept = sorted(file.read_text() for file in place.parent.glob("thesis.replaced-*"))
+    assert kept == [before, before + "% second"]
+

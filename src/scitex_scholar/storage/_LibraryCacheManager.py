@@ -322,7 +322,7 @@ class LibraryCacheManager:
             target = f"../MASTER/{paper_id}"
             if symlink_path.is_symlink() and str(symlink_path.readlink()) == target:
                 return True
-            if not put_link(symlink_path, target, lambda link: leads_to(link, paper_id)):
+            if not put_link(symlink_path, target, leads_to(symlink_path, paper_id)):
                 return False
             logger.success(f"Created symlink:\n{symlink_path} -> {target}")
 
