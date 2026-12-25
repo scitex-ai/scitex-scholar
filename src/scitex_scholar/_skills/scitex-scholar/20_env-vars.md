@@ -71,6 +71,7 @@ owning packages and only consumed read-only here.
 | `SCITEX_SCHOLAR_AUTO_DOWNLOAD` | Auto-download PDFs after enrichment. | `false` | bool |
 | `SCITEX_SCHOLAR_AUTO_ENRICH` | Auto-enrich on BibTeX import. | `true` | bool |
 | `SCITEX_SCHOLAR_PREFER_OPEN_ACCESS` | Prefer OA versions over paywalled. | `true` | bool |
+| `SCITEX_SCHOLAR_SIGN_IN_WAIT_S` | Seconds to wait for you to sign in at a publisher (`interactive` browser mode only). | `300` | int |
 | `SCITEX_SCHOLAR_PDF_USE_PARALLEL` | Use parallel PDF downloads. | `true` | bool |
 | `SCITEX_SCHOLAR_PDF_MAX_PARALLEL` | Max concurrent PDF downloads. | `8` | int |
 

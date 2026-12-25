@@ -4,13 +4,19 @@
 from __future__ import annotations
 
 import re
-from typing import TYPE_CHECKING, Iterable
+from typing import TYPE_CHECKING, Iterable, Optional
 from urllib.parse import urlsplit
 
 if TYPE_CHECKING:
     from playwright.async_api import Page
 
-__all__ = ["SignInNeeded", "asks_to_sign_in", "is_sign_in_page"]
+__all__ = [
+    "SignInNeeded",
+    "asks_to_sign_in",
+    "has_no_sign_of_it",
+    "is_sign_in_page",
+    "without_query",
+]
 
 _SIGN_IN = r"(log[ -]?in|sign[ -]?in|log[ -]?on|sign[ -]?on)"
 
@@ -33,14 +39,31 @@ _READ_PAGE = """() => {
 }"""
 
 
+def without_query(address: str) -> str:
+    """The address without what follows "?": it may hold a key of the session."""
+    parts = urlsplit(address)
+    return f"{parts.scheme}://{parts.netloc}{parts.path}"
+
+
 class SignInNeeded(Exception):
     """The site gives a page to sign in on instead of the PDF."""
 
     def __init__(self, address: str):
-        parts = urlsplit(address)
-        #: Without what follows "?", which may hold a key of the session.
-        self.address = f"{parts.scheme}://{parts.netloc}{parts.path}"
+        self.address = without_query(address)
         super().__init__(f"This page asks you to sign in: {self.address}")
+
+
+def _signs(address: str, titles: Iterable[str], password: bool) -> int:
+    """How many of the three signs of :func:`is_sign_in_page` are there."""
+    parts = urlsplit(address)
+    segments = [part for title in titles for part in re.split(r"[|\n–—:·]| - ", title)]
+    return sum(
+        [
+            password,
+            any(_TITLE.fullmatch(segment.strip()) for segment in segments),
+            bool(_ADDRESS.search(f"{parts.hostname or ''}{parts.path}")),
+        ]
+    )
 
 
 def is_sign_in_page(address: str, titles: Iterable[str], password: bool) -> bool:
@@ -50,23 +73,25 @@ def is_sign_in_page(address: str, titles: Iterable[str], password: bool) -> bool
     with "Sign in" or the like, and an address made for it. One alone is no
     clear sign: many pages of articles have a field to sign in at their edge.
     """
-    parts = urlsplit(address)
-    segments = [part for title in titles for part in re.split(r"[|\n–—:·]| - ", title)]
-    signs = [
-        password,
-        any(_TITLE.fullmatch(segment.strip()) for segment in segments),
-        bool(_ADDRESS.search(f"{parts.hostname or ''}{parts.path}")),
-    ]
-    return sum(signs) >= 2
+    return _signs(address, titles, password) >= 2
 
 
 async def asks_to_sign_in(page: Page) -> bool:
     """Whether the page on show is one to sign in on."""
+    return (await _signs_on(page) or 0) >= 2
+
+
+async def has_no_sign_of_it(page: Page) -> bool:
+    """Whether the page on show has none of the signs, as after signing in."""
+    return await _signs_on(page) == 0
+
+
+async def _signs_on(page: Page) -> Optional[int]:
     try:
         found = await page.evaluate(_READ_PAGE)
     except Exception:  # the page is just going on to another one
-        return False
-    return is_sign_in_page(page.url, found["titles"], found["password"])
+        return None
+    return _signs(page.url, found["titles"], found["password"])
 
 
 # EOF

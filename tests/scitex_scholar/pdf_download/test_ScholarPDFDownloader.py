@@ -25,19 +25,33 @@ SIGN_IN = (
 )
 
 
+_TYPES = b"<script>setTimeout(() => {location = '/login/done'}, 7000)</script>"
+
+
 class _Press(BaseHTTPRequestHandler):
-    """Gives /open.pdf; for every other PDF one must sign in at /login."""
+    """Gives /open.pdf; for every other PDF one must sign in at /login.
+
+    The page there signs in by itself when the server has a ``user``, as a person
+    would after some seconds: over a step without any sign, back to the article.
+    """
 
     def log_message(self, *arguments):
         pass
 
     def do_GET(self):
         body, kind = b"", "text/html"
-        if self.path == "/open.pdf":
+        signed_in = "session=1" in (self.headers["Cookie"] or "")
+        if self.path == "/open.pdf" or (signed_in and self.path.endswith(".pdf")):
             body, kind = PDF, "application/pdf"
+        elif self.path == "/article":
+            body = b"<html><head><title>Ripples</title></head><body>Text</body></html>"
+        elif self.path == "/login/done":
+            body = b"<html><script>location = '/article'</script></html>"
         elif self.path.startswith("/login"):
-            body = SIGN_IN
+            body = SIGN_IN + (_TYPES if self.server.user else b"")
         self.send_response(200 if body else 302)
+        if self.path == "/login/done":
+            self.send_header("Set-Cookie", "session=1; Path=/")
         if not body:
             self.send_header("Location", f"/login?back={self.path}")
         self.send_header("Content-Type", kind)
@@ -49,8 +63,10 @@ class _Press(BaseHTTPRequestHandler):
 @pytest.fixture
 def press():
     server = ThreadingHTTPServer(("127.0.0.1", 0), _Press)
+    server.user = False
     threading.Thread(target=server.serve_forever, daemon=True).start()
-    yield f"http://127.0.0.1:{server.server_port}"
+    server.address = f"http://127.0.0.1:{server.server_port}"
+    yield server
     server.shutdown()
     server.server_close()
 
@@ -75,41 +91,66 @@ def warned():
 def run(chrome, press, warned, tmp_path):
     """Two papers behind the sign-in page and one that is open."""
 
-    async def download():
+    async def download(mode):
         async with playwright.async_playwright() as p:
             browser = await p.chromium.launch(**chrome)
             try:
+                context = await browser.new_context(accept_downloads=True)
+                context._scitex_browser_mode = mode
                 downloader = ScholarPDFDownloader(
-                    await browser.new_context(accept_downloads=True),
-                    config=ScholarConfig(scholar_dir=tmp_path / "home"),
+                    context, config=ScholarConfig(scholar_dir=tmp_path / "home")
                 )
-                return [
+                downloader.sign_in_wait_s = 20
+                for name in ("one", "two", "open"):
                     await downloader.download_from_url(
-                        f"{press}/{name}.pdf", tmp_path / f"{name}.pdf"
+                        f"{press.address}/{name}.pdf", tmp_path / f"{name}.pdf"
                     )
-                    for name in ("one", "two", "open")
-                ]
             finally:
                 await browser.close()
 
-    start = time.monotonic()
-    got = asyncio.run(download())
-    return got, warned, time.monotonic() - start
+    def start(mode):
+        begin = time.monotonic()
+        asyncio.run(download(mode))
+        stored = sorted(path.name for path in tmp_path.glob("*.pdf"))
+        return stored, time.monotonic() - begin
+
+    return start
 
 
-def test_the_next_paper_is_stored(run, tmp_path):
+def _count(warned, words):
+    return sum(words in text for text in warned)
+
+
+def test_an_unseen_browser_goes_on_with_the_next_paper_at_once(run, warned):
     # Arrange
-    got, _warned, _seconds = run
+    limit = 60
     # Act
-    stored = [path.name for path in tmp_path.glob("*.pdf")]
+    stored, seconds = run("stealth")
     # Assert
-    assert (got, stored) == ([None, None, tmp_path / "open.pdf"], ["open.pdf"])
+    assert (stored, seconds < limit, _count(warned, "asks you to sign in")) == (
+        ["open.pdf"],
+        True,
+        1,
+    )
 
 
-def test_the_sign_in_page_is_named_once_and_in_time(run, press):
+def test_the_download_goes_on_when_the_user_has_signed_in(run, press, warned):
     # Arrange
-    _got, warned, seconds = run
+    press.user = True
     # Act
-    told = [text.split(": ")[-1] for text in warned if "asks you to sign in" in text]
+    stored, _seconds = run("interactive")
     # Assert
-    assert (told, seconds < 60) == ([f"{press}/login"], True)
+    assert (stored, _count(warned, "Please sign in")) == (
+        ["one.pdf", "open.pdf", "two.pdf"],
+        1,
+    )
+
+
+def test_a_user_who_does_not_sign_in_is_waited_for_once(run, warned):
+    # Arrange
+    limits = (20, 45)
+    # Act
+    stored, seconds = run("interactive")
+    # Assert
+    told = [_count(warned, text) for text in ("Please sign in", "Going on without it")]
+    assert (stored, told, limits[0] < seconds < limits[1]) == (["open.pdf"], [1, 1], True)
