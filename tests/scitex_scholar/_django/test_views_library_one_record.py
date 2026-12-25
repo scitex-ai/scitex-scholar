@@ -212,4 +212,57 @@ def test_papers_without_doi_and_title_stay_apart(tmp_path):
     assert len(_ids(tmp_path)) == 2
 
 
+EDITORIAL = {"title": "Editorial", "authors": ["Ann Lee"], "year": 2019, "volume": "3"}
+OTHERS = [{"authors": ["Bo Kim"]}, {"year": 2022}, {"volume": "4"}]
+
+
+@pytest.mark.parametrize("way", [_save, _save_bulk])
+@pytest.mark.parametrize("other", OTHERS)
+def test_two_papers_of_one_title_are_two_records(tmp_path, way, other):
+    # Arrange
+    way(tmp_path, EDITORIAL)
+    # Act
+    way(tmp_path, {**EDITORIAL, **other})
+    # Assert
+    assert len(_ids(tmp_path)) == 2
+
+
+def _import_all(root, rows):
+    entry = "@article{%s, title = {Editorial}, author = {%s}, year = {%s}}"
+    text = "\n".join(entry % row for row in rows)
+    return _post(views.library_import, root, "import", {"bibtex": text})
+
+
+THREE = [("a", "Lee, Ann", 2019), ("b", "Kim, Bo", 2019), ("c", "Lee, Ann", 2022)]
+
+
+def test_papers_of_one_title_in_one_import_are_all_stored(tmp_path):
+    # Arrange
+    root = tmp_path
+    # Act
+    _import_all(root, THREE)
+    # Assert
+    assert len(_ids(root)) == 3
+
+
+@pytest.mark.parametrize("again", [THREE, THREE[::-1], THREE[1:2]])
+def test_the_same_import_again_makes_no_further_record(tmp_path, again):
+    # Arrange
+    _import_all(tmp_path, THREE)
+    before = _ids(tmp_path)
+    # Act
+    _import_all(tmp_path, again)
+    # Assert
+    assert _ids(tmp_path) == before
+
+
+def test_a_paper_with_only_a_title_is_stored_once(tmp_path):
+    # Arrange
+    _save(tmp_path, {"title": "Editorial"})
+    # Act
+    _save(tmp_path, {"title": "Editorial"})
+    # Assert
+    assert len(_ids(tmp_path)) == 1
+
+
 # EOF

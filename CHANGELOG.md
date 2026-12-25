@@ -37,6 +37,9 @@ this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   DOI that a library has already are found by `library dedupe`, which sets one of them aside.
   A `library_id` that comes with a paper and is in the library decides, as before, also when DOI
   or title were corrected.
+- Two papers of the same title without a DOI, for example two called "Editorial", are two records
+  when first author, year, volume or first page differ. Before, Save and the imports of the web page
+  put both into one record, and the second paper was lost.
 - The `library` commands and the web page on your own machine take the library in `SCITEX_DIR`
   when that is set, as the rest of Scholar does. Before, they always took `~/.scitex`. If you have
   set it and papers were saved there from the web page, name that library with

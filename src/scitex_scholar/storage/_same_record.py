@@ -67,6 +67,13 @@ def _entry(metadata: Mapping[str, Any]) -> SimpleNamespace:
     )
 
 
+def _without_title(entry: SimpleNamespace) -> SimpleNamespace:
+    """The entry with a title that is the same for all."""
+    parts = vars(entry.metadata)
+    basic = SimpleNamespace(**{**vars(parts["basic"]), "title": "Untitled"})
+    return SimpleNamespace(metadata=SimpleNamespace(**{**parts, "basic": basic}))
+
+
 def _known_on_both(one: SimpleNamespace, other: SimpleNamespace) -> bool:
     a, b = one.metadata.basic, other.metadata.basic
     return bool((a.authors and b.authors) or (a.year and b.year))
@@ -137,12 +144,15 @@ class StoredPapers:
     """The papers of the library in ``root``, as they are now."""
 
     def __init__(self, root: Path) -> None:
+        self._entries: Dict[str, SimpleNamespace] = {}
         self._by_doi: Dict[str, str] = {}
         self._by_title: Dict[str, List[Tuple[str, SimpleNamespace]]] = defaultdict(list)
         for paper_id, record in _records(root):
             self._add(paper_id, record)
 
     def _add(self, paper_id: str, record: _Record) -> None:
+        if record.entry is not _NOTHING:
+            self._entries[paper_id] = record.entry
         if record.doi:
             self._by_doi.setdefault(record.doi, paper_id)
         if record.title:
@@ -163,6 +173,19 @@ class StoredPapers:
             if is_same_entry(held, new.entry) and _known_on_both(held, new.entry)
         }
         return same.pop() if len(same) == 1 else None
+
+    def is_another(self, paper_id: str, paper: Any) -> bool:
+        """Whether the record with this id contradicts ``paper``.
+
+        An id made from a title says nothing: "Editorial" gives the same id for
+        each paper of that name. The title in the record may have been corrected
+        since, so it is not compared.
+        """
+        held = self._entries.get(paper_id)
+        if held is None:
+            return False
+        new = _entry(paper.to_dict()["metadata"])
+        return not is_same_entry(_without_title(held), _without_title(new))
 
 
 # EOF
