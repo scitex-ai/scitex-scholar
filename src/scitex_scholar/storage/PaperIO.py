@@ -47,7 +47,10 @@ from typing import Any, Dict, List, Optional
 
 import scitex_logging as logging
 
+from scitex_scholar._library_files import read_record
 from scitex_scholar.core import Paper
+
+from ._mixins._stored_metadata import with_unknown_fields
 
 logger = logging.getLogger(__name__)
 
@@ -273,7 +276,8 @@ class PaperIO:
             Path to saved metadata.json
         """
         path = self.get_metadata_path()
-        _atomic_write_json(path, self.paper.to_dict())
+        record = with_unknown_fields(read_record(path), self.paper)
+        _atomic_write_json(path, record)
         logger.debug(f"{self.name}: Saved metadata: {path}")
         return path
 

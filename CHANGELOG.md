@@ -34,7 +34,20 @@ this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Fetching or importing a paper into a project enters the project in the record of the paper, so
   `library list`, `library export` and `library open-urls` find it at once. Before, they did so
   only after the next `library refresh`.
-- Importing a paper again on the web page keeps the projects in its record.
+- Importing a paper that is in the library only fills what is empty in its record. Before, an
+  import or "Save" on the web page wrote a new record over it: its list of PDFs, abstract,
+  citation counts, projects and all that was entered later were lost. Imports from the command
+  line, from Python and from Zotero replaced single values, and `add_paper` the whole record.
+- If a `.bib` entry has another title, author, year or DOI than the library, the library's stays.
+  The web page names the papers, and the command line and Python warn. From Python,
+  `save_papers_to_library(papers, force=True)` replaces them.
+- An import does not write over a record that cannot be read. The web page names the paper.
+- The web page finds a paper by its DOI when the command line stored it. Before, importing it there
+  made a second record, and the library could not be listed any more.
+- `paper fetch --force` asks for the metadata again and keeps the rest of the record. Before, it
+  lost the projects and files.
+- Fields in a record that this version does not know stay when the record is saved.
+- An import from Zotero does not replace a PDF of the same name in the library.
 - A paper whose author field is blank or starts with a comma no longer stops an export with an
   error. Its key is `unknown` and the year.
 

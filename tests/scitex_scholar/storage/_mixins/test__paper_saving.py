@@ -250,3 +250,47 @@ def test_a_paper_stored_under_a_doi_in_capitals_is_found(tmp_path):
     again = manager.save_resolved_paper(title="Sleep in mice", doi="10.5/a")
     # Assert
     assert again == "OLDID123"
+
+
+def _edited(root):
+    """The library with ENTRY, to which a person added; and its record."""
+    library = _saved_from_bib(root, ENTRY)
+    path = next(root.glob("scholar/library/MASTER/*/metadata.json"))
+    data = json.loads(path.read_text(encoding="utf-8"))
+    data["metadata"]["basic"]["year"] = 2019
+    data["metadata"]["path"]["pdfs"] = ["main.pdf"]
+    data["metadata"]["basic"]["rating"] = 5
+    path.write_text(json.dumps(data), encoding="utf-8")
+    return library, data
+
+
+def test_a_bib_file_imported_again_leaves_the_record_as_it_is(tmp_path):
+    # Arrange
+    library, before = _edited(tmp_path)
+    # Act
+    library.save_paper(library.papers_from_bibtex(ENTRY)[0])
+    # Assert
+    assert _record(tmp_path) == before
+
+
+def test_an_import_says_what_the_library_has_differently(tmp_path, caplog):
+    # Arrange
+    library, _ = _edited(tmp_path)
+    # Act
+    library.save_paper(library.papers_from_bibtex(ENTRY)[0])
+    # Assert
+    assert "with another year" in caplog.text
+
+
+@pytest.mark.parametrize("source", ["the library", "a .bib file, with force"])
+def test_a_changed_paper_is_saved(tmp_path, source):
+    # Arrange
+    library, before = _edited(tmp_path)
+    force = source != "the library"
+    paper = library.papers_from_bibtex(ENTRY)[0] if force else Paper.from_dict(before)
+    paper.metadata.basic.year = 2022
+    # Act
+    library.save_paper(paper, force=force)
+    # Assert
+    basic = _record(tmp_path)["metadata"]["basic"]
+    assert (basic["year"], basic["rating"]) == (2022, 5)

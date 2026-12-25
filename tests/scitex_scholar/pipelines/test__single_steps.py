@@ -312,6 +312,27 @@ def test_a_paper_stored_without_an_answer_is_asked_for_again(downloads, title):
     assert io.load_metadata().metadata.basic.title == "Long ripples"
 
 
+def test_a_forced_fetch_keeps_what_the_answer_does_not_give(downloads):
+    # Arrange
+    databases = _Databases()
+    databases.answer = {"basic": {"title": "New", "title_engines": ["X"]}}
+    paper, io = _stored_paper()
+    paper.container.projects = ["thesis"]
+    io.save_metadata()
+    record = json.loads(io.get_metadata_path().read_text())
+    io.get_metadata_path().write_text(json.dumps({**record, "of_a_newer_version": 5}))
+    again, io = _stored_paper()
+    # Act
+    asyncio.run(_Steps()._step_04_resolve_metadata(again, io, True, databases))
+    # Assert
+    data = json.loads(io.get_metadata_path().read_text())
+    assert (
+        data["metadata"]["basic"]["title"],
+        data["container"]["projects"],
+        data.get("of_a_newer_version"),
+    ) == ("New", ["thesis"], 5)
+
+
 def test_without_an_answer_no_title_is_made_up(downloads):
     # Arrange
     paper, io = _stored_paper()
