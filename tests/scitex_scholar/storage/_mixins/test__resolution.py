@@ -7,6 +7,10 @@ import pytest
 
 from scitex_scholar.config import ScholarConfig
 from scitex_scholar.storage import LibraryManager
+from scitex_scholar.storage._library_annotations import (
+    read_annotations,
+    write_annotations,
+)
 
 DOI = "10.5/a"
 ASKED = {"title": "Sleep in mice", "authors": ["Smith, John"], "year": 2020}
@@ -29,7 +33,7 @@ class Answers:
 
 @pytest.fixture
 def held():
-    """What a person has of the paper: notes, tags, PDF, own key, own fields."""
+    """What the library has of the paper: PDF, own key, own fields."""
     return {
         "metadata": {
             "id": {"doi": DOI},
@@ -42,7 +46,6 @@ def held():
             "export_key": "John2020_ABCD1234",
             "created_at": "2024-01-01",
         },
-        "annotations": {"notes": "Read twice", "tags": ["core"], "importance": 3},
         "my_field": {"kept": True},
     }
 
@@ -85,12 +88,11 @@ def after(manager, held):
     return json.loads(file.read_text(encoding="utf-8"))
 
 
-@pytest.mark.parametrize("name", ["annotations", "my_field"])
-def test_what_the_person_wrote_stays(after, held, name):
+def test_a_field_of_the_person_stays(after, held):
     # Arrange
-    before = held[name]
+    before = held["my_field"]
     # Act
-    now = after.get(name)
+    now = after.get("my_field")
     # Assert
     assert now == before
 
@@ -103,6 +105,27 @@ def test_the_keys_and_the_day_of_the_paper_stay(after, held, name):
     now = (after.get("container") or {}).get(name)
     # Assert
     assert now == before
+
+
+def test_the_keywords_stay(after, held):
+    # Arrange
+    before = held["metadata"]["basic"]["keywords"]
+    # Act
+    now = ((after.get("metadata") or {}).get("basic") or {}).get("keywords")
+    # Assert
+    assert now == before
+
+
+def test_the_notes_of_the_page_stay(manager, held):
+    # Arrange
+    file = _put(manager, _id_of_the_paper(manager), held)
+    notes = {"notes": "Read twice", "tags": ["core"], "importance": 3}
+    write_annotations(file.parent, notes)
+    # Act
+    _resolve(manager)
+    # Assert
+    now = read_annotations(file.parent)
+    assert {name: now.get(name) for name in notes} == notes
 
 
 def test_the_list_of_pdfs_stays(after):
