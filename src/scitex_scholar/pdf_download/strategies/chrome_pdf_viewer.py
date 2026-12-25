@@ -12,6 +12,7 @@ __DIR__ = os.path.dirname(__FILE__)
 
 """Chrome PDF Viewer Download Strategy"""
 
+import shutil
 from pathlib import Path
 from typing import TYPE_CHECKING, Optional
 
@@ -28,6 +29,8 @@ from scitex_scholar.browser import (
     detect_chrome_pdf_viewer_async,
     show_grid_async,
 )
+
+from ._saved_pdf import is_pdf_file
 
 logger = logging.getLogger(__name__)
 
@@ -239,87 +242,27 @@ async def try_download_chrome_pdf_viewer_async(
         logger.debug(f"{func_name}:  Files after: {len(files_after)}")
         logger.debug(f"{func_name}:  New files: {len(new_files)}")
 
-        if new_files:
-            # Found new file(s) in download directory
-            downloaded_file = max(new_files, key=lambda p: p.stat().st_mtime)
-            file_size = downloaded_file.stat().st_size
-            file_size_mb = file_size / (1024 * 1024)
-
-            logger.debug(f"{func_name}: Found downloaded file: {downloaded_file.name}")
-            logger.debug(f"{func_name}:  Size: {file_size_mb:.2f} MB")
-            logger.debug(f"{func_name}:  Duration: {download_duration:.1f}s")
-            logger.debug(f"{func_name}:  Location: {downloaded_file}")
-
-            if file_size > 1000:  # At least 1KB
-                # Rename to desired output filename
-                import shutil
-
+        if not is_pdf_file(output_path):
+            # The browser may have stored it without telling. Only a PDF counts.
+            arrived = sorted(filter(is_pdf_file, new_files), key=os.path.getmtime)
+            if arrived:
                 output_path.parent.mkdir(parents=True, exist_ok=True)
-                shutil.move(str(downloaded_file), str(output_path))
+                shutil.move(str(arrived[-1]), str(output_path))
 
-                await browser_logger.info(
-                    page,
-                    f"{func_name}: ✓ Downloaded {file_size_mb:.2f} MB in {download_duration:.1f}s",
-                )
-                await browser_logger.info(
-                    page,
-                    f"{func_name}: ✓ Saved to: {str(output_path)}",
-                )
-                logger.info(
-                    f"{func_name}: Downloaded PDF: {output_path} ({file_size_mb:.2f} MB)"
-                )
-                await page.wait_for_timeout(3000)
-                await page.close()
-                return output_path
-
-        if is_downloaded and output_path.exists():
-            file_size = output_path.stat().st_size
-            file_size_mb = file_size / (1024 * 1024)
-            if file_size > 1000:  # At least 1KB
-                await browser_logger.info(
-                    page,
-                    f"{func_name}: ✓ Downloaded {file_size_mb:.2f} MB",
-                )
-                await browser_logger.info(
-                    page,
-                    f"{func_name}: ✓ Saved to: {str(output_path)}",
-                )
-                logger.info(
-                    f"{func_name}: Downloaded PDF: {output_path} ({file_size_mb:.2f} MB)"
-                )
-                await page.wait_for_timeout(3000)  # Show info for 3s
-                await page.close()
-                return output_path
-            else:
-                await browser_logger.warning(
-                    page,
-                    f"{func_name}: ✗ File too small: {file_size} bytes",
-                )
-                logger.warning(
-                    f"{func_name}: Download failed - file too small: {file_size} bytes"
-                )
-                await page.wait_for_timeout(2000)
-                await page.close()
-                return None
-        elif output_path.exists():
-            # File exists but is_downloaded is False - still check file
-            file_size = output_path.stat().st_size
-            file_size_mb = file_size / (1024 * 1024)
-            if file_size > 1000:
-                await browser_logger.info(
-                    page,
-                    f"{func_name}: ✓ File found: {file_size_mb:.2f} MB",
-                )
-                await browser_logger.info(
-                    page,
-                    f"{func_name}: ✓ Saved to: {str(output_path)}",
-                )
-                logger.info(
-                    f"{func_name}: Downloaded PDF: {output_path} ({file_size_mb:.2f} MB)"
-                )
-                await page.wait_for_timeout(3000)
-                await page.close()
-                return output_path
+        if is_pdf_file(output_path):
+            file_size_mb = output_path.stat().st_size / (1024 * 1024)
+            await browser_logger.info(
+                page,
+                f"{func_name}: ✓ Downloaded {file_size_mb:.2f} MB in {download_duration:.1f}s",
+            )
+            logger.info(
+                f"{func_name}: Downloaded PDF: {output_path} ({file_size_mb:.2f} MB)"
+            )
+            await page.wait_for_timeout(3000)
+            await page.close()
+            return output_path
+        if is_downloaded:
+            output_path.unlink(missing_ok=True)
 
         await browser_logger.warning(page, f"{func_name}: ✗ Download did not complete")
         logger.warning(
