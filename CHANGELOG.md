@@ -16,6 +16,8 @@ this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   must be the same, the first author or the year must be known on both sides, and first author,
   year (one year apart is the same), volume and first page must not contradict. Two records of one
   DOI that a library has already are found by `library dedupe`, which sets one of them aside.
+  A `library_id` that comes with a paper and is in the library decides, as before, also when DOI
+  or title were corrected; a new one is no longer used for a paper that the library has.
 
 ## [1.37.1] - 2026-12-26
 

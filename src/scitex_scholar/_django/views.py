@@ -2438,8 +2438,12 @@ def _id_in_library(paper, root: Path, stored=None) -> str:
 
     The command line and the hub make other ids than this page, so the paper
     itself counts too: a second record would show it twice, and a second record
-    of one DOI makes the library unreadable. ``stored`` saves reading the
+    of one DOI makes the library unreadable. ``stored`` saves going through the
     library again for each of many papers.
+
+    An id that comes with the paper decides when the library has it: that is how
+    a paper is changed whose DOI or title was corrected. A new one is taken only
+    for a paper that the library does not have.
     """
     library_id = _assert_safe_library_id(_derived_library_id(paper))
     if _has_library_paper(root, library_id):
@@ -2886,7 +2890,9 @@ def library_save(request):
     ``Paper`` dict). The save runs through the file-based primary store
     (PaperIO) under the request's user-scoped root — no shared store, no
     database. ``container.created_by`` is stamped with the request user.
-    A missing library_id is derived (DOI/title hash, dedup-friendly).
+    A missing library_id is derived (DOI/title hash, dedup-friendly). The answer
+    names the one that the paper has: a paper that is in the library under another
+    id keeps that (see ``_id_in_library``).
     Bodies over 256k are refused with 413 before parsing.
     """
     try:

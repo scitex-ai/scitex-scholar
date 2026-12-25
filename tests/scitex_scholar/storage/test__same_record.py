@@ -1,6 +1,8 @@
 """Which record of a library is the paper that comes in."""
 
 import json
+import os
+import time
 
 import pytest
 
@@ -108,6 +110,48 @@ def test_a_paper_stored_in_the_meantime_is_found(store):
     paper_id = papers.find(_paper("10.5/C"))
     # Assert
     assert paper_id == "CCCC"
+
+
+def _read_an_hour_ago(tmp_path, records):
+    """This process has read these records, last changed an hour ago."""
+    for paper_id, record in records.items():
+        _put(tmp_path, paper_id, record, 3600)
+    StoredPapers(tmp_path)
+
+
+def _put(tmp_path, paper_id, record, age):
+    file = tmp_path / "MASTER" / paper_id / "metadata.json"
+    file.parent.mkdir(parents=True, exist_ok=True)
+    file.write_text(json.dumps(record))
+    os.utime(file, (time.time() - age,) * 2)
+
+
+@pytest.mark.parametrize(
+    "doi,paper_id", [("10.5/new", "AAAA"), ("10.5/old", None)], ids=["now", "before"]
+)
+def test_a_record_that_was_changed_is_read_again(tmp_path, doi, paper_id):
+    # Arrange
+    _read_an_hour_ago(tmp_path, {"AAAA": _record("10.5/old")})
+    _put(tmp_path, "AAAA", _record("10.5/new"), 1800)
+    # Act
+    found = StoredPapers(tmp_path).find(_paper(doi, title="Other"))
+    # Assert
+    assert found == paper_id
+
+
+def test_a_record_changed_twice_in_one_moment_is_read_again(tmp_path):
+    # Arrange: the same size and the same time on the file
+    now = time.time()
+    file = tmp_path / "MASTER" / "AAAA" / "metadata.json"
+    _put(tmp_path, "AAAA", _record("10.5/old"), 0)
+    os.utime(file, (now, now))
+    StoredPapers(tmp_path)
+    file.write_text(json.dumps(_record("10.5/new")))
+    os.utime(file, (now, now))
+    # Act
+    found = StoredPapers(tmp_path).find(_paper("10.5/new", title="Other"))
+    # Assert
+    assert found == "AAAA"
 
 
 # EOF

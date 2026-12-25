@@ -164,4 +164,29 @@ def test_another_paper_gets_its_own_record(tmp_path, other):
     assert len(_ids(root)) == 2
 
 
+@pytest.mark.parametrize("way", [_save, _save_bulk])
+@pytest.mark.parametrize(
+    "corrected", [{"doi": "10.5/right"}, {"title": "Sleep in REM rats"}, {}]
+)
+def test_the_id_of_a_stored_paper_leads_to_its_record(tmp_path, way, corrected):
+    # Arrange: DOI or title were corrected in what comes in
+    root = _by_command_line(IN_CAPITALS, tmp_path)
+    before = _ids(root)
+    # Act
+    way(root, {**IN_CAPITALS, **corrected, "paper_id": before[0]})
+    # Assert
+    assert _ids(root) == before
+
+
+@pytest.mark.parametrize("way", [_save, _save_bulk])
+def test_a_new_id_is_not_used_for_a_paper_that_the_library_has(tmp_path, way):
+    # Arrange
+    root = _by_command_line(IN_CAPITALS, tmp_path)
+    before = _ids(root)
+    # Act
+    way(root, {**IN_CAPITALS, "paper_id": "FOREIGN1"})
+    # Assert
+    assert _ids(root) == before
+
+
 # EOF

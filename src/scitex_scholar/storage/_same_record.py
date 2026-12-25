@@ -12,10 +12,22 @@ author or the year must be known on both sides, for there are many papers called
 from __future__ import annotations
 
 import json
+import os
+import time
 from collections import defaultdict
+from functools import lru_cache
 from pathlib import Path
 from types import SimpleNamespace
-from typing import Any, Dict, List, Mapping, Optional, Tuple
+from typing import (
+    Any,
+    Dict,
+    Iterator,
+    List,
+    Mapping,
+    NamedTuple,
+    Optional,
+    Tuple,
+)
 
 from .. import _library_files as library_files
 from .._utils.text._cite_keys import plain_doi
@@ -60,53 +72,95 @@ def _known_on_both(one: SimpleNamespace, other: SimpleNamespace) -> bool:
     return bool((a.authors and b.authors) or (a.year and b.year))
 
 
+class _Record(NamedTuple):
+    """What is kept of a record: which file it was, and what tells the paper apart."""
+
+    file: Tuple[int, int, int]
+    doi: str
+    title: str
+    entry: SimpleNamespace
+
+
+_SURE_AFTER = 2  # seconds
+_NOTHING = SimpleNamespace(
+    metadata=SimpleNamespace(basic=SimpleNamespace(authors=None, year=None))
+)
+
+
+def _read(root: Path, paper_id: str, file: Tuple[int, int, int]) -> _Record:
+    """The record of a paper; one without DOI and title if it cannot be read."""
+    try:
+        record = json.loads(library_files.read_text(root, library_files.paper_name(paper_id)))
+        convert = MetadataConversionMixin()._convert_to_standardized_metadata
+        metadata = as_nested(record, convert).get("metadata")
+        return _named(metadata if isinstance(metadata, dict) else {}, file)
+    except (OSError, ValueError, AttributeError):
+        return _Record(file, "", "", _NOTHING)
+
+
+def _named(metadata: Mapping[str, Any], file: Tuple[int, int, int] = (0, 0, 0)) -> _Record:
+    entry = _entry(metadata)
+    title = "".join(paper_words(entry.metadata.basic.title))
+    return _Record(file, plain_doi(entry.metadata.id.doi), title, entry)
+
+
+@lru_cache(maxsize=16)
+def _read_before(root: str) -> Dict[str, _Record]:
+    """The records of a library that this process has read."""
+    return {}
+
+
+def _records(root: Path) -> Iterator[Tuple[str, _Record]]:
+    """The records of a library by id. Only a file that is new or changed is read."""
+    held = _read_before(os.path.abspath(root))
+    there = set()
+    for file in sorted((Path(root) / "MASTER").glob("*/metadata.json")):
+        paper_id = file.parent.name
+        try:
+            state = file.stat()
+        except OSError:
+            continue
+        now = (state.st_ino, state.st_size, state.st_mtime_ns)
+        record = held.get(paper_id)
+        if record is None or record.file != now:
+            record = _read(root, paper_id, now)
+            # Written a moment ago, it may change again within one tick of the clock
+            if abs(time.time() - state.st_mtime) > _SURE_AFTER:
+                held[paper_id] = record
+        there.add(paper_id)
+        yield paper_id, record
+    for paper_id in set(held) - there:
+        held.pop(paper_id, None)
+
+
 class StoredPapers:
-    """The papers of the library in ``root``, read once."""
+    """The papers of the library in ``root``, as they are now."""
 
     def __init__(self, root: Path) -> None:
         self._by_doi: Dict[str, str] = {}
         self._by_title: Dict[str, List[Tuple[str, SimpleNamespace]]] = defaultdict(list)
-        for file in sorted((Path(root) / "MASTER").glob("*/metadata.json")):
-            paper_id = file.parent.name
-            try:
-                name = library_files.paper_name(paper_id)
-                self._add(paper_id, self._metadata(root, name))
-            except (OSError, ValueError):
-                continue  # not to be read, so nothing can be compared with it
+        for paper_id, record in _records(root):
+            self._add(paper_id, record)
 
-    @staticmethod
-    def _metadata(root: Path, name: str) -> Mapping[str, Any]:
-        record = json.loads(library_files.read_text(root, name))
-        if not isinstance(record, dict):
-            raise ValueError("this is no record")
-        convert = MetadataConversionMixin()._convert_to_standardized_metadata
-        metadata = as_nested(record, convert).get("metadata")
-        return metadata if isinstance(metadata, dict) else {}
-
-    def _add(self, paper_id: str, metadata: Mapping[str, Any]) -> None:
-        entry = _entry(metadata)
-        doi = plain_doi(entry.metadata.id.doi)
-        if doi:
-            self._by_doi.setdefault(doi, paper_id)
-        title = "".join(paper_words(entry.metadata.basic.title))
-        if title:
-            self._by_title[title].append((paper_id, entry))
+    def _add(self, paper_id: str, record: _Record) -> None:
+        if record.doi:
+            self._by_doi.setdefault(record.doi, paper_id)
+        if record.title:
+            self._by_title[record.title].append((paper_id, record.entry))
 
     def add(self, paper_id: str, paper: Any) -> None:
         """Take in a paper that was stored in the meantime."""
-        self._add(paper_id, paper.to_dict()["metadata"])
+        self._add(paper_id, _named(paper.to_dict()["metadata"]))
 
     def find(self, paper: Any) -> Optional[str]:
         """The id of the record that is ``paper``; None if there is none."""
-        entry = _entry(paper.to_dict()["metadata"])
-        doi = plain_doi(entry.metadata.id.doi)
-        if doi and doi in self._by_doi:
-            return self._by_doi[doi]
-        title = "".join(paper_words(entry.metadata.basic.title))
+        new = _named(paper.to_dict()["metadata"])
+        if new.doi and new.doi in self._by_doi:
+            return self._by_doi[new.doi]
         same = {
             paper_id
-            for paper_id, held in self._by_title.get(title, [])
-            if is_same_entry(held, entry) and _known_on_both(held, entry)
+            for paper_id, held in self._by_title.get(new.title, [])
+            if is_same_entry(held, new.entry) and _known_on_both(held, new.entry)
         }
         return same.pop() if len(same) == 1 else None
 
