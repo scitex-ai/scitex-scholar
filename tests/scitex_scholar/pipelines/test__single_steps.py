@@ -171,6 +171,51 @@ def test_a_file_not_taken_is_named_in_the_metadata(downloads):
     assert "login.pdf" in paper.metadata.access.pdf_download_error
 
 
+def _imported(steps, io, paper, pdf):
+    steps._step_07_import_files(
+        paper, io, pdf_main=pdf, pdf_supples=(), attachments=(), force=True
+    )
+
+
+def _downloaded(steps, io, paper, pdf):
+    steps._handle_downloaded_pdf(paper, io, pdf, pdf, "automated")
+
+
+def _downloaded_elsewhere(steps, io, paper, pdf):
+    steps._handle_downloaded_pdf(paper, io, pdf, io.paper_dir / "none", "automated")
+
+
+def _saved_by_hand(steps, io, paper, pdf):
+    steps._check_manual_download(io, paper)
+
+
+@pytest.mark.parametrize(
+    "way, engine",
+    [
+        (_imported, "manual_import"),
+        (_downloaded, "automated"),
+        (_downloaded_elsewhere, "automated"),
+        (_saved_by_hand, "manual_download"),
+    ],
+)
+def test_a_pdf_the_record_names_already_stays_named(downloads, way, engine):
+    # Arrange
+    pytest.importorskip("pypdf")
+    pdf = downloads / "paper.pdf"
+    pdf.write_bytes(_pdf_of_one_page(f"doi {_PRINTED}", _LARGE))
+    paper, io = _stored_paper()
+    paper.metadata.path.pdfs = ["/moved/0A1B2C3D/mine.pdf"]
+    paper.metadata.path.pdfs_engines = ["zotero"]
+    # Act
+    way(_Steps(), io, paper, pdf)
+    # Assert
+    named = io.load_metadata().metadata.path
+    assert (named.pdfs, named.pdfs_engines) == (
+        [str(io.get_pdf_path()), "/moved/0A1B2C3D/mine.pdf"],
+        [engine, "zotero"],
+    )
+
+
 # ----------------------------------------
 # Metadata of a paper no database answered for
 # ----------------------------------------

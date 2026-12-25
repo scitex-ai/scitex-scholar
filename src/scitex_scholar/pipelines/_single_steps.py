@@ -269,8 +269,7 @@ class PipelineStepsMixin:
             entry = self._import_one_file(io, pdf_main, role="main", force=force, ts=ts)
             if entry:
                 files_list.append(entry)
-                paper.metadata.path.pdfs = [str(io.get_pdf_path())]
-                paper.metadata.path.pdfs_engines = ["manual_import"]
+                paper.metadata.path.name_first(io.get_pdf_path(), "manual_import")
                 paper.metadata.access.pdf_download_attempted_at = ts
                 paper.metadata.access.pdf_download_status = "success"
                 paper.metadata.access.pdf_download_error = None
@@ -502,16 +501,14 @@ class PipelineStepsMixin:
         if downloaded_file == temp_pdf_path and temp_pdf_path.exists():
             main_pdf = io.get_pdf_path()
             shutil.move(str(temp_pdf_path), str(main_pdf))
-            paper.metadata.path.pdfs = [str(main_pdf)]
-            paper.metadata.path.pdfs_engines = [download_method]
+            paper.metadata.path.name_first(main_pdf, download_method)
             paper.container.pdf_size_bytes = main_pdf.stat().st_size
             io.save_metadata()
             logger.success(
                 f"{self.name}: PDF downloaded to MASTER via {download_method}"
             )
         else:
-            io.save_pdf(downloaded_file)
-            paper.metadata.path.pdfs_engines = [download_method]
+            io.save_pdf(downloaded_file, method=download_method)
             io.save_metadata()
         logger.info(f"{self.name}: PDF saved ({str(downloaded_file)})")
 
@@ -537,8 +534,7 @@ class PipelineStepsMixin:
         access.pdf_download_attempted_at = datetime.now(timezone.utc).isoformat()
         if fitting:
             logger.info(f"{self.name}: Found recent PDF: {fitting.name}")
-            io.save_pdf(fitting)
-            paper.metadata.path.pdfs_engines = ["manual_download"]
+            io.save_pdf(fitting, method="manual_download")
             access.pdf_download_status = "success"
             access.pdf_download_error = None
             logger.success(f"{self.name}: Manual PDF saved to MASTER")
