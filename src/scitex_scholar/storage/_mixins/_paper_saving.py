@@ -16,7 +16,7 @@ from typing import TYPE_CHECKING, Any, Dict, List, Optional
 
 import scitex_logging as logging
 
-from scitex_scholar._library_files import write_record
+from scitex_scholar._library_files import read_record, write_record
 from scitex_scholar._utils import TextNormalizer
 
 from ._stored_metadata import add_metadata, as_nested, bibtex_record
@@ -145,17 +145,7 @@ class PaperSavingMixin:
 
         master_metadata_file = master_storage_path / "metadata.json"
 
-        stored = {}
-        if master_metadata_file.exists():
-            try:
-                with open(master_metadata_file) as file_:
-                    stored = json.load(file_)
-            except (OSError, ValueError) as exc_:
-                raise ValueError(
-                    f"The stored record of {paper_id} cannot be read, so nothing "
-                    f"was saved over it ({master_metadata_file}: {exc_})"
-                ) from exc_
-
+        stored = read_record(master_metadata_file)
         comprehensive_metadata = self._build_comprehensive_metadata(
             existing_metadata={},
             title=title,

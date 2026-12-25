@@ -186,6 +186,8 @@ class BibTeXWritingMixin:
         """
         from datetime import datetime
 
+        from scitex_scholar import __version__
+
         # Handle Papers object
         if hasattr(papers, "papers"):
             paper_list = papers.papers
@@ -199,11 +201,10 @@ class BibTeXWritingMixin:
         bibtex_lines.append(
             "% ============================================================"
         )
-        bibtex_lines.append("% SciTeX Scholar - Merged BibTeX File")
+        bibtex_lines.append(f"% Merged by SciTeX Scholar {__version__}")
         bibtex_lines.append(
             f"% Generated: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}"
         )
-        bibtex_lines.append("% Author: Yusuke Watanabe")
         bibtex_lines.append(
             "% ============================================================"
         )

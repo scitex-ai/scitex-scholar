@@ -14,6 +14,7 @@ __DIR__ = os.path.dirname(__FILE__)
 __FILE__ = __file__
 
 import asyncio
+import re
 import signal
 import socket
 import subprocess
@@ -79,6 +80,10 @@ if hasattr(self, "_persistent_context") and self._persistent_context:
 _OWN_BROWSERS: Set[int] = set()
 
 
+#: The name of the program: "chrome", "chromium-browser", "Google Chrome"
+_CHROME = re.compile(r"(^|[/ _-])(chrome|chromium)([ -]|$)", re.IGNORECASE)
+
+
 def _lock_of(profile_dir: Path) -> Tuple[str, str]:
     """Host and process that Chrome wrote into the lock; "" if there is none."""
     try:
@@ -103,8 +108,13 @@ def _browser_using(profile_dir: Path) -> Optional[int]:
         ).stdout
     except OSError:
         return int(pid)
-    # The number may belong to another program by now
-    return int(pid) if str(profile_dir) in arguments else None
+    # The number may belong to another program by now. A Chrome may have the
+    # profile open under another spelling of its path, or through a link.
+    program, *options = arguments.split(" --")
+    is_browser = _CHROME.search(program) and not any(
+        option.startswith("type=") for option in options  # a tab, not the browser
+    )
+    return int(pid) if is_browser or str(profile_dir) in arguments else None
 
 
 class ScholarBrowserManager(BrowserMixin):

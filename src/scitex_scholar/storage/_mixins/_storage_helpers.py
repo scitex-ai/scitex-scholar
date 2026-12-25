@@ -14,7 +14,7 @@ from typing import TYPE_CHECKING, Dict, Optional
 
 import scitex_logging as logging
 
-from scitex_scholar._library_files import write_record
+from scitex_scholar._library_files import read_record, write_record
 
 if TYPE_CHECKING:
     from scitex_scholar.core.Paper import Paper
@@ -85,18 +85,7 @@ class StorageHelpersMixin:
 
         metadata_file = storage_path / "metadata.json"
 
-        existing_data = {}
-        if metadata_file.exists():
-            try:
-                with open(metadata_file) as f:
-                    existing_data = json.load(f)
-            except Exception as exc:
-                logger.warning(
-                    f"save_paper_incremental: unreadable existing metadata "
-                    f"at {metadata_file}; merging onto empty dict "
-                    f"({type(exc).__name__}: {exc})"
-                )
-
+        existing_data = read_record(metadata_file)
         new_data = paper.model_dump()
         merged_data = self._merge_metadata(existing_data, new_data)
 

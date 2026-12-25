@@ -43,12 +43,15 @@ this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   A key that now belongs to another paper is told as such: "Key Smith2020 now means 'Kidney
   stones': for 'Sleep in mice' cite Smith20".
   Before, one key in two files stopped the merge, also when both files have the same paper.
+- The head of a merged .bib names Scholar, its version and the date. It named a developer of
+  Scholar as the author of your file.
 - The export of a project's library writes the papers. It said "No papers found" every time.
 - A year such as "in press" no longer makes a whole .bib file disappear from the merged file. A
   file that cannot be read is named at the head of the merged file.
 - Saving a paper that is already in the library adds to its record. Before, abstract, volume,
   citations and the path of the PDF were erased when the new source did not have them, and the
-  paper left the project it was in. A record that cannot be read is not written over.
+  paper left the project it was in. A record that cannot be read is not written over, by no
+  command; `library refresh` names such files and does the others.
   A save that is interrupted leaves the earlier record, not half of the new one.
 - Two papers of the same surname, year and journal are both in the project. The second one was
   stored but not linked, so it was missing from the project and its bibliography.
@@ -60,7 +63,8 @@ this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   group libraries get the right address. A misspelt Mendeley folder gives an error and no longer
   imports the whole library.
 - Scholar ends only browsers it started itself. Opening a browser profile that was in use closed
-  the browser of the user or of another run; now a message names the process that has it open.
+  the browser of the user or of another run; now a message names the process that has it open. The
+  lock of a running Chrome is not removed, also when it opened the profile through a link.
   Starting the virtual display no longer ends other programs either. The unused function
   `cleanup_scholar_processes`, which closed every Chrome and every virtual display of the user,
   is gone.
@@ -90,7 +94,10 @@ this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   journal, and every supplement. The title of the paper is in the file name.
 - Papers in the trash of Zotero are not imported from its local database.
 - `dedupe` keeps what it has set aside before. A second run removed the first copy, with the
-  notes in it.
+  notes in it. The links of your projects lead to the kept paper afterwards, also those that an
+  earlier run left dead; the paper was missing from the project and its bibliography. PDFs and
+  notes that only the paper set aside has are named with their place, and nothing is joined.
+  Of two equal records the newer one is kept; it was a matter of chance.
 - `papers.filter(condition, year_min=2010)` applies both. It ignored the year.
 
 ## [1.34.2] - 2026-12-25

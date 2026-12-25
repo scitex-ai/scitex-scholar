@@ -9,7 +9,7 @@ import sys
 
 import pytest
 
-from scitex_scholar._library_files import write_record
+from scitex_scholar._library_files import read_record, write_record
 
 
 @pytest.fixture
@@ -66,3 +66,23 @@ def test_a_record_that_is_a_link_stays_one(record, tmp_path):
     write_record(link, {"a": 1})
     # Assert
     assert (link.is_symlink(), json.loads(record.read_text())) == (True, {"a": 1})
+
+
+def test_a_record_that_is_not_there_is_empty(tmp_path):
+    # Arrange
+    path = tmp_path / "no-paper" / "metadata.json"
+    # Act
+    found = read_record(path)
+    # Assert
+    assert found == {}
+
+
+@pytest.mark.parametrize("text", ["", "{ half", "[1, 2]", "null"])
+def test_a_record_that_cannot_be_read_is_an_error(record, text):
+    # Arrange
+    record.write_text(text)
+    # Act
+    message = "nothing was saved over it"
+    # Assert
+    with pytest.raises(ValueError, match=message):
+        read_record(record)
