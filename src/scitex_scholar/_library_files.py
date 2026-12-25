@@ -24,7 +24,7 @@ import stat
 import uuid
 from contextlib import contextmanager, suppress
 from pathlib import Path
-from typing import Any, Iterator, Union
+from typing import Any, Dict, Iterator, Union
 
 PathLike = Union[str, Path]
 
@@ -34,6 +34,7 @@ __all__ = [
     "open_folder",
     "paper_name",
     "read_bytes",
+    "read_record",
     "read_text",
     "remove_folder",
     "serves_users",
@@ -114,6 +115,25 @@ def write_bytes(root: PathLike, name: str, data: bytes) -> None:
     path = Path(root) / name
     path.parent.mkdir(parents=True, exist_ok=True)
     _replace(path, data)
+
+
+def read_record(path: PathLike) -> Dict[str, Any]:
+    """The record stored at ``path``, to add to it; empty if there is none.
+
+    A record that cannot be read is a ValueError: taken for empty, it would be
+    written over, and with it what the user can still repair.
+    """
+    try:
+        record = json.loads(Path(path).read_text(encoding="utf-8"))
+        if not isinstance(record, dict):
+            raise ValueError("this is no record")
+    except FileNotFoundError:
+        return {}
+    except (OSError, ValueError) as exc:
+        raise ValueError(
+            f"{path} cannot be read, so nothing was saved over it: {exc}"
+        ) from exc
+    return record
 
 
 def write_record(path: PathLike, record: Any) -> None:

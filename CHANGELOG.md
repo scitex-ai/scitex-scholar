@@ -48,7 +48,8 @@ this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   file that cannot be read is named at the head of the merged file.
 - Saving a paper that is already in the library adds to its record. Before, abstract, volume,
   citations and the path of the PDF were erased when the new source did not have them, and the
-  paper left the project it was in. A record that cannot be read is not written over.
+  paper left the project it was in. A record that cannot be read is not written over, by no
+  command; `library refresh` names such files and does the others.
   A save that is interrupted leaves the earlier record, not half of the new one.
 - Two papers of the same surname, year and journal are both in the project. The second one was
   stored but not linked, so it was missing from the project and its bibliography.

@@ -15,7 +15,7 @@ from pathlib import Path
 
 import click
 
-from .._library_files import write_record
+from .._library_files import read_record, write_record
 from ._library_shared import default_library_root as _default_library_root
 from ._scaffolding import spec_command_kwargs
 
@@ -34,13 +34,17 @@ def _project_metadata_path(library_root: Path, project: str) -> Path:
 
 
 def _load_project_metadata(library_root: Path, project: str) -> dict:
-    p = _project_metadata_path(library_root, project)
-    if not p.exists():
-        return {}
+    return read_record(_project_metadata_path(library_root, project))
+
+
+def _projects_of(entry_dir: Path) -> list:
+    """The projects in the record of a paper; none if it cannot be read."""
     try:
-        return _json.loads(p.read_text())
-    except (OSError, ValueError):
-        return {}
+        record = read_record(entry_dir / "metadata.json")
+    except ValueError as exc:
+        click.secho(f"Skipped: {exc}", fg="yellow", err=True)
+        return []
+    return (record.get("container") or {}).get("projects") or []
 
 
 def _save_project_metadata(library_root: Path, project: str, data: dict) -> None:
@@ -234,29 +238,27 @@ def library_refresh(project, library_root, sync_hosts, pull, delete, dry_run, as
                 proj
                 for entry_dir in master.iterdir()
                 if entry_dir.is_dir() and (entry_dir / "metadata.json").exists()
-                for proj in (
-                    (
-                        _json.loads((entry_dir / "metadata.json").read_text()).get(
-                            "container"
-                        )
-                        or {}
-                    ).get("projects")
-                    or []
-                )
+                for proj in _projects_of(entry_dir)
                 if not dry_run  # don't churn metadata in dry-run
             }
         )
     )
 
+    written = []
     if not dry_run:
         for proj in affected_projects:
-            pm = _load_project_metadata(root, proj)
+            try:
+                pm = _load_project_metadata(root, proj)
+            except ValueError as exc:
+                click.secho(f"Skipped: {exc}", fg="yellow", err=True)
+                continue
             pm.setdefault("project", proj)
             pm.setdefault("created_at", started.isoformat() + "Z")
             pm["last_refresh"] = refresh_record
             if sync_results and (project is None or project == proj):
                 pm.setdefault("syncs", []).extend(sync_results)
             _save_project_metadata(root, proj, pm)
+            written.append(proj)
 
     report = {
         "library_root": str(root),
@@ -264,7 +266,7 @@ def library_refresh(project, library_root, sync_hosts, pull, delete, dry_run, as
         "reconcile": rec.to_dict(),
         "symlinks": symlink_stats,
         "syncs": sync_results,
-        "metadata_written": [] if dry_run else affected_projects,
+        "metadata_written": written,
     }
     if as_json:
         click.echo(_json.dumps(report, indent=2, default=str))
@@ -286,5 +288,5 @@ def library_refresh(project, library_root, sync_hosts, pull, delete, dry_run, as
             f"({s['duration_sec']:.1f}s)",
             fg=color,
         )
-    if not dry_run and affected_projects:
-        click.echo(f"  metadata: wrote {len(affected_projects)} project_metadata.json")
+    if written:
+        click.echo(f"  metadata: wrote {len(written)} project_metadata.json")

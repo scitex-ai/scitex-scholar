@@ -21,7 +21,7 @@ from typing import Any, Dict, List, Optional
 
 import scitex_logging as logging
 
-from scitex_scholar._library_files import write_record
+from scitex_scholar._library_files import read_record, write_record
 from scitex_scholar._library_names import family_name, link_name
 from scitex_scholar.config import ScholarConfig
 
@@ -279,14 +279,7 @@ class LibraryCacheManager:
             master_storage_path.mkdir(parents=True, exist_ok=True)
             master_metadata_file = master_storage_path / "metadata.json"
 
-            existing_metadata = {}
-            if master_metadata_file.exists():
-                try:
-                    with open(master_metadata_file, "r") as file_:
-                        existing_metadata = json.load(file_)
-                except Exception as exc_:
-                    logger.warning(f"Error loading existing metadata: {exc_}")
-
+            existing_metadata = read_record(master_metadata_file)
             comprehensive_metadata = {
                 **existing_metadata,
                 "title": title,
