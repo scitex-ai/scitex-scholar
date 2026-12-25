@@ -16,6 +16,9 @@ from pathlib import Path
 
 import click
 
+from scitex_scholar import _library_files as library_files
+from scitex_scholar._export_keys import key_as_before, stored_key
+
 from ._library_shared import default_library_root as _default_library_root
 from ._scaffolding import spec_command_kwargs
 
@@ -74,20 +77,8 @@ def _metadata_to_bibtex(paper_id: str, data: dict) -> str:
     id_ = md.get("id", {}) or {}
 
     authors = basic.get("authors") or []
-    first_author = "Unknown"
-    if authors:
-        first = authors[0]
-        if isinstance(first, str):
-            first_author = first.replace(",", " ").split()[-1]
-        elif isinstance(first, dict):
-            first_author = (
-                first.get("family")
-                or first.get("last")
-                or first.get("name")
-                or "Unknown"
-            )
     year = basic.get("year") or "0000"
-    key = f"{first_author}{year}_{paper_id}"
+    key = stored_key(data) or key_as_before(paper_id, data)
 
     fields = {
         "title": basic.get("title"),
@@ -114,13 +105,24 @@ def _metadata_to_bibtex(paper_id: str, data: dict) -> str:
     return "\n".join(lines)
 
 
+def _keep_key(record: Path, key: str) -> None:
+    """The record keeps the key that this export gives. Reading alone is enough
+    to export, so a library that cannot be written to is only a warning."""
+    try:
+        library_files.keep_export_key(record, key)
+    except (OSError, ValueError) as exc:
+        click.echo(f"The key {key} could not be kept in the library: {exc}", err=True)
+
+
 def _export_bibtex(library_root: Path, project: str, out: Path) -> int:
     n = 0
     with out.open("w", encoding="utf-8") as f:
         f.write("% Exported by scitex-scholar library export\n")
         f.write(f"% project = {project}\n")
         f.write(f"% generated_at = {datetime.now(timezone.utc).isoformat()}\n\n")
-        for paper_id, _, data in _project_papers(library_root, project):
+        for paper_id, paper_dir, data in _project_papers(library_root, project):
+            if not stored_key(data):
+                _keep_key(paper_dir / "metadata.json", key_as_before(paper_id, data))
             f.write(_metadata_to_bibtex(paper_id, data))
             f.write("\n\n")
             n += 1

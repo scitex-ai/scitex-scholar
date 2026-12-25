@@ -7,6 +7,14 @@ this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Changed
+
+- The key of a paper in `library export --format bibtex` stays when author or year are corrected
+  later; the record keeps it in `container.export_key`. A paper that is in the library already keeps
+  the key that every earlier export gave it, also where that is the given name ("Smith, John" is
+  `John2020_...`), so no manuscript has to change. A paper that is saved from now on gets the family
+  name.
+
 ## [1.37.1] - 2026-12-26
 
 ### Changed

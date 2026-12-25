@@ -26,11 +26,14 @@ from contextlib import contextmanager, suppress
 from pathlib import Path
 from typing import Any, Dict, Iterator, Union
 
+from ._export_keys import FIELD, with_export_key
+
 PathLike = Union[str, Path]
 
 __all__ = [
     "LibraryPlaceError",
     "is_file",
+    "keep_export_key",
     "open_folder",
     "paper_name",
     "read_bytes",
@@ -140,10 +143,28 @@ def write_record(path: PathLike, record: Any) -> None:
     """Put a metadata.json at ``path`` in one step.
 
     A program that ends in the middle leaves the earlier record, not half of
-    the new one, which no later save could read or would write over.
+    the new one, which no later save could read or would write over. The key that
+    the paper has in an export stays, whatever changed in the record.
     """
+    path = Path(path)
+    try:
+        record = with_export_key(path.parent.name, read_record(path), record)
+    except ValueError:
+        pass  # what is there cannot be read, so its key is not known
+    _put_record(path, record)
+
+
+def keep_export_key(path: PathLike, key: str) -> None:
+    """Write the key into the record at ``path``, as it is now."""
+    record = read_record(path)
+    container = record.get("container")
+    kept = {**container} if isinstance(container, dict) else {}
+    _put_record(Path(path), {**record, "container": {**kept, FIELD: key}})
+
+
+def _put_record(path: Path, record: Any) -> None:
     text = json.dumps(record, indent=2, ensure_ascii=False)
-    _replace(Path(path), text.encode("utf-8"))
+    _replace(path, text.encode("utf-8"))
 
 
 def _replace(path: Path, data: bytes) -> None:
