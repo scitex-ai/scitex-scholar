@@ -376,8 +376,11 @@ class ScholarLocalProjectProvider(LocalProjectProvider):
     """
 
     def list_projects(self, request=None):
-        """Projects the picker may offer: real project dirs only."""
-        from scitex_scholar.storage._project_reconcile import RESERVED_LIBRARY_DIRS
+        """Projects the picker may offer (see ``is_project_dir``)."""
+        from scitex_scholar.storage._project_reconcile import (
+            RESERVED_LIBRARY_DIRS,
+            is_project_dir,
+        )
 
         reserved = {name.upper() for name in RESERVED_LIBRARY_DIRS}
         return [
@@ -386,7 +389,7 @@ class ScholarLocalProjectProvider(LocalProjectProvider):
             # Case-insensitive: the primary-store folder is the same internal store on
             # a case-insensitive filesystem, and MUST NOT slip through here.
             if entry.name.upper() not in reserved
-            and not (self.root / entry.name).is_symlink()
+            and is_project_dir(self.root, self.root / entry.name)
         ]
 
 
@@ -1971,9 +1974,7 @@ def library_list(request):
         for r in rows
     ]
     if project:
-        # A linked folder is no project to select here: Save refuses it too
-        linked = (root / project).is_symlink()
-        papers = [p for p in papers if project in p["projects"] and not linked]
+        papers = [p for p in papers if project in p["projects"]]
     if query:
         papers = _filter_library_papers(papers, query, command)
     return JsonResponse(_payload(papers, len(rows)))

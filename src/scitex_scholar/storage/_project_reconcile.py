@@ -56,20 +56,29 @@ class ReconcileReport:
 # directory cannot be honoured by one surface and offered by another.
 
 
-def _project_dirs(library_root: Path) -> List[Path]:
-    """The folders of the projects.
+def is_project_dir(library_root: Path, folder: Path) -> bool:
+    """Whether ``folder``, which is in the library, is the folder of a project.
 
-    One may be a link, for example to another disk. Not in a host: there it
-    could lead into the library of another user.
+    It may be a link to a place outside the library, for example on another disk.
+    Not in a host: there it could lead into the library of another user. A link
+    to a place in the library is only another name for what is there.
     """
-    hosted = library_files.serves_users()
-    return [
-        p
-        for p in sorted(library_root.iterdir())
-        if p.is_dir()
-        and p.name not in RESERVED_LIBRARY_DIRS
-        and not (hosted and p.is_symlink())
-    ]
+    if folder.name in RESERVED_LIBRARY_DIRS or not folder.is_dir():
+        return False
+    if not folder.is_symlink():
+        return True
+    if library_files.serves_users():
+        return False
+    place = folder.resolve()
+    return not any(
+        place.is_relative_to(own.resolve())
+        for own in (library_root, library_root / "MASTER")
+    )
+
+
+def _project_dirs(library_root: Path) -> List[Path]:
+    """The folders of the projects."""
+    return [p for p in sorted(library_root.iterdir()) if is_project_dir(library_root, p)]
 
 
 def _place_of(entry: Path, master: Path) -> Path:
