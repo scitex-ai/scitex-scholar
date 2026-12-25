@@ -177,6 +177,8 @@ def _row_from_metadata(
         md = json.loads(library_files.read_text(library_root_key, name))
     except (OSError, ValueError):
         return None
+    if not isinstance(md, dict):
+        return None
     m = md.get("metadata", {}) or {}
     id_ = m.get("id", {}) or {}
     basic = m.get("basic", {}) or {}

@@ -223,7 +223,8 @@ class ZoteroLinker:
 
                     # Save to library
                     paper_id = self.library_manager.save_resolved_paper(
-                        paper_data=paper, project=self.project
+                        # A sync carries the changes made in Zotero
+                        paper_data=paper, project=self.project, replace=True
                     )
 
                     # Track synced item

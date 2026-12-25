@@ -953,14 +953,31 @@ document.addEventListener("DOMContentLoaded", () => {
       // A dict keyed call, not a template literal: scholarT looks the string
       // up verbatim, so an interpolated literal could never match the
       // catalog and the JA page showed English here (review blocker 2).
-      setIoStatus(
+      const said = [
         scholarT(
           data.imported === 1
             ? "Imported %(n)s paper from %(file)s"
             : "Imported %(n)s papers from %(file)s",
           { n: data.imported, file: pendingImportName },
         ),
-      );
+      ];
+      const named = (entries, text) => {
+        const more = entries.length > 3 ? ` (+${entries.length - 3})` : "";
+        return entries.slice(0, 3).map(text).join("; ") + more;
+      };
+      const differs = data.differs || [];
+      const failed = data.not_imported || [];
+      if (differs.length) {
+        const papers = named(differs, (e) => `${e.title} (${e.fields.join(", ")})`);
+        said.push(scholarT("Kept as they were in your library: %(papers)s", { papers }));
+      }
+      if (failed.length) {
+        const papers = named(failed, (e) => e.title);
+        said.push(
+          scholarT("Not imported, their records cannot be read: %(papers)s", { papers }),
+        );
+      }
+      setIoStatus(said.join(". "), failed.length > 0);
       hideImportPreview();
       loadLibrary(true); // refresh the list to show the imported papers
     } catch (err) {

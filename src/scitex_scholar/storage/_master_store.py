@@ -23,7 +23,9 @@ from typing import Any, Dict, List, Optional
 
 import scitex_logging as logging
 
-from scitex_scholar._library_files import write_record
+from scitex_scholar._library_files import read_record, write_record
+
+from ._mixins._stored_metadata import fill_record
 
 logger = logging.getLogger(__name__)
 
@@ -138,12 +140,14 @@ def add_paper(
 
     Writes ``<paper_id>.pdf`` (copied), ``<paper_id>.bib`` and
     ``metadata.json`` (package schema), then indexes the row best-effort.
-    Idempotent for existing files (PDF copy skipped when present).
+    What the library has of the paper stays: its files are not replaced, and its
+    record is only filled where it is empty. ValueError if that cannot be read.
     """
     library_root = Path(library_root)
     paper_id = paper_id_for(identifier, id_type)
     paper_dir = library_root / "MASTER" / paper_id
     paper_dir.mkdir(parents=True, exist_ok=True)
+    stored = read_record(paper_dir / "metadata.json")
 
     result: Dict[str, Path] = {}
 
@@ -155,11 +159,14 @@ def add_paper(
 
     if bibtex_content:
         dest_bib = paper_dir / f"{paper_id}.bib"
-        dest_bib.write_text(bibtex_content)
+        if not dest_bib.exists():
+            dest_bib.write_text(bibtex_content)
         result["bibtex"] = dest_bib.relative_to(library_root)
 
     skeleton = _skeleton(identifier, id_type)
     skeleton["metadata"] = _merge_metadata(skeleton["metadata"], metadata)
+    if stored:
+        skeleton, _ = fill_record(stored, skeleton)
     write_record(paper_dir / "metadata.json", skeleton)
 
     _index_row_best_effort(library_root, paper_id)

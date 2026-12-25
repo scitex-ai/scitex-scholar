@@ -3,9 +3,18 @@
 
 from __future__ import annotations
 
-from typing import Any, Callable, Dict, List, Mapping, Optional
+from typing import Any, Callable, Dict, List, Mapping, Optional, Tuple
 
-__all__ = ["add_metadata", "as_nested", "bibtex_record"]
+from scitex_scholar._library_names import family_name
+from scitex_scholar._utils.text._cite_keys import plain_doi
+
+__all__ = [
+    "add_metadata",
+    "as_nested",
+    "bibtex_record",
+    "fill_record",
+    "with_unknown_fields",
+]
 
 #: Lists that one source gives as a whole. All other lists grow.
 _WHOLE_LISTS = frozenset({"authors"})
@@ -62,6 +71,95 @@ def add_metadata(stored: Mapping[str, Any], new: Mapping[str, Any]) -> Dict[str,
         else:
             added[name] = value
     return added
+
+
+def _differing(stored: Mapping[str, Any], new: Mapping[str, Any]) -> List[str]:
+    """Which of title, authors, year and DOI both give, and give differently."""
+
+    def basic(record: Mapping[str, Any], name: str) -> Any:
+        return (record.get("basic") or {}).get(name)
+
+    def words(title: Any) -> List[str]:
+        return "".join(c for c in str(title) if c not in "{}").casefold().split()
+
+    def names(authors: Any) -> List[str]:
+        authors = authors if isinstance(authors, list) else [authors]
+        return [family_name(author).casefold() for author in authors]
+
+    def doi(record: Mapping[str, Any]) -> Any:
+        return (record.get("id") or {}).get("doi")
+
+    pairs = [
+        ("title", basic(stored, "title"), basic(new, "title"), words),
+        ("authors", basic(stored, "authors"), basic(new, "authors"), names),
+        ("year", basic(stored, "year"), basic(new, "year"), str),
+        ("doi", doi(stored), doi(new), plain_doi),
+    ]
+    return [
+        name
+        for name, old, value, same in pairs
+        if not _is_empty(old) and not _is_empty(value) and same(old) != same(value)
+    ]
+
+
+def _filled(stored: Mapping[str, Any], new: Mapping[str, Any]) -> Dict[str, Any]:
+    filled, changed = dict(stored), set()
+    has_pages = any(not _is_empty(stored.get(name)) for name in _PAGES)
+    for name, value in new.items():
+        old = stored.get(name)
+        if _is_empty(value) or name.endswith("_engines"):
+            continue
+        if name in _PAGES and has_pages:  # halves of two statements do not fit
+            continue
+        if name == "bibtex":
+            filled[name] = _joined_keys(old, value) if old else value
+        elif isinstance(old or {}, Mapping) and isinstance(value, Mapping):
+            inner = _filled(old or {}, value)
+            if inner:
+                filled[name] = inner
+        elif _is_empty(old):
+            filled[name] = value
+        elif isinstance(old, list) and isinstance(value, list) and (
+            name not in _WHOLE_LISTS
+        ):
+            filled[name] = old + [item for item in value if item not in old]
+        if filled.get(name) != old:
+            changed.add(f"{name}_engines")
+    for name in changed & set(new):  # who gave a value, only for values taken
+        old = stored.get(name) or []
+        sources = [item for item in new[name] or [] if item not in old]
+        if sources:
+            filled[name] = old + sources
+    return filled
+
+
+def fill_record(
+    stored: Mapping[str, Any], new: Mapping[str, Any]
+) -> Tuple[Dict[str, Any], List[str]]:
+    """``stored`` with what an import gives in addition, and what differs.
+
+    An import replaces and removes nothing: it fills empty fields and adds to
+    lists (keywords, projects). The names of the fields for which it says
+    something else are returned. With another DOI it is about another version
+    of the paper, and nothing of its metadata is taken.
+    """
+    differs = _differing(stored.get("metadata") or {}, new.get("metadata") or {})
+    if "doi" in differs:
+        new = {name: value for name, value in new.items() if name != "metadata"}
+    return _filled(stored, new), differs
+
+
+def with_unknown_fields(
+    stored: Mapping[str, Any], new: Mapping[str, Any]
+) -> Dict[str, Any]:
+    """``new`` with the fields of ``stored`` that this version does not know."""
+    whole = dict(new)
+    for name, old in stored.items():
+        if name not in new:
+            whole[name] = old
+        elif isinstance(old, Mapping) and isinstance(new[name], Mapping):
+            whole[name] = with_unknown_fields(old, new[name])
+    return whole
 
 
 def as_nested(

@@ -589,6 +589,12 @@ def _js_i18n_dict() -> dict:
         "Selected sources": _i18n("Selected sources"),
         "Imported %(n)s paper from %(file)s": _i18n("Imported %(n)s paper from %(file)s"),
         "Imported %(n)s papers from %(file)s": _i18n("Imported %(n)s papers from %(file)s"),
+        "Kept as they were in your library: %(papers)s": _i18n(
+            "Kept as they were in your library: %(papers)s"
+        ),
+        "Not imported, their records cannot be read: %(papers)s": _i18n(
+            "Not imported, their records cannot be read: %(papers)s"
+        ),
         # Search tab slice 2 (old-direct parity): per-result Save and the
         # bulk/pipeline pills render these client-side, so each MUST be a
         # key here -- an English literal in search.js is invisible to the
@@ -1789,6 +1795,51 @@ def _load_library_paper(root: Path, paper_id: str):
     return paper
 
 
+def _stored_record(root: Path, library_id: str) -> dict:
+    """The record of a paper as it lies there; empty if there is none.
+
+    One that cannot be read is a ValueError: nothing may be written over it.
+    """
+    try:
+        name = library_files.paper_name(_assert_safe_library_id(library_id))
+        record = json.loads(library_files.read_text(root, name))
+    except FileNotFoundError:
+        return {}
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError):
+        raise ValueError(_UNREADABLE_RECORD) from None
+    if not isinstance(record, dict):
+        raise ValueError(_UNREADABLE_RECORD)
+    return record
+
+
+_UNREADABLE_RECORD = (
+    "The library's record of this paper cannot be read. Nothing was saved over it."
+)
+
+
+def _add_library_paper(paper, root: Path) -> list:
+    """Put a paper into the library, or fill what its record there leaves empty.
+
+    Nothing in the record is replaced or removed. Returns the names of the
+    fields (title, authors, year, doi) that the library has differently.
+    """
+    from scitex_scholar.storage._mixins import MetadataConversionMixin
+    from scitex_scholar.storage._mixins._stored_metadata import as_nested, fill_record
+
+    stored = _stored_record(root, paper.container.library_id)
+    if not stored:
+        _save_library_paper(paper, root)
+        return []
+    convert = MetadataConversionMixin()._convert_to_standardized_metadata
+    held = as_nested(stored, convert)  # a record of an early version is flat
+    # Its container is its own: the key a manuscript cites, projects, dates
+    record, differs = fill_record(held, {"metadata": paper.to_dict()["metadata"]})
+    if record != held:
+        name = library_files.paper_name(paper.container.library_id)
+        library_files.write_text(root, name, json.dumps(record, indent=2))
+    return differs
+
+
 def _save_library_paper(paper, root: Path) -> Path:
     """Persist an enriched Paper to its primary dir.
 
@@ -1801,10 +1852,17 @@ def _save_library_paper(paper, root: Path) -> Path:
 
     The library_id is validated to be a single safe path component BEFORE any
     write, so MASTER/<library_id> can never escape the library root.
+
+    For a new paper, or one that was read from the library and changed. What is
+    not a field of this version stays. A paper from elsewhere goes through
+    ``_add_library_paper``.
     """
+    from scitex_scholar.storage._mixins._stored_metadata import with_unknown_fields
+
     library_id = _assert_safe_library_id(paper.container.library_id)
     name = library_files.paper_name(library_id)
-    library_files.write_text(root, name, json.dumps(paper.to_dict(), indent=2))
+    record = with_unknown_fields(_stored_record(root, library_id), paper.to_dict())
+    library_files.write_text(root, name, json.dumps(record, indent=2))
     return root / name
 
 
@@ -2335,7 +2393,7 @@ def _derived_library_id(paper) -> str:
     return hashlib.sha1(key.encode("utf-8")).hexdigest()[:8].upper()
 
 
-def _preview_import_entry(paper, root: Path) -> dict:
+def _preview_import_entry(paper, root: Path, dois: dict) -> dict:
     """One parsed BibTeX entry for the import preview (no writes).
 
     The derived library_id is computed exactly as the save path computes
@@ -2344,7 +2402,7 @@ def _preview_import_entry(paper, root: Path) -> dict:
     (same reflection rule as the save-bulk row handles); only display
     fields travel.
     """
-    library_id = _assert_safe_library_id(_derived_library_id(paper))
+    library_id = _id_for_import(paper, root, dois)
     authors = paper.metadata.basic.authors or []
     return {
         "title": paper.metadata.basic.title or "",
@@ -2356,17 +2414,36 @@ def _preview_import_entry(paper, root: Path) -> dict:
     }
 
 
-def _keys_in_use(root: Path) -> set:
-    """The keys of an export of the library, in lower case: BibTeX ignores case."""
+def _library_now(root: Path) -> tuple:
+    """The keys of an export of the library, and the paper of each DOI.
+
+    The keys are in lower case: BibTeX ignores case.
+    """
+    from scitex_scholar._utils.text._cite_keys import plain_doi
     from scitex_scholar.formatting import cite_keys
     from scitex_scholar.storage import _library_index as idx
 
     try:
         rows = idx.collect_rows(root, cite_keys=True)
     except (FileNotFoundError, ValueError):
-        return set()
+        return set(), {}
     keys = cite_keys([_row_to_formatting_dict(row) for row in rows])
-    return {key.lower() for key in keys}
+    dois = {plain_doi(row["doi"]): row["paper_id"] for row in rows if row["doi"]}
+    return {key.lower() for key in keys}, dois
+
+
+def _id_for_import(paper, root: Path, dois: dict) -> str:
+    """The id of the paper in the library, or the one that it will get.
+
+    The command line makes other ids than this page, so the DOI counts too:
+    a second record of the same DOI would make the library unreadable.
+    """
+    from scitex_scholar._utils.text._cite_keys import plain_doi
+
+    library_id = _assert_safe_library_id(_derived_library_id(paper))
+    if _has_library_paper(root, library_id):
+        return library_id
+    return dois.get(plain_doi(paper.metadata.id.doi or ""), library_id)
 
 
 def _keep_own_key(paper, used: set) -> None:
@@ -2426,6 +2503,7 @@ def library_import(request):
         # (Defect 2.) The regression test (slash/backslash/path-like payloads)
         # proves no server file is read.
         import scitex_scholar.storage.ScholarLibrary  # noqa: F401 -- registers loader
+        from scitex_scholar._utils.text._cite_keys import plain_doi
         from scitex_scholar.storage.BibTeXHandler import BibTeXHandler
 
         papers = BibTeXHandler()._papers_from_bibtex_text(bibtex_text)
@@ -2448,34 +2526,49 @@ def library_import(request):
         ):
             # Preview-before-save (old-direct unification slice 5): report
             # the parsed entries with exists flags, write nothing.
+            _, dois = _library_now(root)
             return JsonResponse(
                 {
                     "preview": True,
-                    "entries": [_preview_import_entry(p, root) for p in papers],
+                    "entries": [_preview_import_entry(p, root, dois) for p in papers],
                 }
             )
 
-        imported = []
-        used = _keys_in_use(root)
+        imported = 0
+        differs, not_imported = [], []
+        used, dois = _library_now(root)
         for paper in papers:
-            # Validate the id is a single safe path component BEFORE persisting,
-            # so MASTER/<library_id> can never escape the library root.
-            library_id = _assert_safe_library_id(_derived_library_id(paper))
-            if _has_library_paper(root, library_id):
-                # Its key is in a manuscript already, and its projects are its own
-                paper.container = _load_library_paper(root, library_id).container
-            else:
+            library_id = _id_for_import(paper, root, dois)
+            if not _has_library_paper(root, library_id):
                 _keep_own_key(paper, used)
             paper.container.library_id = library_id
-            _save_library_paper(paper, root)
-            imported.append(library_id)
+            title = paper.metadata.basic.title or ""
+            try:
+                fields = _add_library_paper(paper, root)
+            except ValueError as e:
+                logger.warning(f"library import: {library_id} not imported ({e})")
+                not_imported.append({"title": title, "error": _UNREADABLE_RECORD})
+                continue
+            imported += 1
+            if paper.metadata.id.doi:
+                dois.setdefault(plain_doi(paper.metadata.id.doi), library_id)
+            if fields:
+                differs.append({"title": title, "fields": fields})
 
-        # The success body reports STATE ONLY: the imported count (the toast
-        # reads data.imported, then loadLibrary refreshes authoritative
-        # state). The per-paper ids are derived from caller-supplied BibTeX
-        # content and are unread in static/ + templates/ -- echoing them is
-        # the same reflection class as the save-bulk library_id echo.
-        return JsonResponse({"ok": True, "imported": len(imported)})
+        # The success body reports STATE ONLY: the imported count, the entries
+        # whose paper the library has with other values (the library's were
+        # kept), and those that were not imported. The per-paper ids are
+        # derived from caller-supplied BibTeX content and are unread in
+        # static/ + templates/ -- echoing them is the same reflection class as
+        # the save-bulk library_id echo.
+        return JsonResponse(
+            {
+                "ok": True,
+                "imported": imported,
+                "differs": differs,
+                "not_imported": not_imported,
+            }
+        )
     except Exception as e:
         logger.error(f"library import failed: {e}", exc_info=True)
         return JsonResponse({"error": "Import failed. Try again later."}, status=500)
@@ -2844,7 +2937,7 @@ def library_save(request):
     else:
         _file_after_save = False
     try:
-        _save_library_paper(paper, root)
+        _add_library_paper(paper, root)
     except ValueError as e:
         return JsonResponse({"error": str(e)}, status=400)
     except OSError as e:
@@ -2924,7 +3017,7 @@ def library_save_bulk(request):
         if not paper.container.library_id:
             paper.container.library_id = _derived_library_id(paper)
         try:
-            _save_library_paper(paper, root)
+            _add_library_paper(paper, root)
         except (ValueError, OSError) as e:
             # The failure object identifies the row by index only. The
             # caller-supplied library_id is NEVER reflected: echoing it back
