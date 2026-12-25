@@ -7,6 +7,8 @@ this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.36.0] - 2026-12-25
+
 ### Fixed
 
 - Downloading PDFs by DOI works again: `--doi ... --download`, `--dois`, a project and a .bib
