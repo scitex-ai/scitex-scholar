@@ -28,6 +28,14 @@ Save no longer writes a paper twice, keys stay.
 
 ### Fixed
 
+- The resolution of DOIs from Python no longer replaces the record of a paper that the library has.
+  In all versions so far, `LibraryManager.resolve_and_create_library_structure` (also `..._async`)
+  wrote it anew. Lost were its projects, the list of its PDFs, the key of the `.bib` file, the day it
+  was added, and keywords and fields of your own in `metadata.json`. The PDF files stayed, and so did
+  the notes, tags and importance that are set on the page: they are in a file of their own.
+  `resolve_and_update_library` emptied author, year and journal where none was given, in records of
+  the form of early versions. No command and no page uses these functions. Now both only fill what is
+  empty, like Save. Scholar cannot bring back what was overwritten; only a backup can.
 - The folder of a project may be a link, for example to another disk: `library refresh` keeps the
   project in the records of its papers and renews the links in it, which led nowhere after the
   move. Before, it took the project out of the records, and could remove a good link and write a
