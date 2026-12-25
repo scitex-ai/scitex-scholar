@@ -3,8 +3,6 @@
 from __future__ import annotations
 
 import asyncio
-import glob
-import os
 import threading
 import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -18,6 +16,9 @@ from scitex_scholar.pdf_download.strategies import (  # noqa: E402
 )
 
 PDF = b"%PDF-1.4\n%" + b"-" * 200_000 + b"\n%%EOF\n"
+FRAME = b"<html><body><iframe src='/viewer.pdf'></iframe></body></html>"
+ARTICLE = b"""<html><head><title>Ripples in sleep</title></head><body>
+<h1>Ripples in sleep</h1><form><input type=password></form></body></html>"""
 SIGN_IN = b"<html><body><form>Please sign in<input name=user></form></body></html>"
 PARTS = 8
 
@@ -30,9 +31,9 @@ class _Site(BaseHTTPRequestHandler):
 
     def do_GET(self):
         how = self.path.strip("/").split(".")[0]
-        if how in ("sign-in", "frame"):
-            frame = b"<html><body><iframe src='/viewer.pdf'></iframe></body></html>"
-            return self._send(SIGN_IN if how == "sign-in" else frame, "text/html")
+        pages = {"sign-in": SIGN_IN, "article": ARTICLE, "frame": FRAME}
+        if how in pages:
+            return self._send(pages[how], "text/html")
         if how == "session" and "user=me" not in (self.headers["Cookie"] or ""):
             return self._send(SIGN_IN, "text/html")
         self._send(PDF, "application/pdf", how)
@@ -64,29 +65,6 @@ def site():
     server.ended.set()
     server.shutdown()
     server.server_close()
-
-
-@pytest.fixture(scope="module")
-def chrome():
-    """How to start the Chrome or Chromium of this machine, with its PDF viewer."""
-    found = [
-        *glob.glob(
-            os.path.expanduser("~/.cache/ms-playwright/chromium-*/chrome-linux*/chrome")
-        ),
-        *filter(os.path.exists, ("/usr/bin/google-chrome", "/usr/bin/chromium")),
-    ]
-    if not found and os.environ.get("GITHUB_ACTIONS"):
-        pytest.fail(
-            "These tests must run on GitHub, but this machine has no Chrome. Install "
-            "one before the tests: python -m playwright install chromium"
-        )
-    if not found:
-        pytest.skip("no Chrome on this machine")
-    return {
-        "executable_path": found[0],
-        "ignore_default_args": ["--headless"],
-        "args": ["--headless=new", "--no-sandbox", "--disable-gpu"],
-    }
 
 
 def _fetch(chrome, address, path, **limits):
@@ -126,7 +104,7 @@ def test_a_slow_download_that_goes_on_is_waited_for(chrome, site, tmp_path, how)
     assert path.is_file() and path.read_bytes() == PDF
 
 
-@pytest.mark.parametrize("how", ["sign-in", "stuck"])
+@pytest.mark.parametrize("how", ["sign-in", "article", "stuck"])
 def test_nothing_is_stored_without_a_whole_pdf(chrome, site, tmp_path, how):
     # Arrange
     path = tmp_path / "paper.pdf"

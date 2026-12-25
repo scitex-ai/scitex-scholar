@@ -58,6 +58,9 @@ prefer_open_access: ${SCITEX_SCHOLAR_PREFER_OPEN_ACCESS:-true}
 enable_paywall_access: ${SCITEX_SCHOLAR_ENABLE_PAYWALL_ACCESS:-false}
 # Track paywall bypass attempts in metadata (for transparency)
 track_paywall_attempts: ${SCITEX_SCHOLAR_TRACK_PAYWALL_ATTEMPTS:-true}
+# Seconds to wait for you to sign in when a publisher asks for it.
+# Only in the "interactive" browser mode; the other modes do not wait.
+sign_in_wait_s: ${SCITEX_SCHOLAR_SIGN_IN_WAIT_S:-300}
 
 # Open Access Sources (repositories that are always free to download)
 OPENACCESS_SOURCES:

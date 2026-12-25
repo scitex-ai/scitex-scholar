@@ -12,11 +12,13 @@ import asyncio
 import time
 from contextlib import suppress
 from pathlib import Path
-from typing import TYPE_CHECKING, Any, List, Optional
+from typing import TYPE_CHECKING, Any, Callable, List, Optional
+from urllib.parse import urlsplit
 
 import scitex_logging as logging
 
 from ._saved_pdf import save_download_if_pdf, tells_of_download
+from ._sign_in_page import SignInNeeded, asks_to_sign_in, has_no_sign_of_it
 
 if TYPE_CHECKING:
     from playwright.async_api import BrowserContext, Page
@@ -27,6 +29,9 @@ __all__ = ["try_download_direct_async"]
 
 #: Seconds a page may take to start a download or to show a PDF in a frame.
 _SETTLE = 5
+
+#: Looks, half a second apart, that find no sign of signing in any more.
+_QUIET_LOOKS = 5
 
 _DOWNLOAD_THIS = """address => {
     const link = document.createElement("a");
@@ -44,25 +49,36 @@ async def try_download_direct_async(
     output_path: Path,
     func_name: str = "try_download_direct_async",
     no_progress_s: float = 60,
+    time_to_sign_in: Optional[Callable[[str], float]] = None,
 ) -> Optional[Path]:
     """Store the PDF at ``pdf_url`` in ``output_path``; None if there is none.
 
     A running download may take as long as it needs. It is given up when
     nothing has arrived for ``no_progress_s`` seconds.
+
+    A page to sign in on is a :class:`SignInNeeded`. ``time_to_sign_in`` gives
+    the seconds the user has to sign in there first; it is called with the address.
     """
     page = await context.new_page()
     try:
         fetch = _Fetch(context, page, Path(output_path), no_progress_s)
         await fetch.watch()
-        if await fetch.open(pdf_url) and await fetch.stored():
+        got = await fetch.take(pdf_url)
+        if not got and not fetch.shown and await asks_to_sign_in(page):
+            asked = page.url
+            seconds = time_to_sign_in(asked) if time_to_sign_in else 0
+            if not (seconds and await fetch.signed_in(pdf_url, seconds)):
+                raise SignInNeeded(asked)
+            got = await fetch.take(pdf_url)
+            if not got and not fetch.shown and await asks_to_sign_in(page):
+                raise SignInNeeded(page.url)
+        if got:
             logger.info(f"{func_name}: Downloaded {pdf_url} to {output_path}")
             return Path(output_path)
-        for address in fetch.shown:
-            if await fetch.save_shown(address):
-                logger.info(f"{func_name}: Downloaded {address} to {output_path}")
-                return Path(output_path)
         logger.info(f"{func_name}: No PDF is at {pdf_url}")
         return None
+    except SignInNeeded:
+        raise
     except Exception as exc:
         logger.warning(f"{func_name}: Direct download failed: {exc}")
         return None
@@ -103,6 +119,37 @@ class _Fetch:
         if progress.get("receivedBytes") != self._received:  # it is also told of a halt
             self._received = progress.get("receivedBytes")
             self._moved = time.monotonic()
+
+    async def take(self, address: str) -> bool:
+        """Store the PDF that has arrived or, if none has, the one at ``address``."""
+        here = self.shown or not self._downloads.empty()
+        if not here:
+            await self.open(address)
+        if not self._downloads.empty() and await self.stored():
+            return True
+        for shown in list(self.shown):
+            if await self.save_shown(shown):
+                return True
+        return False
+
+    async def signed_in(self, pdf_url: str, seconds: float) -> bool:
+        """Wait until the user has signed in: the PDF or the site's page is there."""
+        site = urlsplit(pdf_url).hostname
+        with suppress(Exception):
+            await self.page.bring_to_front()
+        end, quiet = time.monotonic() + seconds, 0
+        while time.monotonic() < end and not self.page.is_closed():
+            if self.shown or not self._downloads.empty():
+                return True
+            if self._user_took_over():
+                return False
+            back = urlsplit(self.page.url).hostname == site
+            # Some steps of signing in show a page without any sign for a moment.
+            quiet = quiet + 1 if back and await has_no_sign_of_it(self.page) else 0
+            if quiet >= _QUIET_LOOKS:
+                return True
+            await asyncio.sleep(0.5)
+        return False
 
     async def open(self, address: str, referer: Optional[str] = None) -> bool:
         """Go to ``address``; whether it is a file to download."""

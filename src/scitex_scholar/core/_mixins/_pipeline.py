@@ -160,7 +160,7 @@ class PipelineMixin:
                         pdf_url, temp_path, doi=doi
                     )
                     if result and result.exists():
-                        paper.metadata.path.pdfs.append(str(result))
+                        paper.metadata.path.name_first(result, "automated")
                         self._library_manager.save_paper_incremental(paper_id, paper)
                         logger.success(f"{self.name}: Downloaded PDF, saved to storage")
                     else:

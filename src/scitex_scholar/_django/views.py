@@ -3131,7 +3131,7 @@ def library_download_pdfs(request, _fetch=None):
                 pdf = PaperIO(paper, base_dir=Path(private)).save_pdf(Path(fetched))
                 name = library_files.paper_name(safe_id, pdf.name)
                 library_files.write_bytes(root, name, pdf.read_bytes())
-            paper.metadata.path.pdfs = [str(root / name)]
+            paper.metadata.path.name_first(root / name, "automated")
             _save_library_paper(paper, root)
             downloaded.append({"library_id": safe_id})
         except Exception as e:

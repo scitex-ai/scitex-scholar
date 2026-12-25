@@ -7,6 +7,19 @@ this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Added
+
+- `sign_in_wait_s` (`SCITEX_SCHOLAR_SIGN_IN_WAIT_S`, 300 seconds): how long Scholar waits for you
+  to sign in, with `--browser-mode interactive`.
+
+### Fixed
+
+- When a publisher shows a sign-in page, Scholar says so and goes on to the next paper at once.
+  Before, it waited minutes for a PDF that could not come. In the "interactive" mode it waits for
+  you to sign in, says for how long, and goes on by itself when the PDF or the article is there.
+- Importing or downloading a PDF no longer drops the other PDFs from the record of the paper. The
+  new one is named first, and `pdfs_engines` says for each how it came.
+
 ## [1.36.0] - 2026-12-25
 
 ### Fixed
