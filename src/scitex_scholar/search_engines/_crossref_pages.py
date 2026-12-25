@@ -17,7 +17,7 @@ from scitex_scholar.pipelines._search_thresholds import (
     left_out_report,
     merge_filters,
 )
-from scitex_scholar.pipelines._title_match import may_be_title
+from scitex_scholar._utils.text._title_match import may_be_title
 from scitex_scholar.pipelines.SearchQueryParser import SearchQueryParser
 
 from ._local_query import plain_query, titled_works

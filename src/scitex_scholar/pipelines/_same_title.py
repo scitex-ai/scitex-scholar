@@ -15,7 +15,7 @@ from dataclasses import dataclass, field
 from typing import Any, Dict, Iterable, List, Optional, Sequence, Set, Tuple
 
 from scitex_scholar.core import Paper
-from scitex_scholar.pipelines._title_match import (
+from scitex_scholar._utils.text._title_match import (
     SAME_TITLE,
     may_be_title,
     rank_by_title,

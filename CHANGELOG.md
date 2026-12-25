@@ -7,6 +7,32 @@ this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Fixed
+
+- A search by title gives the paper of that title, or nothing. A review with your title inside
+  its own, "... after surgery" for "... before surgery", or simply the first hit of the local
+  databases was taken for the paper. Now all words must be the same, and the first author and
+  the year must not contradict. Accents, hyphens, TeX and HTML markup make no difference, and
+  a subtitle may be left out when the author or the year confirms the paper.
+- When no database has the paper, no metadata is returned. Before, everything the databases had
+  answered with was mixed into one record of several wrong papers. A second paper of the same
+  title no longer adds its volume or abstract to the right one either.
+- A failed request is no longer remembered as an answer. A paper looked up while a database was
+  down stayed without DOI and title for good; now the next run asks again, also for papers and
+  cached answers stored by earlier versions.
+- After a download that failed, the newest file of the downloads folder was stored as the PDF of
+  the paper, even another paper or a sign-in page. Now it must be a PDF whose first pages show
+  the DOI or the title of the paper. A file that is not taken is named in the message;
+  `--pdf-main` imports it. This needs pypdf (`pip install 'scitex-scholar[all]'`).
+- `verify-cites` no longer says "verified" for the DOI of a sister paper ("Part I" for
+  "Part II", "men" for "women"), of another first author or of another year. Such an entry is
+  "unverified", and the command shows the words, names or years that differ.
+- An export to Zotero takes nothing away from an item that is already there: tags, collections,
+  notes in "Extra" and fields scholar does not know stay as they are. The item is found by
+  comparing the DOI, or title, author and year, no longer by the first search hit. "John Smith"
+  arrives as first and last name. Updates of existing items were refused by pyzotero because the
+  key of the item was missing.
+
 ## [1.34.2] - 2026-12-25
 
 ### Changed

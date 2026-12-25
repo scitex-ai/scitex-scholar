@@ -148,8 +148,13 @@ class ArXivEngine(BaseDOIEngine):
         query_parts = [f"ti:{word}" for word in keywords]
 
         # Add first author if available for better precision
-        if authors and len(authors) > 0:
-            first_author_surname = authors[0].split()[-1]
+        if authors:
+            first_author = authors if isinstance(authors, str) else authors[0]
+            first_author_surname = (
+                first_author.split(",")[0]
+                if "," in first_author
+                else first_author.split()[-1]
+            )
             query_parts.append(f"au:{first_author_surname}")
 
         return " AND ".join(query_parts)
@@ -197,8 +202,16 @@ class ArXivEngine(BaseDOIEngine):
 
             feed = feedparser.parse(response.text)
             for entry in feed.entries:
-                entry_title = entry.get("title", "").replace("\n", " ").strip()
-                if self._is_title_match(title, entry_title):
+                found = {
+                    "basic": {
+                        "title": entry.get("title"),
+                        "year": (entry.get("published") or "")[:4],
+                        "authors": [
+                            author.get("name") for author in entry.get("authors", [])
+                        ],
+                    }
+                }
+                if self._is_asked_paper(found, title, year, authors):
                     return self._extract_metadata_from_entry(entry, return_as)
             return self._create_minimal_metadata(
                 title=title,

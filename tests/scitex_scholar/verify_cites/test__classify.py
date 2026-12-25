@@ -243,4 +243,85 @@ def test_a_main_title_matches_the_title_registered_with_its_subtitle(bib_title, 
     assert result.status == status
 
 
+
+# --------------------------------------------------------------------------- #
+# the DOI of a sister paper
+# --------------------------------------------------------------------------- #
+def _sister(bib_title, title, **entry):
+    """The status of an entry whose DOI leads to ``title``, Smith 2020."""
+    resolved = ResolvedRef(
+        title=title,
+        doi="10.5/sister",
+        source="crossref",
+        year=2020,
+        authors=["John Smith", "Jane Doe"],
+    )
+    return classify("k", {"title": bib_title, "doi": "10.5/sister", **entry}, resolved)
+
+
+@pytest.mark.parametrize(
+    "bib_title, title, words",
+    [
+        ("Sleep in mice: Part I", "Sleep in mice: Part II", '"i" / "ii"'),
+        ("Slow waves in sleeping mice", "Slow waves in sleeping mice II", '"" / "ii"'),
+        (
+            "The effect of aspirin on stroke risk in men",
+            "The effect of aspirin on stroke risk in women",
+            '"men" / "women"',
+        ),
+        (
+            "Drug X improves survival of patients",
+            "Drug X impairs survival of patients",
+            '"improves" / "impairs"',
+        ),
+    ],
+)
+def test_one_other_word_is_another_paper_and_is_shown(bib_title, title, words):
+    # Arrange
+    titles = (bib_title, title)
+    # Act
+    result = _sister(*titles)
+    # Assert
+    assert (result.status, words in result.provenance) == (UNVERIFIED, True)
+
+
+SMITH = "Smith, John and Doe, Jane"
+
+
+@pytest.mark.parametrize(
+    "entry, status",
+    [
+        ({"author": SMITH, "year": "2020"}, VERIFIED),
+        ({"author": SMITH, "year": "2019"}, VERIFIED),
+        ({"author": "Nobody, Wrong", "year": "2020"}, UNVERIFIED),
+        ({"author": SMITH, "year": "1901"}, UNVERIFIED),
+        ({}, VERIFIED),
+    ],
+    ids=["same", "online-a-year-before", "other-author", "other-year", "unknown"],
+)
+def test_first_author_and_year_are_compared(entry, status):
+    # Arrange
+    title = "Sleep in mice"
+    # Act
+    result = _sister(title, title, **entry)
+    # Assert
+    assert result.status == status
+
+
+@pytest.mark.parametrize(
+    "bib_title, title",
+    [
+        (r"{Schr\"odinger} cats \& $\alpha$-rays", "Schrödinger cats and α-rays"),
+        ("Meta-analysis of sleep", "Metaanalysis of sleep"),
+    ],
+)
+def test_another_spelling_is_the_same_paper(bib_title, title):
+    # Arrange
+    titles = (bib_title, title)
+    # Act
+    result = _sister(*titles)
+    # Assert
+    assert result.status == VERIFIED
+
+
 # EOF

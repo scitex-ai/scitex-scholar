@@ -16,13 +16,14 @@ __FILE__ = __file__
 
 import asyncio
 import hashlib
-import re
 import time
 from typing import Dict, List, Optional
 
 import scitex_logging as logging
 from tqdm import tqdm
 
+from scitex_scholar._utils.text._same_paper import is_same_paper
+from scitex_scholar._utils.text._title_match import title_score
 from scitex_scholar.config import ScholarConfig
 
 from .individual import (
@@ -135,11 +136,13 @@ class ScholarEngine:
 
         # Check cache first
         cache_key = self._get_cache_key(title, doi, **kwargs)
-        if self.use_cache and cache_key in self._cache:
+        asked = {"title": title, "doi": doi, **kwargs}
+        cached = self._cache.get(cache_key) if self.use_cache else None
+        # Caches written before 1.35 also hold failed requests and other papers.
+        if self._has_answer(cached, asked) and self._is_what_was_asked(cached, asked):
             logger.debug("Using cached search result")
-            return self._cache[cache_key]
+            return cached
 
-        self._last_query_title = title
         self._attempted_engines = set()
 
         if self.rotation_manager:
@@ -150,7 +153,7 @@ class ScholarEngine:
         else:
             engine_order = self.engines
 
-        tasks = []
+        tasks, asked_engines = [], []
         for engine_name in engine_order:
             engine = self._get_engine(engine_name)
             if engine:
@@ -159,11 +162,12 @@ class ScholarEngine:
                     engine, engine_name, title, doi, **kwargs
                 )
                 tasks.append(task)
+                asked_engines.append(engine_name)
 
         results = await asyncio.gather(*tasks, return_exceptions=True)
 
         engine_results = {}
-        for ii, (engine_name, result) in enumerate(zip(engine_order, results)):
+        for engine_name, result in zip(asked_engines, results):
             if isinstance(result, Exception):
                 logger.debug(f"Error from {engine_name}: {result}")
                 continue
@@ -173,15 +177,15 @@ class ScholarEngine:
                 )
                 engine_results[engine_name] = result
 
-        combined_result = self._combine_metadata(engine_results)
+        combined_result = self._combine_metadata(engine_results, asked)
 
         query_str = _build_readable_query_str(title, doi)
 
         if not combined_result:
             logger.fail(f"No metadata found for {query_str}")
+            return None
 
-        # Cache result
-        if self.use_cache and combined_result:
+        if self.use_cache:
             self._cache[cache_key] = combined_result
             self._save_cache()
 
@@ -323,154 +327,100 @@ class ScholarEngine:
                 )
             return None
 
-    def _extract_identifiers(self, metadata: Dict) -> Dict:
-        """Extract all identifiers from metadata."""
-        ids = metadata.get("id", {})
-        identifiers = {}
+    @staticmethod
+    def _has_answer(metadata: Optional[Dict], asked: Dict) -> bool:
+        """Whether the record says anything that was not in the question.
 
-        # Clean and normalize identifiers
-        if ids.get("doi"):
-            doi = str(ids["doi"]).lower().strip()
-            if doi.startswith("http"):
-                doi = doi.split("/")[-2] + "/" + doi.split("/")[-1]
-            identifiers["doi"] = doi
+        An engine that failed or found nothing gives back the title or the
+        DOI it was asked for.
+        """
 
-        if ids.get("pmid"):
-            identifiers["pmid"] = str(ids["pmid"])
-
-        if ids.get("arxiv_id"):
-            identifiers["arxiv_id"] = str(ids["arxiv_id"]).lower()
-
-        if ids.get("corpus_id"):
-            identifiers["corpus_id"] = str(ids["corpus_id"])
-
-        if ids.get("scholar_id"):
-            identifiers["scholar_id"] = str(ids["scholar_id"])
-
-        return identifiers
-
-    def _identifiers_match(self, ids1: Dict, ids2: Dict) -> bool:
-        """Check if any identifiers match between two papers."""
-        if not ids1 or not ids2:
-            return False
-
-        # Check each identifier type
-        for id_type in ["doi", "pmid", "arxiv_id", "corpus_id", "scholar_id"]:
-            val1 = ids1.get(id_type)
-            val2 = ids2.get(id_type)
-            if val1 and val2 and val1 == val2:
-                return True
-
-        return False
-
-    def _validate_paper_consistency(self, metadata_list: List[Dict]) -> bool:
-        """Check if all metadata refers to same paper by title, exact year, and first author."""
-        if not metadata_list or len(metadata_list) < 2:
-            return True
-
-        first = metadata_list[0]
-        first_title = (first.get("basic", {}).get("title") or "").lower().strip()
-        first_year = first.get("basic", {}).get("year")
-        first_authors = first.get("basic", {}).get("authors", [])
-        first_author_surname = (
-            first_authors[0].split()[-1].lower() if first_authors else ""
-        )
-
-        for metadata in metadata_list[1:]:
-            title = (metadata.get("basic", {}).get("title") or "").lower().strip()
-            year = metadata.get("basic", {}).get("year")
-            authors = metadata.get("basic", {}).get("authors", [])
-            first_author = authors[0]
-            if first_author:
-                author_surname = authors[0].split()[-1].lower() if authors else ""
-            else:
-                author_surname = ""
-
-            # Year must be exactly the same
-            if first_year != year:
-                return False
-
-            # First author surname must match
-            if first_author_surname and author_surname:
-                if first_author_surname != author_surname:
-                    return False
-
-            # Title similarity check
-            if first_title and title:
-                first_words = set(first_title.split())
-                title_words = set(title.split())
-                overlap = len(first_words & title_words)
-                min_len = min(len(first_words), len(title_words))
-                if overlap < min_len * 0.7:
-                    return False
-
-        return True
-
-    def _validate_against_query(self, metadata: Dict, query_title: str) -> bool:
-        """Validate metadata matches the original query with strict title matching."""
-        if not query_title or not metadata:
-            return True
-
-        paper_title = (metadata.get("basic", {}).get("title") or "").lower().strip()
-        if not paper_title:
-            return False
-
-        query_title = query_title.lower().strip()
-
-        def normalize_title(text):
-            text = re.sub(r"[^\w\s]", " ", text)
-            text = re.sub(r"\s+", " ", text).strip()
+        def plain(value) -> str:
+            text = str(value).strip().casefold()
+            for prefix in ("https://doi.org/", "http://doi.org/"):
+                text = text.removeprefix(prefix)
             return text
 
-        norm_query = normalize_title(query_title)
-        norm_paper = normalize_title(paper_title)
+        def leaves(value):
+            if isinstance(value, (list, tuple)):
+                return [leaf for item in value for leaf in leaves(item)]
+            return [] if value in (None, "", False) else [plain(value)]
 
-        # Check if normalized query is substring of paper title or vice versa
-        if norm_query in norm_paper or norm_paper in norm_query:
+        known = {leaf for value in asked.values() for leaf in leaves(value)}
+        return any(
+            leaf not in known
+            for section, fields in (metadata or {}).items()
+            if section != "system" and isinstance(fields, dict)
+            for key, value in fields.items()
+            if not key.endswith("_engines")
+            for leaf in leaves(value)
+        )
+
+    @staticmethod
+    def _is_what_was_asked(metadata: Dict, asked: Dict) -> bool:
+        """Whether the record is the paper asked for.
+
+        A DOI names one paper; a title given with it only guards against a
+        wrong DOI, so a typing error in it does no harm.
+        """
+        title = asked.get("title")
+        if not title:
             return True
+        basic = metadata.get("basic") or {}
+        if asked.get("doi") and title_score(title, basic.get("title")):
+            return True
+        return is_same_paper(
+            title,
+            basic.get("title"),
+            subtitle=basic.get("subtitle"),
+            year=asked.get("year"),
+            found_year=basic.get("year"),
+            authors=asked.get("authors"),
+            found_authors=basic.get("authors"),
+        )
 
-        # Check word-by-word exact match (order matters)
-        query_words = norm_query.split()
-        paper_words = norm_paper.split()
+    @staticmethod
+    def _is_one_paper(one: Dict, other: Dict) -> bool:
+        """Whether two records of the same question describe one paper."""
+        dois = [str((m.get("id") or {}).get("doi") or "").lower() for m in (one, other)]
+        if dois[0] and dois[0] == dois[1]:
+            return True
+        a, b = one.get("basic") or {}, other.get("basic") or {}
+        if not a.get("title") or not b.get("title"):
+            return True
+        return is_same_paper(
+            a["title"],
+            b["title"],
+            subtitle=b.get("subtitle"),
+            year=a.get("year"),
+            found_year=b.get("year"),
+            authors=a.get("authors"),
+            found_authors=b.get("authors"),
+        )
 
-        # Find longest common subsequence
-        common_seq_len = 0
-        for ii in range(len(paper_words)):
-            match_len = 0
-            for jj in range(min(len(query_words), len(paper_words) - ii)):
-                if (
-                    ii + jj < len(paper_words)
-                    and paper_words[ii + jj] == query_words[jj]
-                ):
-                    match_len += 1
-                else:
-                    break
-            common_seq_len = max(common_seq_len, match_len)
+    def _combine_metadata(
+        self, engine_results: Dict[str, Dict], asked: Dict
+    ) -> Optional[Dict]:
+        """One record from the answers that are the paper asked for, or None."""
+        answers = {
+            name: metadata
+            for name, metadata in engine_results.items()
+            if self._has_answer(metadata, asked)
+        }
+        valid_engines: Dict[str, Dict] = {}
+        for name, metadata in answers.items():
+            found = (metadata.get("basic") or {}).get("title")
+            if not self._is_what_was_asked(metadata, asked):
+                logger.warning(f"{name} found another paper, not used: {found}")
+            elif not all(
+                self._is_one_paper(kept, metadata) for kept in valid_engines.values()
+            ):
+                logger.warning(f"{name} has another paper of this title, not used")
+            else:
+                valid_engines[name] = metadata
 
-        # Require at least 80% of query words in sequence
-        return common_seq_len >= len(query_words) * 0.8
-
-    def _combine_metadata(self, engine_results: Dict[str, Dict]) -> Optional[Dict]:
-        """Combine metadata with query validation."""
-        if not engine_results:
+        if not valid_engines:
             return None
-
-        query_title = getattr(self, "_last_query_title", None)
-        valid_engines = {}
-        for engine_name, metadata in engine_results.items():
-            if metadata and self._validate_against_query(metadata, query_title):
-                valid_engines[engine_name] = metadata
-
-        if not valid_engines:
-            # Return all engine results without validation if nothing matches
-            # This allows partial enrichment even if title validation fails
-            logger.warning("No engines returned matching metadata, using all results")
-            valid_engines = {k: v for k, v in engine_results.items() if v}
-
-        # If still no valid engines, return empty structure
-        if not valid_engines:
-            logger.warning("No engine returned any metadata")
-            return {}
 
         # Start with the first valid engine as base
         base_metadata = list(valid_engines.values())[0].copy()
@@ -478,6 +428,12 @@ class ScholarEngine:
         # Merge all other valid engines
         for engine_name, metadata in list(valid_engines.items())[1:]:
             base_metadata = self._merge_metadata_structures(base_metadata, metadata)
+
+        # The DOI as it was asked for: databases differ in upper and lower case.
+        doi = (asked.get("doi") or "").split("doi.org/")[-1]
+        ids = base_metadata.get("id") or {}
+        if doi and str(ids.get("doi") or "").lower() == doi.lower():
+            ids["doi"] = doi
 
         # Track all attempted searches
         if "system" not in base_metadata:

@@ -14,11 +14,15 @@ import scitex_logging as logging
 
 from scitex_scholar.core import Paper
 from scitex_scholar.metadata_engines.utils import format_pages
+from scitex_scholar.pipelines._pdf_identity import is_pdf_of
 
 if TYPE_CHECKING:
     from scitex_scholar.storage import PaperIO
 
 logger = logging.getLogger(__name__)
+
+#: The title versions before 1.35 gave a paper without metadata.
+_PENDING = "Pending metadata resolution"
 
 
 @lru_cache(maxsize=None)
@@ -100,37 +104,35 @@ class PipelineStepsMixin:
         logger.info(f"{self.name}: Library ID: {paper_id}")
         return paper
 
-    async def _step_04_resolve_metadata(self, paper, io, force):
-        if not io.has_metadata() or force:
-            logger.info(f"{self.name}: Resolving metadata...")
+    async def _step_04_resolve_metadata(self, paper, io, force, engine=None):
+        """Ask ``engine`` (default: all databases) for the metadata of the DOI.
+
+        A paper without a title had no answer the last time: it is asked for
+        again.
+        """
+        doi = paper.metadata.id.doi
+        if io.has_metadata() and not force:
+            logger.info(f"{self.name}: Metadata exists, loading...")
+            paper = io.load_metadata()
+            if paper.metadata.basic.title not in (None, "", _PENDING):
+                return paper
+            paper.metadata.basic.title = None
+
+        logger.info(f"{self.name}: Resolving metadata...")
+        if engine is None:
             from scitex_scholar.metadata_engines import ScholarEngine
 
             engine = ScholarEngine()
-            metadata_dict = await engine.search_async(doi=paper.metadata.id.doi)
-            if metadata_dict:
-                self._merge_metadata_into_paper(paper, metadata_dict)
-                self._enrich_impact_factor(paper)
-                io.save_metadata()
-                logger.success(f"{self.name}: Metadata enriched")
-            else:
-                paper.metadata.basic.title = "Pending metadata resolution"
-                paper.metadata.basic.title_engines = ["pending"]
-                io.save_metadata()
-                logger.warning(f"{self.name}: No metadata found")
+        metadata_dict = await engine.search_async(doi=doi)
+        if metadata_dict:
+            self._merge_metadata_into_paper(paper, metadata_dict)
+            self._enrich_impact_factor(paper)
+            logger.success(f"{self.name}: Metadata enriched")
         else:
-            logger.info(f"{self.name}: Metadata exists, loading...")
-            paper = io.load_metadata()
-            if paper.metadata.basic.title == "Pending metadata resolution":
-                logger.info(f"{self.name}: Enriching existing metadata...")
-                from scitex_scholar.metadata_engines import ScholarEngine
-
-                engine = ScholarEngine()
-                metadata_dict = await engine.search_async(doi=paper.metadata.id.doi)
-                if metadata_dict:
-                    self._merge_metadata_into_paper(paper, metadata_dict)
-                    self._enrich_impact_factor(paper)
-                    io.save_metadata()
-                    logger.success(f"{self.name}: Metadata enriched")
+            logger.warning(
+                f"{self.name}: No metadata found for {doi}. The next run asks again."
+            )
+        io.save_metadata()
         return paper
 
     async def _step_05_setup_browser(self, paper, io):
@@ -514,43 +516,45 @@ class PipelineStepsMixin:
         logger.info(f"{self.name}: PDF saved ({str(downloaded_file)})")
 
     def _check_manual_download(self, io, paper=None):
+        """Take the PDF the user has just saved, if it is the PDF of this paper."""
         import time
+        from datetime import datetime, timezone
 
         from scitex_scholar.config import ScholarConfig
 
         logger.warning(f"{self.name}: Automated download returned None")
-        config = ScholarConfig()
-        downloads_dir = config.get_library_downloads_dir()
-        current_time = time.time()
-        recent_pdfs = [
-            (p, current_time - p.stat().st_mtime)
-            for p in downloads_dir.glob("*")
-            if p.is_file()
-            and p.stat().st_size > 100_000
-            and (current_time - p.stat().st_mtime) < 600
-        ]
-        from datetime import datetime, timezone
+        paper = paper or io.paper
+        now = time.time()
+        recent = sorted(
+            (now - path.stat().st_mtime, path)
+            for path in ScholarConfig().get_library_downloads_dir().glob("*")
+            if path.is_file() and path.stat().st_size > 100_000
+        )
+        recent = [path for age, path in recent if age < 600]
+        fitting = next((path for path in recent if is_pdf_of(path, paper)), None)
 
-        now_iso = datetime.now(timezone.utc).isoformat()
-        if recent_pdfs:
-            recent_pdfs.sort(key=lambda x: x[1])
-            latest_pdf = recent_pdfs[0][0]
-            logger.info(f"{self.name}: Found recent PDF: {latest_pdf.name}")
-            io.save_pdf(latest_pdf)
-            if paper:
-                paper.metadata.path.pdfs_engines = ["manual_download"]
-                paper.metadata.access.pdf_download_attempted_at = now_iso
-                paper.metadata.access.pdf_download_status = "success"
-                paper.metadata.access.pdf_download_error = None
-            io.save_metadata()
+        access = paper.metadata.access
+        access.pdf_download_attempted_at = datetime.now(timezone.utc).isoformat()
+        if fitting:
+            logger.info(f"{self.name}: Found recent PDF: {fitting.name}")
+            io.save_pdf(fitting)
+            paper.metadata.path.pdfs_engines = ["manual_download"]
+            access.pdf_download_status = "success"
+            access.pdf_download_error = None
             logger.success(f"{self.name}: Manual PDF saved to MASTER")
         else:
-            logger.warning(f"{self.name}: No recent PDFs found")
-            if paper:
-                paper.metadata.access.pdf_download_attempted_at = now_iso
-                paper.metadata.access.pdf_download_status = "download_failed"
-                paper.metadata.access.pdf_download_error = "Automated download returned None and no fallback PDF in downloads dir"
-                io.save_metadata()
+            reason = "no recent file in the downloads folder"
+            if recent:
+                names = ", ".join(path.name for path in recent)
+                reason = (
+                    "no recent file in the downloads folder shows the DOI or the "
+                    f"title of this paper on its first pages ({names}). If one of "
+                    "them is the paper, import it with --pdf-main"
+                )
+            logger.warning(f"{self.name}: PDF not stored: {reason}")
+            access.pdf_download_status = "download_failed"
+            access.pdf_download_error = f"Automated download returned None; {reason}"
+        io.save_metadata()
 
 
 class PipelineHelpersMixin:

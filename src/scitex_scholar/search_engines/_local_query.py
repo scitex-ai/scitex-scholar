@@ -13,7 +13,7 @@ import time
 import unicodedata
 from typing import Any, Callable, Dict, List, Optional, Sequence
 
-from scitex_scholar.pipelines._title_match import main_title, title_score
+from scitex_scholar._utils.text._title_match import main_title, title_score
 
 __all__ = ["keyword_queries", "plain_query", "title_queries", "titled_works"]
 

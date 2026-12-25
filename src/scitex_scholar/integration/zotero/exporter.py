@@ -20,6 +20,7 @@ from scitex_scholar.core.Paper import Paper
 from scitex_scholar.core.Papers import Papers
 from scitex_scholar.storage import BibTeXHandler
 
+from ._update import changes_for, is_item_of
 from .mapper import ZoteroMapper
 
 logger = logging.getLogger(__name__)
@@ -96,7 +97,9 @@ class ZoteroExporter:
             papers: Papers collection or list of Paper objects
             collection_name: Name of Zotero collection to add papers to
             create_collection: Create collection if it doesn't exist
-            update_existing: Update existing items with same DOI/title
+            update_existing: Add what scholar knows to the items that are
+                already there (same DOI, or same title and first author).
+                Tags, collections and fields unknown to scholar stay.
 
         Returns:
             Dict mapping paper titles to Zotero item keys
@@ -123,18 +126,25 @@ class ZoteroExporter:
                 zotero_item = self.mapper.paper_to_zotero(paper)
 
                 # Check if item already exists
-                existing_key = None
+                existing = None
                 if update_existing:
-                    existing_key = self._find_existing_item(zot, paper)
+                    existing = self._find_existing_item(zot, paper)
 
-                if existing_key:
-                    # Update existing item
+                if existing:
+                    item_key = existing["key"]
                     logger.info(
-                        f"[{i}/{len(paper_list)}] Updating existing item: {existing_key}"
+                        f"[{i}/{len(paper_list)}] Updating existing item: {item_key}"
                     )
-                    zotero_item["version"] = self._get_item_version(zot, existing_key)
-                    zot.update_item(zotero_item, existing_key)
-                    item_key = existing_key
+                    changes = changes_for(
+                        existing["data"], zotero_item, collection_key
+                    )
+                    if changes:
+                        # The version makes Zotero refuse when the item was
+                        # changed there since it was read.
+                        version = existing.get("version", existing["data"].get("version"))
+                        zot.update_item(
+                            {"key": item_key, "version": version, **changes}
+                        )
                 else:
                     # Create new item
                     logger.info(
@@ -300,55 +310,27 @@ class ZoteroExporter:
         logger.warning(f"Collection not found: {collection_name}")
         return None
 
-    def _find_existing_item(self, zot, paper: Paper) -> Optional[str]:
-        """Find existing Zotero item for a paper.
+    def _find_existing_item(self, zot, paper: Paper) -> Optional[dict]:
+        """The Zotero item of a paper, or None.
 
-        Searches by DOI first, then by title.
+        A search answers with everything that resembles the words, so each hit
+        is compared: by DOI when both have one, else by title and author.
 
         Args:
             zot: Pyzotero client
             paper: Paper object
-
-        Returns:
-            Zotero item key if found, None otherwise
         """
-        # Search by DOI
+        searches = []
         if paper.metadata.id.doi:
-            items = zot.items(q=f"doi:{paper.metadata.id.doi}")
-            if items:
-                logger.debug(f"Found existing item by DOI: {items[0]['key']}")
-                return items[0]["key"]
-
-        # Search by title
+            searches.append({"q": paper.metadata.id.doi, "qmode": "everything"})
         if paper.metadata.basic.title:
-            # Exact title search
-            items = zot.items(q=paper.metadata.basic.title)
-            for item in items:
-                if (
-                    item["data"].get("title", "").lower()
-                    == paper.metadata.basic.title.lower()
-                ):
-                    logger.debug(f"Found existing item by title: {item['key']}")
-                    return item["key"]
-
+            searches.append({"q": paper.metadata.basic.title})
+        for search in searches:
+            for item in zot.items(**search):
+                if is_item_of(item["data"], paper):
+                    logger.debug(f"Found existing item: {item['key']}")
+                    return item
         return None
-
-    def _get_item_version(self, zot, item_key: str) -> int:
-        """Get current version number of an item.
-
-        Args:
-            zot: Pyzotero client
-            item_key: Zotero item key
-
-        Returns:
-            Version number
-        """
-        try:
-            item = zot.item(item_key)
-            return item.get("version", 0)
-        except Exception as e:
-            logger.warning(f"Failed to get item version for {item_key}: {e}")
-            return 0
 
 
 # EOF
