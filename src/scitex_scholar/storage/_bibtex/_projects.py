@@ -11,7 +11,7 @@ from typing import List, Optional, Union
 
 import scitex_logging as logging
 
-from scitex_scholar._own_links import is_own_bibliography, put_link
+from scitex_scholar._own_links import put_bibliography_link
 
 from ._comments import sanitize_bibtex_comments
 
@@ -67,7 +67,7 @@ class BibTeXProjectsMixin:
 
         # Create convenience symlink at project root
         project_bib_link = project_dir / "info" / f"{project}.bib"
-        if put_link(project_bib_link, "bibliography/combined.bib", is_own_bibliography):
+        if put_bibliography_link(project_bib_link, "bibliography/combined.bib"):
             logger.success(f"Created {project}.bib -> bibliography/combined.bib")
 
         return combined_path
