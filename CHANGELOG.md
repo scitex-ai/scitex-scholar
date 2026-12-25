@@ -17,6 +17,20 @@ this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   lie behind its links, and those of a `MASTER` on another disk. Before, they counted none. The
   details of the status give title and DOI again, and the id of the paper. The papers of a
   project are the same as for `library refresh`; no other folder is searched.
+- "Save" in the search and in the citation graph, the import of a `.bib` file and the Zotero import
+  on the web page find a paper that the command line or the hub stored under another id, and fill
+  its record. Before, Save made a second record; two records of one DOI kept the web page from
+  showing the library. The DOI decides, in any spelling. Where one of the two has no DOI, the title
+  must be the same, the first author or the year must be known on both sides, and first author,
+  year (one year apart is the same), volume and first page must not contradict. Two records of one
+  DOI that a library has already are found by `library dedupe`, which sets one of them aside.
+  A `library_id` that comes with a paper and is in the library decides, as before, also when DOI
+  or title were corrected.
+
+### Changed
+
+- Save and Save of several no longer take a `library_id` from outside that the library does not
+  have. The paper gets an id from its DOI or title; the answer names it.
 
 ## [1.37.1] - 2026-12-26
 

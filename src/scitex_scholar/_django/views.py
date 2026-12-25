@@ -2381,21 +2381,23 @@ def library_export(request):
 
 
 def _derived_library_id(paper) -> str:
-    """Stable, dedup-friendly id for an imported paper.
+    """The id for a new paper, from its DOI, or else its title.
 
-    Reuses an existing library_id; otherwise derives one from the DOI (preferred)
-    or title so re-importing the same paper does not create duplicates.
+    The same paper gets the same id again. An id that came with a paper that has
+    neither is not taken, but keeps such papers apart.
     """
-    existing = getattr(paper.container, "library_id", None)
-    if existing:
-        return existing
-    key = paper.metadata.id.doi or paper.metadata.basic.title or ""
+    key = (
+        paper.metadata.id.doi
+        or paper.metadata.basic.title
+        or paper.container.library_id
+        or ""
+    )
     import hashlib
 
     return hashlib.sha1(key.encode("utf-8")).hexdigest()[:8].upper()
 
 
-def _preview_import_entry(paper, root: Path, dois: dict) -> dict:
+def _preview_import_entry(paper, root: Path, stored) -> dict:
     """One parsed BibTeX entry for the import preview (no writes).
 
     The derived library_id is computed exactly as the save path computes
@@ -2404,7 +2406,7 @@ def _preview_import_entry(paper, root: Path, dois: dict) -> dict:
     (same reflection rule as the save-bulk row handles); only display
     fields travel.
     """
-    library_id = _id_for_import(paper, root, dois)
+    library_id = _id_in_library(paper, root, stored)
     authors = paper.metadata.basic.authors or []
     return {
         "title": paper.metadata.basic.title or "",
@@ -2416,36 +2418,45 @@ def _preview_import_entry(paper, root: Path, dois: dict) -> dict:
     }
 
 
-def _library_now(root: Path) -> tuple:
-    """The keys of an export of the library, and the paper of each DOI.
-
-    The keys are in lower case: BibTeX ignores case.
-    """
-    from scitex_scholar._utils.text._cite_keys import plain_doi
+def _keys_in_use(root: Path) -> set:
+    """The keys of an export of the library, in lower case: BibTeX ignores case."""
     from scitex_scholar.formatting import cite_keys
     from scitex_scholar.storage import _library_index as idx
 
     try:
         rows = idx.collect_rows(root, cite_keys=True)
     except (FileNotFoundError, ValueError):
-        return set(), {}
-    keys = cite_keys([_row_to_formatting_dict(row) for row in rows])
-    dois = {plain_doi(row["doi"]): row["paper_id"] for row in rows if row["doi"]}
-    return {key.lower() for key in keys}, dois
+        return set()
+    return {key.lower() for key in cite_keys([_row_to_formatting_dict(r) for r in rows])}
 
 
-def _id_for_import(paper, root: Path, dois: dict) -> str:
+def _papers_in(root: Path):
+    """The papers of the library, to look an incoming one up."""
+    from scitex_scholar.storage._same_record import StoredPapers
+
+    return StoredPapers(root)
+
+
+def _id_in_library(paper, root: Path, stored=None) -> str:
     """The id of the paper in the library, or the one that it will get.
 
-    The command line makes other ids than this page, so the DOI counts too:
-    a second record of the same DOI would make the library unreadable.
-    """
-    from scitex_scholar._utils.text._cite_keys import plain_doi
+    The command line and the hub make other ids than this page, so the paper
+    itself counts too: a second record would show it twice, and a second record
+    of one DOI makes the library unreadable. ``stored`` saves going through the
+    library again for each of many papers.
 
-    library_id = _assert_safe_library_id(_derived_library_id(paper))
+    An id that comes with the paper decides when the library has it: that is how
+    a paper is changed whose DOI or title was corrected. Another id from outside
+    is not taken.
+    """
+    given = paper.container.library_id
+    if given and _has_library_paper(root, _assert_safe_library_id(given)):
+        return given
+    library_id = _derived_library_id(paper)
     if _has_library_paper(root, library_id):
         return library_id
-    return dois.get(plain_doi(paper.metadata.id.doi or ""), library_id)
+    stored = _papers_in(root) if stored is None else stored
+    return stored.find(paper) or library_id
 
 
 def _keep_own_key(paper, used: set) -> None:
@@ -2505,7 +2516,6 @@ def library_import(request):
         # (Defect 2.) The regression test (slash/backslash/path-like payloads)
         # proves no server file is read.
         import scitex_scholar.storage.ScholarLibrary  # noqa: F401 -- registers loader
-        from scitex_scholar._utils.text._cite_keys import plain_doi
         from scitex_scholar.storage.BibTeXHandler import BibTeXHandler
 
         papers = BibTeXHandler()._papers_from_bibtex_text(bibtex_text)
@@ -2528,19 +2538,19 @@ def library_import(request):
         ):
             # Preview-before-save (old-direct unification slice 5): report
             # the parsed entries with exists flags, write nothing.
-            _, dois = _library_now(root)
+            stored = _papers_in(root)
             return JsonResponse(
                 {
                     "preview": True,
-                    "entries": [_preview_import_entry(p, root, dois) for p in papers],
+                    "entries": [_preview_import_entry(p, root, stored) for p in papers],
                 }
             )
 
         imported = 0
         differs, not_imported = [], []
-        used, dois = _library_now(root)
+        used, stored = _keys_in_use(root), _papers_in(root)
         for paper in papers:
-            library_id = _id_for_import(paper, root, dois)
+            library_id = _id_in_library(paper, root, stored)
             if not _has_library_paper(root, library_id):
                 _keep_own_key(paper, used)
             paper.container.library_id = library_id
@@ -2552,8 +2562,7 @@ def library_import(request):
                 not_imported.append({"title": title, "error": _UNREADABLE_RECORD})
                 continue
             imported += 1
-            if paper.metadata.id.doi:
-                dois.setdefault(plain_doi(paper.metadata.id.doi), library_id)
+            stored.add(library_id, paper)
             if fields:
                 differs.append({"title": title, "fields": fields})
 
@@ -2599,33 +2608,21 @@ def _persist_imported_papers(papers, root, request) -> tuple:
     """Persist package Papers into the leaf store; return (imported, skipped).
 
     Each paper gets a derived, dedup-friendly library_id (same function
-    the BibTeX import uses) and the request user's stamp. A paper whose id
-    OR DOI already exists is SKIPPED, never overwritten: the stored record
+    the BibTeX import uses) and the request user's stamp. A paper that the
+    library has already is SKIPPED, never overwritten: the stored record
     may carry enrichment the fresh import would clobber. One bad paper
     cannot fail the batch (same per-row class as library_save_bulk).
     """
-    from scitex_scholar.storage import _library_index as idx
-
-    try:
-        known_dois = {
-            str(r.get("doi") or "").strip().lower() for r in idx.collect_rows(root)
-        }
-    except (FileNotFoundError, ValueError):
-        # No library yet, or an inconsistent one the list endpoint already
-        # surfaces -- neither may fail an import; id checks still dedupe.
-        known_dois = set()
+    stored = _papers_in(root)
     user = getattr(request, "user", None)
     imported = skipped = 0
     for paper in papers:
         try:
-            library_id = _assert_safe_library_id(_derived_library_id(paper))
-            doi = str(paper.metadata.id.doi or "").strip().lower()
+            library_id = _id_in_library(paper, root, stored)
         except Exception:
             skipped += 1
             continue
-        if _has_library_paper(root, library_id) or (
-            doi and doi in known_dois
-        ):
+        if _has_library_paper(root, library_id):
             skipped += 1
             continue
         try:
@@ -2639,8 +2636,7 @@ def _persist_imported_papers(papers, root, request) -> tuple:
             skipped += 1
             continue
         imported += 1
-        if doi:
-            known_dois.add(doi)
+        stored.add(library_id, paper)
     return imported, skipped
 
 
@@ -2901,7 +2897,8 @@ def library_save(request):
     ``Paper`` dict). The save runs through the file-based primary store
     (PaperIO) under the request's user-scoped root — no shared store, no
     database. ``container.created_by`` is stamped with the request user.
-    A missing library_id is derived (DOI/title hash, dedup-friendly).
+    The answer names the library_id: the one of the payload if the library has
+    it, else that of the same paper, else a new one (see ``_id_in_library``).
     Bodies over 256k are refused with 413 before parsing.
     """
     try:
@@ -2918,8 +2915,6 @@ def library_save(request):
         return JsonResponse({"error": f"Invalid paper: {e}"}, status=400)
     user = getattr(request, "user", None)
     paper.container.created_by = _safe_username(user) if user is not None else "user"
-    if not paper.container.library_id:
-        paper.container.library_id = _derived_library_id(paper)
     root = _library_root_for(request)
     # Project sync (parity slice 3c): an optional top-level "project" files
     # the paper under <root>/<project>/ (hub old-direct files saves into the
@@ -2939,6 +2934,7 @@ def library_save(request):
     else:
         _file_after_save = False
     try:
+        paper.container.library_id = _id_in_library(paper, root)
         _add_library_paper(paper, root)
     except ValueError as e:
         return JsonResponse({"error": str(e)}, status=400)
@@ -3009,6 +3005,7 @@ def library_save_bulk(request):
         except ValueError as e:
             return JsonResponse({"error": str(e)}, status=400)
     saved, failed = [], []
+    stored = _papers_in(root)
     for i, item in enumerate(papers):
         try:
             paper = _paper_from_save_payload(item)
@@ -3016,9 +3013,8 @@ def library_save_bulk(request):
             failed.append({"index": i, "error": f"Invalid paper: {e}"})
             continue
         paper.container.created_by = created_by
-        if not paper.container.library_id:
-            paper.container.library_id = _derived_library_id(paper)
         try:
+            paper.container.library_id = _id_in_library(paper, root, stored)
             _add_library_paper(paper, root)
         except (ValueError, OSError) as e:
             # The failure object identifies the row by index only. The
@@ -3029,6 +3025,7 @@ def library_save_bulk(request):
             # fixed validator message (see _assert_safe_library_id).
             failed.append({"index": i, "error": str(e)})
             continue
+        stored.add(paper.container.library_id, paper)
         if project is not None:
             try:
                 _file_paper_into_project(root, paper.container.library_id, project)

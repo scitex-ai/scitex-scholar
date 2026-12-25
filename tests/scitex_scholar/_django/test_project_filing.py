@@ -70,13 +70,13 @@ def test_new_project_accepts_real_save(tmp_path, bulk):
 
     # Act
     response = (views.library_save_bulk if bulk else views.library_save)(request)
-    link = root / "acceptance-project/ACCEPT-1"
+    link = root / "acceptance-project/1BFCE59D"
     # Assert
     assert (
         response.status_code,
         link.is_symlink(),
-        link.resolve() == (root / "MASTER/ACCEPT-1").resolve(),
-        (root / "MASTER/ACCEPT-1/metadata.json").is_file(),
+        link.resolve() == (root / "MASTER/1BFCE59D").resolve(),
+        (root / "MASTER/1BFCE59D/metadata.json").is_file(),
     ) == (200, True, True, True), response.content
 
 
@@ -109,7 +109,7 @@ def test_new_project_lists_nothing_then_only_its_first_save(tmp_path):
     saved = views.library_save(request_for(root)).status_code
     after = listed()
     # Assert
-    assert (before, saved, after) == ([], 200, ["ACCEPT-1"])
+    assert (before, saved, after) == ([], 200, ["1BFCE59D"])
 
 
 def test_bare_slug_can_identify_the_requesters_own_project(tmp_path):
@@ -120,7 +120,7 @@ def test_bare_slug_can_identify_the_requesters_own_project(tmp_path):
     # Assert
     assert (
         response.status_code,
-        (tmp_path / "acceptance-project/ACCEPT-1").is_symlink(),
+        (tmp_path / "acceptance-project/1BFCE59D").is_symlink(),
     ) == (200, True), response.content
 
 
@@ -182,7 +182,7 @@ def test_user_scope_save_does_not_create_a_project(tmp_path):
     assert (
         response.status_code,
         (tmp_path / "acceptance-project").exists(),
-        (tmp_path / "MASTER/ACCEPT-1/metadata.json").is_file(),
+        (tmp_path / "MASTER/1BFCE59D/metadata.json").is_file(),
     ) == (200, False, True)
 
 
