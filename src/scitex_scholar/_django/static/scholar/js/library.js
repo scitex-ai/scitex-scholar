@@ -832,6 +832,16 @@ document.addEventListener("DOMContentLoaded", () => {
           stripSummary.textContent = statsEl.textContent;
         }
       }
+      document.getElementById("libraryDuplicates")?.remove();
+      if (data.duplicates) {
+        const note = document.createElement("div");
+        note.id = "libraryDuplicates";
+        note.textContent = scholarT(
+          "In more than one record: %(dois)s. The command \"scitex-scholar library dedupe\" keeps one.",
+          { dois: data.duplicates.join(", ") },
+        );
+        listEl.before(note);
+      }
       if (!papers.length) {
         listEl.appendChild(emptyState(data));
       } else {

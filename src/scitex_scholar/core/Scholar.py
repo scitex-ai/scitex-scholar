@@ -196,7 +196,7 @@ if __name__ == "__main__":
         # 5. Configuration
         logger.info("5. Configuration Management:")
         logger.info(f"   Scholar directory: {scholar.config.paths.scholar_dir}")
-        logger.info(f"   Library directory: {scholar.config.get_library_project_dir()}")
+        logger.info(f"   Library directory: {scholar.config.path_manager.library_dir}")
         logger.info("")
 
         # 6. Service Components

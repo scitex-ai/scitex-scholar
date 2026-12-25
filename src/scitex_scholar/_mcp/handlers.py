@@ -581,6 +581,52 @@ async def download_pdfs_batch_handler(
         return {"success": False, "error": str(e)}
 
 
+def entries_of(metadata_files: list[Path]) -> list[dict]:
+    """Id, title, DOI and whether there is a PDF, for each of these records."""
+    entries = []
+    for meta_file in metadata_files:
+        try:
+            with open(meta_file) as f:
+                meta = json.load(f)
+            held = meta.get("metadata") or {}  # flat in early versions
+            pdf_exists = any(
+                (meta_file.parent / f).exists()
+                for f in meta_file.parent.glob("*.pdf")
+            )
+            entries.append(
+                {
+                    "id": meta_file.parent.name,
+                    "title": (held.get("basic") or {}).get("title")
+                    or meta.get("title", "Unknown"),
+                    "doi": (held.get("id") or {}).get("doi")
+                    or meta.get("doi"),
+                    "has_pdf": pdf_exists,
+                }
+            )
+        except Exception as exc:
+            _logger.debug(
+                f"library entry scan skipped {meta_file} "
+                f"({type(exc).__name__}: {exc})"
+            )
+    return entries
+
+
+def projects_with_pdfs(library_dir: Path) -> list[tuple[str, int]]:
+    """The store and each project of the library, with the number of its PDFs."""
+    from ..storage._project_reconcile import files_of_papers, is_project_dir
+
+    names = sorted(
+        folder.name
+        for folder in library_dir.iterdir()
+        if folder.name == "MASTER" or is_project_dir(library_dir, folder)
+    )
+    return [
+        (name, len(files_of_papers(library_dir, "*.pdf", name)))
+        for name in names
+        if not name.startswith(".")
+    ]
+
+
 async def get_library_status_handler(
     project: str | None = None,
     include_details: bool = False,
@@ -617,33 +663,7 @@ async def get_library_status_handler(
         }
 
         if include_details:
-            entries = []
-            for meta_file in metadata_files[:50]:  # Limit to 50 for performance
-                try:
-                    with open(meta_file) as f:
-                        meta = json.load(f)
-                    held = meta.get("metadata") or {}  # flat in early versions
-                    pdf_exists = any(
-                        (meta_file.parent / f).exists()
-                        for f in meta_file.parent.glob("*.pdf")
-                    )
-                    entries.append(
-                        {
-                            "id": meta_file.parent.name,
-                            "title": (held.get("basic") or {}).get("title")
-                            or meta.get("title", "Unknown"),
-                            "doi": (held.get("id") or {}).get("doi")
-                            or meta.get("doi"),
-                            "has_pdf": pdf_exists,
-                        }
-                    )
-                except Exception as exc:
-                    _logger.debug(
-                        f"library entry scan skipped {meta_file} "
-                        f"({type(exc).__name__}: {exc})"
-                    )
-
-            status["entries"] = entries
+            status["entries"] = entries_of(metadata_files[:50])
 
         return status
 

@@ -251,6 +251,7 @@ JA = {
     "Your library is empty. Import a BibTeX file to add papers.":
         "ライブラリは空です。BibTeX ファイルをインポートして論文を追加してください。",
     "SCITEX_DIR names the library %(library)s, which has no papers; %(other)s has %(count)s.": "SCITEX_DIR のライブラリ %(library)s には論文がありません。%(other)s には %(count)s 件あります。",
+    "In more than one record: %(dois)s. The command \"scitex-scholar library dedupe\" keeps one.": "複数の記録があります: %(dois)s。コマンド \"scitex-scholar library dedupe\" で一つにまとめられます。",
     "No papers match the current filters.": "現在の絞り込み条件に一致する論文はありません。",
     "%(count)s of %(total)s Papers": "%(total)s 件中 %(count)s 件の論文",
     "No papers matched this query.": "このクエリに一致する論文はありませんでした。",

@@ -97,3 +97,36 @@ def test_the_export_of_a_project_holds_its_papers(tmp_path, line):
     exported = handler.export_project_bibliography("thesis")
     # Assert
     assert line in exported.read_text(encoding="utf-8")
+
+
+OWN = "@article{mine, title = {My own list}}\n"
+
+
+@pytest.mark.parametrize("linked", [False, True], ids=["file", "link"])
+def test_a_bibliography_of_the_person_stays(tmp_path, linked):
+    # Arrange
+    handler = _handler(tmp_path)
+    info = handler.config.path_manager.get_library_project_dir("thesis") / "info"
+    info.mkdir(parents=True)
+    mine = tmp_path / "mine.bib" if linked else info / "thesis.bib"
+    mine.write_text(OWN)
+    if linked:
+        (info / "thesis.bib").symlink_to(mine)
+    # Act
+    handler.setup_project_bibliography("thesis", _files(tmp_path, "references.bib"))
+    # Assert
+    assert (info / "thesis.bib").read_text() == OWN
+
+
+def test_a_copy_that_scholar_wrote_is_replaced_by_the_link(tmp_path):
+    # Arrange
+    handler = _handler(tmp_path)
+    files = _files(tmp_path, "references.bib")
+    combined = handler.setup_project_bibliography("thesis", files)
+    link = combined.parent.parent / "thesis.bib"
+    link.unlink()
+    link.write_text(combined.read_text())
+    # Act
+    handler.setup_project_bibliography("thesis", files)
+    # Assert
+    assert link.is_symlink() and link.resolve() == combined.resolve()

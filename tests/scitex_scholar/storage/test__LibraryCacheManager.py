@@ -102,3 +102,20 @@ def test_a_file_that_is_no_record_does_not_end_the_search(filled):
     found = filled.is_doi_stored("Sleep in mice")
     # Assert
     assert found == DOI
+
+
+def test_a_file_at_the_place_of_a_link_to_a_paper_stays(library):
+    # Arrange: both names that the link could get are taken
+    project = library.config.path_manager.get_library_project_dir("p1")
+    project.mkdir(parents=True, exist_ok=True)
+    asked = {"title": "Sleep", "authors": ["John Smith"], "year": 2020, "journal": "Brain"}
+    library._ensure_project_symlink(**asked, paper_id="ABCD1234")
+    (link,) = [path for path in project.iterdir() if path.is_symlink()]
+    link.unlink()
+    mine = [link, link.with_name(f"{link.name}_ABCD1234")]
+    for file in mine:
+        file.write_text("my notes")
+    # Act
+    library._ensure_project_symlink(**asked, paper_id="ABCD1234")
+    # Assert
+    assert [file.read_text() for file in mine] == ["my notes", "my notes"]

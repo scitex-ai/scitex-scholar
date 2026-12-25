@@ -210,14 +210,19 @@ def _row_from_metadata(
 
 
 def collect_rows(
-    library_root: Path | str, verbose: bool = False, cite_keys: bool = False
+    library_root: Path | str,
+    verbose: bool = False,
+    cite_keys: bool = False,
+    duplicates: Optional[dict] = None,
 ) -> list[dict]:
     """Derive every index row from primary metadata. No store involved.
 
     Raises ``FileNotFoundError`` when the primary store is missing and ``ValueError``
     when two paper folders claim the same DOI — that is library corruption,
     not a benign duplicate, and it is detected BEFORE anything is written so
-    a corrupt library cannot damage the rows already indexed.
+    a corrupt library cannot damage the rows already indexed. Who only shows the
+    papers gives ``duplicates``, a dict: it gets the paper ids of each such DOI, and
+    all rows are returned.
 
     With ``cite_keys`` each row also has the ``cite_key`` its record keeps. The
     stored index has no such field.
@@ -246,7 +251,9 @@ def collect_rows(
             else:
                 doi_to_paper[key] = paper_id
 
-    if dupes:
+    if duplicates is not None:
+        duplicates.update(dupes)
+    elif dupes:
         lines = [f"  {doi}: {', '.join(pids)}" for doi, pids in sorted(dupes.items())]
         raise ValueError(
             "Duplicate DOIs found in MASTER (library corrupted):\n" + "\n".join(lines)

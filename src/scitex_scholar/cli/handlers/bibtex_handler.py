@@ -99,7 +99,7 @@ async def handle_bibtex_operations(args, scholar):
     # Save BibTeX files to project's info directory if needed
     if args.project:
         # Save BibTeX files to the project's info/bibtex directory
-        library_dir = scholar.config.get_library_project_dir()
+        library_dir = scholar.config.path_manager.library_dir
         project_bibtex_dir = library_dir / args.project / "info" / "bibtex"
         project_bibtex_dir.mkdir(parents=True, exist_ok=True)
 
@@ -132,6 +132,7 @@ async def handle_bibtex_operations(args, scholar):
                 )
 
         # Create/update merged.bib with all BibTeX files in the project
+        from scitex_scholar._own_links import is_own_bibliography, put_link
         from scitex_scholar.storage.BibTeXHandler import BibTeXHandler
 
         bibtex_handler = BibTeXHandler(project=args.project, config=scholar.config)
@@ -153,12 +154,10 @@ async def handle_bibtex_operations(args, scholar):
 
             # Create bibliography.bib symlink at project root pointing to merged.bib
             bibliography_link = library_dir / args.project / "bibliography.bib"
-            if bibliography_link.exists():
-                bibliography_link.unlink()  # Remove existing link/file
-
-            # Create relative symlink: bibliography.bib -> info/bibtex/merged.bib
-            bibliography_link.symlink_to("info/bibtex/merged.bib")
-            logger.info("Created bibliography.bib symlink at project root")
+            if put_link(
+                bibliography_link, "info/bibtex/merged.bib", is_own_bibliography
+            ):
+                logger.info("Created bibliography.bib symlink at project root")
 
     return 0
 

@@ -16,6 +16,9 @@ this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 - `handle_project_operations` in `scitex_scholar.cli.handlers`. No command led to it, and its list
   of a project ended in a `TypeError`. Use `scitex-scholar library list PROJECT`.
+
+### Fixed
+
 - The folder of a project may be a link, for example to another disk: `library refresh` keeps the
   project in the records of its papers and renews the links in it, which led nowhere after the
   move. Before, it took the project out of the records, and could remove a good link and write a
@@ -34,13 +37,20 @@ this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   DOI that a library has already are found by `library dedupe`, which sets one of them aside.
   A `library_id` that comes with a paper and is in the library decides, as before, also when DOI
   or title were corrected.
-
 - Two papers of the same title without a DOI, for example two called "Editorial", are two records
   when first author, year, volume or first page differ. Before, Save and the imports of the web page
   put both into one record, and the second paper was lost.
-
-### Fixed
-
+- `bibliography.bib` and `info/<project>.bib` of a project, and a file at the place of a link to a
+  paper, are only replaced when Scholar made them. Before, a file of your own was deleted. Now it
+  stays, and a line says what was not written.
+- `--bibtex FILE --project NAME` writes the bibliography of the project. Before, it ended in a
+  `TypeError` when the papers were saved.
+- `dev skills install --force` and `library materialize` keep the old folder or link until the new
+  one is there. Before, both were gone when that failed.
+- Save refuses a DOI that another record of the library has, and names that record. Before, there
+  were two records of one DOI, and the page did not list the library any more. Now it lists both and
+  names `library dedupe`.
+- The list of resources of the MCP server counts the PDFs of a project. Before, it was always 0.
 - The `library` commands and the web page on your own machine take the library in `SCITEX_DIR`
   when that is set, as the rest of Scholar does. Before, they always took `~/.scitex`. If you have
   set it and papers were saved there from the web page, name that library with

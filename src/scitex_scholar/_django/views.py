@@ -555,6 +555,9 @@ def _js_i18n_dict() -> dict:
         "SCITEX_DIR names the library %(library)s, which has no papers; %(other)s has %(count)s.": _i18n(
             "SCITEX_DIR names the library %(library)s, which has no papers; %(other)s has %(count)s."
         ),
+        "In more than one record: %(dois)s. The command \"scitex-scholar library dedupe\" keeps one.": _i18n(
+            "In more than one record: %(dois)s. The command \"scitex-scholar library dedupe\" keeps one."
+        ),
         "No papers match the current filters.": _i18n(
             "No papers match the current filters."
         ),
@@ -1938,18 +1941,16 @@ def library_list(request):
             "count": len(papers),
             "total": total,
             "filtered": bool(query) or bool(project),
+            # DOIs that two records have: the page lists both and says so
+            **({"duplicates": sorted(duplicates)} if duplicates else {}),
             **({} if total else _papers_elsewhere(root)),
         }
 
+    duplicates: dict = {}
     try:
-        rows = idx.collect_rows(root)
+        rows = idx.collect_rows(root, duplicates=duplicates)
     except FileNotFoundError:
         return JsonResponse(_payload([], 0))
-    except ValueError as e:
-        # Duplicate DOIs across primary entries == library corruption; surface it
-        # rather than silently listing an inconsistent view.
-        logger.error(f"library list: {e}")
-        return JsonResponse({"error": "Library index inconsistent. Rebuild or repair the library."}, status=500)
 
     try:
         from scitex_scholar.storage import _project_reconcile as _pr
@@ -2261,8 +2262,8 @@ def _key_in_library(root, library_id: str) -> Optional[str]:
     from scitex_scholar.storage import _library_index as idx
 
     try:
-        rows = idx.collect_rows(root, cite_keys=True)
-    except (FileNotFoundError, ValueError):
+        rows = idx.collect_rows(root, cite_keys=True, duplicates={})
+    except FileNotFoundError:
         return None
     keys = cite_keys([_row_to_formatting_dict(row) for row in rows])
     return dict(zip((row["paper_id"] for row in rows), keys)).get(library_id)
@@ -2354,11 +2355,9 @@ def library_export(request):
     from scitex_scholar.storage import _library_index as idx
 
     try:
-        rows = idx.collect_rows(root, cite_keys=True)
+        rows = idx.collect_rows(root, cite_keys=True, duplicates={})
     except FileNotFoundError:
         rows = []
-    except ValueError as e:
-        return JsonResponse({"error": "Library index inconsistent. Rebuild or repair the library."}, status=500)
 
     try:
         if fmt == "csv":
@@ -2446,8 +2445,8 @@ def _keys_in_use(root: Path) -> set:
     from scitex_scholar.storage import _library_index as idx
 
     try:
-        rows = idx.collect_rows(root, cite_keys=True)
-    except (FileNotFoundError, ValueError):
+        rows = idx.collect_rows(root, cite_keys=True, duplicates={})
+    except FileNotFoundError:
         return set()
     return {key.lower() for key in cite_keys([_row_to_formatting_dict(r) for r in rows])}
 
@@ -2457,6 +2456,16 @@ def _papers_in(root: Path):
     from scitex_scholar.storage._same_record import StoredPapers
 
     return StoredPapers(root)
+
+
+class DoiTakenError(ValueError):
+    """Another record of the library has the DOI. Its id is the library's own."""
+
+    def __init__(self, library_id: str) -> None:
+        super().__init__(
+            f"Not saved: another paper of the library has this DOI ({library_id})."
+        )
+        self.library_id = library_id
 
 
 def _id_in_library(paper, root: Path, stored=None) -> str:
@@ -2469,12 +2478,15 @@ def _id_in_library(paper, root: Path, stored=None) -> str:
 
     An id that comes with the paper decides when the library has it: that is how
     a paper is changed whose DOI or title was corrected. Another id from outside
-    is not taken.
+    is not taken. DoiTakenError if the DOI is now that of another record.
     """
     given = paper.container.library_id
-    if given and _has_library_paper(root, _assert_safe_library_id(given)):
-        return given
     stored = _papers_in(root) if stored is None else stored
+    if given and _has_library_paper(root, _assert_safe_library_id(given)):
+        other = stored.other_with_doi(given, paper)
+        if other:
+            raise DoiTakenError(other)
+        return given
     return stored.find(paper) or _free_library_id(paper, root, stored)
 
 
@@ -2970,6 +2982,8 @@ def library_save(request):
     try:
         paper.container.library_id = _id_in_library(paper, root)
         _add_library_paper(paper, root)
+    except DoiTakenError as e:
+        return JsonResponse({"error": str(e), "library_id": e.library_id}, status=409)
     except ValueError as e:
         return JsonResponse({"error": str(e)}, status=400)
     except OSError as e:
