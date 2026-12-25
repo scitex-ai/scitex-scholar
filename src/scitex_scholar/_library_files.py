@@ -17,13 +17,14 @@ Names are relative to the library root. A file that is not the library's is a
 
 from __future__ import annotations
 
+import json
 import os
 import shutil
 import stat
 import uuid
-from contextlib import contextmanager
+from contextlib import contextmanager, suppress
 from pathlib import Path
-from typing import Iterator, Union
+from typing import Any, Iterator, Union
 
 PathLike = Union[str, Path]
 
@@ -36,6 +37,7 @@ __all__ = [
     "read_text",
     "remove_folder",
     "serves_users",
+    "write_record",
     "write_text",
     "write_bytes",
 ]
@@ -111,17 +113,45 @@ def write_bytes(root: PathLike, name: str, data: bytes) -> None:
         return
     path = Path(root) / name
     path.parent.mkdir(parents=True, exist_ok=True)
+    _replace(path, data)
+
+
+def write_record(path: PathLike, record: Any) -> None:
+    """Put a metadata.json at ``path`` in one step.
+
+    A program that ends in the middle leaves the earlier record, not half of
+    the new one, which no later save could read or would write over.
+    """
+    text = json.dumps(record, indent=2, ensure_ascii=False)
+    _replace(Path(path), text.encode("utf-8"))
+
+
+def _replace(path: Path, data: bytes) -> None:
+    """Put ``data`` at ``path``. A replaced file keeps its rights and its group.
+
+    On a person's own machine a link stays a link: the file it names is written.
+    """
+    if path.is_symlink() and not serves_users():
+        path = path.resolve()
     unfinished = path.with_name(f".writing-{uuid.uuid4().hex}")
     try:
         with unfinished.open("xb") as stream:
+            if path.exists():  # before there is anything in it to read
+                _give_same_rights(path, unfinished)
             stream.write(data)
             stream.flush()
             os.fsync(stream.fileno())
-        if path.exists():  # a replaced file keeps its rights
-            shutil.copymode(path, unfinished)
         os.replace(unfinished, path)
     finally:
         unfinished.unlink(missing_ok=True)
+
+
+def _give_same_rights(path: Path, new: Path) -> None:
+    group = path.stat().st_gid
+    if new.stat().st_gid != group:
+        with suppress(PermissionError):  # a group the user does not belong to
+            os.chown(new, -1, group)
+    shutil.copymode(path, new)
 
 
 def write_text(root: PathLike, name: str, text: str) -> None:

@@ -4,16 +4,19 @@
 
 from __future__ import annotations
 
+import re
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, Dict, List, Optional, Union
 
 import scitex_logging as logging
 
 from ..._bibtex_text import encode_bibtex_field, protect_title_case
+from ..._library_names import family_name
+from ..._utils.text._cite_keys import keys_apart
 from ...metadata_engines.utils import format_pages
 from .._mixins._stored_metadata import bibtex_record
 from ._comments import sanitize_bibtex_comments
-from ._entries import EntryIndex
+from ._entries import EntryIndex, moved_key_text
 
 if TYPE_CHECKING:
     from scitex_scholar.core.Paper import Paper
@@ -47,9 +50,9 @@ class BibTeXWritingMixin:
 
         # Create a unique key from authors and year
         authors = paper.metadata.basic.authors
-        first_author = authors[0].split()[-1] if authors else "Unknown"
+        first_author = family_name(authors[0]) if authors else "Unknown"
         year = paper.metadata.basic.year or "NoYear"
-        key = source.get("key") or f"{first_author}-{year}"
+        key = source.get("key") or re.sub(r"[\s{},\\]+", "", f"{first_author}-{year}")
 
         # Build fields dictionary with all available data
         fields = {}
@@ -137,10 +140,18 @@ class BibTeXWritingMixin:
             paper_list = papers
 
         # Convert each paper to a BibTeX entry and render it
-        bibtex_lines = [
-            self._format_bibtex_entry(self.paper_to_bibtex_entry(paper))
-            for paper in paper_list
-        ]
+        entries = [self.paper_to_bibtex_entry(paper) for paper in paper_list]
+        keys = keys_apart(
+            [
+                (e["key"], e["fields"].get("title", ""), e["fields"].get("doi", ""))
+                for e in entries
+            ]
+        )
+        for entry, key in zip(entries, keys):
+            if entry["key"] != key:
+                logger.warning(f"Several papers have the key {entry['key']}: now {key}")
+                entry["key"] = key
+        bibtex_lines = [self._format_bibtex_entry(entry) for entry in entries]
 
         bibtex_content = sanitize_bibtex_comments("\n".join(bibtex_lines))
 
@@ -224,6 +235,8 @@ class BibTeXWritingMixin:
             for old, new, title in stats.get("renamed_keys", []):
                 title = " ".join((title or "").split())
                 bibtex_lines.append(f"%   Key {old} was taken, now {new}: {title}")
+            for moved in stats.get("moved_keys", []):
+                bibtex_lines.append(f"%   {moved_key_text(*moved)}")
             for old, new in stats.get("merged_keys", {}).items():
                 bibtex_lines.append(f"%   Key {old} is the same paper as {new}")
 

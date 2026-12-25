@@ -151,9 +151,11 @@ class BibTeXParsingMixin:
         from ...core.Paper import Paper
 
         fields = entry.get("fields", {})
+        if not fields:
+            return None
         title = fields.get("title", "")
         if not title:
-            return None
+            logger.warning(f"BibTeX: entry {entry.get('key', '?')} has no title")
 
         author_str = fields.get("author", "")
         authors = []

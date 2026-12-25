@@ -5,6 +5,7 @@
 from __future__ import annotations
 
 import json
+from itertools import count
 from pathlib import Path
 from typing import List, Optional, Union
 
@@ -55,10 +56,9 @@ class BibTeXProjectsMixin:
             for bib_file in bibtex_files:
                 bib_file = Path(bib_file)
                 if bib_file.exists():
-                    link_name = bib_dir / f"{bib_file.stem}.bib"
-                    if not link_name.exists():
-                        link_name.symlink_to(bib_file.absolute())
-                        logger.info(f"Linked: {link_name.name} -> {bib_file}")
+                    self._link_bib_file(bib_dir, bib_file)
+                else:
+                    logger.warning(f"Not found, entries missing: {bib_file}")
 
         # Merge all BibTeX files in bibliography directory
         combined_path = self.update_combined_bibliography(project)
@@ -71,6 +71,28 @@ class BibTeXProjectsMixin:
         logger.success(f"Created {project}.bib -> bibliography/combined.bib")
 
         return combined_path
+
+    @staticmethod
+    def _link_bib_file(bib_dir: Path, bib_file: Path) -> None:
+        """Link a file under its name, or under "name-2.bib" if that is taken."""
+        source = bib_file.resolve()
+        if source.parent == bib_dir.resolve():
+            return
+        # The merge writes these itself: a link would lead into the user's file.
+        taken = {"combined", "merged", "library_export"}
+        for number in count(1):
+            stem = bib_file.stem if number == 1 else f"{bib_file.stem}-{number}"
+            link = bib_dir / f"{stem}.bib"
+            if stem in taken:
+                continue
+            if link.is_symlink() and not link.exists():
+                link.unlink()  # the file it led to is gone
+            if not link.exists():
+                link.symlink_to(source)
+                logger.info(f"Linked: {link.name} -> {bib_file}")
+                return
+            if link.resolve() == source:
+                return
 
     def update_combined_bibliography(self, project: str) -> Optional[Path]:
         """Update combined.bib with all BibTeX files in bibliography directory.
@@ -160,7 +182,7 @@ class BibTeXProjectsMixin:
 
         papers = []
 
-        for item in project_dir.iterdir():
+        for item in sorted(project_dir.iterdir()):
             if not item.is_symlink():
                 continue
 
@@ -224,9 +246,7 @@ class BibTeXProjectsMixin:
         bibtex_content.append("")
 
         # Add papers
-        for paper in papers:
-            entry = self.paper_to_bibtex_entry(paper)
-            bibtex_content.append(self._format_bibtex_entry(entry))
+        bibtex_content.append(self.papers_to_bibtex(papers))
 
         # Write to file
         output_path.parent.mkdir(parents=True, exist_ok=True)

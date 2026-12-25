@@ -16,6 +16,8 @@ from typing import Any, Dict, List, Optional
 
 import scitex_logging as logging
 
+from scitex_scholar._library_files import write_record
+
 logger = logging.getLogger(__name__)
 
 
@@ -56,8 +58,7 @@ class LibraryOperationsMixin:
                 "doi_source": "batch_doi_resolver",
             }
 
-            with open(metadata_file, "w") as file_:
-                json.dump(updated_metadata, file_, indent=2)
+            write_record(metadata_file, updated_metadata)
 
             logger.success(f"Updated metadata for {paper_id}: DOI {doi}")
             return True

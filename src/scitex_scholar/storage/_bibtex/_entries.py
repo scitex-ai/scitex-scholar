@@ -12,6 +12,7 @@ import re
 from copy import deepcopy
 from typing import TYPE_CHECKING, Any, Dict, List, Mapping, Optional, Tuple
 
+from ..._utils.text._cite_keys import plain_doi
 from ..._utils.text._same_paper import (
     other_first_author,
     other_year,
@@ -30,6 +31,7 @@ __all__ = [
     "free_key",
     "is_same_entry",
     "merge",
+    "moved_key_text",
 ]
 
 _COMPLETE = ("abstract", "journal", "total", "pdfs", "authors", "doi")
@@ -37,8 +39,7 @@ _COMPLETE = ("abstract", "journal", "total", "pdfs", "authors", "doi")
 
 def doi_of(paper: Paper) -> str:
     """The DOI in one spelling; "" if there is none."""
-    doi = (paper.metadata.id.doi or "").strip().lower()
-    return re.sub(r"^(https?://(dx\.)?doi\.org/|doi:\s*)", "", doi)
+    return plain_doi(paper.metadata.id.doi)
 
 
 def _number(paper: Paper, *names: str) -> str:
@@ -123,6 +124,16 @@ def free_key(key: str, used: Mapping[str, Any]) -> str:
             suffix = chr(ord("a") + digit) + suffix
         free = f"{key}{suffix}"
     return free
+
+
+def moved_key_text(key: str, now: Optional[str], own: str, title: Optional[str]) -> str:
+    """What to do about a key that no longer means the paper ``title``."""
+    title, now = (" ".join((text or "").split()) for text in (title, now or ""))
+    if now:
+        state = f"Key {key} now means '{now}'"
+    else:
+        state = f"Key {key} meant several papers and is no longer in the file"
+    return f"{state}: for '{title}' cite {own}"
 
 
 def _score(paper: Paper) -> int:

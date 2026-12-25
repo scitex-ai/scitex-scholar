@@ -3,6 +3,9 @@
 from __future__ import annotations
 
 import json
+import signal
+import subprocess
+import sys
 from contextlib import suppress
 from functools import partial
 
@@ -199,3 +202,28 @@ def test_the_library_gives_the_entry_back(tmp_path, words):
 
 
 # EOF
+
+
+_SAVE_UNTIL_KILLED = """
+import resource, signal, sys
+from scitex_scholar.config import ScholarConfig
+from scitex_scholar.storage import LibraryManager
+
+manager = LibraryManager(project="p1", config=ScholarConfig(scholar_dir=sys.argv[1]))
+# The system ends the program when a file it writes grows beyond the limit
+signal.signal(signal.SIGXFSZ, signal.SIG_DFL)
+resource.setrlimit(resource.RLIMIT_FSIZE, (50_000_000, 50_000_000))
+manager.save_resolved_paper(title="Sleep", doi="10.5/a", abstract="z" * 60_000_000)
+"""
+
+
+def test_a_save_that_is_killed_leaves_the_record_as_it_was(tmp_path):
+    # Arrange
+    manager = LibraryManager(project="p1", config=ScholarConfig(scholar_dir=tmp_path))
+    manager.save_resolved_paper(title="Sleep", doi=DOI, abstract="We slept.")
+    command = [sys.executable, "-c", _SAVE_UNTIL_KILLED, str(tmp_path)]
+    # Act
+    ended = subprocess.run(command, capture_output=True).returncode
+    abstract = _record(tmp_path)["metadata"]["basic"]["abstract"]
+    # Assert
+    assert (ended, abstract) == (-signal.SIGXFSZ, "We slept.")
