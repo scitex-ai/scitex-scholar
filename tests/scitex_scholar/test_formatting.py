@@ -11,6 +11,7 @@ import pytest
 
 from scitex_scholar.formatting import (
     clean_bibtex_for_arxiv,
+    generate_cite_key,
     papers_to_format,
     to_bibtex,
     to_ris,
@@ -182,3 +183,23 @@ def test_the_arxiv_copy_renames_fields_and_nothing_else(entry, expected):
     cleaned = clean_bibtex_for_arxiv(given)
     # Assert
     assert cleaned.replace("{a\n}", "{a}").replace("{b\n}", "{b}") == expected
+
+
+@pytest.mark.parametrize(
+    "authors, key",
+    [
+        ("  ", "unknown2020"),
+        (", Ann", "unknown2020"),
+        ("", "unknown2020"),
+        ("Smith, John", "smith2020"),
+        ("John Smith and Jane Doe", "doe2020"),
+        ("山田 太郎", "2020"),
+    ],
+)
+def test_a_paper_has_a_key_whatever_its_authors_are(authors, key):
+    # Arrange
+    paper = {"authors_str": authors, "year": 2020}
+    # Act
+    got = generate_cite_key(paper)
+    # Assert
+    assert got == key

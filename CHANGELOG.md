@@ -11,8 +11,9 @@ this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 - An entry of a `.bib` file imported on the web page keeps its own citation key, in the exports of
   the web page, for Zotero and from Python. Before, the key was lost. If another paper of the
-  library has that key, the new one gets a key by author and year. Papers that are in the library
-  already keep the key they had, also when they are imported again.
+  library has that key, the new one gets a key by author and year. The key kept also stays when a
+  paper of the same author and year comes later. Papers that are in the library already keep the
+  key they had, also when they are imported again.
 
 ### Fixed
 
@@ -34,6 +35,8 @@ this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   `library list`, `library export` and `library open-urls` find it at once. Before, they did so
   only after the next `library refresh`.
 - Importing a paper again on the web page keeps the projects in its record.
+- A paper whose author field is blank or starts with a comma no longer stops an export with an
+  error. Its key is `unknown` and the year.
 
 ## [1.37.0] - 2026-12-25
 

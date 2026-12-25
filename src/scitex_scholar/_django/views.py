@@ -2133,6 +2133,7 @@ def _row_to_formatting_dict(row: dict) -> dict:
     names = [a.get("name") if isinstance(a, dict) else str(a) for a in authors if a]
     authors_str = " and ".join(names)
     return {
+        "cite_key": row.get("cite_key"),
         "title": row.get("title") or "",
         "authors": names,
         "authors_str": authors_str,
@@ -2142,20 +2143,6 @@ def _row_to_formatting_dict(row: dict) -> dict:
         "pmid": row.get("pmid"),
         "abstract": row.get("abstract"),
     }
-
-
-def _rows_to_formatting_dicts(root: Path, rows: list) -> list:
-    """All papers of the library for one bibliography, with the keys that are kept."""
-    papers = []
-    for row in rows:
-        name = library_files.paper_name(row["paper_id"])
-        try:
-            record = json.loads(library_files.read_text(root, name))
-        except (OSError, ValueError):
-            record = {}
-        key = (record.get("container") or {}).get("cite_key")
-        papers.append({**_row_to_formatting_dict(row), "cite_key": key})
-    return papers
 
 
 def _paper_obj_to_formatting_dict(paper) -> dict:
@@ -2195,10 +2182,10 @@ def _key_in_library(root, library_id: str) -> Optional[str]:
     from scitex_scholar.storage import _library_index as idx
 
     try:
-        rows = idx.collect_rows(root)
+        rows = idx.collect_rows(root, cite_keys=True)
     except (FileNotFoundError, ValueError):
         return None
-    keys = cite_keys(_rows_to_formatting_dicts(root, rows))
+    keys = cite_keys([_row_to_formatting_dict(row) for row in rows])
     return dict(zip((row["paper_id"] for row in rows), keys)).get(library_id)
 
 
@@ -2288,7 +2275,7 @@ def library_export(request):
     from scitex_scholar.storage import _library_index as idx
 
     try:
-        rows = idx.collect_rows(root)
+        rows = idx.collect_rows(root, cite_keys=True)
     except FileNotFoundError:
         rows = []
     except ValueError as e:
@@ -2316,7 +2303,7 @@ def library_export(request):
                 writer.writerow(to_csv_row(_row_to_formatting_dict(row)))
             content = buffer.getvalue()
         else:
-            content = papers_to_format(_rows_to_formatting_dicts(root, rows), fmt)
+            content = papers_to_format([_row_to_formatting_dict(r) for r in rows], fmt)
     except Exception as e:
         logger.error(f"library export ({fmt}) failed: {e}", exc_info=True)
         return JsonResponse({"error": "Export failed. Try again later."}, status=500)
@@ -2375,10 +2362,11 @@ def _keys_in_use(root: Path) -> set:
     from scitex_scholar.storage import _library_index as idx
 
     try:
-        rows = idx.collect_rows(root)
+        rows = idx.collect_rows(root, cite_keys=True)
     except (FileNotFoundError, ValueError):
         return set()
-    return {key.lower() for key in cite_keys(_rows_to_formatting_dicts(root, rows))}
+    keys = cite_keys([_row_to_formatting_dict(row) for row in rows])
+    return {key.lower() for key in keys}
 
 
 def _keep_own_key(paper, used: set) -> None:

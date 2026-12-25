@@ -106,7 +106,7 @@ def clean_text(text: str) -> str:
 def generate_cite_key(paper: dict) -> str:
     """Generate a BibTeX citation key from a paper dict."""
     authors = paper.get("authors_str") or "unknown"
-    first_author = authors.split(",")[0].split()[-1] if authors else "unknown"
+    first_author = (authors.split(",")[0].split() or ["unknown"])[-1]
     first_author = re.sub(r"[^a-zA-Z]", "", first_author).lower()
     year = str(paper.get("year") or "XXXX")
     return f"{first_author}{year}"
@@ -415,7 +415,10 @@ _FORMAT_FUNCS = {
 
 
 def cite_keys(papers: List[dict]) -> List[str]:
-    """The key of each paper in one bibliography: no two papers share one."""
+    """The key of each paper in one bibliography: no two papers share one.
+
+    A paper with a ``cite_key`` keeps it; the computed keys move away from it.
+    """
     return keys_apart(
         [
             (
@@ -424,7 +427,8 @@ def cite_keys(papers: List[dict]) -> List[str]:
                 str(p.get("doi") or ""),
             )
             for p in papers
-        ]
+        ],
+        kept=[bool(p.get("cite_key")) for p in papers],
     )
 
 

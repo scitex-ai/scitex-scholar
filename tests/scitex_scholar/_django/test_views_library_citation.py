@@ -207,3 +207,13 @@ def test_an_imported_key_that_another_paper_has_is_not_taken(tmp_path):
     _import(tmp_path, second)
     # Assert
     assert sorted(_keys(tmp_path)) == ["MyKey:99", "smith2020"]
+
+
+def test_an_imported_key_stays_when_a_paper_computes_the_same(tmp_path):
+    # Arrange
+    _import(tmp_path, (OWN % "sleep").replace("MyKey:99", "Itation2022"))
+    # Act
+    _make_paper(tmp_path)
+    # Assert
+    kept = [key for key in _keys(tmp_path) if key == "Itation2022"]
+    assert (len(kept), len(set(_keys(tmp_path)))) == (1, 2)

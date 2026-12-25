@@ -94,3 +94,52 @@ def test_two_dois_are_two_papers_also_with_an_entry_that_fits_both(order):
         True,
         False,
     )
+
+
+KEPT = ("Smith2019", "Sleep in mice", "10.5000/a")
+
+
+@pytest.mark.parametrize("order", [1, -1])
+def test_a_kept_key_stays_when_a_new_paper_computes_the_same(order):
+    # Arrange
+    papers = [(KEPT, True), (("smith2019", "Rest in rats", "10.5000/b"), False)]
+    papers = papers[::order]
+    # Act
+    keys = keys_apart([paper for paper, _ in papers], [kept for _, kept in papers])
+    # Assert
+    assert keys == ["Smith2019", "smith2019rest"][::order]
+
+
+def test_a_computed_key_moves_away_from_a_kept_one_that_has_its_word_too():
+    # Arrange
+    papers = [
+        KEPT,
+        ("smith2019rest", "Another paper", "10.5000/c"),
+        ("smith2019", "Rest in rats", "10.5000/b"),
+    ]
+    # Act
+    keys = keys_apart(papers, [True, True, False])
+    # Assert
+    assert (keys[:2], keys[2][:14], len(set(keys))) == (
+        ["Smith2019", "smith2019rest"],
+        "smith2019rest-",
+        3,
+    )
+
+
+def test_papers_that_keep_the_same_key_are_told_apart():
+    # Arrange
+    papers = [KEPT, ("smith2019", "Rest in rats", "10.5000/b")]
+    # Act
+    keys = keys_apart(papers, [True, True])
+    # Assert
+    assert keys == ["Smith2019sleep", "smith2019rest"]
+
+
+def test_papers_that_keep_the_same_key_are_named_in_a_warning(caplog):
+    # Arrange
+    papers = [KEPT, ("smith2019", "Rest in rats", "10.5000/b")]
+    # Act
+    keys_apart(papers, [True, True])
+    # Assert
+    assert "keep the citation key smith2019" in caplog.text

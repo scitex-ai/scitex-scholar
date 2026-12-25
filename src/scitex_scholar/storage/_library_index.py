@@ -170,7 +170,7 @@ def _normalize_id(value: Optional[str]) -> Optional[str]:
 
 
 def _row_from_metadata(
-    library_root_key: str, paper_id: str, meta_path: Path
+    library_root_key: str, paper_id: str, meta_path: Path, cite_key: bool = False
 ) -> Optional[dict]:
     try:
         name = library_files.paper_name(paper_id)
@@ -186,7 +186,9 @@ def _row_from_metadata(
     citation_total = (m.get("citation_count", {}) or {}).get("total")
     authors = basic.get("authors")
     authors_json = json.dumps(authors) if isinstance(authors, list) else None
+    kept = {"cite_key": (md.get("container") or {}).get("cite_key")} if cite_key else {}
     return {
+        **kept,
         "library_root": library_root_key,
         "paper_id": paper_id,
         "doi": _normalize_id(id_.get("doi")),
@@ -205,13 +207,18 @@ def _row_from_metadata(
     }
 
 
-def collect_rows(library_root: Path | str, verbose: bool = False) -> list[dict]:
+def collect_rows(
+    library_root: Path | str, verbose: bool = False, cite_keys: bool = False
+) -> list[dict]:
     """Derive every index row from primary metadata. No store involved.
 
     Raises ``FileNotFoundError`` when the primary store is missing and ``ValueError``
     when two paper folders claim the same DOI — that is library corruption,
     not a benign duplicate, and it is detected BEFORE anything is written so
     a corrupt library cannot damage the rows already indexed.
+
+    With ``cite_keys`` each row also has the ``cite_key`` its record keeps. The
+    stored index has no such field.
     """
     root_key = _root_key(library_root)
     master = Path(root_key) / "MASTER"
@@ -223,7 +230,7 @@ def collect_rows(library_root: Path | str, verbose: bool = False) -> list[dict]:
     dupes: dict[str, list[str]] = {}
     for meta_file in master.glob("*/metadata.json"):
         paper_id = meta_file.parent.name
-        row = _row_from_metadata(root_key, paper_id, meta_file)
+        row = _row_from_metadata(root_key, paper_id, meta_file, cite_keys)
         if row is None:
             if verbose:
                 logger.warning(f"Skipped unreadable {meta_file}")
