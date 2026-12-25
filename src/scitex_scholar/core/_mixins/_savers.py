@@ -24,11 +24,13 @@ logger = logging.getLogger(__name__)
 class SaverMixin:
     """Mixin providing paper saving methods."""
 
-    def save_papers_to_library(self, papers: Papers) -> List[str]:
+    def save_papers_to_library(self, papers: Papers, force: bool = False) -> List[str]:
         """Save papers collection to library.
 
         Args:
             papers: Papers collection to save
+            force: Replace what the library has of a paper. Else a paper that
+                was not read from the library only fills empty fields
 
         Returns
         -------
@@ -37,7 +39,7 @@ class SaverMixin:
         saved_ids = []
         for paper in papers:
             try:
-                paper_id = self._library.save_paper(paper)
+                paper_id = self._library.save_paper(paper, force=force)
                 saved_ids.append(paper_id)
             except Exception as e:
                 logger.warning(f"{self.name}: Failed to save paper: {e}")

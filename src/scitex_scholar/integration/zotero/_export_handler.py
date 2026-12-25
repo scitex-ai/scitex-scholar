@@ -151,6 +151,7 @@ class ZoteroExportHandler:
             pub = meta.get("publication", meta)
 
             paper = Paper()
+            paper.container.cite_key = (raw.get("container") or {}).get("cite_key")
             paper.metadata.basic.title = basic.get("title", "")
             paper.metadata.basic.authors = basic.get("authors", [])
             paper.metadata.basic.year = basic.get("year")

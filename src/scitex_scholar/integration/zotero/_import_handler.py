@@ -244,11 +244,15 @@ class ZoteroImportHandler:
             if not pdf.path.exists():
                 continue
             dest = master_dir / pdf.filename
-            if dest.exists() and dest.stat().st_size == pdf.size_bytes:
+            if dest.exists():
+                if dest.stat().st_size != pdf.size_bytes:
+                    logger.warning(f"The library has another {pdf.filename}: kept")
                 copied = True
                 continue
             try:
-                shutil.copy2(pdf.path, dest)
+                unfinished = dest.with_name(f".{dest.name}.part")
+                shutil.copy2(pdf.path, unfinished)
+                unfinished.replace(dest)
                 copied = True
                 logger.debug(f"Copied PDF: {pdf.filename} -> {dest}")
             except OSError as e:

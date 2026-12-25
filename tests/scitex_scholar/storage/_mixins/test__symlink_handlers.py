@@ -133,6 +133,27 @@ def test_two_papers_of_one_name_and_year_are_both_in_the_project(
     assert papers == sorted(title for title, _, _ in TWO_SMITHS)
 
 
+@pytest.mark.parametrize("place", ["library", "code project"])
+def test_a_paper_on_another_disk_has_one_link_in_a_project(tmp_path, place):
+    # Arrange
+    from scitex_scholar.config.core._PathManager import PathManager
+
+    host = _Host(PathManager(scholar_dir=tmp_path))
+    host.project, host.project_dir = "thesis", tmp_path / "code"
+    paper = host.config.path_manager.library_dir / "MASTER" / "ABCD1234"
+    paper.parent.mkdir(parents=True, exist_ok=True)
+    (tmp_path / "other-disk").mkdir()
+    paper.symlink_to(tmp_path / "other-disk")
+    # Act
+    for name in ["PDF-0p_Smith", "PDF-3s_Smith", "PDF-3s_Smith"]:
+        if place == "library":
+            last = host._create_project_symlink(paper, "thesis", name)
+        else:
+            last = host._create_project_local_symlink(paper, name)
+    # Assert
+    assert [link.name for link in last.parent.iterdir()] == ["PDF-3s_Smith"]
+
+
 def test_the_link_carries_the_family_name(tmp_path):
     # Arrange
     from scitex_scholar.config.core._PathManager import PathManager
@@ -142,6 +163,39 @@ def test_the_link_carries_the_family_name(tmp_path):
     name = host._generate_readable_name({}, tmp_path, authors=["Name0, Ann"], year=2020)
     # Assert
     assert name.endswith("_2020_Name0_Unknown")
+
+
+@pytest.mark.parametrize("resolved", [True, False])
+def test_a_project_is_in_the_library_when_master_is_on_another_disk(tmp_path, resolved):
+    # Arrange
+    from scitex_scholar.config.core._PathManager import PathManager
+
+    paper = tmp_path / "other-disk" / "papers" / "ABCD1234"
+    paper.mkdir(parents=True)
+    (paper / "metadata.json").write_text('{"container": {}, "metadata": {}}')
+    host = _Host(PathManager(scholar_dir=tmp_path / "scholar"))
+    library = host.config.path_manager.library_dir
+    (library / "MASTER").symlink_to(paper.parent)
+    given = paper if resolved else library / "MASTER" / "ABCD1234"
+    # Act
+    host._create_project_symlink(given, "thesis", "PDF-0p_Smith")
+    # Assert
+    links = [link.resolve() for link in (library / "thesis").iterdir()]
+    beside = [entry.name for entry in (tmp_path / "other-disk").iterdir()]
+    assert (links, beside) == ([paper], ["papers"])
+
+
+def test_a_paper_outside_a_library_makes_no_project_beside_it(tmp_path):
+    # Arrange
+    from scitex_scholar.config.core._PathManager import PathManager
+
+    paper = tmp_path / "elsewhere" / "ABCD1234"
+    paper.mkdir(parents=True)
+    host = _Host(PathManager(scholar_dir=tmp_path / "scholar"))
+    # Act
+    link = host._create_project_symlink(paper, "thesis", "PDF-0p_Smith")
+    # Assert
+    assert (link, (tmp_path / "thesis").exists()) == (None, False)
 
 
 # EOF

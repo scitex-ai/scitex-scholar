@@ -17,7 +17,6 @@ which re-dispatches through the normal ``bibtex import`` command).
 from __future__ import annotations
 
 import asyncio
-import json
 import sys
 from pathlib import Path
 
@@ -196,42 +195,6 @@ def bibtex_enrich(bibtex_path, project, output, dry_run):
         f"saved {len(saved)} to the library"
         + (f" collection '{project}'." if project else ".")
     )
-
-
-@bibtex.command(
-    "list-changed-keys",
-    **spec_command_kwargs(
-        "List the citation keys that 1.37.0 changed in an exported BibTeX file.",
-        examples=(
-            (
-                "{prog} bibtex list-changed-keys library.bib",
-                "One line for each changed key: old key, tab, new key.",
-            ),
-        ),
-    ),
-)
-@click.argument("bibtex_path", type=click.Path(dir_okay=False, path_type=Path))
-@click.option("--json", "as_json", is_flag=True, help="One object: {old key: new key}.")
-def bibtex_list_changed_keys(bibtex_path, as_json):
-    """List the citation keys that 1.37.0 changed in an exported BibTeX file.
-
-    Export the library once more, then run this on the new file. Each line has
-    the old key, a tab and the new key, for a replacement in your manuscript.
-
-    \b
-    Example:
-      $ scitex-scholar bibtex list-changed-keys library.bib
-    """
-    from ..formatting import key_changes
-
-    if not bibtex_path.is_file():
-        raise click.ClickException(f"BibTeX file not found: {bibtex_path}")
-    changes = key_changes(bibtex_path.read_text(encoding="utf-8"))
-    if as_json:
-        click.echo(json.dumps(dict(changes), indent=2))
-    else:
-        click.echo("".join(f"{old}\t{new}\n" for old, new in changes), nl=False)
-    click.echo(f"{len(changes)} changed keys in {bibtex_path}", err=True)
 
 
 async def _run_bibtex_import_async(

@@ -15,7 +15,10 @@ from typing import Dict, List, Optional
 
 import scitex_logging as logging
 
-from scitex_scholar._library_names import family_name, link_name
+from scitex_scholar._library_names import family_name, leads_to, link_name
+
+from ...config.core._path_helpers import sanitize_collection_name
+from .._project_reconcile import add_project_to_master
 
 logger = logging.getLogger(__name__)
 
@@ -117,8 +120,12 @@ class SymlinkHandlersMixin:
         master_storage_path: Path,
         project: str,
         metadata: Optional[Dict] = None,
+        library: Optional[Path] = None,
     ) -> Optional[Path]:
-        """Update project symlink to reflect current paper status."""
+        """Update project symlink to reflect current paper status.
+
+        ``library`` holds the paper, if it is not the library of the settings.
+        """
         try:
             if metadata is None:
                 metadata_file = master_storage_path / "metadata.json"
@@ -156,6 +163,7 @@ class SymlinkHandlersMixin:
                 master_storage_path=master_storage_path,
                 project=project,
                 readable_name=readable_name,
+                library=library,
             )
         except Exception as exc_:
             logger.error(
@@ -163,12 +171,35 @@ class SymlinkHandlersMixin:
             )
             return None
 
+    def _library_of(self, master_storage_path: Path) -> Path:
+        """The library that holds the paper.
+
+        MASTER may be a link to another disk, and the path one on that disk: the
+        library of the settings is asked first.
+        """
+        master = Path(master_storage_path).parent
+        library = Path(self.config.path_manager.dirs["library_dir"])
+        if (library / "MASTER").resolve() == master.resolve():
+            return library
+        if master.name != "MASTER":
+            raise ValueError(f"{master} is not the MASTER folder of a library")
+        return master.parent
+
     def _create_project_symlink(
-        self, master_storage_path: Path, project: str, readable_name: str
+        self,
+        master_storage_path: Path,
+        project: str,
+        readable_name: str,
+        library: Optional[Path] = None,
     ) -> Optional[Path]:
         """Create symlink in project directory pointing to primary storage."""
         try:
-            project_dir = self.config.path_manager.get_library_project_dir(project)
+            library = Path(library or self._library_of(master_storage_path))
+            constraints = self.config.path_manager.constraints
+            project_dir = library / sanitize_collection_name(project, constraints)
+            if project_dir.name.upper() == "MASTER":
+                raise ValueError("MASTER is no project")
+            project_dir.mkdir(parents=True, exist_ok=True)
             master_id = master_storage_path.name
             readable_name = link_name(project_dir, readable_name, master_id)
             symlink_path = project_dir / readable_name
@@ -179,8 +210,9 @@ class SymlinkHandlersMixin:
                     continue
 
                 try:
-                    target = existing_link.resolve()
-                    if target.name == master_id and existing_link.name != readable_name:
+                    if existing_link.name != readable_name and leads_to(
+                        existing_link, master_id
+                    ):
                         logger.debug(f"Removing old symlink: {existing_link.name}")
                         existing_link.unlink()
                 except Exception as e:
@@ -189,7 +221,7 @@ class SymlinkHandlersMixin:
 
             # Create new symlink
             if not symlink_path.exists():
-                relative_path = os.path.relpath(master_storage_path, project_dir)
+                relative_path = os.path.join("..", "MASTER", master_id)
                 symlink_path.symlink_to(relative_path)
                 logger.success(
                     f"Created project symlink: {symlink_path} -> {relative_path}"
@@ -197,6 +229,8 @@ class SymlinkHandlersMixin:
             else:
                 logger.debug(f"Project symlink already exists: {symlink_path}")
 
+            # The commands that list or export a project read it in the record
+            add_project_to_master(library, master_id, project_dir.name)
             return symlink_path
 
         except Exception as exc_:
@@ -248,9 +282,8 @@ class SymlinkHandlersMixin:
                 if not existing.is_symlink():
                     continue
                 try:
-                    if (
-                        existing.resolve().name == master_id
-                        and existing.name != readable_name
+                    if existing.name != readable_name and leads_to(
+                        existing, master_id
                     ):
                         existing.unlink()
                 except Exception as exc:
@@ -264,7 +297,8 @@ class SymlinkHandlersMixin:
 
             if not symlink_path.exists():
                 # Use absolute path — relative would break across project moves
-                symlink_path.symlink_to(master_storage_path.resolve())
+                # The id stays the last part, also when the paper's folder is a link
+                symlink_path.symlink_to(master_storage_path.parent.resolve() / master_id)
                 logger.success(
                     f"Created project-local symlink: {symlink_path} -> {master_storage_path}"
                 )

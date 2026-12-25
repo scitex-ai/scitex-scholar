@@ -272,7 +272,7 @@ class EnricherMixin:
             if p.metadata.basic.abstract and not papers[i].metadata.basic.abstract
         )
 
-        saved_ids = self.save_papers_to_library(enriched_papers)
+        saved_ids = self.save_papers_to_library(enriched_papers, force=True)
 
         return {
             "enriched": enriched_count,

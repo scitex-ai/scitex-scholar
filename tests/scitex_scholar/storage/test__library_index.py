@@ -125,6 +125,20 @@ def test_collect_rows_keys_every_row_by_the_resolved_library_root(tmp_path: Path
     assert direct_rows[0]["library_root"] == indirect_rows[0]["library_root"]
 
 
+def test_a_saved_paper_has_a_row_when_a_folder_above_the_library_is_a_link(
+    tmp_path: Path,
+):
+    # Arrange
+    _write_entry(tmp_path / "disk" / "library", "P1", doi="10.1/a")
+    (tmp_path / "home").symlink_to(tmp_path / "disk")
+    root = tmp_path / "home" / "library"
+    record = root / "MASTER" / "P1" / "metadata.json"
+    # Act
+    row = idx._row_from_metadata(idx._root_key(root), "P1", record)
+    # Assert
+    assert row["doi"] == "10.1/a"
+
+
 def test_collect_rows_prefers_short_journal_for_venue(tmp_path: Path):
     # Arrange
     entry = tmp_path / "MASTER" / "AAA"

@@ -538,6 +538,12 @@ msgstr "%(file)s から %(n)s 件の論文をインポートしました"
 msgid "Imported %(n)s papers from %(file)s"
 msgstr "%(file)s から %(n)s 件の論文をインポートしました"
 
+msgid "Kept as they were in your library: %(papers)s"
+msgstr "ライブラリの内容をそのまま残しました: %(papers)s"
+
+msgid "Not imported, their records cannot be read: %(papers)s"
+msgstr "記録を読み取れないためインポートできませんでした: %(papers)s"
+
 msgid "Save"
 msgstr "保存"
 

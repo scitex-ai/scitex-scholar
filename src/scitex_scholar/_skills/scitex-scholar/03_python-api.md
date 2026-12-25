@@ -38,7 +38,6 @@ Top-level public surface re-exported from `scitex_scholar`.
 | `to_text_citation`  | → human citation string                        |
 | `make_citation_key` | BibTeX key from last name and year             |
 | `generate_cite_key` | BibTeX key from a paper dict                   |
-| `key_changes`       | Old and new keys named in an exported .bib     |
 | `papers_to_format`  | List of paper dicts → `bibtex`, `ris`, …       |
 
 ## Migration helpers

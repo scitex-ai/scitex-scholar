@@ -7,21 +7,64 @@ this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
-## [1.37.0] - 2026-12-25
+## [1.37.1] - 2026-12-26
 
 ### Changed
 
-- **Citation keys of papers with several authors change.** "John Smith and Jane Doe" (2020) gave
-  `doe2020`, the last author; now it is `smith2020`, the first. This concerns the library export
-  of the web page, the Zotero and Connected Papers exports, `to_bibtex` and `generate_cite_key`.
-  An entry names its key up to 1.36 in a comment above it and in `ids`, so biblatex with biber
-  finds it under both. With BibTeX, export again and replace the old keys in your manuscript:
-  `scitex-scholar bibtex list-changed-keys library.bib` lists them (old key, tab, new key). No
-  paper gets a key that was another paper's before.
+- An entry of a `.bib` file imported on the web page keeps its own citation key, in the exports of
+  the web page, for Zotero and from Python. Before, the key was lost. If another paper of the
+  library has that key, the new one gets a key by author and year. The key kept also stays when a
+  paper of the same author and year comes later. Papers that are in the library already keep the
+  key they had, also when they are imported again.
+
+### Fixed
+
+- `library refresh` keeps the projects of papers when `MASTER`, or the folder of a paper in it,
+  is a link, for example to another disk. Before, it emptied the list of projects in their
+  records, so `library export`, `library open-urls` and `library list PROJECT` found no papers.
+  The links in the project folders were not touched: run `library refresh` once more and the
+  lists are filled again. A link further up (`~/.scitex` or the library itself) did no harm.
+- In such a library the web page shows the projects of a paper again, and removing a paper also
+  removes its links from the projects.
+- `add_paper` puts a paper in the index at once when the library, or a folder above it, is a
+  link. Before, it was missing there until the index was next rebuilt.
+- A paper whose folder is a link has one link in each project. Before, each new name of the link
+  (when its PDF arrives, for example) was added beside the old one.
+- `library refresh --library-root DIR` makes the links of the projects in that library. Before, it
+  made them in the default library, `~/.scitex/scholar/library`. After using this option with an
+  earlier version, look there for project folders that you did not make.
+- Fetching or importing a paper into a project enters the project in the record of the paper, so
+  `library list`, `library export` and `library open-urls` find it at once. Before, they did so
+  only after the next `library refresh`.
+- Importing a paper that is in the library only fills what is empty in its record. Before, an
+  import or "Save" on the web page wrote a new record over it: its list of PDFs, abstract,
+  citation counts, projects and all that was entered later were lost. Imports from the command
+  line, from Python and from Zotero replaced single values, and `add_paper` the whole record.
+- If a `.bib` entry has another title, author, year or DOI than the library, the library's stays.
+  The web page names the papers, and the command line and Python warn. From Python,
+  `save_papers_to_library(papers, force=True)` replaces them.
+- An import does not write over a record that cannot be read. The web page names the paper.
+- The web page finds a paper by its DOI when the command line stored it. Before, importing it there
+  made a second record, and the library could not be listed any more.
+- `paper fetch --force` asks for the metadata again and keeps the rest of the record. Before, it
+  lost the projects and files.
+- Fields in a record that this version does not know stay when the record is saved.
+- An import from Zotero does not replace a PDF of the same name in the library.
+- A paper whose author field is blank or starts with a comma no longer stops an export with an
+  error. Its key is `unknown` and the year.
+
+## [1.37.0] - 2026-12-25
+
+Tagged, not published on PyPI. Its changes reach PyPI with 1.37.1. The tagged version gave papers
+with several authors other citation keys; that change was taken back and is not listed here.
+
+### Changed
+
+- The Connected Papers export gives two papers of one author and year two keys, as the other
+  exports do.
 
 ### Added
 
-- `scitex-scholar bibtex list-changed-keys` and `scitex_scholar.key_changes`: the list above.
 - `sign_in_wait_s` (`SCITEX_SCHOLAR_SIGN_IN_WAIT_S`, 300 seconds): how long Scholar waits for you
   to sign in, with `--browser-mode interactive`.
 
@@ -33,7 +76,6 @@ this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   If you do not sign in, it does not wait again at that host in the same run.
 - Importing or downloading a PDF no longer drops the other PDFs from the record of the paper. The
   new one is named first, and `pdfs_engines` says for each how it came.
-- The Connected Papers export gives two papers of one author and year two keys.
 - `paper fetch` records each file that you give it (`--pdf-main`, supplements, attachments) with its
   role and checksum, as documented. Before, nothing was recorded, no error was shown, and
   `library audit-files` reported every imported file as unknown. Import a file again with `--force`

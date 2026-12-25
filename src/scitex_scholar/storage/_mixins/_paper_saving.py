@@ -19,7 +19,7 @@ import scitex_logging as logging
 from scitex_scholar._library_files import read_record, write_record
 from scitex_scholar._utils import TextNormalizer
 
-from ._stored_metadata import add_metadata, as_nested, bibtex_record
+from ._stored_metadata import add_metadata, as_nested, bibtex_record, fill_record
 
 if TYPE_CHECKING:
     from scitex_scholar.core.Paper import Paper
@@ -59,12 +59,16 @@ class PaperSavingMixin:
         bibtex_source: Optional[str] = None,
         source: Optional[str] = None,
         paper_id: Optional[str] = None,
+        replace: Optional[bool] = None,
         **kwargs,
     ) -> Optional[str]:
         """Save a paper, or add what is given to the paper already stored.
 
-        A given value replaces the stored one; a missing one erases nothing.
-        The paper stays in the projects it is in.
+        A missing value erases nothing, and the paper stays in the projects it
+        is in. With ``replace`` a given value replaces the stored one, else it
+        only fills an empty field. If ``replace`` is not given, a ``paper_data``
+        that was not read from this library (a .bib entry, a search result, an
+        item of Zotero) only fills.
         """
         # Extract fields from paper_data if provided
         if paper_data is not None:
@@ -201,7 +205,20 @@ class PaperSavingMixin:
             for name in ("scitex_id", "created_at", "created_by"):
                 if container.get(name):
                     final_structure["container"][name] = container[name]
-            final_structure = add_metadata(stored, final_structure)
+            if replace is None:
+                held = getattr(paper_data, "container", None)
+                replace = paper_data is None or (
+                    held is not None and held.library_id == master_storage_path.name
+                )
+            if replace:
+                final_structure = add_metadata(stored, final_structure)
+            else:
+                final_structure, differs = fill_record(stored, final_structure)
+                if differs:
+                    logger.warning(
+                        f"{paper_id} is in the library already, with another "
+                        f"{', '.join(differs)}. The library's record was kept."
+                    )
 
         write_record(master_metadata_file, final_structure)
 
