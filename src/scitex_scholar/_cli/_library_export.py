@@ -11,7 +11,6 @@ Split out of ``_cli/library.py`` (behaviour unchanged); registered on the
 from __future__ import annotations
 
 import json as _json
-import re
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -68,7 +67,6 @@ def _metadata_to_bibtex(paper_id: str, data: dict) -> str:
     # Values go through the package's single BibTeX encoder; stored titles and
     # authors keep their markup ({DNA}, {\'e}, \&), so nothing is doubled.
     from scitex_scholar._bibtex_text import bibtex_field_line
-    from scitex_scholar._library_names import family_name
 
     md = data.get("metadata", {}) or {}
     basic = md.get("basic", {}) or {}
@@ -76,12 +74,11 @@ def _metadata_to_bibtex(paper_id: str, data: dict) -> str:
     id_ = md.get("id", {}) or {}
 
     authors = basic.get("authors") or []
-    first_author, earlier = "Unknown", []
+    first_author = "Unknown"
     if authors:
         first = authors[0]
         if isinstance(first, str):
-            first_author = family_name(first)
-            earlier = first.replace(",", " ").split()[-1:]
+            first_author = first.replace(",", " ").split()[-1]
         elif isinstance(first, dict):
             first_author = (
                 first.get("family")
@@ -90,15 +87,9 @@ def _metadata_to_bibtex(paper_id: str, data: dict) -> str:
                 or "Unknown"
             )
     year = basic.get("year") or "0000"
-    key = re.sub(r"[\s{},\\]+", "", f"{first_author}{year}_{paper_id}")
-    # Up to 1.37.1 "Smith, John" was exported as John2020_...: biblatex finds an
-    # entry by its field "ids" too
-    old_key = f"{earlier[0]}{year}_{paper_id}" if earlier else key
-    if old_key == key or re.search(r"[\s{},\\]", old_key):
-        old_key = None
+    key = f"{first_author}{year}_{paper_id}"
 
     fields = {
-        "ids": old_key,
         "title": basic.get("title"),
         "author": (
             " and ".join(filter(None, map(_author_name, authors)))
