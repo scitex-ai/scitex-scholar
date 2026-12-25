@@ -21,6 +21,18 @@ scitex-scholar bibtex enrich --bibtex refs.bib --output refs.enriched.bib
 scitex-scholar bibtex import --bibtex refs.bib --project demo
 ```
 
+## Citation keys that 1.37.0 changed
+
+The .bib files of the web page and of the Zotero and Connected Papers exports
+name an entry after its first author. Before 1.37.0 "John Smith and Jane Doe"
+gave `doe2020`; now it is `smith2020`. A changed entry names its key up to 1.36
+in a comment above it, and in `ids`, with which biblatex and biber find it under
+either key. For BibTeX, export again and replace the old keys in your text:
+
+```bash
+scitex-scholar bibtex list-changed-keys library.bib   # old key, tab, new key
+```
+
 ## Python
 
 ```python
