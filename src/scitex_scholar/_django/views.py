@@ -1971,7 +1971,9 @@ def library_list(request):
         for r in rows
     ]
     if project:
-        papers = [p for p in papers if project in p["projects"]]
+        # A linked folder is no project to select here: Save refuses it too
+        linked = (root / project).is_symlink()
+        papers = [p for p in papers if project in p["projects"] and not linked]
     if query:
         papers = _filter_library_papers(papers, query, command)
     return JsonResponse(_payload(papers, len(rows)))

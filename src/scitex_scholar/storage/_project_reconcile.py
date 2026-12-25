@@ -154,8 +154,12 @@ def files_of_papers(
     if project not in (None, "MASTER"):
         membership, _ = build_project_membership(library_root)
         papers = [paper for paper in papers if project in membership.get(paper, ())]
-    # A paper may have a second name in the store, which is a link to the first
-    papers = list({(master / paper).resolve(): paper for paper in papers}.values())
+    # A paper may have a second name in the store, a link: its real folder counts
+    papers.sort(key=lambda paper: (master / paper).is_symlink())
+    names: Dict[Path, str] = {}
+    for paper in papers:
+        names.setdefault((master / paper).resolve(), paper)
+    papers = sorted(names.values())
     files = [
         file
         for paper in papers
