@@ -22,6 +22,8 @@ if TYPE_CHECKING:
 
 from scitex_scholar.browser import browser_logger
 
+from ._saved_pdf import save_download_if_pdf
+
 logger = logging.getLogger(__name__)
 
 
@@ -43,8 +45,7 @@ async def try_download_direct_async(
 
         async def handle_download(download):
             nonlocal download_occurred
-            await download.save_as(output_path)
-            download_occurred = True
+            download_occurred = await save_download_if_pdf(download, output_path)
 
         page.on("download", handle_download)
 

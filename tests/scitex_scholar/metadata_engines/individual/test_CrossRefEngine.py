@@ -68,3 +68,15 @@ def test_only_the_paper_of_the_whole_title_is_the_answer(service, asked, works, 
     record = engine.search(**asked)
     # Assert
     assert record["id"]["doi"] == doi
+
+
+def test_a_group_is_among_the_authors(service):
+    # Arrange
+    work = _work("10.5/group", "Long ripples", "Smith", 2020)
+    work["author"].append({"name": "The Example Study Group"})
+    engine = CrossRefEngine()
+    engine.base_url = service(lambda *_: (200, {"message": {"items": [work]}}))
+    # Act
+    record = engine.search(title="Long ripples")
+    # Assert
+    assert record["basic"]["authors"][-1] == "The Example Study Group"
