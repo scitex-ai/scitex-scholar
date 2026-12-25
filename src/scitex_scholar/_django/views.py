@@ -354,7 +354,7 @@ def _standalone_projects_root() -> Path:
     library_root = os.environ.get("SCITEX_SCHOLAR_LIBRARY_ROOT")
     if library_root:
         return Path(library_root).expanduser()
-    scitex_root = Path(os.environ.get("SCITEX_DIR", "~/.scitex")).expanduser()
+    scitex_root = Path(os.environ.get("SCITEX_DIR") or "~/.scitex").expanduser()
     return scitex_root / "scholar" / "library"
 
 
@@ -548,6 +548,9 @@ def _js_i18n_dict() -> dict:
         # is invisible to the catalog and shows EN on a JA page.
         "Your library is empty. Import a BibTeX file to add papers.": _i18n(
             "Your library is empty. Import a BibTeX file to add papers."
+        ),
+        "SCITEX_DIR names the library %(library)s, which has no papers; %(other)s has %(count)s.": _i18n(
+            "SCITEX_DIR names the library %(library)s, which has no papers; %(other)s has %(count)s."
         ),
         "No papers match the current filters.": _i18n(
             "No papers match the current filters."
@@ -1671,9 +1674,23 @@ def _library_root() -> Path:
     override = os.environ.get("SCITEX_SCHOLAR_LIBRARY_ROOT")
     if override:
         return Path(override).expanduser().resolve()
-    from scitex_scholar._cli._library_shared import default_library_root
+    from scitex_scholar.cli._project_tree import _home_library
 
-    return default_library_root()
+    return _home_library()
+
+
+def _papers_elsewhere(root: Path) -> dict:
+    """For a person's own empty library: the one in the home folder with papers.
+
+    Empty in a host, whose folders are nobody's business.
+    """
+    from scitex_scholar.cli._project_tree import papers_elsewhere
+
+    elsewhere = None if library_files.serves_users() else papers_elsewhere()
+    if elsewhere is None or elsewhere[0] != root:
+        return {}
+    names = ("library", "other", "count")
+    return {"elsewhere": dict(zip(names, map(str, elsewhere)))}
 
 
 def _safe_username(user) -> str:
@@ -1918,6 +1935,7 @@ def library_list(request):
             "count": len(papers),
             "total": total,
             "filtered": bool(query) or bool(project),
+            **({} if total else _papers_elsewhere(root)),
         }
 
     try:
