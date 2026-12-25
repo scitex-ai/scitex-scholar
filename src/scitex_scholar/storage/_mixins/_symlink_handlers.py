@@ -15,6 +15,8 @@ from typing import Dict, List, Optional
 
 import scitex_logging as logging
 
+from scitex_scholar._library_names import family_name, link_name
+
 logger = logging.getLogger(__name__)
 
 
@@ -46,10 +48,7 @@ class SymlinkHandlersMixin:
         # Extract author
         first_author = "Unknown"
         if authors and len(authors) > 0:
-            author_parts = authors[0].split()
-            first_author = (
-                author_parts[-1] if len(author_parts) > 1 else author_parts[0]
-            )
+            first_author = family_name(authors[0])
             first_author = "".join(c for c in first_author if c.isalnum() or c == "-")[
                 :20
             ]
@@ -170,8 +169,9 @@ class SymlinkHandlersMixin:
         """Create symlink in project directory pointing to primary storage."""
         try:
             project_dir = self.config.path_manager.get_library_project_dir(project)
-            symlink_path = project_dir / readable_name
             master_id = master_storage_path.name
+            readable_name = link_name(project_dir, readable_name, master_id)
+            symlink_path = project_dir / readable_name
 
             # Remove old symlinks pointing to the same primary entry
             for existing_link in project_dir.iterdir():
@@ -239,10 +239,11 @@ class SymlinkHandlersMixin:
             )
             local_lib.mkdir(parents=True, exist_ok=True)
 
+            master_id = master_storage_path.name
+            readable_name = link_name(local_lib, readable_name, master_id)
             symlink_path = local_lib / readable_name
 
             # Remove stale symlinks pointing to the same primary entry
-            master_id = master_storage_path.name
             for existing in local_lib.iterdir():
                 if not existing.is_symlink():
                     continue
@@ -295,7 +296,9 @@ class SymlinkHandlersMixin:
             readable_paths = self._call_path_manager_get_storage_paths(
                 paper_info=paper_info, collection_name=self.project
             )
-            readable_name = readable_paths["readable_name"]
+            readable_name = link_name(
+                project_lib_path, readable_paths["readable_name"], paper_id
+            )
             symlink_path = project_lib_path / readable_name
             relative_path = f"../MASTER/{paper_id}"
 

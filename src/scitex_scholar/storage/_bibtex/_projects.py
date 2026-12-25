@@ -4,6 +4,7 @@
 
 from __future__ import annotations
 
+import json
 from pathlib import Path
 from typing import List, Optional, Union
 
@@ -96,6 +97,8 @@ class BibTeXProjectsMixin:
             for f in bib_dir.glob("*.bib")
             if f.name not in ["combined.bib", "merged.bib"]
         ]
+        # A paper keeps the key it has first: that of the author's own file.
+        bib_files.sort(key=lambda f: (f.name == "library_export.bib", f.name))
 
         if not bib_files:
             logger.warning("No BibTeX files found in bibliography directory")
@@ -181,9 +184,8 @@ class BibTeXProjectsMixin:
                         continue
 
                 # Load paper
-                paper = Paper.from_file(metadata_file)
-                if paper:
-                    papers.append(paper)
+                data = json.loads(metadata_file.read_text(encoding="utf-8"))
+                papers.append(Paper.from_dict(data))
 
             except Exception as e:
                 logger.warning(f"Error loading {item.name}: {e}")

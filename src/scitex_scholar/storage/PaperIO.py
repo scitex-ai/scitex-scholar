@@ -205,6 +205,7 @@ class PaperIO:
         Returns formatted name like:
         PDF-01_CC-000113_IF-010_2017_Baldassano_Brain
         """
+        from scitex_scholar._library_names import family_name
         from scitex_scholar.config import ScholarConfig
 
         config = ScholarConfig()
@@ -217,7 +218,7 @@ class PaperIO:
         impact_factor = int(self.paper.metadata.publication.impact_factor or 0)
         year = self.paper.metadata.basic.year or 0
         first_author = (
-            self.paper.metadata.basic.authors[0].split()[-1]
+            family_name(self.paper.metadata.basic.authors[0])
             if self.paper.metadata.basic.authors
             else "Unknown"
         )

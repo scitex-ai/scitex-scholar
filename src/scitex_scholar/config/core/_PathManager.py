@@ -23,6 +23,8 @@ from typing import Dict, List, Optional
 
 import scitex_logging as logging
 
+from scitex_scholar._library_names import family_name
+
 from ._path_helpers import (
     TidinessConstraints,
     cleanup_old_files,
@@ -361,9 +363,7 @@ class PathManager:
         # Generate readable name
         first_author = "Unknown"
         if authors and len(authors) > 0:
-            author_parts = str(authors[0]).strip().split()
-            if author_parts:
-                first_author = author_parts[-1]
+            first_author = family_name(authors[0])
 
         journal_clean = _sanitize_filename(journal, self.constraints) if journal else "Unknown"
         year_str = str(year) if year else "NoYear"

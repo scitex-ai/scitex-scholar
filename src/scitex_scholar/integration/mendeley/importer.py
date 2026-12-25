@@ -8,7 +8,7 @@ Install: pip install mendeley
 """
 
 import os
-from typing import List, Optional
+from typing import Any, Callable, List, Optional, Tuple
 
 import scitex_logging as logging
 
@@ -18,6 +18,23 @@ from ..base import BaseImporter
 from .mapper import MendeleyMapper
 
 logger = logging.getLogger(__name__)
+
+#: The most that Mendeley sends in one answer is 500; without a wish, 20.
+PAGE_SIZE = 100
+
+
+def _all_pages(
+    call: Callable[..., Any], limit: Optional[int] = None
+) -> Tuple[List[Any], int]:
+    """What ``call`` lists, from all pages, and how many Mendeley has of it."""
+    page = call(page_size=min(limit or PAGE_SIZE, PAGE_SIZE))
+    found, total = list(page.items), page.count
+    while limit is None or len(found) < limit:
+        page = page.next_page
+        if page is None:
+            break
+        found.extend(page.items)
+    return found[:limit], max(total, len(found))
 
 
 class MendeleyImporter(BaseImporter):
@@ -110,23 +127,30 @@ class MendeleyImporter(BaseImporter):
         client = self._get_client()
 
         # Get folder if specified
-        folder = None
-        if collection_name:
-            folders = client.folders.list()
-            for f in folders.items:
-                if f.name == collection_name:
-                    folder = f
-                    break
+        if (collection_id or collection_name) and not hasattr(client, "folders"):
+            raise NotImplementedError(
+                "This version of the mendeley package cannot read folders. Import "
+                "all documents, or those with a tag (import_by_tags)."
+            )
+        if collection_id:
+            folder = client.folders.get(collection_id)
+        elif collection_name:
+            folders, _ = _all_pages(client.folders.list)
+            folder = next((f for f in folders if f.name == collection_name), None)
+            if folder is None:
+                raise ValueError(f"Folder not found: {collection_name}")
+        else:
+            folder = None
 
         # Get documents
         if folder:
             logger.info(f"Importing from folder: {folder.name}")
-            documents = folder.documents.list(limit=limit).items
+            documents, total = _all_pages(folder.documents.list, limit)
         else:
             logger.info("Importing all documents")
-            documents = client.documents.list(limit=limit).items
+            documents, total = _all_pages(client.documents.list, limit)
 
-        logger.info(f"Retrieved {len(documents)} documents from Mendeley")
+        logger.info(f"Retrieved {len(documents)} of {total} documents from Mendeley")
 
         # Convert to Papers
         papers = []
@@ -137,7 +161,7 @@ class MendeleyImporter(BaseImporter):
 
                 # Import files if requested
                 if include_pdfs:
-                    files = doc.files.list().items
+                    files, _ = _all_pages(doc.files.list)
                     for file in files:
                         if file.mime_type == "application/pdf":
                             pdf_entry = {
@@ -158,7 +182,11 @@ class MendeleyImporter(BaseImporter):
                 continue
 
         papers_collection = Papers(papers, project=self.project)
-        logger.success(f"Imported {len(papers)} papers from Mendeley")
+        message = f"Imported {len(papers)} papers from Mendeley"
+        if len(documents) < total:
+            left = total - len(documents)
+            message += f"; the limit left out {left} of {total} documents"
+        logger.success(message)
 
         return papers_collection
 
@@ -185,7 +213,7 @@ class MendeleyImporter(BaseImporter):
         client = self._get_client()
 
         # Search by tags
-        all_docs = client.documents.list(limit=limit).items
+        all_docs, _ = _all_pages(client.documents.list)
 
         matching_docs = []
         for doc in all_docs:
@@ -198,6 +226,7 @@ class MendeleyImporter(BaseImporter):
                 if any(tag in doc_tags for tag in tags):
                     matching_docs.append(doc)
 
+        matching_docs = matching_docs[:limit]
         logger.info(f"Found {len(matching_docs)} documents matching tags: {tags}")
 
         # Convert to Papers
@@ -208,7 +237,7 @@ class MendeleyImporter(BaseImporter):
                 paper = self.mapper.external_to_paper(doc_dict)
 
                 if include_pdfs:
-                    files = doc.files.list().items
+                    files, _ = _all_pages(doc.files.list)
                     for file in files:
                         if file.mime_type == "application/pdf":
                             pdf_entry = {

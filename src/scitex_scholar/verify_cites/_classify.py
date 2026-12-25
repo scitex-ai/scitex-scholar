@@ -52,6 +52,46 @@ def title_similarity(a: Optional[str], b: Optional[str]) -> float:
     return round(difflib.SequenceMatcher(None, na, nb).ratio(), 3)
 
 
+#: "IX. On the problem ...": the number of a paper in an old volume.
+_SERIES_NUMBER = re.compile(r"^\s*[IVXLC]+\.\s+(?=\S)")
+_BOOKS = frozenset({"book", "mvbook", "inbook", "incollection", "booklet"})
+
+
+def _resolved_titles(bib_title: Optional[str], resolved: ResolvedRef) -> List[str]:
+    """The titles under which the resolved paper may stand in a bib file."""
+    titles = [resolved.title or ""]
+    if resolved.subtitle:
+        titles.append(f"{resolved.title}: {resolved.subtitle}")
+    if not _SERIES_NUMBER.match(bib_title or ""):
+        titles = [_SERIES_NUMBER.sub("", title) for title in titles]
+    return titles
+
+
+def _year_differs(entry: dict, resolved: ResolvedRef) -> bool:
+    lag = PUBLICATION_LAG_YEARS if resolved.source == "arxiv" else 1
+    if not other_year(entry.get("year"), resolved.year, lag):
+        return False
+    # The DOI of a book is often that of an e-book issued long after it.
+    is_book = str(entry.get("ENTRYTYPE") or "").lower() in _BOOKS
+    return not (is_book and str(resolved.year) > str(entry["year"]).strip())
+
+
+def _source_lacks_subtitle(
+    entry: dict, resolved: ResolvedRef, titles: List[str]
+) -> bool:
+    """Whether the source has only the main title of the paper in the bib.
+
+    Databases leave out many subtitles. The rest of the title is then not
+    confirmed, so first author and year must both be known and agree.
+    """
+    authors = _authors_list(entry)
+    if not (authors and resolved.authors and entry.get("year") and resolved.year):
+        return False
+    if other_first_author(authors, resolved.authors) or _year_differs(entry, resolved):
+        return False
+    return any(is_cut_title(title, entry.get("title")) for title in titles)
+
+
 def _differences(entry: dict, resolved: ResolvedRef, sim: float) -> List[str]:
     """What speaks against the entry being the resolved paper, in words.
 
@@ -61,9 +101,7 @@ def _differences(entry: dict, resolved: ResolvedRef, sim: float) -> List[str]:
     """
     found = []
     title = entry.get("title")
-    titles = [resolved.title]
-    if resolved.subtitle:
-        titles.append(f"{resolved.title}: {resolved.subtitle}")
+    titles = _resolved_titles(title, resolved)
     cut = any(
         is_cut_short(title, full)
         or is_cut_title(title, full)
@@ -77,8 +115,7 @@ def _differences(entry: dict, resolved: ResolvedRef, sim: float) -> List[str]:
     authors = _authors_list(entry)
     if other_first_author(authors, resolved.authors):
         found.append(f"first author differs: {authors[0]} / {resolved.authors[0]}")
-    lag = PUBLICATION_LAG_YEARS if resolved.source == "arxiv" else 1
-    if other_year(entry.get("year"), resolved.year, lag):
+    if _year_differs(entry, resolved):
         found.append(f"year differs: {entry['year']} / {resolved.year}")
     return found
 
@@ -139,13 +176,14 @@ def classify(
 
     if resolved is not None:
         score = similarity or title_similarity
-        sim = score(bib_title, resolved.title)
-        if resolved.subtitle:
-            full = f"{resolved.title}: {resolved.subtitle}"
-            sim = max(sim, score(bib_title, full))
+        titles = _resolved_titles(bib_title, resolved)
+        sim = max(score(bib_title, title) for title in titles)
         if is_cut_title(bib_title, resolved.title):
             # OpenAlex keeps "Title: Subtitle" in one field.
             sim = max(sim, score(bib_title, main_title(resolved.title)))
+        no_subtitle = _source_lacks_subtitle(entry, resolved, titles)
+        if no_subtitle:
+            sim = max(sim, *(score(main_title(bib_title), title) for title in titles))
         differences = _differences(entry, resolved, sim)
         if not resolved.identifier_based:
             # Title/author/year fuzzy search only (no doi/arxiv/corpus_id).
@@ -169,6 +207,8 @@ def classify(
         else:
             status = VERIFIED
             provenance = f"{resolved.source} match (title_sim={sim})"
+            if no_subtitle:
+                provenance += f"; {resolved.source} does not give the subtitle"
         provenance = "; ".join([provenance, *differences])
         return CiteStatus(
             key=key,

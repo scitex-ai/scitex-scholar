@@ -324,4 +324,39 @@ def test_another_spelling_is_the_same_paper(bib_title, title):
     assert result.status == VERIFIED
 
 
+@pytest.mark.parametrize(
+    "bib_title, title, entry, status",
+    [
+        ("Napping: how mice rest at noon", "Napping", {}, VERIFIED),
+        ("Napping: how mice rest at noon", "Napping", {"year": "1990"}, UNVERIFIED),
+        ("Napping: how mice rest at noon", "Napping", {"author": ""}, UNVERIFIED),
+        ("Napping: Part II", "Napping", {}, UNVERIFIED),
+        ("Manual of mice: MM-5", "Manual of mice", {}, VERIFIED),
+        ("On the rest of mice", "IX. On the rest of mice", {}, VERIFIED),
+        ("II. On the rest of mice", "IX. On the rest of mice", {}, UNVERIFIED),
+        ("Mice", "Mice", {"ENTRYTYPE": "book", "year": "1988"}, VERIFIED),
+        ("Mice", "Mice", {"ENTRYTYPE": "book", "year": "2024"}, UNVERIFIED),
+        ("Mice", "Mice", {"ENTRYTYPE": "article", "year": "1988"}, UNVERIFIED),
+    ],
+)
+def test_what_a_database_leaves_out_or_adds_is_no_contradiction(
+    bib_title, title, entry, status
+):
+    # Arrange
+    known = {"author": SMITH, "year": "2020", **entry}
+    # Act
+    result = _sister(bib_title, title, **known)
+    # Assert
+    assert result.status == status
+
+
+def test_a_subtitle_that_no_source_confirms_is_told():
+    # Arrange
+    titles = ("Napping: how mice rest at noon", "Napping")
+    # Act
+    result = _sister(*titles, author=SMITH, year="2020")
+    # Assert
+    assert "does not give the subtitle" in result.provenance
+
+
 # EOF
