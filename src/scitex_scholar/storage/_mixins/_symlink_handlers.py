@@ -221,11 +221,13 @@ class SymlinkHandlersMixin:
 
             # Create new symlink
             if not symlink_path.exists():
-                relative_path = os.path.join("..", "MASTER", master_id)
-                symlink_path.symlink_to(relative_path)
-                logger.success(
-                    f"Created project symlink: {symlink_path} -> {relative_path}"
-                )
+                target = Path("..", "MASTER", master_id)
+                if not (project_dir.resolve() / target).exists():
+                    # The folder of the project is a link to another place
+                    target = library.resolve() / "MASTER" / master_id
+                symlink_path.unlink(missing_ok=True)  # it leads nowhere
+                symlink_path.symlink_to(target)
+                logger.success(f"Created project symlink: {symlink_path} -> {target}")
             else:
                 logger.debug(f"Project symlink already exists: {symlink_path}")
 

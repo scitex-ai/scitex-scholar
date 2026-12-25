@@ -487,6 +487,9 @@ msgstr "補完に失敗（HTTP %(status)s）"
 msgid "Your library is empty. Import a BibTeX file to add papers."
 msgstr "ライブラリは空です。BibTeX ファイルをインポートして論文を追加してください。"
 
+msgid "SCITEX_DIR names the library %(library)s, which has no papers; %(other)s has %(count)s."
+msgstr "SCITEX_DIR のライブラリ %(library)s には論文がありません。%(other)s には %(count)s 件あります。"
+
 msgid "No papers match the current filters."
 msgstr "現在の絞り込み条件に一致する論文はありません。"
 
