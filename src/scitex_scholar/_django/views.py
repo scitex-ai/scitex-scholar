@@ -2379,15 +2379,17 @@ def library_export(request):
 
 
 def _derived_library_id(paper) -> str:
-    """Stable, dedup-friendly id for an imported paper.
+    """The id for a new paper, from its DOI, or else its title.
 
-    Reuses an existing library_id; otherwise derives one from the DOI (preferred)
-    or title so re-importing the same paper does not create duplicates.
+    The same paper gets the same id again. An id that came with a paper that has
+    neither is not taken, but keeps such papers apart.
     """
-    existing = getattr(paper.container, "library_id", None)
-    if existing:
-        return existing
-    key = paper.metadata.id.doi or paper.metadata.basic.title or ""
+    key = (
+        paper.metadata.id.doi
+        or paper.metadata.basic.title
+        or paper.container.library_id
+        or ""
+    )
     import hashlib
 
     return hashlib.sha1(key.encode("utf-8")).hexdigest()[:8].upper()
@@ -2442,10 +2444,13 @@ def _id_in_library(paper, root: Path, stored=None) -> str:
     library again for each of many papers.
 
     An id that comes with the paper decides when the library has it: that is how
-    a paper is changed whose DOI or title was corrected. A new one is taken only
-    for a paper that the library does not have.
+    a paper is changed whose DOI or title was corrected. Another id from outside
+    is not taken.
     """
-    library_id = _assert_safe_library_id(_derived_library_id(paper))
+    given = paper.container.library_id
+    if given and _has_library_paper(root, _assert_safe_library_id(given)):
+        return given
+    library_id = _derived_library_id(paper)
     if _has_library_paper(root, library_id):
         return library_id
     stored = _papers_in(root) if stored is None else stored
@@ -2890,9 +2895,8 @@ def library_save(request):
     ``Paper`` dict). The save runs through the file-based primary store
     (PaperIO) under the request's user-scoped root — no shared store, no
     database. ``container.created_by`` is stamped with the request user.
-    A missing library_id is derived (DOI/title hash, dedup-friendly). The answer
-    names the one that the paper has: a paper that is in the library under another
-    id keeps that (see ``_id_in_library``).
+    The answer names the library_id: the one of the payload if the library has
+    it, else that of the same paper, else a new one (see ``_id_in_library``).
     Bodies over 256k are refused with 413 before parsing.
     """
     try:

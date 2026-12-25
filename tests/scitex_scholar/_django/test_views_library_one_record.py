@@ -179,14 +179,37 @@ def test_the_id_of_a_stored_paper_leads_to_its_record(tmp_path, way, corrected):
 
 
 @pytest.mark.parametrize("way", [_save, _save_bulk])
-def test_a_new_id_is_not_used_for_a_paper_that_the_library_has(tmp_path, way):
-    # Arrange
+def test_the_id_decides_when_another_paper_fits_too(tmp_path, way):
+    # Arrange: the title of one paper is corrected to that of another one
     root = _by_command_line(IN_CAPITALS, tmp_path)
-    before = _ids(root)
+    mine = {**FOUND, "title": "Slep in REM mice", "abstract": ""}
+    own = _save(root, mine)["library_id"]
     # Act
-    way(root, {**IN_CAPITALS, "paper_id": "FOREIGN1"})
+    way(root, {**FOUND, "abstract": "Mine", "paper_id": own})
     # Assert
-    assert _ids(root) == before
+    record = json.loads((root / "MASTER" / own / "metadata.json").read_text())
+    assert record["metadata"]["basic"]["abstract"] == "Mine"
+
+
+@pytest.mark.parametrize("way", [_save, _save_bulk])
+@pytest.mark.parametrize("row", [FOUND, IN_CAPITALS, {"abstract": "No title"}])
+def test_an_id_that_the_library_does_not_have_is_not_taken(tmp_path, way, row):
+    # Arrange
+    foreign = "FOREIGN1"
+    # Act
+    way(tmp_path, {**row, "paper_id": foreign})
+    # Assert
+    assert (foreign in _ids(tmp_path), len(_ids(tmp_path))) == (False, 1)
+
+
+def test_papers_without_doi_and_title_stay_apart(tmp_path):
+    # Arrange
+    rows = [{"abstract": text, "paper_id": text} for text in ("One", "Two")]
+    # Act
+    for row in rows:
+        _save(tmp_path, row)
+    # Assert
+    assert len(_ids(tmp_path)) == 2
 
 
 # EOF

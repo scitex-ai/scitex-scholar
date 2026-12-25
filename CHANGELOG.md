@@ -17,7 +17,12 @@ this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   year (one year apart is the same), volume and first page must not contradict. Two records of one
   DOI that a library has already are found by `library dedupe`, which sets one of them aside.
   A `library_id` that comes with a paper and is in the library decides, as before, also when DOI
-  or title were corrected; a new one is no longer used for a paper that the library has.
+  or title were corrected.
+
+### Changed
+
+- Save and Save of several no longer take a `library_id` from outside that the library does not
+  have. The paper gets an id from its DOI or title; the answer names it.
 
 ## [1.37.1] - 2026-12-26
 
