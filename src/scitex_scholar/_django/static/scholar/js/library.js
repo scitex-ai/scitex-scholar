@@ -771,6 +771,15 @@ document.addEventListener("DOMContentLoaded", () => {
     const text = document.createElement("div");
     text.textContent = scholarT("Your library is empty. Import a BibTeX file to add papers.");
     empty.appendChild(text);
+    if (data.elsewhere) {
+      const note = document.createElement("div");
+      note.id = "libraryElsewhere";
+      note.textContent = scholarT(
+        "SCITEX_DIR names the library %(library)s, which has no papers; %(other)s has %(count)s.",
+        data.elsewhere,
+      );
+      empty.appendChild(note);
+    }
     const importBtn = document.getElementById("libraryImportBtn");
     if (importBtn) {
       const go = document.createElement("button");

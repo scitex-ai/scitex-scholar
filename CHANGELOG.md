@@ -37,6 +37,19 @@ this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   DOI that a library has already are found by `library dedupe`, which sets one of them aside.
   A `library_id` that comes with a paper and is in the library decides, as before, also when DOI
   or title were corrected.
+- The `library` commands and the web page on your own machine take the library in `SCITEX_DIR`
+  when that is set, as the rest of Scholar does. Before, they always took `~/.scitex`. If you have
+  set it and papers were saved there from the web page, name that library with
+  `--library-root ~/.scitex/scholar/library`, or for the web page with
+  `SCITEX_SCHOLAR_LIBRARY_ROOT`. If the library in `SCITEX_DIR` has no papers and that one has,
+  the commands and the page say so and name both folders. Nothing is moved.
+- `library dematerialize`, and `library link-project-tree --force` on a folder, remove the folder
+  only when every file of it is in the library with the same content. Before, the only copy of a
+  PDF or a note could be deleted. Now such files are listed and nothing is changed; so too when the
+  library is not there, lies in the folder, or has only a link into the folder. The folder goes only after the link is made.
+- An empty `SCITEX_DIR` counts as not set. Before, Scholar ended in an error.
+- `ScholarLibrary(Path(...))` works in the library that is named. Before, it read and wrote the
+  default library.
 - `add_paper` keeps the authors that are given next to the title, not in a section. Before, they
   were lost.
 - The MCP tool that reads a PDF finds it by the DOI of the paper. Before, it found none.
