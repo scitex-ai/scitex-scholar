@@ -73,16 +73,6 @@ def test_a_key_names_one_paper(papers, keys):
     assert found == keys
 
 
-def test_the_former_key_of_a_paper_is_given_to_no_other():
-    # Arrange: "Smith and Doe" was doe2020 and is smith2020, the former key of a
-    # paper of "Roe and Smith"; the third paper keeps its key
-    papers = [("smith2020", "Sleep", ""), ("roe2020", "Rest", ""), ("kim2020", "A", "")]
-    # Act
-    found = keys_apart(papers, ["doe2020", "smith2020", "kim2020"])
-    # Assert
-    assert found == ["smith2020sleep", "roe2020", "kim2020"]
-
-
 def test_papers_of_one_first_word_get_keys_that_do_not_depend_on_the_order():
     # Arrange
     papers = [("s2020", "Sleep in mice", ""), ("s2020", "Sleep in men", "")]

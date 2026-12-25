@@ -2171,10 +2171,10 @@ def _paper_obj_to_formatting_dict(paper) -> dict:
     }
 
 
-def _keys_in_library(root, library_id: str) -> dict:
-    """The key the paper has in the export of the whole library, and its former one.
+def _key_in_library(root, library_id: str) -> Optional[str]:
+    """The key the paper has in the export of the whole library.
 
-    Empty when there is no such export; the paper then has the key of its own.
+    None when there is no such export; the paper then has the key of its own.
     """
     from scitex_scholar.formatting import cite_keys
     from scitex_scholar.storage import _library_index as idx
@@ -2182,10 +2182,9 @@ def _keys_in_library(root, library_id: str) -> dict:
     try:
         rows = idx.collect_rows(root)
     except (FileNotFoundError, ValueError):
-        return {}
+        return None
     keys = cite_keys([_row_to_formatting_dict(row) for row in rows])
-    pair = dict(zip((row["paper_id"] for row in rows), keys)).get(library_id)
-    return dict(zip(("cite_key", "former_cite_key"), pair or ()))
+    return dict(zip((row["paper_id"] for row in rows), keys)).get(library_id)
 
 
 @require_GET
@@ -2239,7 +2238,7 @@ def library_citation(request):
             citation = buffer.getvalue()
         else:
             if fmt == "bibtex":
-                formatted.update(_keys_in_library(root, safe_id))
+                formatted["cite_key"] = _key_in_library(root, safe_id)
             citation = papers_to_format([formatted], fmt)
     except Exception as e:
         logger.error(f"library citation ({fmt}) failed: {e}", exc_info=True)

@@ -130,22 +130,3 @@ def test_a_paper_has_the_same_key_alone_and_in_the_export_of_all(tmp_path):
     # Assert
     heads = [text.lstrip().split("\n")[0] for text in alone]
     assert [export.count(head) for head in heads] == [1, 1, 1]
-
-
-def test_a_paper_alone_names_the_former_key_it_had_in_the_export_of_all(tmp_path):
-    # Arrange: both papers were doe2022, so each had a word of its title
-    ids = ["CIT00001", "CIT00002"]
-    for paper_id, title, authors in zip(
-        ids, ["Sleep", "Rest"], [["John Smith", "Jane Doe"], ["Jane Doe"]]
-    ):
-        _make_paper(tmp_path, paper_id)
-        record = tmp_path / "MASTER" / paper_id / "metadata.json"
-        data = json.loads(record.read_text())["metadata"]
-        data["id"]["doi"] = f"10.1/{title}"
-        data["basic"].update(title=title, authors=authors)
-        record.write_text(json.dumps({"metadata": data}))
-    # Act
-    response = views.library_citation(_req(tmp_path, {"library_id": ids[0]}))
-    # Assert
-    lines = json.loads(response.content)["citation"].splitlines()
-    assert (lines[0].split()[-1], lines[1]) == ("doe2022sleep", "@article{smith2022,")
