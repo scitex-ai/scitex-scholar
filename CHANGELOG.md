@@ -52,8 +52,11 @@ this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   when first author, year, volume or first page differ. Before, Save and the imports of the web page
   put both into one record, and the second paper was lost.
 - `bibliography.bib` and `info/<project>.bib` of a project, and a file at the place of a link to a
-  paper, are only replaced when Scholar made them. Before, a file of your own was deleted. Now it
-  stays, and a line says what was not written.
+  paper, are only replaced when Scholar made them. Before, a file of your own could be deleted. Now
+  it stays, and a line says what was not written. A file that Scholar wrote may have your entries in
+  it: it is kept beside the link as `<name>.replaced-<date>.bib`, and a line names it.
+  (`merged.bib` and `combined.bib`, to which the links lead, are generated anew by each run: put
+  your entries into a `.bib` file of your own.)
 - `--bibtex FILE --project NAME` writes the bibliography of the project. Before, it ended in a
   `TypeError` when the papers were saved.
 - `dev skills install --force` and `library materialize` keep the old folder or link until the new
