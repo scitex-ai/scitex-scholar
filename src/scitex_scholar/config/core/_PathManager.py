@@ -95,7 +95,7 @@ class PathManager:
     ):
         # Root directory (only configurable path)
         if scholar_dir is None:
-            scitex_dir = os.getenv("SCITEX_DIR", Path.home() / ".scitex")
+            scitex_dir = os.getenv("SCITEX_DIR") or Path.home() / ".scitex"
             scholar_dir = Path(scitex_dir) / "scholar"
         self.scholar_dir = Path(scholar_dir).expanduser()
 

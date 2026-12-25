@@ -96,7 +96,8 @@ class ScholarConfig:
                 env_expr = match.group(1)
                 if ":-" in env_expr:
                     var_name, default_value = env_expr.split(":-", 1)
-                    value = os.getenv(var_name, default_value.strip('"'))
+                    # As in a shell, ":-" is also for a variable that is empty
+                    value = os.getenv(var_name) or default_value.strip('"')
                 else:
                     value = os.getenv(env_expr)
 
