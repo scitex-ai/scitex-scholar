@@ -16,6 +16,7 @@ pytest.importorskip("django")
 from django.test import RequestFactory, override_settings
 
 from scitex_scholar._django import views
+from scitex_scholar.storage._project_reconcile import files_of_papers
 
 PAPER = {
     "metadata": {
@@ -38,8 +39,8 @@ def library(tmp_path):
 def other(tmp_path):
     """Another user's library with one paper and one saved search."""
     root = tmp_path.resolve() / "other"
-    (root / "MASTER" / "PAPER1").mkdir(parents=True)
-    (root / "MASTER" / "PAPER1" / "metadata.json").write_text(json.dumps(PAPER))
+    (root / "MASTER" / SAVED).mkdir(parents=True)
+    (root / "MASTER" / SAVED / "metadata.json").write_text(json.dumps(PAPER))
     (root / "SAVED").mkdir()
     (root / "SAVED" / "saved_searches.json").write_text(json.dumps([{"id": "s"}]))
     return root
@@ -67,12 +68,13 @@ def ask(view, library, body=None, path="/", **query):
     return view(request)
 
 
-SAVE = {"title": "A new paper", "doi": "10.1000/new", "paper_id": "PAPER1"}
+SAVE = {"title": "A new paper", "doi": "10.1000/new"}
+SAVED = "E5593358"  # its id, from the DOI
 WRITES = [
     (views.library_save, SAVE),
     (views.library_save_bulk, {"papers": [SAVE]}),
-    (views.library_annotate, {"library_id": "PAPER1", "notes": "mine"}),
-    (views.library_remove, {"library_id": "PAPER1"}),
+    (views.library_annotate, {"library_id": SAVED, "notes": "mine"}),
+    (views.library_remove, {"library_id": SAVED}),
 ]
 IDS = ["save", "save-bulk", "annotate", "remove"]
 
@@ -92,7 +94,7 @@ def test_a_linked_store_is_not_changed(library, other, view, body):
 def test_a_linked_paper_is_not_changed(library, other, view, body):
     # Arrange
     (library / "MASTER").mkdir()
-    (library / "MASTER" / "PAPER1").symlink_to(other / "MASTER" / "PAPER1")
+    (library / "MASTER" / SAVED).symlink_to(other / "MASTER" / SAVED)
     before = snapshot(other)
     # Act
     ask(view, library, body)
@@ -121,7 +123,7 @@ def test_a_linked_store_answers_not_found(library, other, view, path):
     # Arrange
     (library / "MASTER").symlink_to(other / "MASTER")
     # Act
-    response = ask(view, library, path=path, library_id="PAPER1")
+    response = ask(view, library, path=path, library_id=SAVED)
     # Assert
     assert response.status_code == 404
 
@@ -168,10 +170,10 @@ def test_a_linked_preferences_file_is_not_changed(library, other):
 def test_a_saved_paper_is_listed_annotated_and_removed(library):
     # Arrange
     ask(views.library_save, library, SAVE)
-    ask(views.library_annotate, library, {"library_id": "PAPER1", "notes": "mine"})
+    ask(views.library_annotate, library, {"library_id": SAVED, "notes": "mine"})
     row = json.loads(ask(views.library_list, library).content)["papers"][0]
     # Act
-    ask(views.library_remove, library, {"library_id": "PAPER1"})
+    ask(views.library_remove, library, {"library_id": SAVED})
     # Assert
     assert (row["annotations"], list((library / "MASTER").iterdir())) == (
         {"notes": "mine"},
@@ -182,10 +184,10 @@ def test_a_saved_paper_is_listed_annotated_and_removed(library):
 def test_removing_a_paper_leaves_what_a_link_in_it_points_at(library, other):
     # Arrange
     ask(views.library_save, library, SAVE)
-    (library / "MASTER" / "PAPER1" / "more").symlink_to(other)
+    (library / "MASTER" / SAVED / "more").symlink_to(other)
     before = snapshot(other)
     # Act
-    response = ask(views.library_remove, library, {"library_id": "PAPER1"})
+    response = ask(views.library_remove, library, {"library_id": SAVED})
     # Assert
     assert (response.status_code, snapshot(other)) == (200, before)
 
@@ -209,7 +211,7 @@ def test_the_library_of_a_local_person_may_be_on_another_disk(tmp_path, other):
     with override_settings(SCITEX_APP_MODE="standalone"):
         listed = json.loads(ask(views.library_list, root).content)
     # Assert
-    assert [paper["paper_id"] for paper in listed["papers"]] == ["PAPER1"]
+    assert [paper["paper_id"] for paper in listed["papers"]] == [SAVED]
 
 
 @pytest.fixture
@@ -218,7 +220,7 @@ def library_on_two_disks(tmp_path, other):
     root = tmp_path / "library"
     (root / "demo").mkdir(parents=True)
     (root / "MASTER").symlink_to(other / "MASTER")
-    (root / "demo" / "PAPER1").symlink_to("../MASTER/PAPER1")
+    (root / "demo" / SAVED).symlink_to(f"../MASTER/{SAVED}")
     with override_settings(SCITEX_APP_MODE="standalone"):
         yield root
 
@@ -236,9 +238,110 @@ def test_removing_a_paper_on_another_disk_removes_its_link(library_on_two_disks)
     # Arrange
     root = library_on_two_disks
     # Act
-    ask(views.library_remove, root, {"library_id": "PAPER1"})
+    ask(views.library_remove, root, {"library_id": SAVED})
     # Assert
     assert list((root / "demo").iterdir()) == []
+
+
+def test_a_project_folder_that_is_a_link_is_not_read_in_a_host(library, other):
+    # Arrange: it leads into the library of another user
+    paper = library / "MASTER" / "PAPER1" / "metadata.json"
+    paper.parent.mkdir(parents=True)
+    paper.write_text(json.dumps(PAPER))
+    (other / "theirs").mkdir()
+    (other / "theirs" / "Smith-2020").symlink_to("../MASTER/PAPER1")
+    (library / "theirs").symlink_to(other / "theirs")
+    request = RequestFactory().get("/api/library")
+    request.scholar_library_root = library
+    # Act
+    papers = json.loads(views.library_list(request).content)["papers"]
+    # Assert
+    assert [paper["projects"] for paper in papers] == [[]]
+
+
+@pytest.mark.parametrize("linked", ["paper", "file"])
+def test_the_files_of_another_user_are_not_found_in_a_host(library, other, linked):
+    # Arrange
+    paper = library / "MASTER" / "PAPER1"
+    theirs = other / "MASTER" / "PAPER1"
+    if_file = linked == "file"
+    (paper if if_file else paper.parent).mkdir(parents=True)
+    name = "metadata.json" if if_file else ""
+    (paper / name).symlink_to(theirs / name)
+    # Act
+    found = files_of_papers(library, "metadata.json")
+    # Assert
+    assert found == []
+
+
+@pytest.fixture(params=["standalone", "hub"])
+def moved_project(tmp_path, request):
+    """A library with one paper; the folder of its project is on another disk."""
+    root, disk = tmp_path.resolve() / "library", tmp_path.resolve() / "other-disk"
+    (root / "MASTER" / "PAPER1").mkdir(parents=True)
+    (root / "MASTER" / "PAPER1" / "metadata.json").write_text(json.dumps(PAPER))
+    (root / "demo").mkdir()
+    (root / "demo" / "Smith-2020").symlink_to("../MASTER/PAPER1")
+    (root / "demo").rename(disk)
+    (root / "demo").symlink_to(disk)
+    with override_settings(SCITEX_APP_MODE=request.param):
+        yield SimpleNamespace(root=root, disk=disk, local=request.param != "hub")
+
+
+def test_a_moved_project_is_listed_to_a_local_person_only(moved_project):
+    # Arrange
+    expected = ["PAPER1"] if moved_project.local else []
+    # Act
+    listed = json.loads(ask(views.library_list, moved_project.root, project="demo").content)
+    # Assert
+    assert [paper["paper_id"] for paper in listed["papers"]] == expected
+
+
+def test_a_moved_project_is_offered_to_a_local_person_only(moved_project):
+    # Arrange
+    expected = ["demo"] if moved_project.local else []
+    # Act
+    offered = views.ScholarLocalProjectProvider(moved_project.root).list_projects()
+    # Assert
+    assert [entry.name for entry in offered] == expected
+
+
+def test_a_paper_is_saved_into_a_moved_project_of_a_local_person_only(moved_project):
+    # Arrange
+    before = set(moved_project.disk.iterdir())
+    # Act
+    ask(views.library_save, moved_project.root, {**SAVE, "project": "demo"})
+    # Assert
+    new = set(moved_project.disk.iterdir()) - before
+    titles = [json.loads((link / "metadata.json").read_text()) for link in new]
+    assert [record["metadata"]["basic"]["title"] for record in titles] == (
+        [SAVE["title"]] if moved_project.local else []
+    )
+
+
+def test_a_paper_that_is_removed_leaves_a_moved_project(moved_project):
+    # Arrange
+    root = moved_project.root
+    ask(views.library_save, root, {**SAVE, "project": "demo"})
+    saved = [p.name for p in (root / "MASTER").iterdir() if p.name != "PAPER1"]
+    # Act
+    for library_id in saved:
+        ask(views.library_remove, root, {"library_id": library_id})
+    # Assert
+    assert [link.name for link in moved_project.disk.iterdir()] == ["Smith-2020"]
+
+
+def test_a_second_name_of_a_folder_in_the_library_is_no_project(tmp_path):
+    # Arrange
+    (tmp_path / "MASTER").mkdir()
+    (tmp_path / "demo").mkdir()
+    for name, place in {"again": "demo", "store": "MASTER", "up": "."}.items():
+        (tmp_path / name).symlink_to(tmp_path / place)
+    # Act
+    with override_settings(SCITEX_APP_MODE="standalone"):
+        offered = views.ScholarLocalProjectProvider(tmp_path).list_projects()
+    # Assert
+    assert [entry.name for entry in offered] == ["demo"]
 
 
 # EOF

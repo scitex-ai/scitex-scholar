@@ -90,11 +90,13 @@ def _is_link(folder: int, name: str) -> bool:
 def _checked_project_dir(root: Path, project: str, *, request=None) -> Path:
     """Validate a filing/filter target and return its directory.
 
-    Unsafe, reserved, non-directory and symlinked targets fail before a paper
-    is written. With a request, a missing directory may be provisioned only
+    Unsafe, reserved and non-directory targets fail before a paper is written,
+    and a link that is no project folder (in a host: any link). With a request, a missing directory may be provisioned only
     for a project offered by that request's SDK provider. Without a request,
     this remains a check of an existing directory.
     """
+    from scitex_scholar.storage._project_reconcile import is_project_dir
+
     name = _assert_safe_project_name(project)
     pdir = root / name
     if request is not None and not pdir.exists() and not pdir.is_symlink():
@@ -103,7 +105,7 @@ def _checked_project_dir(root: Path, project: str, *, request=None) -> Path:
         return ensure_project_filing(
             root, name, project, request, _project_provider(request)
         )
-    if pdir.is_symlink() or not pdir.is_dir():
+    if not is_project_dir(root, pdir):
         raise ValueError("unknown project: no such project in this library")
     return pdir
 
@@ -111,7 +113,8 @@ def _checked_project_dir(root: Path, project: str, *, request=None) -> Path:
 def _file_paper_into_project(root: Path, library_id: str, project: str) -> None:
     """File a saved paper under ``<root>/<project>/`` (project sync).
 
-    Creates ``<project>/<library_id> -> ../MASTER/<library_id>`` and stamps
+    Creates ``<project>/<library_id> -> ../MASTER/<library_id>`` (the full path
+    if the project folder is a link, from where ``..`` leads elsewhere) and stamps
     ``container.projects`` via the existing reconcile verb. The link name is
     the validated library_id (safe, unique); membership and reconcile are
     name-agnostic, so no readable-name machinery is needed here.
@@ -126,6 +129,9 @@ def _file_paper_into_project(root: Path, library_id: str, project: str) -> None:
 
     pdir = _checked_project_dir(root, project)
     master_id = _assert_safe_library_id(library_id)
+    target = f"../MASTER/{master_id}"
+    if pdir.is_symlink():
+        target = str(root.resolve() / "MASTER" / master_id)
     with library_files.open_folder(root, pdir.name) as folder:
         for existing in os.listdir(folder):
             if existing == master_id or not _is_link(folder, existing):
@@ -134,7 +140,8 @@ def _file_paper_into_project(root: Path, library_id: str, project: str) -> None:
             if Path(os.readlink(existing, dir_fd=folder)).name == master_id:
                 os.unlink(existing, dir_fd=folder)
         if _is_link(folder, master_id):
-            filed = Path(os.readlink(master_id, dir_fd=folder)).name == master_id
+            now = os.readlink(master_id, dir_fd=folder)
+            filed = now == target if pdir.is_symlink() else Path(now).name == master_id
             if not filed:
                 os.unlink(master_id, dir_fd=folder)
         elif master_id in os.listdir(folder):
@@ -142,7 +149,7 @@ def _file_paper_into_project(root: Path, library_id: str, project: str) -> None:
         else:
             filed = False
         if not filed:
-            os.symlink(f"../MASTER/{master_id}", master_id, dir_fd=folder)
+            os.symlink(target, master_id, dir_fd=folder)
     add_project_to_master(root, master_id, pdir.name)
 
 
@@ -156,8 +163,8 @@ def listing_project_filter(project: str) -> str:
     its folder exists yet. A project created on the host has no folder until
     its first save (issue #312); it has filed nothing, so it lists nothing.
     Falling back to the whole library there showed other projects' papers
-    under the new selection. Membership comes from real ``<project>/`` link
-    folders only, so a symlinked or missing folder contributes no rows.
+    under the new selection. Membership comes from the project folders, of which
+    ``is_project_dir`` decides, so any other link contributes no rows.
     """
     project = (project or "").strip()
     if not project:

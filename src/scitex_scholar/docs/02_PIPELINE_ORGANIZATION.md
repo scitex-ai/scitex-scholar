@@ -38,8 +38,7 @@ cli/
 ├── _argument_groups.py            - Argument definitions
 ├── handlers/
 │   ├── bibtex_handler.py         - BibTeX operations
-│   ├── doi_handler.py            - DOI operations
-│   └── project_handler.py        - Project operations
+│   └── doi_handler.py            - DOI operations
 └── download_pdf.py               - Direct PDF download CLI
 ```
 
