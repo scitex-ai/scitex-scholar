@@ -7,6 +7,16 @@ this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Changed
+
+- Save and Save of several no longer take a `library_id` from outside that the library does not
+  have. The paper gets an id from its DOI or title; the answer names it.
+
+### Removed
+
+- `handle_project_operations` in `scitex_scholar.cli.handlers`. No command led to it, and its list
+  of a project ended in a `TypeError`. Use `scitex-scholar library list PROJECT`.
+
 ### Fixed
 
 - The folder of a project may be a link, for example to another disk: `library refresh` keeps the
@@ -27,11 +37,9 @@ this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   DOI that a library has already are found by `library dedupe`, which sets one of them aside.
   A `library_id` that comes with a paper and is in the library decides, as before, also when DOI
   or title were corrected.
-
-### Changed
-
-- Save and Save of several no longer take a `library_id` from outside that the library does not
-  have. The paper gets an id from its DOI or title; the answer names it.
+- `add_paper` keeps the authors that are given next to the title, not in a section. Before, they
+  were lost.
+- The MCP tool that reads a PDF finds it by the DOI of the paper. Before, it found none.
 
 ## [1.37.1] - 2026-12-26
 

@@ -120,6 +120,24 @@ def test_parse_pdf_without_a_reader_names_the_install_command(
     assert "scitex-scholar[all]" in result["error"]
 
 
+def test_parse_pdf_finds_the_paper_of_a_doi_in_the_library():
+    # Arrange
+    from scitex_scholar._mcp.handlers import (
+        _get_scholar_dir,
+        parse_pdf_content_handler,
+    )
+
+    paper = _get_scholar_dir() / "library" / "MASTER" / "PARSE001"
+    paper.mkdir(parents=True)
+    record = {"metadata": {"id": {"doi": "10.5/Parse"}}}
+    (paper / "metadata.json").write_text(json.dumps(record))
+    (paper / "main.pdf").write_bytes(b"%PDF-1.4 cut")
+    # Act
+    answer = asyncio.run(parse_pdf_content_handler(doi="10.5/parse"))
+    # Assert
+    assert "PDF not found" not in str(answer)
+
+
 # ----- the papers of a project are links -----------------------------------
 
 

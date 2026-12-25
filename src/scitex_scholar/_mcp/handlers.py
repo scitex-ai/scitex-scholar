@@ -1376,21 +1376,11 @@ async def parse_pdf_content_handler(
                 target_path = Path(pdf_path)
             elif doi:
                 # Search library for PDF by DOI
-                library_dir = _get_scholar_dir() / "library"
-                master_dir = library_dir / "MASTER"
+                from scitex_scholar.config.core._path_helpers import stored_paper_id
 
-                if master_dir.exists():
-                    for paper_dir in master_dir.iterdir():
-                        if paper_dir.is_dir():
-                            meta_file = paper_dir / "metadata.json"
-                            if meta_file.exists():
-                                with open(meta_file) as f:
-                                    meta = json.load(f)
-                                if meta.get("doi") == doi:
-                                    pdf_files = list(paper_dir.glob("*.pdf"))
-                                    if pdf_files:
-                                        target_path = pdf_files[0]
-                                        break
+                master_dir = _get_scholar_dir() / "library" / "MASTER"
+                paper_dir = master_dir / stored_paper_id(doi, master_dir)
+                target_path = next(iter(sorted(paper_dir.glob("*.pdf"))), None)
 
             if not target_path or not target_path.exists():
                 return {
