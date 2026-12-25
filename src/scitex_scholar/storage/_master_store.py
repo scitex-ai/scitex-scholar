@@ -17,12 +17,13 @@ see :mod:`scitex_scholar.config` (PathManager) and
 
 from __future__ import annotations
 
-import json
 import shutil
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
 import scitex_logging as logging
+
+from scitex_scholar._library_files import write_record
 
 logger = logging.getLogger(__name__)
 
@@ -159,9 +160,7 @@ def add_paper(
 
     skeleton = _skeleton(identifier, id_type)
     skeleton["metadata"] = _merge_metadata(skeleton["metadata"], metadata)
-    (paper_dir / "metadata.json").write_text(
-        json.dumps(skeleton, indent=2, ensure_ascii=False)
-    )
+    write_record(paper_dir / "metadata.json", skeleton)
 
     _index_row_best_effort(library_root, paper_id)
     return result

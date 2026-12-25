@@ -155,4 +155,41 @@ def test_the_combined_file_of_a_project_keeps_the_key_of_the_author(tmp_path):
     assert "Hoch1997" in _keys(combined.read_text(encoding="utf-8"))
 
 
-# EOF
+A = "title = {{Sleep in mice}}, author = {{Smith, John}}, year = {{2020}}, doi = {{10.5/a}}"
+B = "title = {{Kidney stones}}, author = {{Smith, Anna}}, year = {{2020}}, doi = {{10.5/b}}"
+
+
+@pytest.mark.parametrize(
+    "entries, told, untold",
+    [
+        (
+            # the key of the first paper is now that of the second one
+            [("Smith20", A), ("Smith2020", B), ("Smith2020", A)],
+            "Key Smith2020 now means 'Kidney stones': for 'Sleep in mice' cite Smith20",
+            "Key Smith2020 is the same paper",
+        ),
+        (
+            # one key, meant for two papers that both have another one
+            [("Smith20", A), ("Anna20", B), ("Smith2020", A), ("smith2020", B)],
+            "Key Smith2020 meant several papers and is no longer in the file: "
+            "for 'Sleep in mice' cite Smith20",
+            "ids = ",
+        ),
+    ],
+    ids=["other-paper", "nobody"],
+)
+@pytest.mark.parametrize("place", ["head", "warning"])
+def test_a_key_that_changed_its_paper_is_told(
+    tmp_path, caplog, place, entries, told, untold
+):
+    # Arrange
+    texts = {
+        f"f{i}": f"@article{{{key}, {fields.format()}}}\n"
+        for i, (key, fields) in enumerate(entries)
+    }
+    output = tmp_path / "merged.bib"
+    # Act
+    BibTeXHandler().merge_bibtex_files(_write(tmp_path, **texts), output_path=output)
+    text = output.read_text(encoding="utf-8") if place == "head" else caplog.text
+    # Assert
+    assert (told in text, untold in text) == (True, False)

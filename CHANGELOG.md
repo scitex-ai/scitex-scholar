@@ -40,6 +40,8 @@ this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   listed twice in two spellings. When a paper came with two keys, the first one stays, and the
   other is kept in the field `ids`, which biblatex reads. BibTeX does not, so the head of the
   file and a warning name each such key. Two papers under one key get two keys, also named.
+  A key that now belongs to another paper is told as such: "Key Smith2020 now means 'Kidney
+  stones': for 'Sleep in mice' cite Smith20".
   Before, one key in two files stopped the merge, also when both files have the same paper.
 - The export of a project's library writes the papers. It said "No papers found" every time.
 - A year such as "in press" no longer makes a whole .bib file disappear from the merged file. A
@@ -47,6 +49,7 @@ this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Saving a paper that is already in the library adds to its record. Before, abstract, volume,
   citations and the path of the PDF were erased when the new source did not have them, and the
   paper left the project it was in. A record that cannot be read is not written over.
+  A save that is interrupted leaves the earlier record, not half of the new one.
 - Two papers of the same surname, year and journal are both in the project. The second one was
   stored but not linked, so it was missing from the project and its bibliography.
 - A paper read from a .bib file is saved with volume, issue, pages, PMID, arXiv number, keywords

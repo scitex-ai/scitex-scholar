@@ -30,6 +30,7 @@ __all__ = [
     "free_key",
     "is_same_entry",
     "merge",
+    "moved_key_text",
 ]
 
 _COMPLETE = ("abstract", "journal", "total", "pdfs", "authors", "doi")
@@ -123,6 +124,16 @@ def free_key(key: str, used: Mapping[str, Any]) -> str:
             suffix = chr(ord("a") + digit) + suffix
         free = f"{key}{suffix}"
     return free
+
+
+def moved_key_text(key: str, now: Optional[str], own: str, title: Optional[str]) -> str:
+    """What to do about a key that no longer means the paper ``title``."""
+    title, now = (" ".join((text or "").split()) for text in (title, now or ""))
+    if now:
+        state = f"Key {key} now means '{now}'"
+    else:
+        state = f"Key {key} meant several papers and is no longer in the file"
+    return f"{state}: for '{title}' cite {own}"
 
 
 def _score(paper: Paper) -> int:

@@ -9,7 +9,7 @@ from typing import TYPE_CHECKING, Any, Dict, List, Optional, Union
 
 import scitex_logging as logging
 
-from ._entries import EntryIndex, add_keys, alias_keys, free_key, merge
+from ._entries import EntryIndex, add_keys, alias_keys, free_key, merge, moved_key_text
 
 if TYPE_CHECKING:
     from scitex_scholar.core.Paper import Paper
@@ -175,6 +175,7 @@ class BibTeXMergingMixin:
         """
         used: Dict[str, Paper] = {}
         stats["renamed_keys"], stats["merged_keys"] = [], {}
+        stats["moved_keys"] = []
         for paper in papers:
             key = self.paper_to_bibtex_entry(paper)["key"]
             own = free_key(key, used)
@@ -182,18 +183,33 @@ class BibTeXMergingMixin:
                 paper._bibtex_key = own
                 stats["renamed_keys"].append((key, own, paper.metadata.basic.title))
             used[own.lower()] = paper
+        holders: Dict[str, List[Paper]] = {}
+        for paper in papers:
+            for key in {key.lower() for key in alias_keys(paper)}:
+                holders.setdefault(key, []).append(paper)
         for paper in papers:
             aliases = alias_keys(paper)
-            kept = [key for key in aliases if key.lower() not in used]
             if not aliases:
                 continue
             paper._original_bibtex_fields.pop("ids")
+            kept = []
+            for key in aliases:
+                now = used.get(key.lower())
+                if now is None and len(holders[key.lower()]) == 1:
+                    kept.append(key)
+                elif now is not paper:
+                    meaning = now.metadata.basic.title if now is not None else None
+                    stats["moved_keys"].append(
+                        (key, meaning, paper._bibtex_key, paper.metadata.basic.title)
+                    )
             add_keys(paper, kept)
-            stats["merged_keys"].update(dict.fromkeys(aliases, paper._bibtex_key))
+            stats["merged_keys"].update(dict.fromkeys(kept, paper._bibtex_key))
         for old, new, title in stats["renamed_keys"]:
             logger.warning(
                 f"Two papers have the key {old}: cite '{title}' as {new} from now on"
             )
+        for moved in stats["moved_keys"]:
+            logger.warning(moved_key_text(*moved))
         if stats["merged_keys"]:
             pairs = ", ".join(f"{k} -> {v}" for k, v in stats["merged_keys"].items())
             logger.warning(

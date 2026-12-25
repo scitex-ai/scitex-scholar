@@ -16,7 +16,7 @@ from ..._utils.text._cite_keys import keys_apart
 from ...metadata_engines.utils import format_pages
 from .._mixins._stored_metadata import bibtex_record
 from ._comments import sanitize_bibtex_comments
-from ._entries import EntryIndex
+from ._entries import EntryIndex, moved_key_text
 
 if TYPE_CHECKING:
     from scitex_scholar.core.Paper import Paper
@@ -235,6 +235,8 @@ class BibTeXWritingMixin:
             for old, new, title in stats.get("renamed_keys", []):
                 title = " ".join((title or "").split())
                 bibtex_lines.append(f"%   Key {old} was taken, now {new}: {title}")
+            for moved in stats.get("moved_keys", []):
+                bibtex_lines.append(f"%   {moved_key_text(*moved)}")
             for old, new in stats.get("merged_keys", {}).items():
                 bibtex_lines.append(f"%   Key {old} is the same paper as {new}")
 
