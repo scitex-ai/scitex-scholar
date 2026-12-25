@@ -15,7 +15,7 @@ from typing import Dict, List, Optional
 
 import scitex_logging as logging
 
-from scitex_scholar._library_names import family_name, link_name
+from scitex_scholar._library_names import family_name, leads_to, link_name
 
 logger = logging.getLogger(__name__)
 
@@ -179,8 +179,9 @@ class SymlinkHandlersMixin:
                     continue
 
                 try:
-                    target = existing_link.resolve()
-                    if target.name == master_id and existing_link.name != readable_name:
+                    if existing_link.name != readable_name and leads_to(
+                        existing_link, master_id
+                    ):
                         logger.debug(f"Removing old symlink: {existing_link.name}")
                         existing_link.unlink()
                 except Exception as e:
@@ -248,9 +249,8 @@ class SymlinkHandlersMixin:
                 if not existing.is_symlink():
                     continue
                 try:
-                    if (
-                        existing.resolve().name == master_id
-                        and existing.name != readable_name
+                    if existing.name != readable_name and leads_to(
+                        existing, master_id
                     ):
                         existing.unlink()
                 except Exception as exc:
@@ -264,7 +264,8 @@ class SymlinkHandlersMixin:
 
             if not symlink_path.exists():
                 # Use absolute path — relative would break across project moves
-                symlink_path.symlink_to(master_storage_path.resolve())
+                # The id stays the last part, also when the paper's folder is a link
+                symlink_path.symlink_to(master_storage_path.parent.resolve() / master_id)
                 logger.success(
                     f"Created project-local symlink: {symlink_path} -> {master_storage_path}"
                 )

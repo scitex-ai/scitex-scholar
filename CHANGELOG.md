@@ -7,6 +7,22 @@ this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Fixed
+
+- `library refresh` keeps the projects of papers when `MASTER`, or the folder of a paper in it,
+  is a link, for example to another disk. Before, it emptied the list of projects in their
+  records, so `library export`, `library open-urls` and `library list PROJECT` found no papers.
+  The links in the project folders were not touched: run `library refresh` once more and the
+  lists are filled again. A link further up (`~/.scitex` or the library itself) did no harm.
+- In such a library the web page shows the projects of a paper again, and removing a paper also
+  removes its links from the projects.
+- `add_paper` puts a paper in the index at once when the library, or a folder above it, is a
+  link. Before, it was missing there until the index was next rebuilt.
+- A paper whose folder is a link has one link in each project. Before, each new name of the link
+  (when its PDF arrives, for example) was added beside the old one.
+
+## [1.37.0] - 2026-12-25
+
 ### Changed
 
 - **Citation keys of papers with several authors change.** "John Smith and Jane Doe" (2020) gave

@@ -1,6 +1,9 @@
 """``library refresh`` leaves a file it cannot read, and does the others."""
 
 import json
+import os
+import subprocess
+import sys
 
 import pytest
 from click.testing import CliRunner
@@ -55,3 +58,60 @@ def test_an_unreadable_record_of_a_paper_does_not_stop_the_refresh(library_root)
     result = _refresh(library_root)
     # Assert
     assert (result.exit_code, "ABCD1239" in result.output) == (0, True)
+
+
+LINKED = [
+    ".scitex",
+    ".scitex/scholar",
+    ".scitex/scholar/library",
+    ".scitex/scholar/library/MASTER",
+    ".scitex/scholar/library/MASTER/ABCD1234",
+]
+
+
+@pytest.fixture(params=LINKED)
+def linked_home(tmp_path, request):
+    """A home whose library has one paper in "demo"; one folder is on another disk."""
+    home = tmp_path / "home"
+    library_dir = home / ".scitex" / "scholar" / "library"
+    record = library_dir / "MASTER" / "ABCD1234" / "metadata.json"
+    record.parent.mkdir(parents=True)
+    record.write_text(json.dumps({"container": {"projects": ["demo"]}}))
+    (library_dir / "demo").mkdir()
+    (library_dir / "demo" / "Smith-2020").symlink_to("../MASTER/ABCD1234")
+    here, there = home / request.param, tmp_path / "other-disk"
+    here.rename(there)
+    here.symlink_to(there)
+    return home, record
+
+
+def _refresh_at_home(home):
+    """``scitex-scholar library refresh`` as this person types it."""
+    kept = {k: v for k, v in os.environ.items() if not k.startswith("SCITEX_")}
+    return subprocess.run(
+        [sys.executable, "-m", "scitex_scholar", "library", "refresh"],
+        env={**kept, "HOME": str(home)},
+        cwd=home,
+        capture_output=True,
+        text=True,
+    )
+
+
+def test_a_refresh_keeps_the_projects_when_a_folder_is_a_link(linked_home):
+    # Arrange
+    home, record = linked_home
+    # Act
+    ended = _refresh_at_home(home)
+    # Assert
+    projects = json.loads(record.read_text())["container"]["projects"]
+    assert (ended.returncode, projects) == (0, ["demo"])
+
+
+def test_one_refresh_fills_a_list_that_was_emptied(linked_home):
+    # Arrange
+    home, record = linked_home
+    record.write_text(json.dumps({"container": {"projects": []}}))
+    # Act
+    _refresh_at_home(home)
+    # Assert
+    assert json.loads(record.read_text())["container"]["projects"] == ["demo"]

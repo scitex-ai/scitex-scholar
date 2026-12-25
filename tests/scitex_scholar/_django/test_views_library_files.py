@@ -212,4 +212,33 @@ def test_the_library_of_a_local_person_may_be_on_another_disk(tmp_path, other):
     assert [paper["paper_id"] for paper in listed["papers"]] == ["PAPER1"]
 
 
+@pytest.fixture
+def library_on_two_disks(tmp_path, other):
+    """A person's own library: the project here, the papers on another disk."""
+    root = tmp_path / "library"
+    (root / "demo").mkdir(parents=True)
+    (root / "MASTER").symlink_to(other / "MASTER")
+    (root / "demo" / "PAPER1").symlink_to("../MASTER/PAPER1")
+    with override_settings(SCITEX_APP_MODE="standalone"):
+        yield root
+
+
+def test_the_list_names_the_project_of_a_paper_on_another_disk(library_on_two_disks):
+    # Arrange
+    root = library_on_two_disks
+    # Act
+    listed = json.loads(ask(views.library_list, root, project="demo").content)
+    # Assert
+    assert [paper["projects"] for paper in listed["papers"]] == [["demo"]]
+
+
+def test_removing_a_paper_on_another_disk_removes_its_link(library_on_two_disks):
+    # Arrange
+    root = library_on_two_disks
+    # Act
+    ask(views.library_remove, root, {"library_id": "PAPER1"})
+    # Assert
+    assert list((root / "demo").iterdir()) == []
+
+
 # EOF

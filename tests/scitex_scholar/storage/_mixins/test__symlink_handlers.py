@@ -133,6 +133,27 @@ def test_two_papers_of_one_name_and_year_are_both_in_the_project(
     assert papers == sorted(title for title, _, _ in TWO_SMITHS)
 
 
+@pytest.mark.parametrize("place", ["library", "code project"])
+def test_a_paper_on_another_disk_has_one_link_in_a_project(tmp_path, place):
+    # Arrange
+    from scitex_scholar.config.core._PathManager import PathManager
+
+    host = _Host(PathManager(scholar_dir=tmp_path))
+    host.project, host.project_dir = "thesis", tmp_path / "code"
+    paper = host.config.path_manager.library_dir / "MASTER" / "ABCD1234"
+    paper.parent.mkdir(parents=True, exist_ok=True)
+    (tmp_path / "other-disk").mkdir()
+    paper.symlink_to(tmp_path / "other-disk")
+    # Act
+    for name in ["PDF-0p_Smith", "PDF-3s_Smith", "PDF-3s_Smith"]:
+        if place == "library":
+            last = host._create_project_symlink(paper, "thesis", name)
+        else:
+            last = host._create_project_local_symlink(paper, name)
+    # Assert
+    assert [link.name for link in last.parent.iterdir()] == ["PDF-3s_Smith"]
+
+
 def test_the_link_carries_the_family_name(tmp_path):
     # Arrange
     from scitex_scholar.config.core._PathManager import PathManager
