@@ -116,7 +116,7 @@ def chrome():
     """How to start the Chrome or Chromium of this machine, with its PDF viewer."""
     found = [
         *glob.glob(
-            os.path.expanduser("~/.cache/ms-playwright/chromium-*/chrome-linux*/chrome")
+            f"{os.environ['PLAYWRIGHT_BROWSERS_PATH']}/chromium-*/chrome-linux*/chrome"
         ),
         *filter(os.path.exists, ("/usr/bin/google-chrome", "/usr/bin/chromium")),
     ]
