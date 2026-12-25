@@ -15,6 +15,17 @@ def family_name(author: str) -> str:
     return words[-1] if words else "Unknown"
 
 
+def leads_to(link: Path, paper_id: str) -> bool:
+    """Whether a link in a project is one to this paper.
+
+    The folder of a paper may itself be a link, and may have another name there:
+    so the name in the link counts, and also the folder at the end of all links.
+    """
+    if not link.is_symlink():
+        return False
+    return paper_id in (Path(os.readlink(link)).name, link.resolve().name)
+
+
 def link_name(folder: Path, name: str, paper_id: str) -> str:
     """The name of the link to a paper in a project: ``name`` if it is free.
 

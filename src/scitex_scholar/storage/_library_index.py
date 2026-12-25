@@ -173,7 +173,7 @@ def _row_from_metadata(
     library_root_key: str, paper_id: str, meta_path: Path
 ) -> Optional[dict]:
     try:
-        name = meta_path.relative_to(library_root_key).as_posix()
+        name = library_files.paper_name(paper_id)
         md = json.loads(library_files.read_text(library_root_key, name))
     except (OSError, ValueError):
         return None

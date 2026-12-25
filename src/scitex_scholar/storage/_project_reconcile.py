@@ -63,15 +63,31 @@ def _project_dirs(library_root: Path) -> List[Path]:
     ]
 
 
+def _moved_papers(master: Path) -> Dict[Path, List[str]]:
+    """Papers whose folder is a link: where the folder is, and their ids."""
+    moved: Dict[Path, List[str]] = defaultdict(list)
+    if master.is_dir():
+        for entry in master.iterdir():
+            if entry.is_symlink():
+                moved[entry.resolve()].append(entry.name)
+    return moved
+
+
 def build_project_membership(
     library_root: Path,
 ) -> tuple[Dict[str, Set[str]], List[str]]:
     """Walk symlinks and return ``{master_paper_id: {project, ...}}``.
 
-    Also returns a list of broken symlink paths (for reporting).
+    Also returns a list of broken symlink paths (for reporting). The library, the
+    store in it and the folder of a paper may each be a link, for example to
+    another disk.
     """
     membership: Dict[str, Set[str]] = defaultdict(set)
     broken: List[str] = []
+    master = library_root / "MASTER"
+    # Both sides of the comparison below are places after all links
+    store = master.resolve()
+    moved = _moved_papers(master)
 
     for proj_dir in _project_dirs(library_root):
         for entry in proj_dir.iterdir():
@@ -85,9 +101,11 @@ def build_project_membership(
             if not target.exists():
                 broken.append(str(entry.relative_to(library_root)))
                 continue
+            for paper_id in moved.get(target, ()):
+                membership[paper_id].add(proj_dir.name)
             # Expect target inside MASTER/
             try:
-                rel = target.relative_to(library_root / "MASTER")
+                rel = target.relative_to(store)
             except ValueError:
                 continue
             if not rel.parts:
