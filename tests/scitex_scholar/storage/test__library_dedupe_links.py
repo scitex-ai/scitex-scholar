@@ -10,10 +10,10 @@ import pytest
 from scitex_scholar.storage._library_dedupe import apply_plan, format_plan, plan_dedupe
 
 
-def _paper(root, paper_id, doi="10.1/same", place="MASTER", **files):
+def _paper(root, paper_id, doi="10.1/same", place="MASTER", abstract="", **files):
     folder = root / place / paper_id
     folder.mkdir(parents=True)
-    record = {"metadata": {"id": {"doi": doi}, "basic": {"title": "Sleep"}}}
+    record = {"metadata": {"id": {"doi": doi}, "basic": {"title": "Sleep", "abstract": abstract}}}
     (folder / "metadata.json").write_text(json.dumps(record))
     for name, text in files.items():
         (folder / name.replace("__", ".")).write_text(text)
@@ -36,8 +36,8 @@ def _links(root, *projects):
 
 @pytest.fixture
 def library(tmp_path):
-    """KEPT has the PDF; OLD is linked from two projects, one also has KEPT."""
-    _paper(tmp_path, "KEPT", paper__pdf="the paper")
+    """KEPT is the richer record; OLD is linked from two projects, one also has KEPT."""
+    _paper(tmp_path, "KEPT", abstract="We slept.", paper__pdf="the paper")
     _paper(tmp_path, "OLD", annotations__json="read this", notes__pdf="the paper")
     _paper(tmp_path, "OTHER", doi="10.1/other")
     _link(tmp_path, "thesis", "Smith-2020", "../MASTER/OLD")

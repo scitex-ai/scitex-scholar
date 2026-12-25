@@ -9,7 +9,8 @@ Strategy:
    - +1 per populated `id.*` field beyond the shared DOI
      (arxiv_id, pmid, corpus_id, semantic_id, ...)
    - +min(5, log(1 + citation_count))
-   - +mtime / 1e12     (secondary tiebreaker: prefer newer on ties)
+   With equal scores the newer record wins, then the higher id: the same
+   library always gives the same winner.
 3. Move the **losers** to `<library_root>/MASTER_quarantine/<paper_id>/`.
    Reversible by moving them back. No deletion by default.
 4. Links of projects to a loser lead to its winner. Nothing else is joined:
@@ -95,7 +96,6 @@ def _score_entry(entry_dir: Path, metadata: dict) -> tuple[float, dict]:
 
     try:
         mtime = (entry_dir / "metadata.json").stat().st_mtime
-        score += mtime / 1e12
     except OSError:
         mtime = 0.0
     breakdown["mtime"] = mtime
@@ -164,7 +164,7 @@ def plan_dedupe(library_root: Path) -> DedupePlan:
             (*_score_entry(entry_dir, md), paper_id, entry_dir)
             for (paper_id, entry_dir, md) in entries
         ]
-        scored.sort(key=lambda t: t[0], reverse=True)
+        scored.sort(key=lambda t: (t[0], t[1]["mtime"], t[2]), reverse=True)
         winner_score, winner_br, winner_pid, _ = scored[0]
         losers = [
             {
