@@ -17,5 +17,11 @@ on:
 jobs:
   import-smoke:
     # New required-status-check context: "import-smoke / import-smoke-on-ubuntu-py3-12"
-    uses: scitex-ai/.github/.github/workflows/import-smoke.yml@main
-    secrets: inherit
+    uses: scitex-ai/.github/.github/workflows/import-smoke.yml@189c5334e052ca2b117dd13932f4a989ecc0e1fb
+
+  # A release workflow names its scripts by sha256; a script changed without its
+  # value stops the release. This finds it in the pull request already.
+  release-script-values:
+    permissions:
+      contents: read
+    uses: scitex-ai/.github/.github/workflows/release-script-values.yml@main

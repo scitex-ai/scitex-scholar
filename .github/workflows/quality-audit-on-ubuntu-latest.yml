@@ -23,5 +23,4 @@ on:
 jobs:
   quality-audit:
     # New required-status-check context: "quality-audit / audit"
-    uses: scitex-ai/.github/.github/workflows/quality-audit.yml@main
-    secrets: inherit
+    uses: scitex-ai/.github/.github/workflows/quality-audit.yml@189c5334e052ca2b117dd13932f4a989ecc0e1fb

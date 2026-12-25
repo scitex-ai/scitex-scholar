@@ -71,6 +71,7 @@ CROSS_PACKAGE_IMPORTS = [
     'scitex_sdk.ui.branding',
     'scitex_sdk.ui.project_scope',
     'scitex_session',
+    'scitex_web.public_fetch',
 ]
 # ===== END AUTO-GENERATED =====
 
