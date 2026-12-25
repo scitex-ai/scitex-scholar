@@ -7,6 +7,8 @@ this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.35.0] - 2026-12-25
+
 ### Fixed
 
 - A search by title gives the paper of that title, or nothing. A review with your title inside
