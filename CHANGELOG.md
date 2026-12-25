@@ -84,7 +84,8 @@ this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   mortality." could be missing. Study groups are among the authors, also from CrossRef, and
   PubMed's page numbers are read.
 - One DOI is one paper in the library, in capitals or in small letters. Papers stored by earlier
-  versions keep their id and are found.
+  versions keep their id and are found, in whatever spelling the DOI was stored. `dedupe` also
+  recognises a pair of which one has the DOI as a web address.
 - A download of the browser is stored as the PDF only when it is a PDF. An archive or a sign-in
   page was stored as `paper.pdf`, and could replace the right one.
 - The package for Zotero holds the PDF of every paper, also of two papers of one author, year and

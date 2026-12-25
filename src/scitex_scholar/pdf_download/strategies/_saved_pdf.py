@@ -25,12 +25,14 @@ async def save_download_if_pdf(download: Any, output_path: Path) -> bool:
     """
     output_path = Path(output_path)
     arrived = output_path.with_name(output_path.name + ".download")
-    await download.save_as(arrived)
-    with open(arrived, "rb") as file:
-        is_pdf = looks_like_pdf(file.read(1024))
-    if is_pdf:
-        arrived.replace(output_path)
-    else:
-        arrived.unlink()
+    try:
+        await download.save_as(arrived)
+        with open(arrived, "rb") as file:
+            is_pdf = looks_like_pdf(file.read(1024))
+        if is_pdf:
+            arrived.replace(output_path)
+    finally:
+        arrived.unlink(missing_ok=True)
+    if not is_pdf:
         logger.warning(f"The file downloaded for {output_path.name} is not a PDF")
     return is_pdf

@@ -96,3 +96,19 @@ def test_the_pages_of_a_record_are_read(written, first, last):
     found = PubMedEngine()._metadata_from_xml(record, "1")["publication"]
     # Assert
     assert (found["first_page"], found["last_page"]) == (first, last)
+
+
+_CHAPTER = """<PubmedArticleSet><PubmedBookArticle><BookDocument><PMID>1</PMID>
+<Book><BookTitle>Reviews</BookTitle></Book><ArticleTitle>Syndrome Y</ArticleTitle>
+<Abstract><AbstractText Label="SUMMARY">A rare disease.</AbstractText>
+<AbstractText>It is treated.</AbstractText></Abstract>
+</BookDocument></PubmedBookArticle></PubmedArticleSet>"""
+
+
+def test_the_abstract_of_a_chapter_is_read():
+    # Arrange
+    record = _CHAPTER
+    # Act
+    found = PubMedEngine()._metadata_from_xml(record, "1")
+    # Assert
+    assert found["basic"]["abstract"] == "SUMMARY: A rare disease. It is treated."

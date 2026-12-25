@@ -13,14 +13,18 @@ Contains TidinessConstraints dataclass and sanitization/utility helpers.
 from __future__ import annotations
 
 import hashlib
+import json
 import os
 import re
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta
+from functools import lru_cache
 from pathlib import Path
-from typing import Dict, List, Optional
+from typing import Dict, List, Optional, Set
 
 import scitex_logging as logging
+
+from scitex_scholar._utils.text._cite_keys import plain_doi
 
 logger = logging.getLogger(__name__)
 
@@ -116,8 +120,42 @@ def sanitize_collection_name(
     return collection_name
 
 
-def _bare_doi(doi: str) -> str:
-    return re.sub(r"^(https?://(dx\.)?doi\.org/|doi:\s*)", "", doi.strip(), flags=re.I)
+def _doi_in_record(record_file: Path) -> str:
+    """The DOI in a record of the library; "" if there is none, or no record."""
+    try:
+        record = json.loads(record_file.read_text(encoding="utf-8"))
+        nested = record.get("metadata") or {}
+        return plain_doi((nested.get("id") or {}).get("doi") or record.get("doi"))
+    except (OSError, ValueError, AttributeError, TypeError):
+        return ""
+
+
+class _StoredDois:
+    """The DOIs in one library. Each folder is read once, new ones when asked."""
+
+    def __init__(self, master_dir: Path):
+        self.master_dir = master_dir
+        self._seen: Set[str] = set()
+        self._ids: Dict[str, str] = {}
+
+    def find(self, doi: str) -> Optional[str]:
+        """The id of the paper with this DOI, None if there is none."""
+        if self.master_dir.is_dir():
+            for paper_id in sorted(set(os.listdir(self.master_dir)) - self._seen):
+                record_file = self.master_dir / paper_id / "metadata.json"
+                if record_file.exists():
+                    self._seen.add(paper_id)
+                    self._ids.setdefault(_doi_in_record(record_file), paper_id)
+        paper_id = self._ids.get(doi) if doi else None
+        # It may have been set aside or changed since
+        if paper_id and _doi_in_record(self.master_dir / paper_id / "metadata.json") == doi:
+            return paper_id
+        return None
+
+
+@lru_cache(maxsize=64)
+def _stored_dois(master_dir: Path) -> _StoredDois:
+    return _StoredDois(master_dir)
 
 
 def stored_paper_id(doi: str, master_dir: Path) -> str:
@@ -125,15 +163,12 @@ def stored_paper_id(doi: str, master_dir: Path) -> str:
 
     A DOI means the same in capitals and in small letters, and so gives one id.
     Earlier versions made the id from the DOI as it was written: a paper stored
-    then keeps its id.
+    then keeps its id, and is found by the DOI in its record.
     """
     paper_id = generate_paper_id(doi=doi)
-    for spelling in (_bare_doi(doi), doi.strip()):
-        earlier = hashlib.md5(f"DOI:{spelling}".encode()).hexdigest()[:8].upper()
-        if earlier != paper_id and not (master_dir / paper_id / "metadata.json").exists():
-            if (master_dir / earlier / "metadata.json").exists():
-                return earlier
-    return paper_id
+    if (master_dir / paper_id / "metadata.json").exists():
+        return paper_id
+    return _stored_dois(Path(master_dir).absolute()).find(plain_doi(doi)) or paper_id
 
 
 def generate_paper_id(
@@ -148,7 +183,7 @@ def generate_paper_id(
     year = str(year) if year else ""
 
     if doi:
-        content = f"DOI:{_bare_doi(doi).lower()}"
+        content = f"DOI:{plain_doi(doi)}"
     else:
         first_author = "unknown"
         if authors and len(authors) > 0:

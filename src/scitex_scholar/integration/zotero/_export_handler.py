@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 import re
 import shutil
@@ -167,15 +168,35 @@ class ZoteroExportHandler:
             return None
 
 
+#: What file systems take as a name, in bytes: a Japanese character has three
+_NAME_BYTES = 255
+
+
+def _cut(text: str, size: int) -> str:
+    """The beginning of ``text`` in at most ``size`` bytes, of whole characters."""
+    return text.encode("utf-8", "ignore")[:size].decode("utf-8", "ignore")
+
+
 def _scholar_pdf_name(paper: Paper, own: str) -> str:
-    """Author, year, journal and title of the paper, and what is ``own`` to the file."""
+    """Author, year, journal and title of the paper, and what is ``own`` to the file.
+
+    What is own to the file always stays: it tells the files apart.
+    """
     authors = getattr(paper.metadata.basic, "authors", []) or []
-    first_author = authors[0].split(",")[0].strip() if authors else "Unknown"
+    first_author = authors[0].split(",")[0] if authors else "Unknown"
     year = getattr(paper.metadata.basic, "year", None) or "NoYear"
     journal = getattr(paper.metadata.publication, "journal", None) or "NoJournal"
-    title = " ".join((paper.metadata.basic.title or "NoTitle").split())[:60].strip()
-    name = f"{first_author}-{year}-{journal[:60]}-{title}"
-    return re.sub(r'[<>:"/\\|?*]', "_", name) + f"_{own[:80]}.pdf"
+    title = paper.metadata.basic.title or "NoTitle"
+    author, journal, title = (
+        " ".join(text.split())[:60].strip() for text in (first_author, journal, title)
+    )
+    if len(own.encode("utf-8", "surrogateescape")) > 100:
+        mark = hashlib.sha1(own.encode("utf-8", "surrogateescape")).hexdigest()[:8]
+        own = f"{_cut(own, 90)}-{mark}"
+    end = f"_{own}.pdf"
+    room = _NAME_BYTES - len(end.encode("utf-8", "surrogateescape"))
+    name = re.sub(r'[<>:"/\\|?*]', "_", f"{author}-{year}-{journal}-{title}")
+    return _cut(name, room).strip() + end
 
 
 # EOF

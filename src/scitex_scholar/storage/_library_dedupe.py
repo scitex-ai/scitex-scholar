@@ -29,6 +29,8 @@ from collections import defaultdict
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from scitex_scholar._utils.text._cite_keys import plain_doi
+
 # ─────────────────────────────────────────────────────────────────────────
 # Scoring
 # ─────────────────────────────────────────────────────────────────────────
@@ -136,9 +138,9 @@ def plan_dedupe(library_root: Path) -> DedupePlan:
         except (OSError, json.JSONDecodeError):
             continue
         doi = ((md.get("metadata") or {}).get("id") or {}).get("doi")
-        if not doi:
+        if not plain_doi(doi):
             continue
-        by_doi[doi.lower()].append((paper_id, meta_file.parent, md))
+        by_doi[plain_doi(doi)].append((paper_id, meta_file.parent, md))
 
     plan = DedupePlan(dry_run=True)
     for doi, entries in by_doi.items():

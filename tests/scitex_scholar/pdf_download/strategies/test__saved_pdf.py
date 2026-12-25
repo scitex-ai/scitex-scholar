@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+from contextlib import suppress
 from pathlib import Path
 
 import pytest
@@ -49,3 +50,21 @@ def test_a_wrong_file_does_not_replace_the_pdf_that_is_there(tmp_path):
     taken = asyncio.run(save_download_if_pdf(_Download(b"PK"), tmp_path / "paper.pdf"))
     # Assert
     assert (taken, (tmp_path / "paper.pdf").read_bytes()) == (False, PDF)
+
+
+class _BrokenDownload(_Download):
+    """The connection ends after a part of the file."""
+
+    async def save_as(self, path):
+        await super().save_as(path)
+        raise ConnectionError("the browser has gone")
+
+
+def test_a_download_that_breaks_off_leaves_nothing(tmp_path):
+    # Arrange
+    download = _BrokenDownload(PDF)
+    # Act
+    with suppress(ConnectionError):
+        asyncio.run(save_download_if_pdf(download, tmp_path / "paper.pdf"))
+    # Assert
+    assert list(tmp_path.iterdir()) == []

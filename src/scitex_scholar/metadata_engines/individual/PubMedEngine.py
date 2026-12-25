@@ -52,9 +52,12 @@ def _publication_year(root: ET.Element) -> Optional[int]:
 
 
 def _whole_abstract(root) -> Optional[str]:
-    """All parts of the abstract, with their headings: "RESULTS: ..."."""
+    """All parts of the abstract, with their headings: "RESULTS: ...".
+
+    That of an article or a book; a translation stands in "OtherAbstract".
+    """
     parts = []
-    for part in root.findall(".//Article/Abstract/AbstractText"):
+    for part in root.findall(".//Abstract/AbstractText"):
         text = " ".join("".join(part.itertext()).split())
         label = part.get("Label")
         if text:
