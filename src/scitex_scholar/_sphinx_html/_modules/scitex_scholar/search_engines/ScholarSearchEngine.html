@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>scitex_scholar.search_engines.ScholarSearchEngine &mdash; SciTeX Scholar v1.29.4</title>
+  <title>scitex_scholar.search_engines.ScholarSearchEngine &mdash; SciTeX Scholar v1.38.0</title>
       <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=b86133f3" />
       <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
@@ -13,7 +13,7 @@
   
       <script src="../../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../../_static/documentation_options.js?v=9f82fb43"></script>
+      <script src="../../../_static/documentation_options.js?v=00e097a7"></script>
       <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -71,6 +71,7 @@
 <li class="toctree-l4"><a class="reference internal" href="../../../cli.html#daily">Daily</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../cli.html#layout">Layout</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../cli.html#share">Share</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../cli.html#citation-keys">Citation keys</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../cli.html#database-integrity">Database / integrity</a></li>
 </ul>
 </li>
@@ -192,8 +193,6 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../api/core.html#scitex_scholar.core.Papers.filter"><code class="docutils literal notranslate"><span class="pre">Papers.filter()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../api/core.html#scitex_scholar.core.Papers.sort_by"><code class="docutils literal notranslate"><span class="pre">Papers.sort_by()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../api/core.html#scitex_scholar.core.Papers.from_bibtex"><code class="docutils literal notranslate"><span class="pre">Papers.from_bibtex()</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../../api/core.html#scitex_scholar.core.Papers._from_bibtex_file"><code class="docutils literal notranslate"><span class="pre">Papers._from_bibtex_file()</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../../api/core.html#scitex_scholar.core.Papers._from_bibtex_text"><code class="docutils literal notranslate"><span class="pre">Papers._from_bibtex_text()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../api/core.html#scitex_scholar.core.Papers._bibtex_entry_to_paper"><code class="docutils literal notranslate"><span class="pre">Papers._bibtex_entry_to_paper()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../api/core.html#scitex_scholar.core.Papers.save"><code class="docutils literal notranslate"><span class="pre">Papers.save()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../api/core.html#scitex_scholar.core.Papers.to_dict"><code class="docutils literal notranslate"><span class="pre">Papers.to_dict()</span></code></a></li>
@@ -282,6 +281,7 @@
 <li class="toctree-l2"><a class="reference internal" href="../../../api/auth.html#scitex_scholar.auth.ScholarAuthManager"><code class="docutils literal notranslate"><span class="pre">ScholarAuthManager</span></code></a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../api/auth.html#scitex_scholar.auth.ScholarAuthManager.__init__"><code class="docutils literal notranslate"><span class="pre">ScholarAuthManager.__init__()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../api/auth.html#scitex_scholar.auth.ScholarAuthManager.ensure_authenticate_async"><code class="docutils literal notranslate"><span class="pre">ScholarAuthManager.ensure_authenticate_async()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/auth.html#scitex_scholar.auth.ScholarAuthManager.session_state_async"><code class="docutils literal notranslate"><span class="pre">ScholarAuthManager.session_state_async()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../api/auth.html#scitex_scholar.auth.ScholarAuthManager.is_authenticate_async"><code class="docutils literal notranslate"><span class="pre">ScholarAuthManager.is_authenticate_async()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../api/auth.html#scitex_scholar.auth.ScholarAuthManager.authenticate_async"><code class="docutils literal notranslate"><span class="pre">ScholarAuthManager.authenticate_async()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../api/auth.html#scitex_scholar.auth.ScholarAuthManager.get_auth_headers_async"><code class="docutils literal notranslate"><span class="pre">ScholarAuthManager.get_auth_headers_async()</span></code></a></li>
@@ -322,6 +322,7 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../api/browser.html#scitex_scholar.browser.ScholarBrowserManager.__init__"><code class="docutils literal notranslate"><span class="pre">ScholarBrowserManager.__init__()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../api/browser.html#scitex_scholar.browser.ScholarBrowserManager.get_authenticated_browser_and_context_async"><code class="docutils literal notranslate"><span class="pre">ScholarBrowserManager.get_authenticated_browser_and_context_async()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../api/browser.html#scitex_scholar.browser.ScholarBrowserManager._new_context_async"><code class="docutils literal notranslate"><span class="pre">ScholarBrowserManager._new_context_async()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/browser.html#scitex_scholar.browser.ScholarBrowserManager._free_profile"><code class="docutils literal notranslate"><span class="pre">ScholarBrowserManager._free_profile()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../api/browser.html#scitex_scholar.browser.ScholarBrowserManager._verify_xvfb_running"><code class="docutils literal notranslate"><span class="pre">ScholarBrowserManager._verify_xvfb_running()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../api/browser.html#scitex_scholar.browser.ScholarBrowserManager._load_auth_cookies_to_persistent_context_async"><code class="docutils literal notranslate"><span class="pre">ScholarBrowserManager._load_auth_cookies_to_persistent_context_async()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../api/browser.html#scitex_scholar.browser.ScholarBrowserManager.take_screenshot_async"><code class="docutils literal notranslate"><span class="pre">ScholarBrowserManager.take_screenshot_async()</span></code></a></li>
@@ -451,10 +452,9 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../api/metadata_engines.html#scitex_scholar.metadata_engines.ScholarEngine.search_async"><code class="docutils literal notranslate"><span class="pre">ScholarEngine.search_async()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../api/metadata_engines.html#scitex_scholar.metadata_engines.ScholarEngine.search_batch_async"><code class="docutils literal notranslate"><span class="pre">ScholarEngine.search_batch_async()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../api/metadata_engines.html#scitex_scholar.metadata_engines.ScholarEngine._search_engine_with_timeout"><code class="docutils literal notranslate"><span class="pre">ScholarEngine._search_engine_with_timeout()</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../../api/metadata_engines.html#scitex_scholar.metadata_engines.ScholarEngine._extract_identifiers"><code class="docutils literal notranslate"><span class="pre">ScholarEngine._extract_identifiers()</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../../api/metadata_engines.html#scitex_scholar.metadata_engines.ScholarEngine._identifiers_match"><code class="docutils literal notranslate"><span class="pre">ScholarEngine._identifiers_match()</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../../api/metadata_engines.html#scitex_scholar.metadata_engines.ScholarEngine._validate_paper_consistency"><code class="docutils literal notranslate"><span class="pre">ScholarEngine._validate_paper_consistency()</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../../api/metadata_engines.html#scitex_scholar.metadata_engines.ScholarEngine._validate_against_query"><code class="docutils literal notranslate"><span class="pre">ScholarEngine._validate_against_query()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/metadata_engines.html#scitex_scholar.metadata_engines.ScholarEngine._has_answer"><code class="docutils literal notranslate"><span class="pre">ScholarEngine._has_answer()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/metadata_engines.html#scitex_scholar.metadata_engines.ScholarEngine._is_what_was_asked"><code class="docutils literal notranslate"><span class="pre">ScholarEngine._is_what_was_asked()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/metadata_engines.html#scitex_scholar.metadata_engines.ScholarEngine._is_one_paper"><code class="docutils literal notranslate"><span class="pre">ScholarEngine._is_one_paper()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../api/metadata_engines.html#scitex_scholar.metadata_engines.ScholarEngine._combine_metadata"><code class="docutils literal notranslate"><span class="pre">ScholarEngine._combine_metadata()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../api/metadata_engines.html#scitex_scholar.metadata_engines.ScholarEngine._merge_metadata_structures"><code class="docutils literal notranslate"><span class="pre">ScholarEngine._merge_metadata_structures()</span></code></a></li>
 </ul>
@@ -469,6 +469,7 @@
 <li class="toctree-l1"><a class="reference internal" href="../../../api/pdf_download.html">scitex_scholar.pdf_download</a><ul>
 <li class="toctree-l2"><a class="reference internal" href="../../../api/pdf_download.html#scitex_scholar.pdf_download.ScholarPDFDownloader"><code class="docutils literal notranslate"><span class="pre">ScholarPDFDownloader</span></code></a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../api/pdf_download.html#scitex_scholar.pdf_download.ScholarPDFDownloader.__init__"><code class="docutils literal notranslate"><span class="pre">ScholarPDFDownloader.__init__()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/pdf_download.html#scitex_scholar.pdf_download.ScholarPDFDownloader._time_to_sign_in"><code class="docutils literal notranslate"><span class="pre">ScholarPDFDownloader._time_to_sign_in()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../api/pdf_download.html#scitex_scholar.pdf_download.ScholarPDFDownloader.download_from_urls"><code class="docutils literal notranslate"><span class="pre">ScholarPDFDownloader.download_from_urls()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../api/pdf_download.html#scitex_scholar.pdf_download.ScholarPDFDownloader.download_open_access"><code class="docutils literal notranslate"><span class="pre">ScholarPDFDownloader.download_open_access()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../api/pdf_download.html#scitex_scholar.pdf_download.ScholarPDFDownloader.download_smart"><code class="docutils literal notranslate"><span class="pre">ScholarPDFDownloader.download_smart()</span></code></a></li>
@@ -538,6 +539,7 @@
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">scitex_logging</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">logging</span>
 
+<span class="kn">from</span><span class="w"> </span><span class="nn">scitex_scholar.pipelines._search_thresholds</span><span class="w"> </span><span class="kn">import</span> <span class="n">merge_filters</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">scitex_scholar.pipelines.ScholarPipelineSearchParallel</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
     <span class="n">ScholarPipelineSearchParallel</span><span class="p">,</span>
 <span class="p">)</span>
@@ -616,10 +618,17 @@
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]:</span>
 <span class="w">        </span><span class="sd">"""Search for academic papers across multiple databases.</span>
 
+<span class="sd">        A query that reads like a title is also looked up as one, and the</span>
+<span class="sd">        paper of that title comes first (``metadata["title_lookup"]``).</span>
+
 <span class="sd">        Args:</span>
 <span class="sd">            query: Search query string (supports advanced syntax if parse_query=True)</span>
 <span class="sd">            mode: Search mode ('parallel' or 'single'), defaults to default_mode</span>
-<span class="sd">            filters: Additional filters (merged with parsed query filters)</span>
+<span class="sd">            filters: Additional filters (merged with parsed query filters), such</span>
+<span class="sd">                as ``year_min`` and ``year_max``. They hold for the result</span>
+<span class="sd">                whatever a source sends; papers whose year is unknown are</span>
+<span class="sd">                left out as soon as a year bound is given, and</span>
+<span class="sd">                ``metadata["left_out"]`` counts them.</span>
 <span class="sd">            max_results: Maximum number of results to return</span>
 <span class="sd">            parse_query: Whether to parse query for advanced syntax</span>
 <span class="sd">            sources: Optional explicit source selection (old-direct Sources</span>
@@ -650,8 +659,11 @@
 <span class="sd">                # Explicit filters (merged with parsed filters)</span>
 <span class="sd">                results = await engine.search(</span>
 <span class="sd">                    "epilepsy",</span>
-<span class="sd">                    filters={'year_start': 2020, 'open_access': True}</span>
+<span class="sd">                    filters={'year_min': 2020, 'author_includes': ['Smith']}</span>
 <span class="sd">                )</span>
+
+<span class="sd">                # The same author as an option in the query</span>
+<span class="sd">                results = await engine.search("epilepsy -a Smith")</span>
 <span class="sd">        """</span>
         <span class="n">start_time</span> <span class="o">=</span> <span class="n">datetime</span><span class="o">.</span><span class="n">now</span><span class="p">()</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">stats</span><span class="p">[</span><span class="s2">"total_searches"</span><span class="p">]</span> <span class="o">+=</span> <span class="mi">1</span>
@@ -661,14 +673,19 @@
 
         <span class="c1"># Parse query if requested</span>
         <span class="k">if</span> <span class="n">parse_query</span><span class="p">:</span>
-            <span class="n">parser</span> <span class="o">=</span> <span class="n">SearchQueryParser</span><span class="p">(</span><span class="n">query</span><span class="p">)</span>
-            <span class="n">parsed_filters</span> <span class="o">=</span> <span class="n">parser</span><span class="o">.</span><span class="n">get_filters</span><span class="p">()</span>
+            <span class="n">parsed_filters</span> <span class="o">=</span> <span class="n">SearchQueryParser</span><span class="o">.</span><span class="n">read</span><span class="p">(</span><span class="n">query</span><span class="p">)</span>
 
             <span class="c1"># Merge filters (explicit filters override parsed)</span>
-            <span class="n">combined_filters</span> <span class="o">=</span> <span class="p">{</span><span class="o">**</span><span class="n">parsed_filters</span><span class="p">,</span> <span class="o">**</span><span class="p">(</span><span class="n">filters</span> <span class="ow">or</span> <span class="p">{})}</span>
+            <span class="n">combined_filters</span> <span class="o">=</span> <span class="n">merge_filters</span><span class="p">(</span><span class="n">parsed_filters</span><span class="p">,</span> <span class="n">filters</span><span class="p">)</span>
 
-            <span class="c1"># Build clean query from positive keywords</span>
-            <span class="n">clean_query</span> <span class="o">=</span> <span class="s2">" "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">parsed_filters</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"positive_keywords"</span><span class="p">,</span> <span class="p">[</span><span class="n">query</span><span class="p">]))</span>
+            <span class="c1"># Build clean query from positive keywords. A search for an author</span>
+            <span class="c1"># or a title word alone searches for these words.</span>
+            <span class="n">words</span> <span class="o">=</span> <span class="n">parsed_filters</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"positive_keywords"</span><span class="p">)</span> <span class="ow">or</span> <span class="p">[</span>
+                <span class="n">word</span>
+                <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"title_includes"</span><span class="p">,</span> <span class="s2">"author_includes"</span><span class="p">,</span> <span class="s2">"journal_includes"</span><span class="p">)</span>
+                <span class="k">for</span> <span class="n">word</span> <span class="ow">in</span> <span class="n">combined_filters</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">name</span><span class="p">)</span> <span class="ow">or</span> <span class="p">[]</span>
+            <span class="p">]</span>
+            <span class="n">clean_query</span> <span class="o">=</span> <span class="s2">" "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">words</span><span class="p">)</span>
 
             <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span>
                 <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s2">: Parsed query '</span><span class="si">{</span><span class="n">query</span><span class="si">}</span><span class="s2">' -&gt; "</span>
@@ -795,13 +812,12 @@
 <span class="sd">            Dict with matching papers</span>
 <span class="sd">        """</span>
         <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s2">: Searching by title: </span><span class="si">{</span><span class="n">title</span><span class="p">[:</span><span class="mi">50</span><span class="p">]</span><span class="si">}</span><span class="s2">..."</span><span class="p">)</span>
-        <span class="k">return</span> <span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">search</span><span class="p">(</span>
-            <span class="n">query</span><span class="o">=</span><span class="n">title</span><span class="p">,</span>
-            <span class="n">mode</span><span class="o">=</span><span class="n">mode</span><span class="p">,</span>
-            <span class="n">filters</span><span class="o">=</span><span class="p">{},</span>
-            <span class="n">max_results</span><span class="o">=</span><span class="n">max_results</span><span class="p">,</span>
-            <span class="n">parse_query</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
-        <span class="p">)</span></div>
+        <span class="n">pipeline</span> <span class="o">=</span> <span class="p">(</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">parallel_pipeline</span>
+            <span class="k">if</span> <span class="p">(</span><span class="n">mode</span> <span class="ow">or</span> <span class="bp">self</span><span class="o">.</span><span class="n">default_mode</span><span class="p">)</span> <span class="o">==</span> <span class="s2">"parallel"</span>
+            <span class="k">else</span> <span class="bp">self</span><span class="o">.</span><span class="n">single_pipeline</span>
+        <span class="p">)</span>
+        <span class="k">return</span> <span class="k">await</span> <span class="n">pipeline</span><span class="o">.</span><span class="n">search_async</span><span class="p">(</span><span class="n">title</span><span class="o">=</span><span class="n">title</span><span class="p">,</span> <span class="n">max_results</span><span class="o">=</span><span class="n">max_results</span><span class="p">)</span></div>
 
 
 <div class="viewcode-block" id="ScholarSearchEngine.get_statistics">

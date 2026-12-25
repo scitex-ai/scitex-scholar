@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>scitex_scholar.core.Papers &mdash; SciTeX Scholar v1.29.4</title>
+  <title>scitex_scholar.core.Papers &mdash; SciTeX Scholar v1.38.0</title>
       <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=b86133f3" />
       <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
@@ -13,7 +13,7 @@
   
       <script src="../../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../../_static/documentation_options.js?v=9f82fb43"></script>
+      <script src="../../../_static/documentation_options.js?v=00e097a7"></script>
       <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -71,6 +71,7 @@
 <li class="toctree-l4"><a class="reference internal" href="../../../cli.html#daily">Daily</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../cli.html#layout">Layout</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../cli.html#share">Share</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../cli.html#citation-keys">Citation keys</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../cli.html#database-integrity">Database / integrity</a></li>
 </ul>
 </li>
@@ -192,8 +193,6 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../api/core.html#scitex_scholar.core.Papers.filter"><code class="docutils literal notranslate"><span class="pre">Papers.filter()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../api/core.html#scitex_scholar.core.Papers.sort_by"><code class="docutils literal notranslate"><span class="pre">Papers.sort_by()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../api/core.html#scitex_scholar.core.Papers.from_bibtex"><code class="docutils literal notranslate"><span class="pre">Papers.from_bibtex()</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../../api/core.html#scitex_scholar.core.Papers._from_bibtex_file"><code class="docutils literal notranslate"><span class="pre">Papers._from_bibtex_file()</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../../api/core.html#scitex_scholar.core.Papers._from_bibtex_text"><code class="docutils literal notranslate"><span class="pre">Papers._from_bibtex_text()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../api/core.html#scitex_scholar.core.Papers._bibtex_entry_to_paper"><code class="docutils literal notranslate"><span class="pre">Papers._bibtex_entry_to_paper()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../api/core.html#scitex_scholar.core.Papers.save"><code class="docutils literal notranslate"><span class="pre">Papers.save()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../api/core.html#scitex_scholar.core.Papers.to_dict"><code class="docutils literal notranslate"><span class="pre">Papers.to_dict()</span></code></a></li>
@@ -282,6 +281,7 @@
 <li class="toctree-l2"><a class="reference internal" href="../../../api/auth.html#scitex_scholar.auth.ScholarAuthManager"><code class="docutils literal notranslate"><span class="pre">ScholarAuthManager</span></code></a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../api/auth.html#scitex_scholar.auth.ScholarAuthManager.__init__"><code class="docutils literal notranslate"><span class="pre">ScholarAuthManager.__init__()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../api/auth.html#scitex_scholar.auth.ScholarAuthManager.ensure_authenticate_async"><code class="docutils literal notranslate"><span class="pre">ScholarAuthManager.ensure_authenticate_async()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/auth.html#scitex_scholar.auth.ScholarAuthManager.session_state_async"><code class="docutils literal notranslate"><span class="pre">ScholarAuthManager.session_state_async()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../api/auth.html#scitex_scholar.auth.ScholarAuthManager.is_authenticate_async"><code class="docutils literal notranslate"><span class="pre">ScholarAuthManager.is_authenticate_async()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../api/auth.html#scitex_scholar.auth.ScholarAuthManager.authenticate_async"><code class="docutils literal notranslate"><span class="pre">ScholarAuthManager.authenticate_async()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../api/auth.html#scitex_scholar.auth.ScholarAuthManager.get_auth_headers_async"><code class="docutils literal notranslate"><span class="pre">ScholarAuthManager.get_auth_headers_async()</span></code></a></li>
@@ -322,6 +322,7 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../api/browser.html#scitex_scholar.browser.ScholarBrowserManager.__init__"><code class="docutils literal notranslate"><span class="pre">ScholarBrowserManager.__init__()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../api/browser.html#scitex_scholar.browser.ScholarBrowserManager.get_authenticated_browser_and_context_async"><code class="docutils literal notranslate"><span class="pre">ScholarBrowserManager.get_authenticated_browser_and_context_async()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../api/browser.html#scitex_scholar.browser.ScholarBrowserManager._new_context_async"><code class="docutils literal notranslate"><span class="pre">ScholarBrowserManager._new_context_async()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/browser.html#scitex_scholar.browser.ScholarBrowserManager._free_profile"><code class="docutils literal notranslate"><span class="pre">ScholarBrowserManager._free_profile()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../api/browser.html#scitex_scholar.browser.ScholarBrowserManager._verify_xvfb_running"><code class="docutils literal notranslate"><span class="pre">ScholarBrowserManager._verify_xvfb_running()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../api/browser.html#scitex_scholar.browser.ScholarBrowserManager._load_auth_cookies_to_persistent_context_async"><code class="docutils literal notranslate"><span class="pre">ScholarBrowserManager._load_auth_cookies_to_persistent_context_async()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../api/browser.html#scitex_scholar.browser.ScholarBrowserManager.take_screenshot_async"><code class="docutils literal notranslate"><span class="pre">ScholarBrowserManager.take_screenshot_async()</span></code></a></li>
@@ -451,10 +452,9 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../api/metadata_engines.html#scitex_scholar.metadata_engines.ScholarEngine.search_async"><code class="docutils literal notranslate"><span class="pre">ScholarEngine.search_async()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../api/metadata_engines.html#scitex_scholar.metadata_engines.ScholarEngine.search_batch_async"><code class="docutils literal notranslate"><span class="pre">ScholarEngine.search_batch_async()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../api/metadata_engines.html#scitex_scholar.metadata_engines.ScholarEngine._search_engine_with_timeout"><code class="docutils literal notranslate"><span class="pre">ScholarEngine._search_engine_with_timeout()</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../../api/metadata_engines.html#scitex_scholar.metadata_engines.ScholarEngine._extract_identifiers"><code class="docutils literal notranslate"><span class="pre">ScholarEngine._extract_identifiers()</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../../api/metadata_engines.html#scitex_scholar.metadata_engines.ScholarEngine._identifiers_match"><code class="docutils literal notranslate"><span class="pre">ScholarEngine._identifiers_match()</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../../api/metadata_engines.html#scitex_scholar.metadata_engines.ScholarEngine._validate_paper_consistency"><code class="docutils literal notranslate"><span class="pre">ScholarEngine._validate_paper_consistency()</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../../api/metadata_engines.html#scitex_scholar.metadata_engines.ScholarEngine._validate_against_query"><code class="docutils literal notranslate"><span class="pre">ScholarEngine._validate_against_query()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/metadata_engines.html#scitex_scholar.metadata_engines.ScholarEngine._has_answer"><code class="docutils literal notranslate"><span class="pre">ScholarEngine._has_answer()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/metadata_engines.html#scitex_scholar.metadata_engines.ScholarEngine._is_what_was_asked"><code class="docutils literal notranslate"><span class="pre">ScholarEngine._is_what_was_asked()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/metadata_engines.html#scitex_scholar.metadata_engines.ScholarEngine._is_one_paper"><code class="docutils literal notranslate"><span class="pre">ScholarEngine._is_one_paper()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../api/metadata_engines.html#scitex_scholar.metadata_engines.ScholarEngine._combine_metadata"><code class="docutils literal notranslate"><span class="pre">ScholarEngine._combine_metadata()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../api/metadata_engines.html#scitex_scholar.metadata_engines.ScholarEngine._merge_metadata_structures"><code class="docutils literal notranslate"><span class="pre">ScholarEngine._merge_metadata_structures()</span></code></a></li>
 </ul>
@@ -469,6 +469,7 @@
 <li class="toctree-l1"><a class="reference internal" href="../../../api/pdf_download.html">scitex_scholar.pdf_download</a><ul>
 <li class="toctree-l2"><a class="reference internal" href="../../../api/pdf_download.html#scitex_scholar.pdf_download.ScholarPDFDownloader"><code class="docutils literal notranslate"><span class="pre">ScholarPDFDownloader</span></code></a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../api/pdf_download.html#scitex_scholar.pdf_download.ScholarPDFDownloader.__init__"><code class="docutils literal notranslate"><span class="pre">ScholarPDFDownloader.__init__()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/pdf_download.html#scitex_scholar.pdf_download.ScholarPDFDownloader._time_to_sign_in"><code class="docutils literal notranslate"><span class="pre">ScholarPDFDownloader._time_to_sign_in()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../api/pdf_download.html#scitex_scholar.pdf_download.ScholarPDFDownloader.download_from_urls"><code class="docutils literal notranslate"><span class="pre">ScholarPDFDownloader.download_from_urls()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../api/pdf_download.html#scitex_scholar.pdf_download.ScholarPDFDownloader.download_open_access"><code class="docutils literal notranslate"><span class="pre">ScholarPDFDownloader.download_open_access()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../api/pdf_download.html#scitex_scholar.pdf_download.ScholarPDFDownloader.download_smart"><code class="docutils literal notranslate"><span class="pre">ScholarPDFDownloader.download_smart()</span></code></a></li>
@@ -526,6 +527,7 @@
 <span class="sd">Business logic has been moved to Scholar and utility functions.</span>
 <span class="sd">"""</span>
 
+<span class="kn">import</span><span class="w"> </span><span class="nn">re</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Any</span><span class="p">,</span> <span class="n">Callable</span><span class="p">,</span> <span class="n">Dict</span><span class="p">,</span> <span class="n">Iterator</span><span class="p">,</span> <span class="n">List</span><span class="p">,</span> <span class="n">Optional</span><span class="p">,</span> <span class="n">Union</span>
 
@@ -747,14 +749,14 @@
         <span class="n">author</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
         <span class="n">keyword</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
         <span class="n">publisher</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-        <span class="o">**</span><span class="n">kwargs</span><span class="p">,</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="s2">"Papers"</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Filter papers by condition or criteria.</span>
 
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
 <span class="sd">        condition</span>
-<span class="sd">            Function that takes a Paper and returns bool.</span>
+<span class="sd">            Function that takes a Paper and returns bool. The criteria below</span>
+<span class="sd">            apply as well.</span>
 <span class="sd">        year_min</span>
 <span class="sd">            Minimum year.</span>
 <span class="sd">        year_max</span>
@@ -781,8 +783,6 @@
 <span class="sd">            Keyword (searches in keywords, title, abstract).</span>
 <span class="sd">        publisher</span>
 <span class="sd">            Publisher name (partial match).</span>
-<span class="sd">        **kwargs</span>
-<span class="sd">            Additional keyword arguments for backward compatibility.</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
@@ -793,9 +793,9 @@
 <span class="sd">        --------</span>
 <span class="sd">        Filter using a lambda condition::</span>
 
-<span class="sd">            high_impact = papers.filter(lambda p: p.journal_impact_factor and p.journal_impact_factor &gt; 10)</span>
-<span class="sd">            highly_cited = papers.filter(lambda p: p.citation_count and p.citation_count &gt; 500)</span>
-<span class="sd">            recent = papers.filter(lambda p: p.year and p.year &gt;= 2020)</span>
+<span class="sd">            high_impact = papers.filter(lambda p: (p.metadata.publication.impact_factor or 0) &gt; 10)</span>
+<span class="sd">            highly_cited = papers.filter(lambda p: (p.metadata.citation_count.total or 0) &gt; 500)</span>
+<span class="sd">            recent = papers.filter(lambda p: (p.metadata.basic.year or 0) &gt;= 2020)</span>
 
 <span class="sd">        Filter using built-in parameters::</span>
 
@@ -818,26 +818,28 @@
 
 <span class="sd">            elite_recent = papers.filter(min_impact_factor=10).filter(year_min=2020)</span>
 <span class="sd">        """</span>
-        <span class="c1"># If a lambda/function condition is provided, use it</span>
-        <span class="k">if</span> <span class="n">condition</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="nb">callable</span><span class="p">(</span><span class="n">condition</span><span class="p">):</span>
-            <span class="n">filtered</span> <span class="o">=</span> <span class="p">[</span><span class="n">p</span> <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_papers</span> <span class="k">if</span> <span class="n">condition</span><span class="p">(</span><span class="n">p</span><span class="p">)]</span>
-            <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Lambda filter: </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_papers</span><span class="p">)</span><span class="si">}</span><span class="s2"> -&gt; </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">filtered</span><span class="p">)</span><span class="si">}</span><span class="s2"> papers"</span><span class="p">)</span>
-            <span class="k">return</span> <span class="n">Papers</span><span class="p">(</span><span class="n">filtered</span><span class="p">,</span> <span class="n">project</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">project</span><span class="p">,</span> <span class="n">config</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">config</span><span class="p">)</span>
+        <span class="c1"># The condition and the criteria must all hold</span>
+        <span class="n">chosen</span> <span class="o">=</span> <span class="bp">self</span>
+        <span class="k">if</span> <span class="n">condition</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">chosen</span> <span class="o">=</span> <span class="n">Papers</span><span class="p">(</span>
+                <span class="p">[</span><span class="n">p</span> <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_papers</span> <span class="k">if</span> <span class="n">condition</span><span class="p">(</span><span class="n">p</span><span class="p">)],</span>
+                <span class="n">project</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">project</span><span class="p">,</span>
+                <span class="n">config</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">config</span><span class="p">,</span>
+            <span class="p">)</span>
 
-        <span class="c1"># Otherwise use criteria-based filtering</span>
         <span class="kn">from</span><span class="w"> </span><span class="nn">scitex_scholar._utils.papers_utils</span><span class="w"> </span><span class="kn">import</span> <span class="n">filter_papers_advanced</span>
 
         <span class="n">result</span> <span class="o">=</span> <span class="n">filter_papers_advanced</span><span class="p">(</span>
-            <span class="bp">self</span><span class="p">,</span>
+            <span class="n">chosen</span><span class="p">,</span>
             <span class="n">year_min</span><span class="o">=</span><span class="n">year_min</span><span class="p">,</span>
             <span class="n">year_max</span><span class="o">=</span><span class="n">year_max</span><span class="p">,</span>
             <span class="n">has_doi</span><span class="o">=</span><span class="n">has_doi</span><span class="p">,</span>
             <span class="n">has_abstract</span><span class="o">=</span><span class="n">has_abstract</span><span class="p">,</span>
             <span class="n">has_pdf</span><span class="o">=</span><span class="n">has_pdf</span><span class="p">,</span>
-            <span class="n">min_citations</span><span class="o">=</span><span class="n">min_citations</span> <span class="ow">or</span> <span class="n">kwargs</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"min_citations"</span><span class="p">),</span>
-            <span class="n">max_citations</span><span class="o">=</span><span class="n">max_citations</span> <span class="ow">or</span> <span class="n">kwargs</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"max_citations"</span><span class="p">),</span>
-            <span class="n">min_impact_factor</span><span class="o">=</span><span class="n">min_impact_factor</span> <span class="ow">or</span> <span class="n">kwargs</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"min_impact_factor"</span><span class="p">),</span>
-            <span class="n">max_impact_factor</span><span class="o">=</span><span class="n">max_impact_factor</span> <span class="ow">or</span> <span class="n">kwargs</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"max_impact_factor"</span><span class="p">),</span>
+            <span class="n">min_citations</span><span class="o">=</span><span class="n">min_citations</span><span class="p">,</span>
+            <span class="n">max_citations</span><span class="o">=</span><span class="n">max_citations</span><span class="p">,</span>
+            <span class="n">min_impact_factor</span><span class="o">=</span><span class="n">min_impact_factor</span><span class="p">,</span>
+            <span class="n">max_impact_factor</span><span class="o">=</span><span class="n">max_impact_factor</span><span class="p">,</span>
             <span class="n">journal</span><span class="o">=</span><span class="n">journal</span><span class="p">,</span>
             <span class="n">author</span><span class="o">=</span><span class="n">author</span><span class="p">,</span>
             <span class="n">keyword</span><span class="o">=</span><span class="n">keyword</span><span class="p">,</span>
@@ -898,15 +900,12 @@
 
 <span class="sd">        Sort using a lambda function::</span>
 
-<span class="sd">            by_citations = papers.sort_by(lambda p: p.citation_count or 0, reverse=True)</span>
-<span class="sd">            by_year_safe = papers.sort_by(lambda p: p.year if p.year else 9999)</span>
+<span class="sd">            by_citations = papers.sort_by(lambda p: p.metadata.citation_count.total or 0, reverse=True)</span>
+<span class="sd">            by_year_safe = papers.sort_by(lambda p: p.metadata.basic.year or 9999)</span>
 
 <span class="sd">        Sort by a computed value::</span>
 
-<span class="sd">            by_citation_per_year = papers.sort_by(</span>
-<span class="sd">                lambda p: (p.citation_count or 0) / (2024 - p.year) if p.year else 0,</span>
-<span class="sd">                reverse=True,</span>
-<span class="sd">            )</span>
+<span class="sd">            by_title_length = papers.sort_by(lambda p: len(p.metadata.basic.title or ""))</span>
 <span class="sd">        """</span>
         <span class="k">if</span> <span class="ow">not</span> <span class="n">criteria</span><span class="p">:</span>
             <span class="k">return</span> <span class="n">Papers</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_papers</span><span class="p">,</span> <span class="n">project</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">project</span><span class="p">,</span> <span class="n">config</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">config</span><span class="p">)</span>
@@ -919,7 +918,10 @@
         <span class="c1"># Handle field names</span>
         <span class="kn">from</span><span class="w"> </span><span class="nn">scitex_scholar._utils.papers_utils</span><span class="w"> </span><span class="kn">import</span> <span class="n">sort_papers_multi</span>
 
-        <span class="k">return</span> <span class="n">sort_papers_multi</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="nb">list</span><span class="p">(</span><span class="n">criteria</span><span class="p">),</span> <span class="n">reverse</span><span class="o">=</span><span class="n">reverse</span><span class="p">)</span></div>
+        <span class="n">result</span> <span class="o">=</span> <span class="n">sort_papers_multi</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="nb">list</span><span class="p">(</span><span class="n">criteria</span><span class="p">),</span> <span class="n">reverse</span><span class="o">=</span><span class="n">reverse</span><span class="p">)</span>
+        <span class="n">result</span><span class="o">.</span><span class="n">project</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">project</span>
+        <span class="n">result</span><span class="o">.</span><span class="n">config</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">config</span>
+        <span class="k">return</span> <span class="n">result</span></div>
 
 
     <span class="c1"># =========================================================================</span>
@@ -933,7 +935,7 @@
     <span class="k">def</span><span class="w"> </span><span class="nf">from_bibtex</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">bibtex_input</span><span class="p">:</span> <span class="n">Union</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Path</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="s2">"Papers"</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Load papers from BibTeX.</span>
 
-<span class="sd">        DEPRECATED: Use Scholar.from_bibtex() instead.</span>
+<span class="sd">        DEPRECATED: Use Scholar.load_bibtex() instead.</span>
 <span class="sd">        This method is kept for backward compatibility.</span>
 
 <span class="sd">        Args:</span>
@@ -943,78 +945,21 @@
 <span class="sd">            Papers collection</span>
 <span class="sd">        """</span>
         <span class="n">logger</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span>
-            <span class="s2">"Papers.from_bibtex() is deprecated. Use Scholar.from_bibtex() instead."</span>
+            <span class="s2">"Papers.from_bibtex() is deprecated. Use Scholar.load_bibtex() instead."</span>
         <span class="p">)</span>
+        <span class="kn">from</span><span class="w"> </span><span class="nn">scitex_scholar._utils.bibtex._entries</span><span class="w"> </span><span class="kn">import</span> <span class="n">bibtex_entries</span>
 
-        <span class="c1"># Check if it's a file path</span>
-        <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">bibtex_input</span><span class="p">,</span> <span class="p">(</span><span class="nb">str</span><span class="p">,</span> <span class="n">Path</span><span class="p">)):</span>
-            <span class="n">path</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">bibtex_input</span><span class="p">)</span>
-            <span class="k">if</span> <span class="n">path</span><span class="o">.</span><span class="n">exists</span><span class="p">():</span>
-                <span class="k">return</span> <span class="bp">cls</span><span class="o">.</span><span class="n">_from_bibtex_file</span><span class="p">(</span><span class="n">path</span><span class="p">)</span>
+        <span class="n">text</span> <span class="o">=</span> <span class="nb">str</span><span class="p">(</span><span class="n">bibtex_input</span><span class="p">)</span>
+        <span class="c1"># One line without an entry in it is a file name; the rest is BibTeX.</span>
+        <span class="n">is_text</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">search</span><span class="p">(</span><span class="sa">r</span><span class="s2">"@\w+\s*[{(]|\n"</span><span class="p">,</span> <span class="n">text</span><span class="p">)</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">text</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span>
+        <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">bibtex_input</span><span class="p">,</span> <span class="n">Path</span><span class="p">)</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">is_text</span><span class="p">:</span>
+            <span class="n">path</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">bibtex_input</span><span class="p">)</span><span class="o">.</span><span class="n">expanduser</span><span class="p">()</span>
+            <span class="k">if</span> <span class="ow">not</span> <span class="n">path</span><span class="o">.</span><span class="n">is_file</span><span class="p">():</span>
+                <span class="k">raise</span> <span class="ne">FileNotFoundError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"BibTeX file not found: </span><span class="si">{</span><span class="n">path</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+            <span class="n">text</span> <span class="o">=</span> <span class="n">path</span><span class="o">.</span><span class="n">read_text</span><span class="p">(</span><span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span><span class="p">)</span>
 
-        <span class="c1"># Otherwise treat as BibTeX text</span>
-        <span class="k">return</span> <span class="bp">cls</span><span class="o">.</span><span class="n">_from_bibtex_text</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">bibtex_input</span><span class="p">))</span></div>
-
-
-<div class="viewcode-block" id="Papers._from_bibtex_file">
-<a class="viewcode-back" href="../../../api/index.html#scitex_scholar.core.Papers._from_bibtex_file">[docs]</a>
-    <span class="nd">@classmethod</span>
-    <span class="k">def</span><span class="w"> </span><span class="nf">_from_bibtex_file</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">file_path</span><span class="p">:</span> <span class="n">Union</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Path</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="s2">"Papers"</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Load papers from BibTeX file.</span>
-
-<span class="sd">        Args:</span>
-<span class="sd">            file_path: Path to BibTeX file</span>
-
-<span class="sd">        Returns:</span>
-<span class="sd">            Papers collection</span>
-<span class="sd">        """</span>
-        <span class="kn">import</span><span class="w"> </span><span class="nn">bibtexparser</span>
-
-        <span class="n">file_path</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">file_path</span><span class="p">)</span>
-        <span class="k">if</span> <span class="ow">not</span> <span class="n">file_path</span><span class="o">.</span><span class="n">exists</span><span class="p">():</span>
-            <span class="k">raise</span> <span class="ne">FileNotFoundError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"BibTeX file not found: </span><span class="si">{</span><span class="n">file_path</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-
-        <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Loading BibTeX from </span><span class="si">{</span><span class="n">file_path</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-
-        <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">file_path</span><span class="p">,</span> <span class="s2">"r"</span><span class="p">,</span> <span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
-            <span class="n">bib_db</span> <span class="o">=</span> <span class="n">bibtexparser</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="n">f</span><span class="p">)</span>
-
-        <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Loaded </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">bib_db</span><span class="o">.</span><span class="n">entries</span><span class="p">)</span><span class="si">}</span><span class="s2"> BibTeX entries from </span><span class="si">{</span><span class="n">file_path</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-
-        <span class="n">papers</span> <span class="o">=</span> <span class="p">[]</span>
-        <span class="k">for</span> <span class="n">entry</span> <span class="ow">in</span> <span class="n">bib_db</span><span class="o">.</span><span class="n">entries</span><span class="p">:</span>
-            <span class="n">paper</span> <span class="o">=</span> <span class="bp">cls</span><span class="o">.</span><span class="n">_bibtex_entry_to_paper</span><span class="p">(</span><span class="n">entry</span><span class="p">)</span>
-            <span class="k">if</span> <span class="n">paper</span><span class="p">:</span>
-                <span class="n">papers</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">paper</span><span class="p">)</span>
-
-        <span class="n">logger</span><span class="o">.</span><span class="n">success</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Created </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">papers</span><span class="p">)</span><span class="si">}</span><span class="s2"> papers from BibTeX file"</span><span class="p">)</span>
-        <span class="k">return</span> <span class="bp">cls</span><span class="p">(</span><span class="n">papers</span><span class="p">)</span></div>
-
-
-<div class="viewcode-block" id="Papers._from_bibtex_text">
-<a class="viewcode-back" href="../../../api/index.html#scitex_scholar.core.Papers._from_bibtex_text">[docs]</a>
-    <span class="nd">@classmethod</span>
-    <span class="k">def</span><span class="w"> </span><span class="nf">_from_bibtex_text</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">bibtex_content</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="s2">"Papers"</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Load papers from BibTeX text.</span>
-
-<span class="sd">        Args:</span>
-<span class="sd">            bibtex_content: BibTeX content as string</span>
-
-<span class="sd">        Returns:</span>
-<span class="sd">            Papers collection</span>
-<span class="sd">        """</span>
-        <span class="kn">import</span><span class="w"> </span><span class="nn">bibtexparser</span>
-
-        <span class="n">bib_db</span> <span class="o">=</span> <span class="n">bibtexparser</span><span class="o">.</span><span class="n">loads</span><span class="p">(</span><span class="n">bibtex_content</span><span class="p">)</span>
-        <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Parsed </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">bib_db</span><span class="o">.</span><span class="n">entries</span><span class="p">)</span><span class="si">}</span><span class="s2"> BibTeX entries from text"</span><span class="p">)</span>
-
-        <span class="n">papers</span> <span class="o">=</span> <span class="p">[]</span>
-        <span class="k">for</span> <span class="n">entry</span> <span class="ow">in</span> <span class="n">bib_db</span><span class="o">.</span><span class="n">entries</span><span class="p">:</span>
-            <span class="n">paper</span> <span class="o">=</span> <span class="bp">cls</span><span class="o">.</span><span class="n">_bibtex_entry_to_paper</span><span class="p">(</span><span class="n">entry</span><span class="p">)</span>
-            <span class="k">if</span> <span class="n">paper</span><span class="p">:</span>
-                <span class="n">papers</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">paper</span><span class="p">)</span>
-
-        <span class="n">logger</span><span class="o">.</span><span class="n">success</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Created </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">papers</span><span class="p">)</span><span class="si">}</span><span class="s2"> papers from BibTeX text"</span><span class="p">)</span>
+        <span class="n">papers</span> <span class="o">=</span> <span class="p">[</span><span class="bp">cls</span><span class="o">.</span><span class="n">_bibtex_entry_to_paper</span><span class="p">(</span><span class="n">entry</span><span class="p">)</span> <span class="k">for</span> <span class="n">entry</span> <span class="ow">in</span> <span class="n">bibtex_entries</span><span class="p">(</span><span class="n">text</span><span class="p">)]</span>
+        <span class="n">logger</span><span class="o">.</span><span class="n">success</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Created </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">papers</span><span class="p">)</span><span class="si">}</span><span class="s2"> papers from BibTeX"</span><span class="p">)</span>
         <span class="k">return</span> <span class="bp">cls</span><span class="p">(</span><span class="n">papers</span><span class="p">)</span></div>
 
 
@@ -1030,8 +975,12 @@
 <span class="sd">        Returns:</span>
 <span class="sd">            Paper object</span>
 <span class="sd">        """</span>
+        <span class="kn">from</span><span class="w"> </span><span class="nn">scitex_scholar._utils.bibtex._entries</span><span class="w"> </span><span class="kn">import</span> <span class="n">unwrap_braces</span>
+
         <span class="c1"># Get fields from BibTeX entry</span>
-        <span class="n">fields</span> <span class="o">=</span> <span class="p">{</span><span class="n">k</span><span class="o">.</span><span class="n">lower</span><span class="p">():</span> <span class="n">v</span> <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">entry</span><span class="o">.</span><span class="n">items</span><span class="p">()}</span>
+        <span class="n">fields</span> <span class="o">=</span> <span class="p">{</span>
+            <span class="n">k</span><span class="o">.</span><span class="n">lower</span><span class="p">():</span> <span class="n">v</span> <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">entry</span><span class="o">.</span><span class="n">items</span><span class="p">()</span> <span class="k">if</span> <span class="n">k</span> <span class="ow">not</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"ENTRYTYPE"</span><span class="p">,</span> <span class="s2">"ID"</span><span class="p">)</span>
+        <span class="p">}</span>
 
         <span class="c1"># Parse authors</span>
         <span class="n">authors</span> <span class="o">=</span> <span class="p">[]</span>
@@ -1053,7 +1002,7 @@
 
         <span class="c1"># Create structured data for Paper</span>
         <span class="n">basic_data</span> <span class="o">=</span> <span class="p">{</span>
-            <span class="s2">"title"</span><span class="p">:</span> <span class="n">fields</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"title"</span><span class="p">,</span> <span class="s2">""</span><span class="p">)</span><span class="o">.</span><span class="n">strip</span><span class="p">(</span><span class="s2">"</span><span class="si">{}</span><span class="s2">"</span><span class="p">),</span>
+            <span class="s2">"title"</span><span class="p">:</span> <span class="n">unwrap_braces</span><span class="p">(</span><span class="n">fields</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"title"</span><span class="p">,</span> <span class="s2">""</span><span class="p">)),</span>
             <span class="s2">"authors"</span><span class="p">:</span> <span class="n">authors</span><span class="p">,</span>
             <span class="s2">"abstract"</span><span class="p">:</span> <span class="n">fields</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"abstract"</span><span class="p">,</span> <span class="s2">""</span><span class="p">),</span>
             <span class="s2">"year"</span><span class="p">:</span> <span class="n">year</span><span class="p">,</span>
@@ -1099,8 +1048,8 @@
 
         <span class="c1"># Store original BibTeX fields for later reconstruction</span>
         <span class="n">paper</span><span class="o">.</span><span class="n">_original_bibtex_fields</span> <span class="o">=</span> <span class="n">fields</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
-        <span class="n">paper</span><span class="o">.</span><span class="n">_bibtex_entry_type</span> <span class="o">=</span> <span class="n">entry</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"entry_type"</span><span class="p">,</span> <span class="s2">"misc"</span><span class="p">)</span>
-        <span class="n">paper</span><span class="o">.</span><span class="n">_bibtex_key</span> <span class="o">=</span> <span class="n">entry</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"key"</span><span class="p">,</span> <span class="s2">""</span><span class="p">)</span>
+        <span class="n">paper</span><span class="o">.</span><span class="n">_bibtex_entry_type</span> <span class="o">=</span> <span class="n">entry</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"ENTRYTYPE"</span><span class="p">,</span> <span class="s2">"misc"</span><span class="p">)</span>
+        <span class="n">paper</span><span class="o">.</span><span class="n">_bibtex_key</span> <span class="o">=</span> <span class="n">entry</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"ID"</span><span class="p">,</span> <span class="s2">""</span><span class="p">)</span>
 
         <span class="k">return</span> <span class="n">paper</span></div>
 

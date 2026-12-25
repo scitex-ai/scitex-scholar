@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>scitex_scholar.browser.ScholarBrowserManager &mdash; SciTeX Scholar v1.29.4</title>
+  <title>scitex_scholar.browser.ScholarBrowserManager &mdash; SciTeX Scholar v1.38.0</title>
       <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=b86133f3" />
       <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
@@ -13,7 +13,7 @@
   
       <script src="../../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../../_static/documentation_options.js?v=9f82fb43"></script>
+      <script src="../../../_static/documentation_options.js?v=00e097a7"></script>
       <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -71,6 +71,7 @@
 <li class="toctree-l4"><a class="reference internal" href="../../../cli.html#daily">Daily</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../cli.html#layout">Layout</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../cli.html#share">Share</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../cli.html#citation-keys">Citation keys</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../cli.html#database-integrity">Database / integrity</a></li>
 </ul>
 </li>
@@ -192,8 +193,6 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../api/core.html#scitex_scholar.core.Papers.filter"><code class="docutils literal notranslate"><span class="pre">Papers.filter()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../api/core.html#scitex_scholar.core.Papers.sort_by"><code class="docutils literal notranslate"><span class="pre">Papers.sort_by()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../api/core.html#scitex_scholar.core.Papers.from_bibtex"><code class="docutils literal notranslate"><span class="pre">Papers.from_bibtex()</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../../api/core.html#scitex_scholar.core.Papers._from_bibtex_file"><code class="docutils literal notranslate"><span class="pre">Papers._from_bibtex_file()</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../../api/core.html#scitex_scholar.core.Papers._from_bibtex_text"><code class="docutils literal notranslate"><span class="pre">Papers._from_bibtex_text()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../api/core.html#scitex_scholar.core.Papers._bibtex_entry_to_paper"><code class="docutils literal notranslate"><span class="pre">Papers._bibtex_entry_to_paper()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../api/core.html#scitex_scholar.core.Papers.save"><code class="docutils literal notranslate"><span class="pre">Papers.save()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../api/core.html#scitex_scholar.core.Papers.to_dict"><code class="docutils literal notranslate"><span class="pre">Papers.to_dict()</span></code></a></li>
@@ -282,6 +281,7 @@
 <li class="toctree-l2"><a class="reference internal" href="../../../api/auth.html#scitex_scholar.auth.ScholarAuthManager"><code class="docutils literal notranslate"><span class="pre">ScholarAuthManager</span></code></a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../api/auth.html#scitex_scholar.auth.ScholarAuthManager.__init__"><code class="docutils literal notranslate"><span class="pre">ScholarAuthManager.__init__()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../api/auth.html#scitex_scholar.auth.ScholarAuthManager.ensure_authenticate_async"><code class="docutils literal notranslate"><span class="pre">ScholarAuthManager.ensure_authenticate_async()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/auth.html#scitex_scholar.auth.ScholarAuthManager.session_state_async"><code class="docutils literal notranslate"><span class="pre">ScholarAuthManager.session_state_async()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../api/auth.html#scitex_scholar.auth.ScholarAuthManager.is_authenticate_async"><code class="docutils literal notranslate"><span class="pre">ScholarAuthManager.is_authenticate_async()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../api/auth.html#scitex_scholar.auth.ScholarAuthManager.authenticate_async"><code class="docutils literal notranslate"><span class="pre">ScholarAuthManager.authenticate_async()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../api/auth.html#scitex_scholar.auth.ScholarAuthManager.get_auth_headers_async"><code class="docutils literal notranslate"><span class="pre">ScholarAuthManager.get_auth_headers_async()</span></code></a></li>
@@ -322,6 +322,7 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../api/browser.html#scitex_scholar.browser.ScholarBrowserManager.__init__"><code class="docutils literal notranslate"><span class="pre">ScholarBrowserManager.__init__()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../api/browser.html#scitex_scholar.browser.ScholarBrowserManager.get_authenticated_browser_and_context_async"><code class="docutils literal notranslate"><span class="pre">ScholarBrowserManager.get_authenticated_browser_and_context_async()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../api/browser.html#scitex_scholar.browser.ScholarBrowserManager._new_context_async"><code class="docutils literal notranslate"><span class="pre">ScholarBrowserManager._new_context_async()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/browser.html#scitex_scholar.browser.ScholarBrowserManager._free_profile"><code class="docutils literal notranslate"><span class="pre">ScholarBrowserManager._free_profile()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../api/browser.html#scitex_scholar.browser.ScholarBrowserManager._verify_xvfb_running"><code class="docutils literal notranslate"><span class="pre">ScholarBrowserManager._verify_xvfb_running()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../api/browser.html#scitex_scholar.browser.ScholarBrowserManager._load_auth_cookies_to_persistent_context_async"><code class="docutils literal notranslate"><span class="pre">ScholarBrowserManager._load_auth_cookies_to_persistent_context_async()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../api/browser.html#scitex_scholar.browser.ScholarBrowserManager.take_screenshot_async"><code class="docutils literal notranslate"><span class="pre">ScholarBrowserManager.take_screenshot_async()</span></code></a></li>
@@ -451,10 +452,9 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../api/metadata_engines.html#scitex_scholar.metadata_engines.ScholarEngine.search_async"><code class="docutils literal notranslate"><span class="pre">ScholarEngine.search_async()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../api/metadata_engines.html#scitex_scholar.metadata_engines.ScholarEngine.search_batch_async"><code class="docutils literal notranslate"><span class="pre">ScholarEngine.search_batch_async()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../api/metadata_engines.html#scitex_scholar.metadata_engines.ScholarEngine._search_engine_with_timeout"><code class="docutils literal notranslate"><span class="pre">ScholarEngine._search_engine_with_timeout()</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../../api/metadata_engines.html#scitex_scholar.metadata_engines.ScholarEngine._extract_identifiers"><code class="docutils literal notranslate"><span class="pre">ScholarEngine._extract_identifiers()</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../../api/metadata_engines.html#scitex_scholar.metadata_engines.ScholarEngine._identifiers_match"><code class="docutils literal notranslate"><span class="pre">ScholarEngine._identifiers_match()</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../../api/metadata_engines.html#scitex_scholar.metadata_engines.ScholarEngine._validate_paper_consistency"><code class="docutils literal notranslate"><span class="pre">ScholarEngine._validate_paper_consistency()</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../../api/metadata_engines.html#scitex_scholar.metadata_engines.ScholarEngine._validate_against_query"><code class="docutils literal notranslate"><span class="pre">ScholarEngine._validate_against_query()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/metadata_engines.html#scitex_scholar.metadata_engines.ScholarEngine._has_answer"><code class="docutils literal notranslate"><span class="pre">ScholarEngine._has_answer()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/metadata_engines.html#scitex_scholar.metadata_engines.ScholarEngine._is_what_was_asked"><code class="docutils literal notranslate"><span class="pre">ScholarEngine._is_what_was_asked()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/metadata_engines.html#scitex_scholar.metadata_engines.ScholarEngine._is_one_paper"><code class="docutils literal notranslate"><span class="pre">ScholarEngine._is_one_paper()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../api/metadata_engines.html#scitex_scholar.metadata_engines.ScholarEngine._combine_metadata"><code class="docutils literal notranslate"><span class="pre">ScholarEngine._combine_metadata()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../api/metadata_engines.html#scitex_scholar.metadata_engines.ScholarEngine._merge_metadata_structures"><code class="docutils literal notranslate"><span class="pre">ScholarEngine._merge_metadata_structures()</span></code></a></li>
 </ul>
@@ -469,6 +469,7 @@
 <li class="toctree-l1"><a class="reference internal" href="../../../api/pdf_download.html">scitex_scholar.pdf_download</a><ul>
 <li class="toctree-l2"><a class="reference internal" href="../../../api/pdf_download.html#scitex_scholar.pdf_download.ScholarPDFDownloader"><code class="docutils literal notranslate"><span class="pre">ScholarPDFDownloader</span></code></a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../api/pdf_download.html#scitex_scholar.pdf_download.ScholarPDFDownloader.__init__"><code class="docutils literal notranslate"><span class="pre">ScholarPDFDownloader.__init__()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/pdf_download.html#scitex_scholar.pdf_download.ScholarPDFDownloader._time_to_sign_in"><code class="docutils literal notranslate"><span class="pre">ScholarPDFDownloader._time_to_sign_in()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../api/pdf_download.html#scitex_scholar.pdf_download.ScholarPDFDownloader.download_from_urls"><code class="docutils literal notranslate"><span class="pre">ScholarPDFDownloader.download_from_urls()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../api/pdf_download.html#scitex_scholar.pdf_download.ScholarPDFDownloader.download_open_access"><code class="docutils literal notranslate"><span class="pre">ScholarPDFDownloader.download_open_access()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../api/pdf_download.html#scitex_scholar.pdf_download.ScholarPDFDownloader.download_smart"><code class="docutils literal notranslate"><span class="pre">ScholarPDFDownloader.download_smart()</span></code></a></li>
@@ -520,11 +521,14 @@
 <span class="n">__FILE__</span> <span class="o">=</span> <span class="vm">__file__</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">asyncio</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">re</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">signal</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">socket</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">subprocess</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">time</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">datetime</span><span class="w"> </span><span class="kn">import</span> <span class="n">datetime</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Union</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Optional</span><span class="p">,</span> <span class="n">Set</span><span class="p">,</span> <span class="n">Tuple</span><span class="p">,</span> <span class="n">Union</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">scitex_logging</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">logging</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">playwright.async_api</span><span class="w"> </span><span class="kn">import</span> <span class="n">Browser</span><span class="p">,</span> <span class="n">BrowserContext</span><span class="p">,</span> <span class="n">async_playwright</span>
@@ -579,6 +583,47 @@
 <span class="sd">"""</span>
 
 
+<span class="c1">#: The browsers this Python process started, by number</span>
+<span class="n">_OWN_BROWSERS</span><span class="p">:</span> <span class="n">Set</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="nb">set</span><span class="p">()</span>
+
+
+<span class="c1">#: The name of the program: "chrome", "chromium-browser", "Google Chrome"</span>
+<span class="n">_CHROME</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">compile</span><span class="p">(</span><span class="sa">r</span><span class="s2">"(^|[/ _-])(chrome|chromium)([ -]|$)"</span><span class="p">,</span> <span class="n">re</span><span class="o">.</span><span class="n">IGNORECASE</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_lock_of</span><span class="p">(</span><span class="n">profile_dir</span><span class="p">:</span> <span class="n">Path</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""Host and process that Chrome wrote into the lock; "" if there is none."""</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="n">host</span><span class="p">,</span> <span class="n">_</span><span class="p">,</span> <span class="n">pid</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">readlink</span><span class="p">(</span><span class="n">profile_dir</span> <span class="o">/</span> <span class="s2">"SingletonLock"</span><span class="p">)</span><span class="o">.</span><span class="n">rpartition</span><span class="p">(</span><span class="s2">"-"</span><span class="p">)</span>
+    <span class="k">except</span> <span class="ne">OSError</span><span class="p">:</span>
+        <span class="k">return</span> <span class="s2">""</span><span class="p">,</span> <span class="s2">""</span>
+    <span class="k">return</span> <span class="n">host</span><span class="p">,</span> <span class="n">pid</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_browser_using</span><span class="p">(</span><span class="n">profile_dir</span><span class="p">:</span> <span class="n">Path</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">int</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""The process here that has the profile open, None if there is none.</span>
+
+<span class="sd">    Chrome keeps the link "SingletonLock" to "&lt;host&gt;-&lt;process&gt;" while it runs,</span>
+<span class="sd">    and leaves it behind when it crashes.</span>
+<span class="sd">    """</span>
+    <span class="n">host</span><span class="p">,</span> <span class="n">pid</span> <span class="o">=</span> <span class="n">_lock_of</span><span class="p">(</span><span class="n">profile_dir</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">host</span> <span class="o">!=</span> <span class="n">socket</span><span class="o">.</span><span class="n">gethostname</span><span class="p">()</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">pid</span><span class="o">.</span><span class="n">isdigit</span><span class="p">():</span>
+        <span class="k">return</span> <span class="kc">None</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="n">arguments</span> <span class="o">=</span> <span class="n">subprocess</span><span class="o">.</span><span class="n">run</span><span class="p">(</span>
+            <span class="p">[</span><span class="s2">"ps"</span><span class="p">,</span> <span class="s2">"-ww"</span><span class="p">,</span> <span class="s2">"-o"</span><span class="p">,</span> <span class="s2">"args="</span><span class="p">,</span> <span class="s2">"-p"</span><span class="p">,</span> <span class="n">pid</span><span class="p">],</span> <span class="n">capture_output</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">text</span><span class="o">=</span><span class="kc">True</span>
+        <span class="p">)</span><span class="o">.</span><span class="n">stdout</span>
+    <span class="k">except</span> <span class="ne">OSError</span><span class="p">:</span>
+        <span class="k">return</span> <span class="nb">int</span><span class="p">(</span><span class="n">pid</span><span class="p">)</span>
+    <span class="c1"># The number may belong to another program by now. A Chrome may have the</span>
+    <span class="c1"># profile open under another spelling of its path, or through a link.</span>
+    <span class="n">program</span><span class="p">,</span> <span class="o">*</span><span class="n">options</span> <span class="o">=</span> <span class="n">arguments</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s2">" --"</span><span class="p">)</span>
+    <span class="n">is_browser</span> <span class="o">=</span> <span class="n">_CHROME</span><span class="o">.</span><span class="n">search</span><span class="p">(</span><span class="n">program</span><span class="p">)</span> <span class="ow">and</span> <span class="ow">not</span> <span class="nb">any</span><span class="p">(</span>
+        <span class="n">option</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s2">"type="</span><span class="p">)</span> <span class="k">for</span> <span class="n">option</span> <span class="ow">in</span> <span class="n">options</span>  <span class="c1"># a tab, not the browser</span>
+    <span class="p">)</span>
+    <span class="k">return</span> <span class="nb">int</span><span class="p">(</span><span class="n">pid</span><span class="p">)</span> <span class="k">if</span> <span class="n">is_browser</span> <span class="ow">or</span> <span class="nb">str</span><span class="p">(</span><span class="n">profile_dir</span><span class="p">)</span> <span class="ow">in</span> <span class="n">arguments</span> <span class="k">else</span> <span class="kc">None</span>
+
+
 <div class="viewcode-block" id="ScholarBrowserManager">
 <a class="viewcode-back" href="../../../api/index.html#scitex_scholar.browser.ScholarBrowserManager">[docs]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">ScholarBrowserManager</span><span class="p">(</span><span class="n">BrowserMixin</span><span class="p">):</span>
@@ -609,7 +654,7 @@
             <span class="s2">"browser_mode"</span><span class="p">,</span> <span class="n">browser_mode</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="s2">"interactive"</span>
         <span class="p">)</span>
         <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="n">mode</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">browser_mode</span><span class="p">)</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">_set_interactive_or_stealth</span><span class="p">(</span><span class="n">browser_mode</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_set_interactive_or_stealth</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">browser_mode</span><span class="p">)</span>
 
         <span class="c1"># Library Authentication</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">auth_manager</span> <span class="o">=</span> <span class="n">auth_manager</span>
@@ -655,7 +700,7 @@
             <span class="bp">self</span><span class="o">.</span><span class="n">display</span> <span class="o">=</span> <span class="mi">99</span>
         <span class="k">else</span><span class="p">:</span>
             <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
-                <span class="s2">"browser_mode must be eighther of 'interactive' or 'stealth'"</span>
+                <span class="s2">"browser_mode must be either 'interactive' or 'stealth'"</span>
             <span class="p">)</span>
         <span class="n">logger</span><span class="o">.</span><span class="n">debug</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s2">: Browser initialized:"</span><span class="p">)</span>
         <span class="n">logger</span><span class="o">.</span><span class="n">debug</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s2">: headless: </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">headless</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
@@ -694,6 +739,8 @@
 
             <span class="n">context</span> <span class="o">=</span> <span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">_new_context_async</span><span class="p">(</span><span class="n">browser</span><span class="p">,</span> <span class="o">**</span><span class="n">context_options</span><span class="p">)</span>
 
+        <span class="c1"># A user who sees the browser can sign in when a publisher asks for it.</span>
+        <span class="n">context</span><span class="o">.</span><span class="n">_scitex_browser_mode</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">browser_mode</span>
         <span class="k">return</span> <span class="n">browser</span><span class="p">,</span> <span class="n">context</span></div>
 
 
@@ -754,52 +801,7 @@
         <span class="c1"># # Create preferences to disable PDF viewer and force downloads</span>
         <span class="c1"># self._set_pdf_download_preferences()</span>
 
-        <span class="c1"># Clean up any existing singleton lock files that might prevent browser launch</span>
-        <span class="n">profile_dir</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">chrome_profile_manager</span><span class="o">.</span><span class="n">profile_dir</span>
-
-        <span class="c1"># Multiple possible lock file locations</span>
-        <span class="n">lock_files</span> <span class="o">=</span> <span class="p">[</span>
-            <span class="n">profile_dir</span> <span class="o">/</span> <span class="s2">"SingletonLock"</span><span class="p">,</span>
-            <span class="n">profile_dir</span> <span class="o">/</span> <span class="s2">"SingletonSocket"</span><span class="p">,</span>
-            <span class="n">profile_dir</span> <span class="o">/</span> <span class="s2">"SingletonCookie"</span><span class="p">,</span>
-            <span class="n">profile_dir</span> <span class="o">/</span> <span class="s2">"lockfile"</span><span class="p">,</span>
-        <span class="p">]</span>
-
-        <span class="n">removed_locks</span> <span class="o">=</span> <span class="mi">0</span>
-        <span class="k">for</span> <span class="n">lock_file</span> <span class="ow">in</span> <span class="n">lock_files</span><span class="p">:</span>
-            <span class="k">if</span> <span class="n">lock_file</span><span class="o">.</span><span class="n">exists</span><span class="p">():</span>
-                <span class="k">try</span><span class="p">:</span>
-                    <span class="n">lock_file</span><span class="o">.</span><span class="n">unlink</span><span class="p">()</span>
-                    <span class="n">logger</span><span class="o">.</span><span class="n">debug</span><span class="p">(</span>
-                        <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s2">: Removed Chrome lock file: </span><span class="si">{</span><span class="n">lock_file</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s2">"</span>
-                    <span class="p">)</span>
-                    <span class="n">removed_locks</span> <span class="o">+=</span> <span class="mi">1</span>
-                <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
-                    <span class="n">logger</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span>
-                        <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s2">: Could not remove </span><span class="si">{</span><span class="n">lock_file</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="n">e</span><span class="si">}</span><span class="s2">"</span>
-                    <span class="p">)</span>
-
-        <span class="k">if</span> <span class="n">removed_locks</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">:</span>
-            <span class="n">logger</span><span class="o">.</span><span class="n">debug</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s2">: Cleaned up </span><span class="si">{</span><span class="n">removed_locks</span><span class="si">}</span><span class="s2"> Chrome lock files"</span><span class="p">)</span>
-            <span class="c1"># Wait a moment for the system to release file handles</span>
-            <span class="n">time</span><span class="o">.</span><span class="n">sleep</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
-
-        <span class="c1"># Kill any lingering Chrome processes using this profile</span>
-        <span class="k">try</span><span class="p">:</span>
-            <span class="n">profile_path_str</span> <span class="o">=</span> <span class="nb">str</span><span class="p">(</span><span class="n">profile_dir</span><span class="p">)</span>
-            <span class="c1"># Find and kill Chrome processes using this profile</span>
-            <span class="n">result</span> <span class="o">=</span> <span class="n">subprocess</span><span class="o">.</span><span class="n">run</span><span class="p">(</span>
-                <span class="p">[</span><span class="s2">"pkill"</span><span class="p">,</span> <span class="s2">"-f"</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"user-data-dir=</span><span class="si">{</span><span class="n">profile_path_str</span><span class="si">}</span><span class="s2">"</span><span class="p">],</span>
-                <span class="n">capture_output</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
-                <span class="n">text</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
-            <span class="p">)</span>
-            <span class="k">if</span> <span class="n">result</span><span class="o">.</span><span class="n">returncode</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
-                <span class="n">logger</span><span class="o">.</span><span class="n">debug</span><span class="p">(</span>
-                    <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s2">: Killed lingering Chrome processes for this profile"</span>
-                <span class="p">)</span>
-                <span class="n">time</span><span class="o">.</span><span class="n">sleep</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span>  <span class="c1"># Give processes time to fully terminate</span>
-        <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
-            <span class="n">logger</span><span class="o">.</span><span class="n">debug</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s2">: Chrome process cleanup attempt: </span><span class="si">{</span><span class="n">e</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_free_profile</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">chrome_profile_manager</span><span class="o">.</span><span class="n">profile_dir</span><span class="p">)</span>
 
         <span class="c1"># This show_asyncs a small screen with 4 extensions show_asyncn</span>
         <span class="n">persistent_context_launch_options</span><span class="p">[</span><span class="s2">"headless"</span><span class="p">]</span> <span class="o">=</span> <span class="kc">False</span>
@@ -808,6 +810,9 @@
                 <span class="o">**</span><span class="n">persistent_context_launch_options</span>
             <span class="p">)</span>
         <span class="p">)</span>
+        <span class="n">started</span> <span class="o">=</span> <span class="n">_browser_using</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">chrome_profile_manager</span><span class="o">.</span><span class="n">profile_dir</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">started</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">_OWN_BROWSERS</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">started</span><span class="p">)</span>
         <span class="k">try</span><span class="p">:</span>
             <span class="c1"># First cleanup run (immediate, non-continuous)</span>
             <span class="k">await</span> <span class="n">close_unwanted_pages</span><span class="p">(</span>
@@ -836,6 +841,36 @@
                 <span class="p">)</span>
             <span class="k">raise</span>
 
+<div class="viewcode-block" id="ScholarBrowserManager._free_profile">
+<a class="viewcode-back" href="../../../api/index.html#scitex_scholar.browser.ScholarBrowserManager._free_profile">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_free_profile</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">profile_dir</span><span class="p">:</span> <span class="n">Path</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Make the profile ready for a new browser.</span>
+
+<span class="sd">        A browser this program started earlier and lost is ended. Any other one</span>
+<span class="sd">        belongs to the user or to another run, and is left alone.</span>
+<span class="sd">        """</span>
+        <span class="n">host</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">_lock_of</span><span class="p">(</span><span class="n">profile_dir</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">host</span> <span class="ow">and</span> <span class="n">host</span> <span class="o">!=</span> <span class="n">socket</span><span class="o">.</span><span class="n">gethostname</span><span class="p">():</span>
+            <span class="n">logger</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="n">profile_dir</span><span class="si">}</span><span class="s2"> was last used on </span><span class="si">{</span><span class="n">host</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+            <span class="k">return</span>  <span class="c1"># whether it still is, Chrome has to decide</span>
+        <span class="n">pid</span> <span class="o">=</span> <span class="n">_browser_using</span><span class="p">(</span><span class="n">profile_dir</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">pid</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">pid</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">_OWN_BROWSERS</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span>
+                <span class="sa">f</span><span class="s2">"The browser profile </span><span class="si">{</span><span class="n">profile_dir</span><span class="si">}</span><span class="s2"> is in use by process </span><span class="si">{</span><span class="n">pid</span><span class="si">}</span><span class="s2">. "</span>
+                <span class="s2">"Close that browser, or choose another profile."</span>
+            <span class="p">)</span>
+        <span class="k">if</span> <span class="n">pid</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">os</span><span class="o">.</span><span class="n">kill</span><span class="p">(</span><span class="n">pid</span><span class="p">,</span> <span class="n">signal</span><span class="o">.</span><span class="n">SIGTERM</span><span class="p">)</span>
+            <span class="n">deadline</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">monotonic</span><span class="p">()</span> <span class="o">+</span> <span class="mi">10</span>
+            <span class="k">while</span> <span class="n">_browser_using</span><span class="p">(</span><span class="n">profile_dir</span><span class="p">)</span> <span class="o">==</span> <span class="n">pid</span> <span class="ow">and</span> <span class="n">time</span><span class="o">.</span><span class="n">monotonic</span><span class="p">()</span> <span class="o">&lt;</span> <span class="n">deadline</span><span class="p">:</span>
+                <span class="n">time</span><span class="o">.</span><span class="n">sleep</span><span class="p">(</span><span class="mf">0.2</span><span class="p">)</span>
+            <span class="n">_OWN_BROWSERS</span><span class="o">.</span><span class="n">discard</span><span class="p">(</span><span class="n">pid</span><span class="p">)</span>
+            <span class="n">logger</span><span class="o">.</span><span class="n">debug</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s2">: Ended the browser of the lost connection"</span><span class="p">)</span>
+        <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"SingletonLock"</span><span class="p">,</span> <span class="s2">"SingletonSocket"</span><span class="p">,</span> <span class="s2">"SingletonCookie"</span><span class="p">,</span> <span class="s2">"lockfile"</span><span class="p">):</span>
+            <span class="c1"># They are links that lead nowhere, for which exists() is False</span>
+            <span class="p">(</span><span class="n">profile_dir</span> <span class="o">/</span> <span class="n">name</span><span class="p">)</span><span class="o">.</span><span class="n">unlink</span><span class="p">(</span><span class="n">missing_ok</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span></div>
+
+
 <div class="viewcode-block" id="ScholarBrowserManager._verify_xvfb_running">
 <a class="viewcode-back" href="../../../api/index.html#scitex_scholar.browser.ScholarBrowserManager._verify_xvfb_running">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">_verify_xvfb_running</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">_recursed</span><span class="o">=</span><span class="kc">False</span><span class="p">):</span>
@@ -860,8 +895,6 @@
             <span class="k">return</span> <span class="kc">False</span>
 
         <span class="n">logger</span><span class="o">.</span><span class="n">debug</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s2">: Starting Xvfb display :</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">display</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-        <span class="n">subprocess</span><span class="o">.</span><span class="n">run</span><span class="p">([</span><span class="s2">"pkill"</span><span class="p">,</span> <span class="s2">"-f"</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"Xvfb.*:</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">display</span><span class="si">}</span><span class="s2">"</span><span class="p">],</span> <span class="n">capture_output</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
-        <span class="n">time</span><span class="o">.</span><span class="n">sleep</span><span class="p">(</span><span class="mf">0.5</span><span class="p">)</span>
         <span class="n">subprocess</span><span class="o">.</span><span class="n">Popen</span><span class="p">(</span>
             <span class="p">[</span>
                 <span class="s2">"Xvfb"</span><span class="p">,</span>

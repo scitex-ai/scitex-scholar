@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>API Reference &mdash; SciTeX Scholar v1.29.4</title>
+  <title>API Reference &mdash; SciTeX Scholar v1.38.0</title>
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
       <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
@@ -14,7 +14,7 @@
   
       <script src="../_static/jquery.js?v=5d32c60e"></script>
       <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../_static/documentation_options.js?v=9f82fb43"></script>
+      <script src="../_static/documentation_options.js?v=00e097a7"></script>
       <script src="../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -74,6 +74,7 @@
 <li class="toctree-l4"><a class="reference internal" href="../cli.html#daily">Daily</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../cli.html#layout">Layout</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../cli.html#share">Share</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../cli.html#citation-keys">Citation keys</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../cli.html#database-integrity">Database / integrity</a></li>
 </ul>
 </li>
@@ -195,8 +196,6 @@
 <li class="toctree-l3"><a class="reference internal" href="core.html#scitex_scholar.core.Papers.filter"><code class="docutils literal notranslate"><span class="pre">Papers.filter()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="core.html#scitex_scholar.core.Papers.sort_by"><code class="docutils literal notranslate"><span class="pre">Papers.sort_by()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="core.html#scitex_scholar.core.Papers.from_bibtex"><code class="docutils literal notranslate"><span class="pre">Papers.from_bibtex()</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="core.html#scitex_scholar.core.Papers._from_bibtex_file"><code class="docutils literal notranslate"><span class="pre">Papers._from_bibtex_file()</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="core.html#scitex_scholar.core.Papers._from_bibtex_text"><code class="docutils literal notranslate"><span class="pre">Papers._from_bibtex_text()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="core.html#scitex_scholar.core.Papers._bibtex_entry_to_paper"><code class="docutils literal notranslate"><span class="pre">Papers._bibtex_entry_to_paper()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="core.html#scitex_scholar.core.Papers.save"><code class="docutils literal notranslate"><span class="pre">Papers.save()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="core.html#scitex_scholar.core.Papers.to_dict"><code class="docutils literal notranslate"><span class="pre">Papers.to_dict()</span></code></a></li>
@@ -285,6 +284,7 @@
 <li class="toctree-l2"><a class="reference internal" href="auth.html#scitex_scholar.auth.ScholarAuthManager"><code class="docutils literal notranslate"><span class="pre">ScholarAuthManager</span></code></a><ul>
 <li class="toctree-l3"><a class="reference internal" href="auth.html#scitex_scholar.auth.ScholarAuthManager.__init__"><code class="docutils literal notranslate"><span class="pre">ScholarAuthManager.__init__()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="auth.html#scitex_scholar.auth.ScholarAuthManager.ensure_authenticate_async"><code class="docutils literal notranslate"><span class="pre">ScholarAuthManager.ensure_authenticate_async()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="auth.html#scitex_scholar.auth.ScholarAuthManager.session_state_async"><code class="docutils literal notranslate"><span class="pre">ScholarAuthManager.session_state_async()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="auth.html#scitex_scholar.auth.ScholarAuthManager.is_authenticate_async"><code class="docutils literal notranslate"><span class="pre">ScholarAuthManager.is_authenticate_async()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="auth.html#scitex_scholar.auth.ScholarAuthManager.authenticate_async"><code class="docutils literal notranslate"><span class="pre">ScholarAuthManager.authenticate_async()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="auth.html#scitex_scholar.auth.ScholarAuthManager.get_auth_headers_async"><code class="docutils literal notranslate"><span class="pre">ScholarAuthManager.get_auth_headers_async()</span></code></a></li>
@@ -325,6 +325,7 @@
 <li class="toctree-l3"><a class="reference internal" href="browser.html#scitex_scholar.browser.ScholarBrowserManager.__init__"><code class="docutils literal notranslate"><span class="pre">ScholarBrowserManager.__init__()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="browser.html#scitex_scholar.browser.ScholarBrowserManager.get_authenticated_browser_and_context_async"><code class="docutils literal notranslate"><span class="pre">ScholarBrowserManager.get_authenticated_browser_and_context_async()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="browser.html#scitex_scholar.browser.ScholarBrowserManager._new_context_async"><code class="docutils literal notranslate"><span class="pre">ScholarBrowserManager._new_context_async()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="browser.html#scitex_scholar.browser.ScholarBrowserManager._free_profile"><code class="docutils literal notranslate"><span class="pre">ScholarBrowserManager._free_profile()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="browser.html#scitex_scholar.browser.ScholarBrowserManager._verify_xvfb_running"><code class="docutils literal notranslate"><span class="pre">ScholarBrowserManager._verify_xvfb_running()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="browser.html#scitex_scholar.browser.ScholarBrowserManager._load_auth_cookies_to_persistent_context_async"><code class="docutils literal notranslate"><span class="pre">ScholarBrowserManager._load_auth_cookies_to_persistent_context_async()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="browser.html#scitex_scholar.browser.ScholarBrowserManager.take_screenshot_async"><code class="docutils literal notranslate"><span class="pre">ScholarBrowserManager.take_screenshot_async()</span></code></a></li>
@@ -454,10 +455,9 @@
 <li class="toctree-l3"><a class="reference internal" href="metadata_engines.html#scitex_scholar.metadata_engines.ScholarEngine.search_async"><code class="docutils literal notranslate"><span class="pre">ScholarEngine.search_async()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="metadata_engines.html#scitex_scholar.metadata_engines.ScholarEngine.search_batch_async"><code class="docutils literal notranslate"><span class="pre">ScholarEngine.search_batch_async()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="metadata_engines.html#scitex_scholar.metadata_engines.ScholarEngine._search_engine_with_timeout"><code class="docutils literal notranslate"><span class="pre">ScholarEngine._search_engine_with_timeout()</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="metadata_engines.html#scitex_scholar.metadata_engines.ScholarEngine._extract_identifiers"><code class="docutils literal notranslate"><span class="pre">ScholarEngine._extract_identifiers()</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="metadata_engines.html#scitex_scholar.metadata_engines.ScholarEngine._identifiers_match"><code class="docutils literal notranslate"><span class="pre">ScholarEngine._identifiers_match()</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="metadata_engines.html#scitex_scholar.metadata_engines.ScholarEngine._validate_paper_consistency"><code class="docutils literal notranslate"><span class="pre">ScholarEngine._validate_paper_consistency()</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="metadata_engines.html#scitex_scholar.metadata_engines.ScholarEngine._validate_against_query"><code class="docutils literal notranslate"><span class="pre">ScholarEngine._validate_against_query()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="metadata_engines.html#scitex_scholar.metadata_engines.ScholarEngine._has_answer"><code class="docutils literal notranslate"><span class="pre">ScholarEngine._has_answer()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="metadata_engines.html#scitex_scholar.metadata_engines.ScholarEngine._is_what_was_asked"><code class="docutils literal notranslate"><span class="pre">ScholarEngine._is_what_was_asked()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="metadata_engines.html#scitex_scholar.metadata_engines.ScholarEngine._is_one_paper"><code class="docutils literal notranslate"><span class="pre">ScholarEngine._is_one_paper()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="metadata_engines.html#scitex_scholar.metadata_engines.ScholarEngine._combine_metadata"><code class="docutils literal notranslate"><span class="pre">ScholarEngine._combine_metadata()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="metadata_engines.html#scitex_scholar.metadata_engines.ScholarEngine._merge_metadata_structures"><code class="docutils literal notranslate"><span class="pre">ScholarEngine._merge_metadata_structures()</span></code></a></li>
 </ul>
@@ -472,6 +472,7 @@
 <li class="toctree-l1"><a class="reference internal" href="pdf_download.html">scitex_scholar.pdf_download</a><ul>
 <li class="toctree-l2"><a class="reference internal" href="pdf_download.html#scitex_scholar.pdf_download.ScholarPDFDownloader"><code class="docutils literal notranslate"><span class="pre">ScholarPDFDownloader</span></code></a><ul>
 <li class="toctree-l3"><a class="reference internal" href="pdf_download.html#scitex_scholar.pdf_download.ScholarPDFDownloader.__init__"><code class="docutils literal notranslate"><span class="pre">ScholarPDFDownloader.__init__()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="pdf_download.html#scitex_scholar.pdf_download.ScholarPDFDownloader._time_to_sign_in"><code class="docutils literal notranslate"><span class="pre">ScholarPDFDownloader._time_to_sign_in()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="pdf_download.html#scitex_scholar.pdf_download.ScholarPDFDownloader.download_from_urls"><code class="docutils literal notranslate"><span class="pre">ScholarPDFDownloader.download_from_urls()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="pdf_download.html#scitex_scholar.pdf_download.ScholarPDFDownloader.download_open_access"><code class="docutils literal notranslate"><span class="pre">ScholarPDFDownloader.download_open_access()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="pdf_download.html#scitex_scholar.pdf_download.ScholarPDFDownloader.download_smart"><code class="docutils literal notranslate"><span class="pre">ScholarPDFDownloader.download_smart()</span></code></a></li>
@@ -512,10 +513,10 @@
 <h2>Top-level package<a class="headerlink" href="#top-level-package" title="Link to this heading"></a></h2>
 <p>SciTeX Scholar – scientific paper search, enrichment, and management.</p>
 <dl>
-<dt>Quick Start:</dt><dd><p>from scitex_scholar import Scholar, Paper, Papers</p>
-<p>scholar = Scholar()
-papers = scholar.search(“deep learning”)
-papers.save(“results.bib”)</p>
+<dt>Quick Start:</dt><dd><p>from scitex_scholar import Scholar</p>
+<p>scholar = Scholar(project=”demo”)
+papers = scholar.enrich_papers(scholar.load_bibtex(“refs.bib”))
+papers.save(“enriched.bib”)</p>
 </dd>
 <dt>Installation:</dt><dd><p>pip install scitex-scholar</p>
 </dd>
@@ -528,41 +529,19 @@ access only.</p>
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">scitex_scholar.</span></span><span class="sig-name descname"><span class="pre">Scholar</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">config</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">project</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">project_description</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">browser_mode</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/scitex_scholar/core/Scholar.html#Scholar"><span class="viewcode-link"><span class="pre">[source]</span></span></a></dt>
 <dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">EnricherMixin</span></code>, <code class="xref py py-class docutils literal notranslate"><span class="pre">URLFindingMixin</span></code>, <code class="xref py py-class docutils literal notranslate"><span class="pre">PDFDownloadMixin</span></code>, <code class="xref py py-class docutils literal notranslate"><span class="pre">LoaderMixin</span></code>, <code class="xref py py-class docutils literal notranslate"><span class="pre">SearchMixin</span></code>, <code class="xref py py-class docutils literal notranslate"><span class="pre">SaverMixin</span></code>, <code class="xref py py-class docutils literal notranslate"><span class="pre">ProjectHandlerMixin</span></code>, <code class="xref py py-class docutils literal notranslate"><span class="pre">LibraryHandlerMixin</span></code>, <code class="xref py py-class docutils literal notranslate"><span class="pre">PipelineMixin</span></code>, <code class="xref py py-class docutils literal notranslate"><span class="pre">ServiceMixin</span></code></p>
 <p>Main interface for SciTeX Scholar - scientific literature management made simple.</p>
-<p>By default, papers are automatically enriched with:</p>
-<ul class="simple">
-<li><p>Journal impact factors from impact_factor package (2024 JCR data)</p></li>
-<li><p>Citation counts from Semantic Scholar (via DOI/title matching)</p></li>
-</ul>
+<p>To search the literature use <code class="xref py py-class docutils literal notranslate"><span class="pre">ScholarSearchEngine</span></code> or
+<code class="docutils literal notranslate"><span class="pre">scitex-scholar</span> <span class="pre">search</span></code>; this class works on papers you already have.</p>
 <div class="admonition-examples admonition">
 <p class="admonition-title">Examples</p>
-<p>Basic search with automatic enrichment:</p>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">scholar</span> <span class="o">=</span> <span class="n">Scholar</span><span class="p">()</span>
-<span class="n">papers</span> <span class="o">=</span> <span class="n">scholar</span><span class="o">.</span><span class="n">search</span><span class="p">(</span><span class="s2">"deep learning neuroscience"</span><span class="p">)</span>
-<span class="c1"># Papers now have impact_factor and citation_count populated</span>
-<span class="n">papers</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="s2">"my_pac.bib"</span><span class="p">)</span>
+<p>Add metadata, citation counts and impact factors to a BibTeX file:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">scholar</span> <span class="o">=</span> <span class="n">Scholar</span><span class="p">(</span><span class="n">project</span><span class="o">=</span><span class="s2">"demo"</span><span class="p">)</span>
+<span class="n">papers</span> <span class="o">=</span> <span class="n">scholar</span><span class="o">.</span><span class="n">enrich_papers</span><span class="p">(</span><span class="n">scholar</span><span class="o">.</span><span class="n">load_bibtex</span><span class="p">(</span><span class="s2">"refs.bib"</span><span class="p">))</span>
+<span class="n">papers</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="s2">"enriched.bib"</span><span class="p">)</span>
 </pre></div>
 </div>
-<p>Disable automatic enrichment if needed:</p>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">config</span> <span class="o">=</span> <span class="n">ScholarConfig</span><span class="p">(</span><span class="n">enable_auto_enrich</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
-<span class="n">scholar</span> <span class="o">=</span> <span class="n">Scholar</span><span class="p">(</span><span class="n">config</span><span class="o">=</span><span class="n">config</span><span class="p">)</span>
-</pre></div>
-</div>
-<p>Search a specific source:</p>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">papers</span> <span class="o">=</span> <span class="n">scholar</span><span class="o">.</span><span class="n">search</span><span class="p">(</span><span class="s2">"transformer models"</span><span class="p">,</span> <span class="n">sources</span><span class="o">=</span><span class="s1">'arxiv'</span><span class="p">)</span>
-</pre></div>
-</div>
-<p>Advanced workflow:</p>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">papers</span> <span class="o">=</span> <span class="p">(</span>
-    <span class="n">scholar</span><span class="o">.</span><span class="n">search</span><span class="p">(</span><span class="s2">"transformer models"</span><span class="p">,</span> <span class="n">year_min</span><span class="o">=</span><span class="mi">2020</span><span class="p">)</span>
-           <span class="o">.</span><span class="n">filter</span><span class="p">(</span><span class="n">min_citations</span><span class="o">=</span><span class="mi">50</span><span class="p">)</span>
-           <span class="o">.</span><span class="n">sort_by</span><span class="p">(</span><span class="s2">"impact_factor"</span><span class="p">)</span>
-           <span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="s2">"transformers.bib"</span><span class="p">)</span>
-<span class="p">)</span>
-</pre></div>
-</div>
-<p>Local library:</p>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">scholar</span><span class="o">.</span><span class="n">_index_local_pdfs</span><span class="p">(</span><span class="s2">"./my_papers"</span><span class="p">)</span>
-<span class="n">local_papers</span> <span class="o">=</span> <span class="n">scholar</span><span class="o">.</span><span class="n">search_local</span><span class="p">(</span><span class="s2">"attention mechanism"</span><span class="p">)</span>
+<p>Filter, sort and export:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">top</span> <span class="o">=</span> <span class="n">papers</span><span class="o">.</span><span class="n">filter</span><span class="p">(</span><span class="n">year_min</span><span class="o">=</span><span class="mi">2020</span><span class="p">,</span> <span class="n">min_citations</span><span class="o">=</span><span class="mi">50</span><span class="p">)</span>
+<span class="n">top</span><span class="o">.</span><span class="n">sort_by</span><span class="p">(</span><span class="s2">"impact_factor"</span><span class="p">,</span> <span class="n">reverse</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="s2">"top.bib"</span><span class="p">)</span>
 </pre></div>
 </div>
 </div>
@@ -815,12 +794,13 @@ Complex operations should use Scholar or utility functions.</p>
 
 <dl class="py method">
 <dt class="sig sig-object py">
-<span class="sig-name descname"><span class="pre">filter</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">condition</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">year_min</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">year_max</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">has_doi</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">has_abstract</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">has_pdf</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">min_citations</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">max_citations</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">min_impact_factor</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">max_impact_factor</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">journal</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">author</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">keyword</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">publisher</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/scitex_scholar/core/Papers.html#Papers.filter"><span class="viewcode-link"><span class="pre">[source]</span></span></a></dt>
+<span class="sig-name descname"><span class="pre">filter</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">condition</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">year_min</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">year_max</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">has_doi</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">has_abstract</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">has_pdf</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">min_citations</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">max_citations</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">min_impact_factor</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">max_impact_factor</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">journal</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">author</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">keyword</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">publisher</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/scitex_scholar/core/Papers.html#Papers.filter"><span class="viewcode-link"><span class="pre">[source]</span></span></a></dt>
 <dd><p>Filter papers by condition or criteria.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>condition</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Optional" title="(in Python v3.15)"><code class="xref py py-data docutils literal notranslate"><span class="pre">Optional</span></code></a>[<a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Callable" title="(in Python v3.15)"><code class="xref py py-data docutils literal notranslate"><span class="pre">Callable</span></code></a>[[<a class="reference internal" href="core.html#scitex_scholar.core.Paper" title="scitex_scholar.core.Paper.Paper"><code class="xref py py-class docutils literal notranslate"><span class="pre">Paper</span></code></a>], <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">bool</span></code></a>]]</span>) – Function that takes a Paper and returns bool.</p></li>
+<li><p><strong>condition</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Optional" title="(in Python v3.15)"><code class="xref py py-data docutils literal notranslate"><span class="pre">Optional</span></code></a>[<a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Callable" title="(in Python v3.15)"><code class="xref py py-data docutils literal notranslate"><span class="pre">Callable</span></code></a>[[<a class="reference internal" href="core.html#scitex_scholar.core.Paper" title="scitex_scholar.core.Paper.Paper"><code class="xref py py-class docutils literal notranslate"><span class="pre">Paper</span></code></a>], <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">bool</span></code></a>]]</span>) – Function that takes a Paper and returns bool. The criteria below
+apply as well.</p></li>
 <li><p><strong>year_min</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Optional" title="(in Python v3.15)"><code class="xref py py-data docutils literal notranslate"><span class="pre">Optional</span></code></a>[<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a>]</span>) – Minimum year.</p></li>
 <li><p><strong>year_max</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Optional" title="(in Python v3.15)"><code class="xref py py-data docutils literal notranslate"><span class="pre">Optional</span></code></a>[<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a>]</span>) – Maximum year.</p></li>
 <li><p><strong>has_doi</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Optional" title="(in Python v3.15)"><code class="xref py py-data docutils literal notranslate"><span class="pre">Optional</span></code></a>[<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">bool</span></code></a>]</span>) – Filter papers with/without DOI.</p></li>
@@ -834,7 +814,6 @@ Complex operations should use Scholar or utility functions.</p>
 <li><p><strong>author</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Optional" title="(in Python v3.15)"><code class="xref py py-data docutils literal notranslate"><span class="pre">Optional</span></code></a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a>]</span>) – Author name (partial match).</p></li>
 <li><p><strong>keyword</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Optional" title="(in Python v3.15)"><code class="xref py py-data docutils literal notranslate"><span class="pre">Optional</span></code></a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a>]</span>) – Keyword (searches in keywords, title, abstract).</p></li>
 <li><p><strong>publisher</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Optional" title="(in Python v3.15)"><code class="xref py py-data docutils literal notranslate"><span class="pre">Optional</span></code></a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a>]</span>) – Publisher name (partial match).</p></li>
-<li><p><strong>**kwargs</strong> – Additional keyword arguments for backward compatibility.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
@@ -847,9 +826,9 @@ Complex operations should use Scholar or utility functions.</p>
 <div class="admonition-examples admonition">
 <p class="admonition-title">Examples</p>
 <p>Filter using a lambda condition:</p>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">high_impact</span> <span class="o">=</span> <span class="n">papers</span><span class="o">.</span><span class="n">filter</span><span class="p">(</span><span class="k">lambda</span> <span class="n">p</span><span class="p">:</span> <span class="n">p</span><span class="o">.</span><span class="n">journal_impact_factor</span> <span class="ow">and</span> <span class="n">p</span><span class="o">.</span><span class="n">journal_impact_factor</span> <span class="o">&gt;</span> <span class="mi">10</span><span class="p">)</span>
-<span class="n">highly_cited</span> <span class="o">=</span> <span class="n">papers</span><span class="o">.</span><span class="n">filter</span><span class="p">(</span><span class="k">lambda</span> <span class="n">p</span><span class="p">:</span> <span class="n">p</span><span class="o">.</span><span class="n">citation_count</span> <span class="ow">and</span> <span class="n">p</span><span class="o">.</span><span class="n">citation_count</span> <span class="o">&gt;</span> <span class="mi">500</span><span class="p">)</span>
-<span class="n">recent</span> <span class="o">=</span> <span class="n">papers</span><span class="o">.</span><span class="n">filter</span><span class="p">(</span><span class="k">lambda</span> <span class="n">p</span><span class="p">:</span> <span class="n">p</span><span class="o">.</span><span class="n">year</span> <span class="ow">and</span> <span class="n">p</span><span class="o">.</span><span class="n">year</span> <span class="o">&gt;=</span> <span class="mi">2020</span><span class="p">)</span>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">high_impact</span> <span class="o">=</span> <span class="n">papers</span><span class="o">.</span><span class="n">filter</span><span class="p">(</span><span class="k">lambda</span> <span class="n">p</span><span class="p">:</span> <span class="p">(</span><span class="n">p</span><span class="o">.</span><span class="n">metadata</span><span class="o">.</span><span class="n">publication</span><span class="o">.</span><span class="n">impact_factor</span> <span class="ow">or</span> <span class="mi">0</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">10</span><span class="p">)</span>
+<span class="n">highly_cited</span> <span class="o">=</span> <span class="n">papers</span><span class="o">.</span><span class="n">filter</span><span class="p">(</span><span class="k">lambda</span> <span class="n">p</span><span class="p">:</span> <span class="p">(</span><span class="n">p</span><span class="o">.</span><span class="n">metadata</span><span class="o">.</span><span class="n">citation_count</span><span class="o">.</span><span class="n">total</span> <span class="ow">or</span> <span class="mi">0</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">500</span><span class="p">)</span>
+<span class="n">recent</span> <span class="o">=</span> <span class="n">papers</span><span class="o">.</span><span class="n">filter</span><span class="p">(</span><span class="k">lambda</span> <span class="n">p</span><span class="p">:</span> <span class="p">(</span><span class="n">p</span><span class="o">.</span><span class="n">metadata</span><span class="o">.</span><span class="n">basic</span><span class="o">.</span><span class="n">year</span> <span class="ow">or</span> <span class="mi">0</span><span class="p">)</span> <span class="o">&gt;=</span> <span class="mi">2020</span><span class="p">)</span>
 </pre></div>
 </div>
 <p>Filter using built-in parameters:</p>
@@ -922,15 +901,12 @@ Complex operations should use Scholar or utility functions.</p>
 </pre></div>
 </div>
 <p>Sort using a lambda function:</p>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">by_citations</span> <span class="o">=</span> <span class="n">papers</span><span class="o">.</span><span class="n">sort_by</span><span class="p">(</span><span class="k">lambda</span> <span class="n">p</span><span class="p">:</span> <span class="n">p</span><span class="o">.</span><span class="n">citation_count</span> <span class="ow">or</span> <span class="mi">0</span><span class="p">,</span> <span class="n">reverse</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
-<span class="n">by_year_safe</span> <span class="o">=</span> <span class="n">papers</span><span class="o">.</span><span class="n">sort_by</span><span class="p">(</span><span class="k">lambda</span> <span class="n">p</span><span class="p">:</span> <span class="n">p</span><span class="o">.</span><span class="n">year</span> <span class="k">if</span> <span class="n">p</span><span class="o">.</span><span class="n">year</span> <span class="k">else</span> <span class="mi">9999</span><span class="p">)</span>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">by_citations</span> <span class="o">=</span> <span class="n">papers</span><span class="o">.</span><span class="n">sort_by</span><span class="p">(</span><span class="k">lambda</span> <span class="n">p</span><span class="p">:</span> <span class="n">p</span><span class="o">.</span><span class="n">metadata</span><span class="o">.</span><span class="n">citation_count</span><span class="o">.</span><span class="n">total</span> <span class="ow">or</span> <span class="mi">0</span><span class="p">,</span> <span class="n">reverse</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="n">by_year_safe</span> <span class="o">=</span> <span class="n">papers</span><span class="o">.</span><span class="n">sort_by</span><span class="p">(</span><span class="k">lambda</span> <span class="n">p</span><span class="p">:</span> <span class="n">p</span><span class="o">.</span><span class="n">metadata</span><span class="o">.</span><span class="n">basic</span><span class="o">.</span><span class="n">year</span> <span class="ow">or</span> <span class="mi">9999</span><span class="p">)</span>
 </pre></div>
 </div>
 <p>Sort by a computed value:</p>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">by_citation_per_year</span> <span class="o">=</span> <span class="n">papers</span><span class="o">.</span><span class="n">sort_by</span><span class="p">(</span>
-    <span class="k">lambda</span> <span class="n">p</span><span class="p">:</span> <span class="p">(</span><span class="n">p</span><span class="o">.</span><span class="n">citation_count</span> <span class="ow">or</span> <span class="mi">0</span><span class="p">)</span> <span class="o">/</span> <span class="p">(</span><span class="mi">2024</span> <span class="o">-</span> <span class="n">p</span><span class="o">.</span><span class="n">year</span><span class="p">)</span> <span class="k">if</span> <span class="n">p</span><span class="o">.</span><span class="n">year</span> <span class="k">else</span> <span class="mi">0</span><span class="p">,</span>
-    <span class="n">reverse</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
-<span class="p">)</span>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">by_title_length</span> <span class="o">=</span> <span class="n">papers</span><span class="o">.</span><span class="n">sort_by</span><span class="p">(</span><span class="k">lambda</span> <span class="n">p</span><span class="p">:</span> <span class="nb">len</span><span class="p">(</span><span class="n">p</span><span class="o">.</span><span class="n">metadata</span><span class="o">.</span><span class="n">basic</span><span class="o">.</span><span class="n">title</span> <span class="ow">or</span> <span class="s2">""</span><span class="p">))</span>
 </pre></div>
 </div>
 </div>
@@ -940,45 +916,11 @@ Complex operations should use Scholar or utility functions.</p>
 <dt class="sig sig-object py">
 <span class="property"><span class="k"><span class="pre">classmethod</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">from_bibtex</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">bibtex_input</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/scitex_scholar/core/Papers.html#Papers.from_bibtex"><span class="viewcode-link"><span class="pre">[source]</span></span></a></dt>
 <dd><p>Load papers from BibTeX.</p>
-<p>DEPRECATED: Use Scholar.from_bibtex() instead.
+<p>DEPRECATED: Use Scholar.load_bibtex() instead.
 This method is kept for backward compatibility.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><p><strong>bibtex_input</strong> (<span class="sphinx_autodoc_typehints-type"><code class="xref py py-data docutils literal notranslate"><span class="pre">Union</span></code>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a>, <a class="reference external" href="https://docs.python.org/3/library/pathlib.html#pathlib.Path" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">Path</span></code></a>]</span>) – Path to BibTeX file or BibTeX string</p>
-</dd>
-<dt class="field-even">Return type<span class="colon">:</span></dt>
-<dd class="field-even"><p><span class="sphinx_autodoc_typehints-type"><a class="reference internal" href="core.html#scitex_scholar.core.Papers" title="scitex_scholar.core.Papers.Papers"><code class="xref py py-class docutils literal notranslate"><span class="pre">Papers</span></code></a></span></p>
-</dd>
-<dt class="field-odd">Returns<span class="colon">:</span></dt>
-<dd class="field-odd"><p>Papers collection</p>
-</dd>
-</dl>
-</dd></dl>
-
-<dl class="py method">
-<dt class="sig sig-object py">
-<span class="property"><span class="k"><span class="pre">classmethod</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">_from_bibtex_file</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">file_path</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/scitex_scholar/core/Papers.html#Papers._from_bibtex_file"><span class="viewcode-link"><span class="pre">[source]</span></span></a></dt>
-<dd><p>Load papers from BibTeX file.</p>
-<dl class="field-list simple">
-<dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>file_path</strong> (<span class="sphinx_autodoc_typehints-type"><code class="xref py py-data docutils literal notranslate"><span class="pre">Union</span></code>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a>, <a class="reference external" href="https://docs.python.org/3/library/pathlib.html#pathlib.Path" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">Path</span></code></a>]</span>) – Path to BibTeX file</p>
-</dd>
-<dt class="field-even">Return type<span class="colon">:</span></dt>
-<dd class="field-even"><p><span class="sphinx_autodoc_typehints-type"><a class="reference internal" href="core.html#scitex_scholar.core.Papers" title="scitex_scholar.core.Papers.Papers"><code class="xref py py-class docutils literal notranslate"><span class="pre">Papers</span></code></a></span></p>
-</dd>
-<dt class="field-odd">Returns<span class="colon">:</span></dt>
-<dd class="field-odd"><p>Papers collection</p>
-</dd>
-</dl>
-</dd></dl>
-
-<dl class="py method">
-<dt class="sig sig-object py">
-<span class="property"><span class="k"><span class="pre">classmethod</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">_from_bibtex_text</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">bibtex_content</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/scitex_scholar/core/Papers.html#Papers._from_bibtex_text"><span class="viewcode-link"><span class="pre">[source]</span></span></a></dt>
-<dd><p>Load papers from BibTeX text.</p>
-<dl class="field-list simple">
-<dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>bibtex_content</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a></span>) – BibTeX content as string</p>
 </dd>
 <dt class="field-even">Return type<span class="colon">:</span></dt>
 <dd class="field-even"><p><span class="sphinx_autodoc_typehints-type"><a class="reference internal" href="core.html#scitex_scholar.core.Papers" title="scitex_scholar.core.Papers.Papers"><code class="xref py py-class docutils literal notranslate"><span class="pre">Papers</span></code></a></span></p>
@@ -1154,21 +1096,24 @@ Use this in Django/multi-user environments to avoid race conditions.</p></li>
 
 <dl class="py class">
 <dt class="sig sig-object py">
-<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">scitex_scholar.</span></span><span class="sig-name descname"><span class="pre">ScholarAuthManager</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">email_openathens</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">email_ezproxy</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">email_shibboleth</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">config</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/scitex_scholar/auth/ScholarAuthManager.html#ScholarAuthManager"><span class="viewcode-link"><span class="pre">[source]</span></span></a></dt>
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">scitex_scholar.</span></span><span class="sig-name descname"><span class="pre">ScholarAuthManager</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">email_openathens</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">&lt;object</span> <span class="pre">object&gt;</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">email_ezproxy</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">&lt;object</span> <span class="pre">object&gt;</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">email_shibboleth</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">&lt;object</span> <span class="pre">object&gt;</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">config</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/scitex_scholar/auth/ScholarAuthManager.html#ScholarAuthManager"><span class="viewcode-link"><span class="pre">[source]</span></span></a></dt>
 <dd><p>Bases: <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#object" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></a></p>
 <p>Manages multiple authentication providers.</p>
 <p>This class coordinates between different authentication methods
 (OpenAthens, Lean Library, etc.) and provides a unified interface.</p>
 <dl class="py method">
 <dt class="sig sig-object py">
-<span class="sig-name descname"><span class="pre">__init__</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">email_openathens</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">email_ezproxy</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">email_shibboleth</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">config</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/scitex_scholar/auth/ScholarAuthManager.html#ScholarAuthManager.__init__"><span class="viewcode-link"><span class="pre">[source]</span></span></a></dt>
+<span class="sig-name descname"><span class="pre">__init__</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">email_openathens</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">&lt;object</span> <span class="pre">object&gt;</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">email_ezproxy</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">&lt;object</span> <span class="pre">object&gt;</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">email_shibboleth</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">&lt;object</span> <span class="pre">object&gt;</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">config</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/scitex_scholar/auth/ScholarAuthManager.html#ScholarAuthManager.__init__"><span class="viewcode-link"><span class="pre">[source]</span></span></a></dt>
 <dd><p>Initialize the authentication manager.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>email_openathens</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Optional" title="(in Python v3.15)"><code class="xref py py-data docutils literal notranslate"><span class="pre">Optional</span></code></a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a>]</span>) – User’s institutional email for OpenAthens authentication</p></li>
-<li><p><strong>email_ezproxy</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Optional" title="(in Python v3.15)"><code class="xref py py-data docutils literal notranslate"><span class="pre">Optional</span></code></a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a>]</span>) – User’s institutional email for EZProxy authentication</p></li>
-<li><p><strong>email_shibboleth</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Optional" title="(in Python v3.15)"><code class="xref py py-data docutils literal notranslate"><span class="pre">Optional</span></code></a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a>]</span>) – User’s institutional email for Shibboleth authentication</p></li>
+<li><p><strong>email_openathens</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Optional" title="(in Python v3.15)"><code class="xref py py-data docutils literal notranslate"><span class="pre">Optional</span></code></a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a>]</span>) – User’s institutional email for OpenAthens
+authentication. Omitted: read SCITEX_SCHOLAR_OPENATHENS_EMAIL
+when the manager is created. None: provider disabled.</p></li>
+<li><p><strong>email_ezproxy</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Optional" title="(in Python v3.15)"><code class="xref py py-data docutils literal notranslate"><span class="pre">Optional</span></code></a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a>]</span>) – Same, for EZProxy (SCITEX_SCHOLAR_EZPROXY_EMAIL).</p></li>
+<li><p><strong>email_shibboleth</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Optional" title="(in Python v3.15)"><code class="xref py py-data docutils literal notranslate"><span class="pre">Optional</span></code></a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a>]</span>) – Same, for Shibboleth
+(SCITEX_SCHOLAR_SHIBBOLETH_EMAIL).</p></li>
 <li><p><strong>config</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Optional" title="(in Python v3.15)"><code class="xref py py-data docutils literal notranslate"><span class="pre">Optional</span></code></a>[<a class="reference internal" href="config.html#scitex_scholar.config.ScholarConfig" title="scitex_scholar.config.ScholarConfig.ScholarConfig"><code class="xref py py-class docutils literal notranslate"><span class="pre">ScholarConfig</span></code></a>]</span>) – ScholarConfig instance (creates new if None)</p></li>
 </ul>
 </dd>
@@ -1181,6 +1126,27 @@ Use this in Django/multi-user environments to avoid race conditions.</p></li>
 <dd><dl class="field-list simple">
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">bool</span></code></a></span></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py">
+<span class="property"><span class="k"><span class="pre">async</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">session_state_async</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/scitex_scholar/auth/ScholarAuthManager.html#ScholarAuthManager.session_state_async"><span class="viewcode-link"><span class="pre">[source]</span></span></a></dt>
+<dd><p>Report the institutional session state without ever logging in.</p>
+<p>Batch callers (BibTeX import, enrichment) use this instead of
+<code class="xref py py-meth docutils literal notranslate"><span class="pre">ensure_authenticate_async()</span></code>, which falls through to an
+interactive or credential-driven SSO login when the cached session is
+missing or expired.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a></span></p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>One of <code class="xref py py-data docutils literal notranslate"><span class="pre">SESSION_AUTHENTICATED</span></code> (a cached session is valid),
+<code class="xref py py-data docutils literal notranslate"><span class="pre">SESSION_NOT_CONFIGURED</span></code> (no provider configured: open-access
+only) or <code class="xref py py-data docutils literal notranslate"><span class="pre">SESSION_LOGIN_REQUIRED</span></code> (a provider is configured
+but only an SSO login would give access).</p>
 </dd>
 </dl>
 </dd></dl>
@@ -1333,6 +1299,19 @@ Use this in Django/multi-user environments to avoid race conditions.</p></li>
 <dl class="field-list simple">
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><code class="xref py py-class docutils literal notranslate"><span class="pre">BrowserContext</span></code></span></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py">
+<span class="sig-name descname"><span class="pre">_free_profile</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">profile_dir</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/scitex_scholar/browser/ScholarBrowserManager.html#ScholarBrowserManager._free_profile"><span class="viewcode-link"><span class="pre">[source]</span></span></a></dt>
+<dd><p>Make the profile ready for a new browser.</p>
+<p>A browser this program started earlier and lost is ended. Any other one
+belongs to the user or to another run, and is left alone.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">None</span></code></a></span></p>
 </dd>
 </dl>
 </dd></dl>
@@ -1717,11 +1696,10 @@ Pyvis returns <code class="docutils literal notranslate"><span class="pre">{'out
 <dt class="sig sig-object py">
 <span class="sig-prename descclassname"><span class="pre">scitex_scholar.</span></span><span class="sig-name descname"><span class="pre">to_bibtex</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">paper</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/scitex_scholar/formatting.html#to_bibtex"><span class="viewcode-link"><span class="pre">[source]</span></span></a></dt>
 <dd><p>Format a standard paper dict as a BibTeX entry.</p>
-<p>Bibliographic text fields are plain text: TeX special characters are
-escaped once, including already emitted safe escapes. Unicode remains
-Unicode. Abstracts are limited to 500 normalized input characters before
-escaping. Citation keys, identifiers and URLs are preserved verbatim;
-this formatter does not validate or rewrite their syntax.</p>
+<p>Field values go through <code class="xref py py-func docutils literal notranslate"><span class="pre">encode_bibtex_field()</span></code>, the package’s single
+BibTeX encoder: a bare <code class="docutils literal notranslate"><span class="pre">&amp;</span></code>/<code class="docutils literal notranslate"><span class="pre">%</span></code>/<code class="docutils literal notranslate"><span class="pre">#</span></code> is escaped, TeX markup is kept,
+and identifiers/URLs are verbatim. Text fields are whitespace-normalized
+and abstracts limited to 500 characters before encoding.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a></span></p>
@@ -1870,7 +1848,8 @@ the module docstring; missing keys are treated as empty / zero values.</p></li>
 <li><p><strong>filters</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Optional" title="(in Python v3.15)"><code class="xref py py-data docutils literal notranslate"><span class="pre">Optional</span></code></a>[<a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Dict" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">Dict</span></code></a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a>, <a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><code class="xref py py-data docutils literal notranslate"><span class="pre">Any</span></code></a>]]</span>) – <p>Dict of filter criteria extracted from a search form or URL
 parameters. Supported keys:</p>
 <ul>
-<li><p><code class="docutils literal notranslate"><span class="pre">year_from</span></code>, <code class="docutils literal notranslate"><span class="pre">year_to</span></code> – year range (int)</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">year_from</span></code>, <code class="docutils literal notranslate"><span class="pre">year_to</span></code> – year range (int); a paper without a
+year is left out as soon as one of them is given</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">min_citations</span></code>, <code class="docutils literal notranslate"><span class="pre">max_citations</span></code> – citation range (int)</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">min_impact_factor</span></code> – minimum IF (float)</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">max_impact_factor</span></code> – maximum IF (float)</p></li>
@@ -1961,12 +1940,18 @@ files, library storage, and prompt templates.</p>
 <dt class="sig sig-object py">
 <span class="property"><span class="k"><span class="pre">async</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">search</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">query</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">mode</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">filters</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">max_results</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">100</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">parse_query</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">sources</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">on_progress</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/scitex_scholar/search_engines/ScholarSearchEngine.html#ScholarSearchEngine.search"><span class="viewcode-link"><span class="pre">[source]</span></span></a></dt>
 <dd><p>Search for academic papers across multiple databases.</p>
+<p>A query that reads like a title is also looked up as one, and the
+paper of that title comes first (<code class="docutils literal notranslate"><span class="pre">metadata[&quot;title_lookup&quot;]</span></code>).</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>query</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a></span>) – Search query string (supports advanced syntax if parse_query=True)</p></li>
 <li><p><strong>mode</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Optional" title="(in Python v3.15)"><code class="xref py py-data docutils literal notranslate"><span class="pre">Optional</span></code></a>[<a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Literal" title="(in Python v3.15)"><code class="xref py py-data docutils literal notranslate"><span class="pre">Literal</span></code></a>[<code class="docutils literal notranslate"><span class="pre">'parallel'</span></code>, <code class="docutils literal notranslate"><span class="pre">'single'</span></code>]]</span>) – Search mode (‘parallel’ or ‘single’), defaults to default_mode</p></li>
-<li><p><strong>filters</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Optional" title="(in Python v3.15)"><code class="xref py py-data docutils literal notranslate"><span class="pre">Optional</span></code></a>[<a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Dict" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">Dict</span></code></a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a>, <a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><code class="xref py py-data docutils literal notranslate"><span class="pre">Any</span></code></a>]]</span>) – Additional filters (merged with parsed query filters)</p></li>
+<li><p><strong>filters</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Optional" title="(in Python v3.15)"><code class="xref py py-data docutils literal notranslate"><span class="pre">Optional</span></code></a>[<a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Dict" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">Dict</span></code></a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a>, <a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><code class="xref py py-data docutils literal notranslate"><span class="pre">Any</span></code></a>]]</span>) – Additional filters (merged with parsed query filters), such
+as <code class="docutils literal notranslate"><span class="pre">year_min</span></code> and <code class="docutils literal notranslate"><span class="pre">year_max</span></code>. They hold for the result
+whatever a source sends; papers whose year is unknown are
+left out as soon as a year bound is given, and
+<code class="docutils literal notranslate"><span class="pre">metadata[&quot;left_out&quot;]</span></code> counts them.</p></li>
 <li><p><strong>max_results</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a></span>) – Maximum number of results to return</p></li>
 <li><p><strong>parse_query</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">bool</span></code></a></span>) – Whether to parse query for advanced syntax</p></li>
 <li><p><strong>sources</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><code class="xref py py-data docutils literal notranslate"><span class="pre">Any</span></code></a></span>) – Optional explicit source selection (old-direct Sources
@@ -2002,8 +1987,11 @@ None (default) keeps existing behavior exactly.</p></li>
 <span class="c1"># Explicit filters (merged with parsed filters)</span>
 <span class="n">results</span> <span class="o">=</span> <span class="k">await</span> <span class="n">engine</span><span class="o">.</span><span class="n">search</span><span class="p">(</span>
     <span class="s2">"epilepsy"</span><span class="p">,</span>
-    <span class="n">filters</span><span class="o">=</span><span class="p">{</span><span class="s1">'year_start'</span><span class="p">:</span> <span class="mi">2020</span><span class="p">,</span> <span class="s1">'open_access'</span><span class="p">:</span> <span class="kc">True</span><span class="p">}</span>
+    <span class="n">filters</span><span class="o">=</span><span class="p">{</span><span class="s1">'year_min'</span><span class="p">:</span> <span class="mi">2020</span><span class="p">,</span> <span class="s1">'author_includes'</span><span class="p">:</span> <span class="p">[</span><span class="s1">'Smith'</span><span class="p">]}</span>
 <span class="p">)</span>
+
+<span class="c1"># The same author as an option in the query</span>
+<span class="n">results</span> <span class="o">=</span> <span class="k">await</span> <span class="n">engine</span><span class="o">.</span><span class="n">search</span><span class="p">(</span><span class="s2">"epilepsy -a Smith"</span><span class="p">)</span>
 </pre></div>
 </div>
 </div>
@@ -2151,6 +2139,20 @@ Paging is explicit and never fans out to rate-limited online sources.</p>
 
 <dl class="py method">
 <dt class="sig sig-object py">
+<span class="property"><span class="k"><span class="pre">classmethod</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">read</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">query</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/scitex_scholar/pipelines/SearchQueryParser.html#SearchQueryParser.read"><span class="viewcode-link"><span class="pre">[source]</span></span></a></dt>
+<dd><p>Filters and keywords of a query in any mix of the two notations.</p>
+<p><code class="docutils literal notranslate"><span class="pre">hippocampus</span> <span class="pre">-a</span> <span class="pre">Smith</span> <span class="pre">-seizure</span> <span class="pre">year:&gt;2018</span></code> holds an option, an
+excluded word and a field. This is the one reading of a query for
+every search; see <code class="xref py py-meth docutils literal notranslate"><span class="pre">get_filters()</span></code> for the keys.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Dict" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">Dict</span></code></a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a>, <a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><code class="xref py py-data docutils literal notranslate"><span class="pre">Any</span></code></a>]</span></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py">
 <span class="property"><span class="k"><span class="pre">classmethod</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">from_shell_syntax</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">query</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/scitex_scholar/pipelines/SearchQueryParser.html#SearchQueryParser.from_shell_syntax"><span class="viewcode-link"><span class="pre">[source]</span></span></a></dt>
 <dd><p>Parse shell-style operators from a query string.</p>
 <p>Supports the following shell-style operators:</p>
@@ -2244,6 +2246,75 @@ Paging is explicit and never fans out to rate-limited online sources.</p>
 </dl>
 </dd></dl>
 
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py">
+<span class="sig-prename descclassname"><span class="pre">scitex_scholar.</span></span><span class="sig-name descname"><span class="pre">papers_list</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">q</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">sources</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">year_min</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">year_max</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">limit</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">20</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">offset</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">timeout</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">25.0</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/scitex_scholar/_operations.html#papers_list"><span class="viewcode-link"><span class="pre">[source]</span></span></a></dt>
+<dd><p>One page of scholarly papers matching <code class="docutils literal notranslate"><span class="pre">q</span></code>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>q</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a></span>) – Search query (the search engine’s query syntax).</p></li>
+<li><p><strong>sources</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Optional" title="(in Python v3.15)"><code class="xref py py-data docutils literal notranslate"><span class="pre">Optional</span></code></a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a>]</span>) – Comma-separated source names (<code class="docutils literal notranslate"><span class="pre">pubmed,arxiv,crossref,</span>
+<span class="pre">openalex,semantic</span></code>…); <code class="docutils literal notranslate"><span class="pre">None</span></code> keeps the tiered default.</p></li>
+<li><p><strong>year_max</strong> (<em>year_min /</em>) – Publication-year bounds.</p></li>
+<li><p><strong>offset</strong> (<em>limit /</em>) – The page window; <code class="docutils literal notranslate"><span class="pre">offset</span> <span class="pre">+</span> <span class="pre">limit</span></code> is capped at
+<code class="xref py py-data docutils literal notranslate"><span class="pre">MAX_SEARCH_WINDOW</span></code>.</p></li>
+<li><p><strong>timeout</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a></span>) – Wall deadline in seconds.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Dict" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">Dict</span></code></a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a>, <a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><code class="xref py py-data docutils literal notranslate"><span class="pre">Any</span></code></a>]</span></p>
+</dd>
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p><code class="docutils literal notranslate"><span class="pre">{&quot;results&quot;:</span> <span class="pre">[paper</span> <span class="pre">dict,</span> <span class="pre">...],</span> <span class="pre">&quot;has_more&quot;:</span> <span class="pre">bool,</span> <span class="pre">&quot;metadata&quot;:</span> <span class="pre">{...}}</span></code>;
+<code class="docutils literal notranslate"><span class="pre">metadata[&quot;left_out&quot;]</span></code> counts the papers a year bound left out
+because their year is unknown;
+each paper carries title, authors, year, journal, doi, pmid,
+arxiv_id, abstract, citation_count, is_open_access, external_url and
+the engines that found it.</p>
+</dd>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><strong>ScholarInputError</strong> – blank query or a window past the cap.</p></li>
+<li><p><strong>ScholarTimeout</strong> – the search did not finish within <code class="docutils literal notranslate"><span class="pre">timeout</span></code>.</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py">
+<span class="sig-prename descclassname"><span class="pre">scitex_scholar.</span></span><span class="sig-name descname"><span class="pre">bibtex_entries_enrich</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">bibtex</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">timeout</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">30.0</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/scitex_scholar/_operations.html#bibtex_entries_enrich"><span class="viewcode-link"><span class="pre">[source]</span></span></a></dt>
+<dd><p>Enrich BibTeX text with metadata (DOI, abstract, citation count …).</p>
+<p>Each entry is looked up by title/year/first author through the same
+metadata engines and merge rules as <code class="docutils literal notranslate"><span class="pre">scitex-scholar</span> <span class="pre">bibtex</span> <span class="pre">enrich</span></code>
+(<code class="xref py py-meth docutils literal notranslate"><span class="pre">Scholar.enrich_papers_async()</span></code>); fields the input already has are
+kept. Cite keys are preserved. Nothing is written to the library, no
+browser is started and no PDF is downloaded.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>bibtex</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a></span>) – BibTeX source text (at most <code class="xref py py-data docutils literal notranslate"><span class="pre">MAX_BIBTEX_BYTES</span></code> bytes and
+<code class="xref py py-data docutils literal notranslate"><span class="pre">MAX_BIBTEX_ENTRIES</span></code> entries). Never treated as a path.</p></li>
+<li><p><strong>timeout</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a></span>) – Wall deadline in seconds; entries not finished by then come
+back as they were and are counted in <code class="docutils literal notranslate"><span class="pre">timed_out</span></code>.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Dict" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">Dict</span></code></a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a>, <a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><code class="xref py py-data docutils literal notranslate"><span class="pre">Any</span></code></a>]</span></p>
+</dd>
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>A dict with <code class="docutils literal notranslate"><span class="pre">bibtex</span></code> (the enriched text), <code class="docutils literal notranslate"><span class="pre">entries</span></code> (entries
+read and written back), <code class="docutils literal notranslate"><span class="pre">enriched</span></code> (of them, changed by the
+lookup), <code class="docutils literal notranslate"><span class="pre">timed_out</span></code> (left as given at the deadline) and
+<code class="docutils literal notranslate"><span class="pre">skipped</span></code> (input entries that could not be read).</p>
+</dd>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>ScholarInputError</strong> – not BibTeX, too large, or too many entries.</p>
+</dd>
+</dl>
 </dd></dl>
 
 </section>
