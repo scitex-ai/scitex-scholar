@@ -16,6 +16,9 @@ from pathlib import Path
 
 import click
 
+from scitex_scholar import _library_files as library_files
+from scitex_scholar._export_keys import key_as_before, stored_key
+
 from ._library_shared import default_library_root as _default_library_root
 from ._scaffolding import spec_command_kwargs
 
@@ -59,8 +62,8 @@ def _author_name(author) -> str:
         given = author.get("given") or author.get("first") or ""
         if family and given:
             return f"{family}, {given}"
-        return family or given or author.get("name") or ""
-    return str(author)
+        author = family or given or author.get("name")
+    return str(author or "")
 
 
 def _metadata_to_bibtex(paper_id: str, data: dict) -> str:
@@ -74,20 +77,8 @@ def _metadata_to_bibtex(paper_id: str, data: dict) -> str:
     id_ = md.get("id", {}) or {}
 
     authors = basic.get("authors") or []
-    first_author = "Unknown"
-    if authors:
-        first = authors[0]
-        if isinstance(first, str):
-            first_author = first.replace(",", " ").split()[-1]
-        elif isinstance(first, dict):
-            first_author = (
-                first.get("family")
-                or first.get("last")
-                or first.get("name")
-                or "Unknown"
-            )
     year = basic.get("year") or "0000"
-    key = f"{first_author}{year}_{paper_id}"
+    key = stored_key(data) or key_as_before(paper_id, data)
 
     fields = {
         "title": basic.get("title"),
@@ -116,14 +107,27 @@ def _metadata_to_bibtex(paper_id: str, data: dict) -> str:
 
 def _export_bibtex(library_root: Path, project: str, out: Path) -> int:
     n = 0
+    not_kept = []
     with out.open("w", encoding="utf-8") as f:
         f.write("% Exported by scitex-scholar library export\n")
         f.write(f"% project = {project}\n")
         f.write(f"% generated_at = {datetime.now(timezone.utc).isoformat()}\n\n")
-        for paper_id, _, data in _project_papers(library_root, project):
+        for paper_id, paper_dir, data in _project_papers(library_root, project):
+            if not stored_key(data):  # from now on the record keeps it
+                key = key_as_before(paper_id, data)
+                try:
+                    library_files.keep_export_key(paper_dir / "metadata.json", key)
+                except (OSError, ValueError) as exc:
+                    not_kept.append(exc)
             f.write(_metadata_to_bibtex(paper_id, data))
             f.write("\n\n")
             n += 1
+    if not_kept:  # reading is enough to export
+        click.echo(
+            f"{len(not_kept)} of {n} keys could not be kept in the library. "
+            f"First reason: {not_kept[0]}",
+            err=True,
+        )
     return n
 
 
