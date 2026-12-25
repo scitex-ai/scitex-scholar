@@ -555,8 +555,8 @@ def _js_i18n_dict() -> dict:
         "SCITEX_DIR names the library %(library)s, which has no papers; %(other)s has %(count)s.": _i18n(
             "SCITEX_DIR names the library %(library)s, which has no papers; %(other)s has %(count)s."
         ),
-        "In more than one record: %(dois)s. The command \"scitex-scholar library dedupe\" keeps one.": _i18n(
-            "In more than one record: %(dois)s. The command \"scitex-scholar library dedupe\" keeps one."
+        "In more than one record: %(dois)s. To keep one, run: scitex-scholar library dedupe": _i18n(
+            "In more than one record: %(dois)s. To keep one, run: scitex-scholar library dedupe"
         ),
         "No papers match the current filters.": _i18n(
             "No papers match the current filters."

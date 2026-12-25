@@ -837,7 +837,7 @@ document.addEventListener("DOMContentLoaded", () => {
         const note = document.createElement("div");
         note.id = "libraryDuplicates";
         note.textContent = scholarT(
-          "In more than one record: %(dois)s. The command \"scitex-scholar library dedupe\" keeps one.",
+          "In more than one record: %(dois)s. To keep one, run: scitex-scholar library dedupe",
           { dois: data.duplicates.join(", ") },
         );
         listEl.before(note);

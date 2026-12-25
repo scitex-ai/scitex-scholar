@@ -490,8 +490,8 @@ msgstr "ライブラリは空です。BibTeX ファイルをインポートし�
 msgid "SCITEX_DIR names the library %(library)s, which has no papers; %(other)s has %(count)s."
 msgstr "SCITEX_DIR のライブラリ %(library)s には論文がありません。%(other)s には %(count)s 件あります。"
 
-msgid "In more than one record: %(dois)s. The command \"scitex-scholar library dedupe\" keeps one."
-msgstr "複数の記録があります: %(dois)s。コマンド \"scitex-scholar library dedupe\" で一つにまとめられます。"
+msgid "In more than one record: %(dois)s. To keep one, run: scitex-scholar library dedupe"
+msgstr "複数の記録があります: %(dois)s。一つにまとめるには scitex-scholar library dedupe を実行してください。"
 
 msgid "No papers match the current filters."
 msgstr "現在の絞り込み条件に一致する論文はありません。"

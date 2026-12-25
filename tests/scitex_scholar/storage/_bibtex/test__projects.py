@@ -102,16 +102,22 @@ def test_the_export_of_a_project_holds_its_papers(tmp_path, line):
 OWN = "@article{mine, title = {My own list}}\n"
 
 
-@pytest.mark.parametrize("linked", [False, True], ids=["file", "link"])
-def test_a_bibliography_of_the_person_stays(tmp_path, linked):
+def _own_file(place):
+    place.write_text(OWN)
+
+
+def _own_link(place):
+    (place.parent / "mine.bib").write_text(OWN)
+    place.symlink_to("mine.bib")
+
+
+@pytest.mark.parametrize("put", [_own_file, _own_link])
+def test_a_bibliography_of_the_person_stays(tmp_path, put):
     # Arrange
     handler = _handler(tmp_path)
     info = handler.config.path_manager.get_library_project_dir("thesis") / "info"
     info.mkdir(parents=True)
-    mine = tmp_path / "mine.bib" if linked else info / "thesis.bib"
-    mine.write_text(OWN)
-    if linked:
-        (info / "thesis.bib").symlink_to(mine)
+    put(info / "thesis.bib")
     # Act
     handler.setup_project_bibliography("thesis", _files(tmp_path, "references.bib"))
     # Assert
