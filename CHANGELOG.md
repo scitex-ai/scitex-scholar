@@ -7,6 +7,16 @@ this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Fixed
+
+- The folder of a project may be a link, for example to another disk: `library refresh` keeps the
+  project in the records of its papers and renews the links in it, which led nowhere after the
+  move. Before, it took the project out of the records, and could remove a good link and write a
+  dead one. In a host these folders are left out, as before.
+- The MCP tools for the library's status and for checking PDFs find the papers of a project, which
+  lie behind its links, and those of a `MASTER` on another disk. Before, they counted none. The
+  details of the status give title and DOI again, and the id of the paper.
+
 ## [1.37.1] - 2026-12-26
 
 ### Changed

@@ -2,8 +2,10 @@
 
 from __future__ import annotations
 
+import fnmatch
 import os
 from pathlib import Path
+from typing import List, Set
 
 RESERVED_LIBRARY_DIRS = frozenset({"MASTER", "MASTER_quarantine", "downloads"})
 
@@ -38,3 +40,27 @@ def link_name(folder: Path, name: str, paper_id: str) -> str:
     else:
         taken = path.exists()
     return f"{name}_{paper_id}" if taken else name
+
+
+def files_through_links(folder: Path, pattern: str) -> List[Path]:
+    """The files below ``folder`` by name, also behind links to folders.
+
+    The papers of a project are links. A folder with several ways to it counts
+    once; the store comes before the projects.
+    """
+    found: List[Path] = []
+    seen: Set[str] = set()
+    for place, folders, names in os.walk(folder, followlinks=True):
+        real = os.path.realpath(place)
+        if real in seen:
+            folders.clear()
+            continue
+        seen.add(real)
+        folders.sort(key=lambda name: (name != "MASTER", name))
+        found += [Path(place, name) for name in sorted(fnmatch.filter(names, pattern))]
+    return found
+
+
+def id_of_folder(folder: Path) -> str:
+    """The id of a paper from its folder, or from the link of a project to it."""
+    return Path(os.readlink(folder)).name if folder.is_symlink() else folder.name

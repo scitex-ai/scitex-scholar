@@ -14,6 +14,8 @@ module had no test mirror at all.
 """
 
 import asyncio
+import json
+import os
 import sys
 from pathlib import Path
 
@@ -116,6 +118,64 @@ def test_parse_pdf_without_a_reader_names_the_install_command(
     result = asyncio.run(parse_pdf_content_handler(pdf_path=str(pdf)))
     # Assert
     assert "scitex-scholar[all]" in result["error"]
+
+
+# ----- the papers of a project are links -----------------------------------
+
+
+@pytest.fixture
+def demo(tmp_path):
+    """A library with one paper, in the project "demo"; MASTER is elsewhere."""
+    before = os.environ.get("SCITEX_DIR")
+    os.environ["SCITEX_DIR"] = str(tmp_path / "scitex")
+    root = tmp_path / "scitex" / "scholar" / "library"
+    paper = tmp_path / "other-disk" / "ABCD1234"
+    paper.mkdir(parents=True)
+    held = {"basic": {"title": "Sleep"}, "id": {"doi": "10.5/a"}}
+    (paper / "metadata.json").write_text(json.dumps({"metadata": held}))
+    (paper / "main.pdf").write_bytes(b"%PDF-1.4 cut")
+    (root / "demo").mkdir(parents=True)
+    (root / "MASTER").symlink_to(paper.parent)
+    (root / "demo" / "Smith-2020").symlink_to("../MASTER/ABCD1234")
+    yield root
+    os.environ.pop("SCITEX_DIR")
+    if before is not None:
+        os.environ["SCITEX_DIR"] = before
+
+
+@pytest.mark.parametrize("project", ["demo", None])
+def test_the_status_counts_each_paper_once(demo, project):
+    # Arrange
+    from scitex_scholar._mcp.handlers import get_library_status_handler
+
+    # Act
+    status = asyncio.run(get_library_status_handler(project))
+    # Assert
+    assert (status.get("entry_count"), status.get("pdf_count")) == (1, 1), status
+
+
+@pytest.mark.parametrize("project", ["demo", None])
+def test_the_details_of_the_status_name_the_paper(demo, project):
+    # Arrange
+    from scitex_scholar._mcp.handlers import get_library_status_handler
+
+    # Act
+    status = asyncio.run(get_library_status_handler(project, include_details=True))
+    # Assert
+    entry = {"id": "ABCD1234", "title": "Sleep", "doi": "10.5/a", "has_pdf": True}
+    assert status["entries"] == [entry]
+
+
+@pytest.mark.parametrize("project", ["demo", None])
+def test_the_check_of_pdfs_reads_each_pdf_once(demo, project):
+    # Arrange
+    pytest.importorskip("pypdf")
+    from scitex_scholar._mcp.handlers import validate_pdfs_handler
+
+    # Act
+    checked = asyncio.run(validate_pdfs_handler(project))
+    # Assert
+    assert checked["total"] == 1
 
 
 # EOF

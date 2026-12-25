@@ -15,6 +15,7 @@ not (2)). The functions here treat (1) as the source of truth and rewrite
 from __future__ import annotations
 
 import json
+import os
 from collections import defaultdict
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -56,11 +57,31 @@ class ReconcileReport:
 
 
 def _project_dirs(library_root: Path) -> List[Path]:
+    """The folders of the projects.
+
+    One may be a link, for example to another disk. Not in a host: there it
+    could lead into the library of another user.
+    """
+    hosted = library_files.serves_users()
     return [
         p
         for p in sorted(library_root.iterdir())
-        if p.is_dir() and not p.is_symlink() and p.name not in RESERVED_LIBRARY_DIRS
+        if p.is_dir()
+        and p.name not in RESERVED_LIBRARY_DIRS
+        and not (hosted and p.is_symlink())
     ]
+
+
+def _place_of(entry: Path, master: Path) -> Path:
+    """Where a link in a project leads.
+
+    ``../MASTER/ID`` is meant from the library. It leads nowhere when the folder
+    of the project was moved to another disk and a link left in its place.
+    """
+    meant = Path(os.path.normpath(entry.parent / os.readlink(entry)))
+    if meant.parent == master and meant.exists():
+        return meant.resolve()
+    return entry.resolve(strict=False)
 
 
 def _moved_papers(master: Path) -> Dict[Path, List[str]]:
@@ -79,8 +100,8 @@ def build_project_membership(
     """Walk symlinks and return ``{master_paper_id: {project, ...}}``.
 
     Also returns a list of broken symlink paths (for reporting). The library, the
-    store in it and the folder of a paper may each be a link, for example to
-    another disk.
+    store in it, the folder of a paper and that of a project may each be a link,
+    for example to another disk.
     """
     membership: Dict[str, Set[str]] = defaultdict(set)
     broken: List[str] = []
@@ -94,7 +115,7 @@ def build_project_membership(
             if not entry.is_symlink():
                 continue
             try:
-                target = entry.resolve(strict=False)
+                target = _place_of(entry, master)
             except OSError:
                 broken.append(str(entry.relative_to(library_root)))
                 continue

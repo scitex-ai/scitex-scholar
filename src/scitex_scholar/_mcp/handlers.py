@@ -14,6 +14,8 @@ from datetime import datetime
 from pathlib import Path
 
 import scitex_logging as _slog
+
+from .._library_names import files_through_links, id_of_folder
 from .._utils._env import resolve_env
 
 _logger = _slog.getLogger(__name__)
@@ -601,8 +603,8 @@ async def get_library_status_handler(
             }
 
         # Count PDFs
-        pdf_files = list(project_dir.rglob("*.pdf"))
-        metadata_files = list(project_dir.rglob("metadata.json"))
+        pdf_files = files_through_links(project_dir, "*.pdf")
+        metadata_files = files_through_links(project_dir, "metadata.json")
 
         status = {
             "success": True,
@@ -619,15 +621,18 @@ async def get_library_status_handler(
                 try:
                     with open(meta_file) as f:
                         meta = json.load(f)
+                    held = meta.get("metadata") or {}  # flat in early versions
                     pdf_exists = any(
                         (meta_file.parent / f).exists()
                         for f in meta_file.parent.glob("*.pdf")
                     )
                     entries.append(
                         {
-                            "id": meta_file.parent.name,
-                            "title": meta.get("title", "Unknown"),
-                            "doi": meta.get("doi"),
+                            "id": id_of_folder(meta_file.parent),
+                            "title": (held.get("basic") or {}).get("title")
+                            or meta.get("title", "Unknown"),
+                            "doi": (held.get("id") or {}).get("doi")
+                            or meta.get("doi"),
                             "has_pdf": pdf_exists,
                         }
                     )
@@ -697,10 +702,10 @@ async def validate_pdfs_handler(
             paths = [Path(p) for p in pdf_paths]
         elif project:
             library_dir = _get_scholar_dir() / "library" / project
-            paths = list(library_dir.rglob("*.pdf"))
+            paths = files_through_links(library_dir, "*.pdf")
         else:
             library_dir = _get_scholar_dir() / "library"
-            paths = list(library_dir.rglob("*.pdf"))
+            paths = files_through_links(library_dir, "*.pdf")
 
         results = {
             "total": len(paths),

@@ -241,4 +241,20 @@ def test_removing_a_paper_on_another_disk_removes_its_link(library_on_two_disks)
     assert list((root / "demo").iterdir()) == []
 
 
+def test_a_project_folder_that_is_a_link_is_not_read_in_a_host(library, other):
+    # Arrange: it leads into the library of another user
+    paper = library / "MASTER" / "PAPER1" / "metadata.json"
+    paper.parent.mkdir(parents=True)
+    paper.write_text(json.dumps(PAPER))
+    (other / "theirs").mkdir()
+    (other / "theirs" / "Smith-2020").symlink_to("../MASTER/PAPER1")
+    (library / "theirs").symlink_to(other / "theirs")
+    request = RequestFactory().get("/api/library")
+    request.scholar_library_root = library
+    # Act
+    papers = json.loads(views.library_list(request).content)["papers"]
+    # Assert
+    assert [paper["projects"] for paper in papers] == [[]]
+
+
 # EOF
