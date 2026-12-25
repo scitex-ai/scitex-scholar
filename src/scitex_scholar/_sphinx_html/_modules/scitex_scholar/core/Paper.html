@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>scitex_scholar.core.Paper &mdash; SciTeX Scholar v1.29.4</title>
+  <title>scitex_scholar.core.Paper &mdash; SciTeX Scholar v1.38.0</title>
       <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=b86133f3" />
       <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
@@ -13,7 +13,7 @@
   
       <script src="../../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../../_static/documentation_options.js?v=9f82fb43"></script>
+      <script src="../../../_static/documentation_options.js?v=00e097a7"></script>
       <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -71,6 +71,7 @@
 <li class="toctree-l4"><a class="reference internal" href="../../../cli.html#daily">Daily</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../cli.html#layout">Layout</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../cli.html#share">Share</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../cli.html#citation-keys">Citation keys</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../cli.html#database-integrity">Database / integrity</a></li>
 </ul>
 </li>
@@ -192,8 +193,6 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../api/core.html#scitex_scholar.core.Papers.filter"><code class="docutils literal notranslate"><span class="pre">Papers.filter()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../api/core.html#scitex_scholar.core.Papers.sort_by"><code class="docutils literal notranslate"><span class="pre">Papers.sort_by()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../api/core.html#scitex_scholar.core.Papers.from_bibtex"><code class="docutils literal notranslate"><span class="pre">Papers.from_bibtex()</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../../api/core.html#scitex_scholar.core.Papers._from_bibtex_file"><code class="docutils literal notranslate"><span class="pre">Papers._from_bibtex_file()</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../../api/core.html#scitex_scholar.core.Papers._from_bibtex_text"><code class="docutils literal notranslate"><span class="pre">Papers._from_bibtex_text()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../api/core.html#scitex_scholar.core.Papers._bibtex_entry_to_paper"><code class="docutils literal notranslate"><span class="pre">Papers._bibtex_entry_to_paper()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../api/core.html#scitex_scholar.core.Papers.save"><code class="docutils literal notranslate"><span class="pre">Papers.save()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../api/core.html#scitex_scholar.core.Papers.to_dict"><code class="docutils literal notranslate"><span class="pre">Papers.to_dict()</span></code></a></li>
@@ -282,6 +281,7 @@
 <li class="toctree-l2"><a class="reference internal" href="../../../api/auth.html#scitex_scholar.auth.ScholarAuthManager"><code class="docutils literal notranslate"><span class="pre">ScholarAuthManager</span></code></a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../api/auth.html#scitex_scholar.auth.ScholarAuthManager.__init__"><code class="docutils literal notranslate"><span class="pre">ScholarAuthManager.__init__()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../api/auth.html#scitex_scholar.auth.ScholarAuthManager.ensure_authenticate_async"><code class="docutils literal notranslate"><span class="pre">ScholarAuthManager.ensure_authenticate_async()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/auth.html#scitex_scholar.auth.ScholarAuthManager.session_state_async"><code class="docutils literal notranslate"><span class="pre">ScholarAuthManager.session_state_async()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../api/auth.html#scitex_scholar.auth.ScholarAuthManager.is_authenticate_async"><code class="docutils literal notranslate"><span class="pre">ScholarAuthManager.is_authenticate_async()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../api/auth.html#scitex_scholar.auth.ScholarAuthManager.authenticate_async"><code class="docutils literal notranslate"><span class="pre">ScholarAuthManager.authenticate_async()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../api/auth.html#scitex_scholar.auth.ScholarAuthManager.get_auth_headers_async"><code class="docutils literal notranslate"><span class="pre">ScholarAuthManager.get_auth_headers_async()</span></code></a></li>
@@ -322,6 +322,7 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../api/browser.html#scitex_scholar.browser.ScholarBrowserManager.__init__"><code class="docutils literal notranslate"><span class="pre">ScholarBrowserManager.__init__()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../api/browser.html#scitex_scholar.browser.ScholarBrowserManager.get_authenticated_browser_and_context_async"><code class="docutils literal notranslate"><span class="pre">ScholarBrowserManager.get_authenticated_browser_and_context_async()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../api/browser.html#scitex_scholar.browser.ScholarBrowserManager._new_context_async"><code class="docutils literal notranslate"><span class="pre">ScholarBrowserManager._new_context_async()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/browser.html#scitex_scholar.browser.ScholarBrowserManager._free_profile"><code class="docutils literal notranslate"><span class="pre">ScholarBrowserManager._free_profile()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../api/browser.html#scitex_scholar.browser.ScholarBrowserManager._verify_xvfb_running"><code class="docutils literal notranslate"><span class="pre">ScholarBrowserManager._verify_xvfb_running()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../api/browser.html#scitex_scholar.browser.ScholarBrowserManager._load_auth_cookies_to_persistent_context_async"><code class="docutils literal notranslate"><span class="pre">ScholarBrowserManager._load_auth_cookies_to_persistent_context_async()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../api/browser.html#scitex_scholar.browser.ScholarBrowserManager.take_screenshot_async"><code class="docutils literal notranslate"><span class="pre">ScholarBrowserManager.take_screenshot_async()</span></code></a></li>
@@ -451,10 +452,9 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../api/metadata_engines.html#scitex_scholar.metadata_engines.ScholarEngine.search_async"><code class="docutils literal notranslate"><span class="pre">ScholarEngine.search_async()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../api/metadata_engines.html#scitex_scholar.metadata_engines.ScholarEngine.search_batch_async"><code class="docutils literal notranslate"><span class="pre">ScholarEngine.search_batch_async()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../api/metadata_engines.html#scitex_scholar.metadata_engines.ScholarEngine._search_engine_with_timeout"><code class="docutils literal notranslate"><span class="pre">ScholarEngine._search_engine_with_timeout()</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../../api/metadata_engines.html#scitex_scholar.metadata_engines.ScholarEngine._extract_identifiers"><code class="docutils literal notranslate"><span class="pre">ScholarEngine._extract_identifiers()</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../../api/metadata_engines.html#scitex_scholar.metadata_engines.ScholarEngine._identifiers_match"><code class="docutils literal notranslate"><span class="pre">ScholarEngine._identifiers_match()</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../../api/metadata_engines.html#scitex_scholar.metadata_engines.ScholarEngine._validate_paper_consistency"><code class="docutils literal notranslate"><span class="pre">ScholarEngine._validate_paper_consistency()</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../../api/metadata_engines.html#scitex_scholar.metadata_engines.ScholarEngine._validate_against_query"><code class="docutils literal notranslate"><span class="pre">ScholarEngine._validate_against_query()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/metadata_engines.html#scitex_scholar.metadata_engines.ScholarEngine._has_answer"><code class="docutils literal notranslate"><span class="pre">ScholarEngine._has_answer()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/metadata_engines.html#scitex_scholar.metadata_engines.ScholarEngine._is_what_was_asked"><code class="docutils literal notranslate"><span class="pre">ScholarEngine._is_what_was_asked()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/metadata_engines.html#scitex_scholar.metadata_engines.ScholarEngine._is_one_paper"><code class="docutils literal notranslate"><span class="pre">ScholarEngine._is_one_paper()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../api/metadata_engines.html#scitex_scholar.metadata_engines.ScholarEngine._combine_metadata"><code class="docutils literal notranslate"><span class="pre">ScholarEngine._combine_metadata()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../api/metadata_engines.html#scitex_scholar.metadata_engines.ScholarEngine._merge_metadata_structures"><code class="docutils literal notranslate"><span class="pre">ScholarEngine._merge_metadata_structures()</span></code></a></li>
 </ul>
@@ -469,6 +469,7 @@
 <li class="toctree-l1"><a class="reference internal" href="../../../api/pdf_download.html">scitex_scholar.pdf_download</a><ul>
 <li class="toctree-l2"><a class="reference internal" href="../../../api/pdf_download.html#scitex_scholar.pdf_download.ScholarPDFDownloader"><code class="docutils literal notranslate"><span class="pre">ScholarPDFDownloader</span></code></a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../api/pdf_download.html#scitex_scholar.pdf_download.ScholarPDFDownloader.__init__"><code class="docutils literal notranslate"><span class="pre">ScholarPDFDownloader.__init__()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/pdf_download.html#scitex_scholar.pdf_download.ScholarPDFDownloader._time_to_sign_in"><code class="docutils literal notranslate"><span class="pre">ScholarPDFDownloader._time_to_sign_in()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../api/pdf_download.html#scitex_scholar.pdf_download.ScholarPDFDownloader.download_from_urls"><code class="docutils literal notranslate"><span class="pre">ScholarPDFDownloader.download_from_urls()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../api/pdf_download.html#scitex_scholar.pdf_download.ScholarPDFDownloader.download_open_access"><code class="docutils literal notranslate"><span class="pre">ScholarPDFDownloader.download_open_access()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../api/pdf_download.html#scitex_scholar.pdf_download.ScholarPDFDownloader.download_smart"><code class="docutils literal notranslate"><span class="pre">ScholarPDFDownloader.download_smart()</span></code></a></li>
@@ -511,6 +512,8 @@
 <span class="kn">from</span><span class="w"> </span><span class="nn">__future__</span><span class="w"> </span><span class="kn">import</span> <span class="n">annotations</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">itertools</span><span class="w"> </span><span class="kn">import</span> <span class="n">islice</span><span class="p">,</span> <span class="n">zip_longest</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">scitex_logging</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">slogging</span>
 
@@ -565,6 +568,11 @@
     <span class="n">scholar_id_engines</span><span class="p">:</span> <span class="n">List</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">default_factory</span><span class="o">=</span><span class="nb">list</span><span class="p">)</span>
 
 
+<span class="c1">#: Years a paper may have: those the year filters of the search page accept.</span>
+<span class="n">FIRST_YEAR</span> <span class="o">=</span> <span class="mi">1000</span>
+<span class="n">LAST_YEAR</span> <span class="o">=</span> <span class="mi">2100</span>
+
+
 <span class="k">class</span><span class="w"> </span><span class="nc">BasicMetadata</span><span class="p">(</span><span class="n">BaseModel</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""Basic bibliographic metadata with source tracking."""</span>
 
@@ -590,8 +598,10 @@
     <span class="nd">@classmethod</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">validate_year</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">v</span><span class="p">):</span>
 <span class="w">        </span><span class="sd">"""Validate year is reasonable."""</span>
-        <span class="k">if</span> <span class="n">v</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="p">(</span><span class="n">v</span> <span class="o">&lt;</span> <span class="mi">1900</span> <span class="ow">or</span> <span class="n">v</span> <span class="o">&gt;</span> <span class="mi">2100</span><span class="p">):</span>
-            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Year </span><span class="si">{</span><span class="n">v</span><span class="si">}</span><span class="s2"> is outside reasonable range (1900-2100)"</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">v</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">FIRST_YEAR</span> <span class="o">&lt;=</span> <span class="n">v</span> <span class="o">&lt;=</span> <span class="n">LAST_YEAR</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+                <span class="sa">f</span><span class="s2">"Year </span><span class="si">{</span><span class="n">v</span><span class="si">}</span><span class="s2"> is outside reasonable range (</span><span class="si">{</span><span class="n">FIRST_YEAR</span><span class="si">}</span><span class="s2">-</span><span class="si">{</span><span class="n">LAST_YEAR</span><span class="si">}</span><span class="s2">)"</span>
+            <span class="p">)</span>
         <span class="k">return</span> <span class="n">v</span>
 
     <span class="n">model_config</span> <span class="o">=</span> <span class="n">ConfigDict</span><span class="p">(</span><span class="n">populate_by_name</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">validate_assignment</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
@@ -757,7 +767,30 @@
     <span class="n">additional_files</span><span class="p">:</span> <span class="n">List</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">default_factory</span><span class="o">=</span><span class="nb">list</span><span class="p">)</span>
     <span class="n">additional_files_engines</span><span class="p">:</span> <span class="n">List</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">default_factory</span><span class="o">=</span><span class="nb">list</span><span class="p">)</span>
 
+    <span class="c1">#: Each imported file: role, name, sha256, size, added_at, source, immutable.</span>
+    <span class="n">files</span><span class="p">:</span> <span class="n">List</span><span class="p">[</span><span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]]</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">default_factory</span><span class="o">=</span><span class="nb">list</span><span class="p">)</span>
+
     <span class="n">model_config</span> <span class="o">=</span> <span class="n">ConfigDict</span><span class="p">(</span><span class="n">populate_by_name</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">validate_assignment</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">record_file</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">entry</span><span class="p">:</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Record an imported file, in place of an earlier one of its name."""</span>
+        <span class="n">others</span> <span class="o">=</span> <span class="p">[</span><span class="n">file</span> <span class="k">for</span> <span class="n">file</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">files</span> <span class="k">if</span> <span class="n">file</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"name"</span><span class="p">)</span> <span class="o">!=</span> <span class="n">entry</span><span class="p">[</span><span class="s2">"name"</span><span class="p">]]</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">files</span> <span class="o">=</span> <span class="p">[</span><span class="o">*</span><span class="n">others</span><span class="p">,</span> <span class="n">entry</span><span class="p">]</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">name_first</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">pdf</span><span class="p">:</span> <span class="n">Path</span><span class="p">,</span> <span class="n">method</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"unknown"</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Name ``pdf`` first, before the PDFs that are named already.</span>
+
+<span class="sd">        ``pdfs_engines`` says for each of ``pdfs`` how it came into the library.</span>
+<span class="sd">        """</span>
+        <span class="c1"># A library may have moved: the folder and the name tell the file.</span>
+        <span class="n">old</span> <span class="o">=</span> <span class="n">zip_longest</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">pdfs</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">pdfs_engines</span><span class="p">,</span> <span class="n">fillvalue</span><span class="o">=</span><span class="s2">"unknown"</span><span class="p">)</span>
+        <span class="n">others</span> <span class="o">=</span> <span class="p">[</span>
+            <span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="n">engine</span><span class="p">)</span>
+            <span class="k">for</span> <span class="n">path</span><span class="p">,</span> <span class="n">engine</span> <span class="ow">in</span> <span class="n">islice</span><span class="p">(</span><span class="n">old</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">pdfs</span><span class="p">))</span>
+            <span class="k">if</span> <span class="n">Path</span><span class="p">(</span><span class="n">path</span><span class="p">)</span><span class="o">.</span><span class="n">parts</span><span class="p">[</span><span class="o">-</span><span class="mi">2</span><span class="p">:]</span> <span class="o">!=</span> <span class="n">pdf</span><span class="o">.</span><span class="n">parts</span><span class="p">[</span><span class="o">-</span><span class="mi">2</span><span class="p">:]</span>
+        <span class="p">]</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">pdfs</span> <span class="o">=</span> <span class="p">[</span><span class="nb">str</span><span class="p">(</span><span class="n">pdf</span><span class="p">),</span> <span class="o">*</span><span class="p">(</span><span class="n">path</span> <span class="k">for</span> <span class="n">path</span><span class="p">,</span> <span class="n">_</span> <span class="ow">in</span> <span class="n">others</span><span class="p">)]</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">pdfs_engines</span> <span class="o">=</span> <span class="p">[</span><span class="n">method</span><span class="p">,</span> <span class="o">*</span><span class="p">(</span><span class="n">engine</span> <span class="k">for</span> <span class="n">_</span><span class="p">,</span> <span class="n">engine</span> <span class="ow">in</span> <span class="n">others</span><span class="p">)]</span>
 
 
 <span class="k">class</span><span class="w"> </span><span class="nc">AccessMetadata</span><span class="p">(</span><span class="n">BaseModel</span><span class="p">):</span>
@@ -979,6 +1012,10 @@
     <span class="n">pdf_downloaded_at</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
     <span class="n">pdf_size_bytes</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
     <span class="n">pdf_sha256</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>  <span class="c1"># optional scitex-clew provenance hash</span>
+    <span class="c1"># The .bib entry the paper was read from: key, entry_type and fields.</span>
+    <span class="n">bibtex</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]]</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="c1"># The key an export of the library gives this paper, where one is kept.</span>
+    <span class="n">cite_key</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
 
     <span class="nd">@field_validator</span><span class="p">(</span><span class="s2">"pdf_size_bytes"</span><span class="p">)</span>
     <span class="nd">@classmethod</span>
@@ -1182,9 +1219,9 @@
         <span class="sa">f</span><span class="s2">"     Result: </span><span class="si">{</span><span class="n">paper</span><span class="o">.</span><span class="n">metadata</span><span class="o">.</span><span class="n">basic</span><span class="o">.</span><span class="n">year</span><span class="si">}</span><span class="s2"> (type: </span><span class="si">{</span><span class="nb">type</span><span class="p">(</span><span class="n">paper</span><span class="o">.</span><span class="n">metadata</span><span class="o">.</span><span class="n">basic</span><span class="o">.</span><span class="n">year</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span><span class="si">}</span><span class="s2">)"</span>
     <span class="p">)</span>
 
-    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"   ✓ Range validation: year must be 1900-2100"</span><span class="p">)</span>
+    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"   ✓ Range validation: year must be 1000-2100"</span><span class="p">)</span>
     <span class="k">try</span><span class="p">:</span>
-        <span class="n">paper</span><span class="o">.</span><span class="n">metadata</span><span class="o">.</span><span class="n">basic</span><span class="o">.</span><span class="n">year</span> <span class="o">=</span> <span class="mi">1800</span>  <span class="c1"># Too old</span>
+        <span class="n">paper</span><span class="o">.</span><span class="n">metadata</span><span class="o">.</span><span class="n">basic</span><span class="o">.</span><span class="n">year</span> <span class="o">=</span> <span class="mi">900</span>  <span class="c1"># Too old</span>
         <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"     ERROR: Should have raised ValidationError"</span><span class="p">)</span>
     <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
         <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">"     Correctly rejected: </span><span class="si">{</span><span class="nb">type</span><span class="p">(</span><span class="n">e</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>

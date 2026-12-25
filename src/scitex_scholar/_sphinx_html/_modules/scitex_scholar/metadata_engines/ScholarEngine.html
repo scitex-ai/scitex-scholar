@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>scitex_scholar.metadata_engines.ScholarEngine &mdash; SciTeX Scholar v1.29.4</title>
+  <title>scitex_scholar.metadata_engines.ScholarEngine &mdash; SciTeX Scholar v1.38.0</title>
       <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=b86133f3" />
       <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
@@ -13,7 +13,7 @@
   
       <script src="../../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../../_static/documentation_options.js?v=9f82fb43"></script>
+      <script src="../../../_static/documentation_options.js?v=00e097a7"></script>
       <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -71,6 +71,7 @@
 <li class="toctree-l4"><a class="reference internal" href="../../../cli.html#daily">Daily</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../cli.html#layout">Layout</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../cli.html#share">Share</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../cli.html#citation-keys">Citation keys</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../cli.html#database-integrity">Database / integrity</a></li>
 </ul>
 </li>
@@ -192,8 +193,6 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../api/core.html#scitex_scholar.core.Papers.filter"><code class="docutils literal notranslate"><span class="pre">Papers.filter()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../api/core.html#scitex_scholar.core.Papers.sort_by"><code class="docutils literal notranslate"><span class="pre">Papers.sort_by()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../api/core.html#scitex_scholar.core.Papers.from_bibtex"><code class="docutils literal notranslate"><span class="pre">Papers.from_bibtex()</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../../api/core.html#scitex_scholar.core.Papers._from_bibtex_file"><code class="docutils literal notranslate"><span class="pre">Papers._from_bibtex_file()</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../../api/core.html#scitex_scholar.core.Papers._from_bibtex_text"><code class="docutils literal notranslate"><span class="pre">Papers._from_bibtex_text()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../api/core.html#scitex_scholar.core.Papers._bibtex_entry_to_paper"><code class="docutils literal notranslate"><span class="pre">Papers._bibtex_entry_to_paper()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../api/core.html#scitex_scholar.core.Papers.save"><code class="docutils literal notranslate"><span class="pre">Papers.save()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../api/core.html#scitex_scholar.core.Papers.to_dict"><code class="docutils literal notranslate"><span class="pre">Papers.to_dict()</span></code></a></li>
@@ -282,6 +281,7 @@
 <li class="toctree-l2"><a class="reference internal" href="../../../api/auth.html#scitex_scholar.auth.ScholarAuthManager"><code class="docutils literal notranslate"><span class="pre">ScholarAuthManager</span></code></a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../api/auth.html#scitex_scholar.auth.ScholarAuthManager.__init__"><code class="docutils literal notranslate"><span class="pre">ScholarAuthManager.__init__()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../api/auth.html#scitex_scholar.auth.ScholarAuthManager.ensure_authenticate_async"><code class="docutils literal notranslate"><span class="pre">ScholarAuthManager.ensure_authenticate_async()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/auth.html#scitex_scholar.auth.ScholarAuthManager.session_state_async"><code class="docutils literal notranslate"><span class="pre">ScholarAuthManager.session_state_async()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../api/auth.html#scitex_scholar.auth.ScholarAuthManager.is_authenticate_async"><code class="docutils literal notranslate"><span class="pre">ScholarAuthManager.is_authenticate_async()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../api/auth.html#scitex_scholar.auth.ScholarAuthManager.authenticate_async"><code class="docutils literal notranslate"><span class="pre">ScholarAuthManager.authenticate_async()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../api/auth.html#scitex_scholar.auth.ScholarAuthManager.get_auth_headers_async"><code class="docutils literal notranslate"><span class="pre">ScholarAuthManager.get_auth_headers_async()</span></code></a></li>
@@ -322,6 +322,7 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../api/browser.html#scitex_scholar.browser.ScholarBrowserManager.__init__"><code class="docutils literal notranslate"><span class="pre">ScholarBrowserManager.__init__()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../api/browser.html#scitex_scholar.browser.ScholarBrowserManager.get_authenticated_browser_and_context_async"><code class="docutils literal notranslate"><span class="pre">ScholarBrowserManager.get_authenticated_browser_and_context_async()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../api/browser.html#scitex_scholar.browser.ScholarBrowserManager._new_context_async"><code class="docutils literal notranslate"><span class="pre">ScholarBrowserManager._new_context_async()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/browser.html#scitex_scholar.browser.ScholarBrowserManager._free_profile"><code class="docutils literal notranslate"><span class="pre">ScholarBrowserManager._free_profile()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../api/browser.html#scitex_scholar.browser.ScholarBrowserManager._verify_xvfb_running"><code class="docutils literal notranslate"><span class="pre">ScholarBrowserManager._verify_xvfb_running()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../api/browser.html#scitex_scholar.browser.ScholarBrowserManager._load_auth_cookies_to_persistent_context_async"><code class="docutils literal notranslate"><span class="pre">ScholarBrowserManager._load_auth_cookies_to_persistent_context_async()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../api/browser.html#scitex_scholar.browser.ScholarBrowserManager.take_screenshot_async"><code class="docutils literal notranslate"><span class="pre">ScholarBrowserManager.take_screenshot_async()</span></code></a></li>
@@ -451,10 +452,9 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../api/metadata_engines.html#scitex_scholar.metadata_engines.ScholarEngine.search_async"><code class="docutils literal notranslate"><span class="pre">ScholarEngine.search_async()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../api/metadata_engines.html#scitex_scholar.metadata_engines.ScholarEngine.search_batch_async"><code class="docutils literal notranslate"><span class="pre">ScholarEngine.search_batch_async()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../api/metadata_engines.html#scitex_scholar.metadata_engines.ScholarEngine._search_engine_with_timeout"><code class="docutils literal notranslate"><span class="pre">ScholarEngine._search_engine_with_timeout()</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../../api/metadata_engines.html#scitex_scholar.metadata_engines.ScholarEngine._extract_identifiers"><code class="docutils literal notranslate"><span class="pre">ScholarEngine._extract_identifiers()</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../../api/metadata_engines.html#scitex_scholar.metadata_engines.ScholarEngine._identifiers_match"><code class="docutils literal notranslate"><span class="pre">ScholarEngine._identifiers_match()</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../../api/metadata_engines.html#scitex_scholar.metadata_engines.ScholarEngine._validate_paper_consistency"><code class="docutils literal notranslate"><span class="pre">ScholarEngine._validate_paper_consistency()</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../../api/metadata_engines.html#scitex_scholar.metadata_engines.ScholarEngine._validate_against_query"><code class="docutils literal notranslate"><span class="pre">ScholarEngine._validate_against_query()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/metadata_engines.html#scitex_scholar.metadata_engines.ScholarEngine._has_answer"><code class="docutils literal notranslate"><span class="pre">ScholarEngine._has_answer()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/metadata_engines.html#scitex_scholar.metadata_engines.ScholarEngine._is_what_was_asked"><code class="docutils literal notranslate"><span class="pre">ScholarEngine._is_what_was_asked()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/metadata_engines.html#scitex_scholar.metadata_engines.ScholarEngine._is_one_paper"><code class="docutils literal notranslate"><span class="pre">ScholarEngine._is_one_paper()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../api/metadata_engines.html#scitex_scholar.metadata_engines.ScholarEngine._combine_metadata"><code class="docutils literal notranslate"><span class="pre">ScholarEngine._combine_metadata()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../api/metadata_engines.html#scitex_scholar.metadata_engines.ScholarEngine._merge_metadata_structures"><code class="docutils literal notranslate"><span class="pre">ScholarEngine._merge_metadata_structures()</span></code></a></li>
 </ul>
@@ -469,6 +469,7 @@
 <li class="toctree-l1"><a class="reference internal" href="../../../api/pdf_download.html">scitex_scholar.pdf_download</a><ul>
 <li class="toctree-l2"><a class="reference internal" href="../../../api/pdf_download.html#scitex_scholar.pdf_download.ScholarPDFDownloader"><code class="docutils literal notranslate"><span class="pre">ScholarPDFDownloader</span></code></a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../../api/pdf_download.html#scitex_scholar.pdf_download.ScholarPDFDownloader.__init__"><code class="docutils literal notranslate"><span class="pre">ScholarPDFDownloader.__init__()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../api/pdf_download.html#scitex_scholar.pdf_download.ScholarPDFDownloader._time_to_sign_in"><code class="docutils literal notranslate"><span class="pre">ScholarPDFDownloader._time_to_sign_in()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../api/pdf_download.html#scitex_scholar.pdf_download.ScholarPDFDownloader.download_from_urls"><code class="docutils literal notranslate"><span class="pre">ScholarPDFDownloader.download_from_urls()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../api/pdf_download.html#scitex_scholar.pdf_download.ScholarPDFDownloader.download_open_access"><code class="docutils literal notranslate"><span class="pre">ScholarPDFDownloader.download_open_access()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../api/pdf_download.html#scitex_scholar.pdf_download.ScholarPDFDownloader.download_smart"><code class="docutils literal notranslate"><span class="pre">ScholarPDFDownloader.download_smart()</span></code></a></li>
@@ -522,13 +523,14 @@
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">asyncio</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">hashlib</span>
-<span class="kn">import</span><span class="w"> </span><span class="nn">re</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">time</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Dict</span><span class="p">,</span> <span class="n">List</span><span class="p">,</span> <span class="n">Optional</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">scitex_logging</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">logging</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">tqdm</span><span class="w"> </span><span class="kn">import</span> <span class="n">tqdm</span>
 
+<span class="kn">from</span><span class="w"> </span><span class="nn">scitex_scholar._utils.text._same_paper</span><span class="w"> </span><span class="kn">import</span> <span class="n">is_same_paper</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">scitex_scholar._utils.text._title_match</span><span class="w"> </span><span class="kn">import</span> <span class="n">title_score</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">scitex_scholar.config</span><span class="w"> </span><span class="kn">import</span> <span class="n">ScholarConfig</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">.individual</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
@@ -660,11 +662,13 @@
 
         <span class="c1"># Check cache first</span>
         <span class="n">cache_key</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_get_cache_key</span><span class="p">(</span><span class="n">title</span><span class="p">,</span> <span class="n">doi</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
-        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">use_cache</span> <span class="ow">and</span> <span class="n">cache_key</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_cache</span><span class="p">:</span>
+        <span class="n">asked</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"title"</span><span class="p">:</span> <span class="n">title</span><span class="p">,</span> <span class="s2">"doi"</span><span class="p">:</span> <span class="n">doi</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">}</span>
+        <span class="n">cached</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_cache</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">cache_key</span><span class="p">)</span> <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">use_cache</span> <span class="k">else</span> <span class="kc">None</span>
+        <span class="c1"># Caches written before 1.35 also hold failed requests and other papers.</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_has_answer</span><span class="p">(</span><span class="n">cached</span><span class="p">,</span> <span class="n">asked</span><span class="p">)</span> <span class="ow">and</span> <span class="bp">self</span><span class="o">.</span><span class="n">_is_what_was_asked</span><span class="p">(</span><span class="n">cached</span><span class="p">,</span> <span class="n">asked</span><span class="p">):</span>
             <span class="n">logger</span><span class="o">.</span><span class="n">debug</span><span class="p">(</span><span class="s2">"Using cached search result"</span><span class="p">)</span>
-            <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_cache</span><span class="p">[</span><span class="n">cache_key</span><span class="p">]</span>
+            <span class="k">return</span> <span class="n">cached</span>
 
-        <span class="bp">self</span><span class="o">.</span><span class="n">_last_query_title</span> <span class="o">=</span> <span class="n">title</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_attempted_engines</span> <span class="o">=</span> <span class="nb">set</span><span class="p">()</span>
 
         <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">rotation_manager</span><span class="p">:</span>
@@ -675,7 +679,7 @@
         <span class="k">else</span><span class="p">:</span>
             <span class="n">engine_order</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">engines</span>
 
-        <span class="n">tasks</span> <span class="o">=</span> <span class="p">[]</span>
+        <span class="n">tasks</span><span class="p">,</span> <span class="n">asked_engines</span> <span class="o">=</span> <span class="p">[],</span> <span class="p">[]</span>
         <span class="k">for</span> <span class="n">engine_name</span> <span class="ow">in</span> <span class="n">engine_order</span><span class="p">:</span>
             <span class="n">engine</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_get_engine</span><span class="p">(</span><span class="n">engine_name</span><span class="p">)</span>
             <span class="k">if</span> <span class="n">engine</span><span class="p">:</span>
@@ -684,11 +688,12 @@
                     <span class="n">engine</span><span class="p">,</span> <span class="n">engine_name</span><span class="p">,</span> <span class="n">title</span><span class="p">,</span> <span class="n">doi</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span>
                 <span class="p">)</span>
                 <span class="n">tasks</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">task</span><span class="p">)</span>
+                <span class="n">asked_engines</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">engine_name</span><span class="p">)</span>
 
         <span class="n">results</span> <span class="o">=</span> <span class="k">await</span> <span class="n">asyncio</span><span class="o">.</span><span class="n">gather</span><span class="p">(</span><span class="o">*</span><span class="n">tasks</span><span class="p">,</span> <span class="n">return_exceptions</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 
         <span class="n">engine_results</span> <span class="o">=</span> <span class="p">{}</span>
-        <span class="k">for</span> <span class="n">ii</span><span class="p">,</span> <span class="p">(</span><span class="n">engine_name</span><span class="p">,</span> <span class="n">result</span><span class="p">)</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="nb">zip</span><span class="p">(</span><span class="n">engine_order</span><span class="p">,</span> <span class="n">results</span><span class="p">)):</span>
+        <span class="k">for</span> <span class="n">engine_name</span><span class="p">,</span> <span class="n">result</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">asked_engines</span><span class="p">,</span> <span class="n">results</span><span class="p">):</span>
             <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">result</span><span class="p">,</span> <span class="ne">Exception</span><span class="p">):</span>
                 <span class="n">logger</span><span class="o">.</span><span class="n">debug</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Error from </span><span class="si">{</span><span class="n">engine_name</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="n">result</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
                 <span class="k">continue</span>
@@ -698,15 +703,15 @@
                 <span class="p">)</span>
                 <span class="n">engine_results</span><span class="p">[</span><span class="n">engine_name</span><span class="p">]</span> <span class="o">=</span> <span class="n">result</span>
 
-        <span class="n">combined_result</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_combine_metadata</span><span class="p">(</span><span class="n">engine_results</span><span class="p">)</span>
+        <span class="n">combined_result</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_combine_metadata</span><span class="p">(</span><span class="n">engine_results</span><span class="p">,</span> <span class="n">asked</span><span class="p">)</span>
 
         <span class="n">query_str</span> <span class="o">=</span> <span class="n">_build_readable_query_str</span><span class="p">(</span><span class="n">title</span><span class="p">,</span> <span class="n">doi</span><span class="p">)</span>
 
         <span class="k">if</span> <span class="ow">not</span> <span class="n">combined_result</span><span class="p">:</span>
             <span class="n">logger</span><span class="o">.</span><span class="n">fail</span><span class="p">(</span><span class="sa">f</span><span class="s2">"No metadata found for </span><span class="si">{</span><span class="n">query_str</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+            <span class="k">return</span> <span class="kc">None</span>
 
-        <span class="c1"># Cache result</span>
-        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">use_cache</span> <span class="ow">and</span> <span class="n">combined_result</span><span class="p">:</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">use_cache</span><span class="p">:</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">_cache</span><span class="p">[</span><span class="n">cache_key</span><span class="p">]</span> <span class="o">=</span> <span class="n">combined_result</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">_save_cache</span><span class="p">()</span>
 
@@ -782,7 +787,7 @@
                 <span class="k">elif</span> <span class="n">name</span> <span class="o">==</span> <span class="s2">"CrossRefLocal"</span><span class="p">:</span>
                     <span class="c1"># Get API URL from config (supports SCITEX_SCHOLAR_CROSSREF_API_URL env var)</span>
                     <span class="n">api_url</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">config</span><span class="o">.</span><span class="n">resolve</span><span class="p">(</span>
-                        <span class="s2">"crossref_api_url"</span><span class="p">,</span> <span class="s2">"http://127.0.0.1:3333"</span>
+                        <span class="s2">"crossref_api_url"</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="s2">"http://127.0.0.1:3333"</span>
                     <span class="p">)</span>
                     <span class="bp">self</span><span class="o">.</span><span class="n">_engine_instances</span><span class="p">[</span><span class="n">name</span><span class="p">]</span> <span class="o">=</span> <span class="n">engine_classes</span><span class="p">[</span><span class="n">name</span><span class="p">](</span>
                         <span class="s2">"research@example.com"</span><span class="p">,</span> <span class="n">api_url</span><span class="o">=</span><span class="n">api_url</span>
@@ -790,7 +795,7 @@
                 <span class="k">elif</span> <span class="n">name</span> <span class="o">==</span> <span class="s2">"OpenAlexLocal"</span><span class="p">:</span>
                     <span class="c1"># Get API URL from config (supports SCITEX_SCHOLAR_OPENALEX_API_URL env var)</span>
                     <span class="n">api_url</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">config</span><span class="o">.</span><span class="n">resolve</span><span class="p">(</span>
-                        <span class="s2">"openalex_api_url"</span><span class="p">,</span> <span class="s2">"http://127.0.0.1:31292"</span>
+                        <span class="s2">"openalex_api_url"</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="s2">"http://127.0.0.1:31292"</span>
                     <span class="p">)</span>
                     <span class="bp">self</span><span class="o">.</span><span class="n">_engine_instances</span><span class="p">[</span><span class="n">name</span><span class="p">]</span> <span class="o">=</span> <span class="n">engine_classes</span><span class="p">[</span><span class="n">name</span><span class="p">](</span>
                         <span class="s2">"research@example.com"</span><span class="p">,</span> <span class="n">api_url</span><span class="o">=</span><span class="n">api_url</span>
@@ -855,168 +860,111 @@
             <span class="k">return</span> <span class="kc">None</span></div>
 
 
-<div class="viewcode-block" id="ScholarEngine._extract_identifiers">
-<a class="viewcode-back" href="../../../api/metadata_engines.html#scitex_scholar.metadata_engines.ScholarEngine._extract_identifiers">[docs]</a>
-    <span class="k">def</span><span class="w"> </span><span class="nf">_extract_identifiers</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">metadata</span><span class="p">:</span> <span class="n">Dict</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Dict</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Extract all identifiers from metadata."""</span>
-        <span class="n">ids</span> <span class="o">=</span> <span class="n">metadata</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"id"</span><span class="p">,</span> <span class="p">{})</span>
-        <span class="n">identifiers</span> <span class="o">=</span> <span class="p">{}</span>
+<div class="viewcode-block" id="ScholarEngine._has_answer">
+<a class="viewcode-back" href="../../../api/metadata_engines.html#scitex_scholar.metadata_engines.ScholarEngine._has_answer">[docs]</a>
+    <span class="nd">@staticmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_has_answer</span><span class="p">(</span><span class="n">metadata</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Dict</span><span class="p">],</span> <span class="n">asked</span><span class="p">:</span> <span class="n">Dict</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Whether the record says anything that was not in the question.</span>
 
-        <span class="c1"># Clean and normalize identifiers</span>
-        <span class="k">if</span> <span class="n">ids</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"doi"</span><span class="p">):</span>
-            <span class="n">doi</span> <span class="o">=</span> <span class="nb">str</span><span class="p">(</span><span class="n">ids</span><span class="p">[</span><span class="s2">"doi"</span><span class="p">])</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span>
-            <span class="k">if</span> <span class="n">doi</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s2">"http"</span><span class="p">):</span>
-                <span class="n">doi</span> <span class="o">=</span> <span class="n">doi</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s2">"/"</span><span class="p">)[</span><span class="o">-</span><span class="mi">2</span><span class="p">]</span> <span class="o">+</span> <span class="s2">"/"</span> <span class="o">+</span> <span class="n">doi</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s2">"/"</span><span class="p">)[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>
-            <span class="n">identifiers</span><span class="p">[</span><span class="s2">"doi"</span><span class="p">]</span> <span class="o">=</span> <span class="n">doi</span>
+<span class="sd">        An engine that failed or found nothing gives back the title or the</span>
+<span class="sd">        DOI it was asked for.</span>
+<span class="sd">        """</span>
 
-        <span class="k">if</span> <span class="n">ids</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"pmid"</span><span class="p">):</span>
-            <span class="n">identifiers</span><span class="p">[</span><span class="s2">"pmid"</span><span class="p">]</span> <span class="o">=</span> <span class="nb">str</span><span class="p">(</span><span class="n">ids</span><span class="p">[</span><span class="s2">"pmid"</span><span class="p">])</span>
-
-        <span class="k">if</span> <span class="n">ids</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"arxiv_id"</span><span class="p">):</span>
-            <span class="n">identifiers</span><span class="p">[</span><span class="s2">"arxiv_id"</span><span class="p">]</span> <span class="o">=</span> <span class="nb">str</span><span class="p">(</span><span class="n">ids</span><span class="p">[</span><span class="s2">"arxiv_id"</span><span class="p">])</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span>
-
-        <span class="k">if</span> <span class="n">ids</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"corpus_id"</span><span class="p">):</span>
-            <span class="n">identifiers</span><span class="p">[</span><span class="s2">"corpus_id"</span><span class="p">]</span> <span class="o">=</span> <span class="nb">str</span><span class="p">(</span><span class="n">ids</span><span class="p">[</span><span class="s2">"corpus_id"</span><span class="p">])</span>
-
-        <span class="k">if</span> <span class="n">ids</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"scholar_id"</span><span class="p">):</span>
-            <span class="n">identifiers</span><span class="p">[</span><span class="s2">"scholar_id"</span><span class="p">]</span> <span class="o">=</span> <span class="nb">str</span><span class="p">(</span><span class="n">ids</span><span class="p">[</span><span class="s2">"scholar_id"</span><span class="p">])</span>
-
-        <span class="k">return</span> <span class="n">identifiers</span></div>
-
-
-<div class="viewcode-block" id="ScholarEngine._identifiers_match">
-<a class="viewcode-back" href="../../../api/metadata_engines.html#scitex_scholar.metadata_engines.ScholarEngine._identifiers_match">[docs]</a>
-    <span class="k">def</span><span class="w"> </span><span class="nf">_identifiers_match</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">ids1</span><span class="p">:</span> <span class="n">Dict</span><span class="p">,</span> <span class="n">ids2</span><span class="p">:</span> <span class="n">Dict</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Check if any identifiers match between two papers."""</span>
-        <span class="k">if</span> <span class="ow">not</span> <span class="n">ids1</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">ids2</span><span class="p">:</span>
-            <span class="k">return</span> <span class="kc">False</span>
-
-        <span class="c1"># Check each identifier type</span>
-        <span class="k">for</span> <span class="n">id_type</span> <span class="ow">in</span> <span class="p">[</span><span class="s2">"doi"</span><span class="p">,</span> <span class="s2">"pmid"</span><span class="p">,</span> <span class="s2">"arxiv_id"</span><span class="p">,</span> <span class="s2">"corpus_id"</span><span class="p">,</span> <span class="s2">"scholar_id"</span><span class="p">]:</span>
-            <span class="n">val1</span> <span class="o">=</span> <span class="n">ids1</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">id_type</span><span class="p">)</span>
-            <span class="n">val2</span> <span class="o">=</span> <span class="n">ids2</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">id_type</span><span class="p">)</span>
-            <span class="k">if</span> <span class="n">val1</span> <span class="ow">and</span> <span class="n">val2</span> <span class="ow">and</span> <span class="n">val1</span> <span class="o">==</span> <span class="n">val2</span><span class="p">:</span>
-                <span class="k">return</span> <span class="kc">True</span>
-
-        <span class="k">return</span> <span class="kc">False</span></div>
-
-
-<div class="viewcode-block" id="ScholarEngine._validate_paper_consistency">
-<a class="viewcode-back" href="../../../api/metadata_engines.html#scitex_scholar.metadata_engines.ScholarEngine._validate_paper_consistency">[docs]</a>
-    <span class="k">def</span><span class="w"> </span><span class="nf">_validate_paper_consistency</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">metadata_list</span><span class="p">:</span> <span class="n">List</span><span class="p">[</span><span class="n">Dict</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Check if all metadata refers to same paper by title, exact year, and first author."""</span>
-        <span class="k">if</span> <span class="ow">not</span> <span class="n">metadata_list</span> <span class="ow">or</span> <span class="nb">len</span><span class="p">(</span><span class="n">metadata_list</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mi">2</span><span class="p">:</span>
-            <span class="k">return</span> <span class="kc">True</span>
-
-        <span class="n">first</span> <span class="o">=</span> <span class="n">metadata_list</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
-        <span class="n">first_title</span> <span class="o">=</span> <span class="p">(</span><span class="n">first</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"basic"</span><span class="p">,</span> <span class="p">{})</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"title"</span><span class="p">)</span> <span class="ow">or</span> <span class="s2">""</span><span class="p">)</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span>
-        <span class="n">first_year</span> <span class="o">=</span> <span class="n">first</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"basic"</span><span class="p">,</span> <span class="p">{})</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"year"</span><span class="p">)</span>
-        <span class="n">first_authors</span> <span class="o">=</span> <span class="n">first</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"basic"</span><span class="p">,</span> <span class="p">{})</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"authors"</span><span class="p">,</span> <span class="p">[])</span>
-        <span class="n">first_author_surname</span> <span class="o">=</span> <span class="p">(</span>
-            <span class="n">first_authors</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">split</span><span class="p">()[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span> <span class="k">if</span> <span class="n">first_authors</span> <span class="k">else</span> <span class="s2">""</span>
-        <span class="p">)</span>
-
-        <span class="k">for</span> <span class="n">metadata</span> <span class="ow">in</span> <span class="n">metadata_list</span><span class="p">[</span><span class="mi">1</span><span class="p">:]:</span>
-            <span class="n">title</span> <span class="o">=</span> <span class="p">(</span><span class="n">metadata</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"basic"</span><span class="p">,</span> <span class="p">{})</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"title"</span><span class="p">)</span> <span class="ow">or</span> <span class="s2">""</span><span class="p">)</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span>
-            <span class="n">year</span> <span class="o">=</span> <span class="n">metadata</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"basic"</span><span class="p">,</span> <span class="p">{})</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"year"</span><span class="p">)</span>
-            <span class="n">authors</span> <span class="o">=</span> <span class="n">metadata</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"basic"</span><span class="p">,</span> <span class="p">{})</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"authors"</span><span class="p">,</span> <span class="p">[])</span>
-            <span class="n">first_author</span> <span class="o">=</span> <span class="n">authors</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
-            <span class="k">if</span> <span class="n">first_author</span><span class="p">:</span>
-                <span class="n">author_surname</span> <span class="o">=</span> <span class="n">authors</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">split</span><span class="p">()[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span> <span class="k">if</span> <span class="n">authors</span> <span class="k">else</span> <span class="s2">""</span>
-            <span class="k">else</span><span class="p">:</span>
-                <span class="n">author_surname</span> <span class="o">=</span> <span class="s2">""</span>
-
-            <span class="c1"># Year must be exactly the same</span>
-            <span class="k">if</span> <span class="n">first_year</span> <span class="o">!=</span> <span class="n">year</span><span class="p">:</span>
-                <span class="k">return</span> <span class="kc">False</span>
-
-            <span class="c1"># First author surname must match</span>
-            <span class="k">if</span> <span class="n">first_author_surname</span> <span class="ow">and</span> <span class="n">author_surname</span><span class="p">:</span>
-                <span class="k">if</span> <span class="n">first_author_surname</span> <span class="o">!=</span> <span class="n">author_surname</span><span class="p">:</span>
-                    <span class="k">return</span> <span class="kc">False</span>
-
-            <span class="c1"># Title similarity check</span>
-            <span class="k">if</span> <span class="n">first_title</span> <span class="ow">and</span> <span class="n">title</span><span class="p">:</span>
-                <span class="n">first_words</span> <span class="o">=</span> <span class="nb">set</span><span class="p">(</span><span class="n">first_title</span><span class="o">.</span><span class="n">split</span><span class="p">())</span>
-                <span class="n">title_words</span> <span class="o">=</span> <span class="nb">set</span><span class="p">(</span><span class="n">title</span><span class="o">.</span><span class="n">split</span><span class="p">())</span>
-                <span class="n">overlap</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">first_words</span> <span class="o">&amp;</span> <span class="n">title_words</span><span class="p">)</span>
-                <span class="n">min_len</span> <span class="o">=</span> <span class="nb">min</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">first_words</span><span class="p">),</span> <span class="nb">len</span><span class="p">(</span><span class="n">title_words</span><span class="p">))</span>
-                <span class="k">if</span> <span class="n">overlap</span> <span class="o">&lt;</span> <span class="n">min_len</span> <span class="o">*</span> <span class="mf">0.7</span><span class="p">:</span>
-                    <span class="k">return</span> <span class="kc">False</span>
-
-        <span class="k">return</span> <span class="kc">True</span></div>
-
-
-<div class="viewcode-block" id="ScholarEngine._validate_against_query">
-<a class="viewcode-back" href="../../../api/metadata_engines.html#scitex_scholar.metadata_engines.ScholarEngine._validate_against_query">[docs]</a>
-    <span class="k">def</span><span class="w"> </span><span class="nf">_validate_against_query</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">metadata</span><span class="p">:</span> <span class="n">Dict</span><span class="p">,</span> <span class="n">query_title</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Validate metadata matches the original query with strict title matching."""</span>
-        <span class="k">if</span> <span class="ow">not</span> <span class="n">query_title</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">metadata</span><span class="p">:</span>
-            <span class="k">return</span> <span class="kc">True</span>
-
-        <span class="n">paper_title</span> <span class="o">=</span> <span class="p">(</span><span class="n">metadata</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"basic"</span><span class="p">,</span> <span class="p">{})</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"title"</span><span class="p">)</span> <span class="ow">or</span> <span class="s2">""</span><span class="p">)</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span>
-        <span class="k">if</span> <span class="ow">not</span> <span class="n">paper_title</span><span class="p">:</span>
-            <span class="k">return</span> <span class="kc">False</span>
-
-        <span class="n">query_title</span> <span class="o">=</span> <span class="n">query_title</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span>
-
-        <span class="k">def</span><span class="w"> </span><span class="nf">normalize_title</span><span class="p">(</span><span class="n">text</span><span class="p">):</span>
-            <span class="n">text</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">sub</span><span class="p">(</span><span class="sa">r</span><span class="s2">"[^\w\s]"</span><span class="p">,</span> <span class="s2">" "</span><span class="p">,</span> <span class="n">text</span><span class="p">)</span>
-            <span class="n">text</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">sub</span><span class="p">(</span><span class="sa">r</span><span class="s2">"\s+"</span><span class="p">,</span> <span class="s2">" "</span><span class="p">,</span> <span class="n">text</span><span class="p">)</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span>
+        <span class="k">def</span><span class="w"> </span><span class="nf">plain</span><span class="p">(</span><span class="n">value</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+            <span class="n">text</span> <span class="o">=</span> <span class="nb">str</span><span class="p">(</span><span class="n">value</span><span class="p">)</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span><span class="o">.</span><span class="n">casefold</span><span class="p">()</span>
+            <span class="k">for</span> <span class="n">prefix</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"https://doi.org/"</span><span class="p">,</span> <span class="s2">"http://doi.org/"</span><span class="p">):</span>
+                <span class="n">text</span> <span class="o">=</span> <span class="n">text</span><span class="o">.</span><span class="n">removeprefix</span><span class="p">(</span><span class="n">prefix</span><span class="p">)</span>
             <span class="k">return</span> <span class="n">text</span>
 
-        <span class="n">norm_query</span> <span class="o">=</span> <span class="n">normalize_title</span><span class="p">(</span><span class="n">query_title</span><span class="p">)</span>
-        <span class="n">norm_paper</span> <span class="o">=</span> <span class="n">normalize_title</span><span class="p">(</span><span class="n">paper_title</span><span class="p">)</span>
+        <span class="k">def</span><span class="w"> </span><span class="nf">leaves</span><span class="p">(</span><span class="n">value</span><span class="p">):</span>
+            <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="p">(</span><span class="nb">list</span><span class="p">,</span> <span class="nb">tuple</span><span class="p">)):</span>
+                <span class="k">return</span> <span class="p">[</span><span class="n">leaf</span> <span class="k">for</span> <span class="n">item</span> <span class="ow">in</span> <span class="n">value</span> <span class="k">for</span> <span class="n">leaf</span> <span class="ow">in</span> <span class="n">leaves</span><span class="p">(</span><span class="n">item</span><span class="p">)]</span>
+            <span class="k">return</span> <span class="p">[]</span> <span class="k">if</span> <span class="n">value</span> <span class="ow">in</span> <span class="p">(</span><span class="kc">None</span><span class="p">,</span> <span class="s2">""</span><span class="p">,</span> <span class="kc">False</span><span class="p">)</span> <span class="k">else</span> <span class="p">[</span><span class="n">plain</span><span class="p">(</span><span class="n">value</span><span class="p">)]</span>
 
-        <span class="c1"># Check if normalized query is substring of paper title or vice versa</span>
-        <span class="k">if</span> <span class="n">norm_query</span> <span class="ow">in</span> <span class="n">norm_paper</span> <span class="ow">or</span> <span class="n">norm_paper</span> <span class="ow">in</span> <span class="n">norm_query</span><span class="p">:</span>
+        <span class="n">known</span> <span class="o">=</span> <span class="p">{</span><span class="n">leaf</span> <span class="k">for</span> <span class="n">value</span> <span class="ow">in</span> <span class="n">asked</span><span class="o">.</span><span class="n">values</span><span class="p">()</span> <span class="k">for</span> <span class="n">leaf</span> <span class="ow">in</span> <span class="n">leaves</span><span class="p">(</span><span class="n">value</span><span class="p">)}</span>
+        <span class="k">return</span> <span class="nb">any</span><span class="p">(</span>
+            <span class="n">leaf</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">known</span>
+            <span class="k">for</span> <span class="n">section</span><span class="p">,</span> <span class="n">fields</span> <span class="ow">in</span> <span class="p">(</span><span class="n">metadata</span> <span class="ow">or</span> <span class="p">{})</span><span class="o">.</span><span class="n">items</span><span class="p">()</span>
+            <span class="k">if</span> <span class="n">section</span> <span class="o">!=</span> <span class="s2">"system"</span> <span class="ow">and</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">fields</span><span class="p">,</span> <span class="nb">dict</span><span class="p">)</span>
+            <span class="k">for</span> <span class="n">key</span><span class="p">,</span> <span class="n">value</span> <span class="ow">in</span> <span class="n">fields</span><span class="o">.</span><span class="n">items</span><span class="p">()</span>
+            <span class="k">if</span> <span class="ow">not</span> <span class="n">key</span><span class="o">.</span><span class="n">endswith</span><span class="p">(</span><span class="s2">"_engines"</span><span class="p">)</span>
+            <span class="k">for</span> <span class="n">leaf</span> <span class="ow">in</span> <span class="n">leaves</span><span class="p">(</span><span class="n">value</span><span class="p">)</span>
+        <span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="ScholarEngine._is_what_was_asked">
+<a class="viewcode-back" href="../../../api/metadata_engines.html#scitex_scholar.metadata_engines.ScholarEngine._is_what_was_asked">[docs]</a>
+    <span class="nd">@staticmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_is_what_was_asked</span><span class="p">(</span><span class="n">metadata</span><span class="p">:</span> <span class="n">Dict</span><span class="p">,</span> <span class="n">asked</span><span class="p">:</span> <span class="n">Dict</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Whether the record is the paper asked for.</span>
+
+<span class="sd">        A DOI names one paper; a title given with it only guards against a</span>
+<span class="sd">        wrong DOI, so a typing error in it does no harm.</span>
+<span class="sd">        """</span>
+        <span class="n">title</span> <span class="o">=</span> <span class="n">asked</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"title"</span><span class="p">)</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">title</span><span class="p">:</span>
             <span class="k">return</span> <span class="kc">True</span>
+        <span class="n">basic</span> <span class="o">=</span> <span class="n">metadata</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"basic"</span><span class="p">)</span> <span class="ow">or</span> <span class="p">{}</span>
+        <span class="k">if</span> <span class="n">asked</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"doi"</span><span class="p">)</span> <span class="ow">and</span> <span class="n">title_score</span><span class="p">(</span><span class="n">title</span><span class="p">,</span> <span class="n">basic</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"title"</span><span class="p">)):</span>
+            <span class="k">return</span> <span class="kc">True</span>
+        <span class="k">return</span> <span class="n">is_same_paper</span><span class="p">(</span>
+            <span class="n">title</span><span class="p">,</span>
+            <span class="n">basic</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"title"</span><span class="p">),</span>
+            <span class="n">subtitle</span><span class="o">=</span><span class="n">basic</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"subtitle"</span><span class="p">),</span>
+            <span class="n">year</span><span class="o">=</span><span class="n">asked</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"year"</span><span class="p">),</span>
+            <span class="n">found_year</span><span class="o">=</span><span class="n">basic</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"year"</span><span class="p">),</span>
+            <span class="n">authors</span><span class="o">=</span><span class="n">asked</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"authors"</span><span class="p">),</span>
+            <span class="n">found_authors</span><span class="o">=</span><span class="n">basic</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"authors"</span><span class="p">),</span>
+        <span class="p">)</span></div>
 
-        <span class="c1"># Check word-by-word exact match (order matters)</span>
-        <span class="n">query_words</span> <span class="o">=</span> <span class="n">norm_query</span><span class="o">.</span><span class="n">split</span><span class="p">()</span>
-        <span class="n">paper_words</span> <span class="o">=</span> <span class="n">norm_paper</span><span class="o">.</span><span class="n">split</span><span class="p">()</span>
 
-        <span class="c1"># Find longest common subsequence</span>
-        <span class="n">common_seq_len</span> <span class="o">=</span> <span class="mi">0</span>
-        <span class="k">for</span> <span class="n">ii</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">paper_words</span><span class="p">)):</span>
-            <span class="n">match_len</span> <span class="o">=</span> <span class="mi">0</span>
-            <span class="k">for</span> <span class="n">jj</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">min</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">query_words</span><span class="p">),</span> <span class="nb">len</span><span class="p">(</span><span class="n">paper_words</span><span class="p">)</span> <span class="o">-</span> <span class="n">ii</span><span class="p">)):</span>
-                <span class="k">if</span> <span class="p">(</span>
-                    <span class="n">ii</span> <span class="o">+</span> <span class="n">jj</span> <span class="o">&lt;</span> <span class="nb">len</span><span class="p">(</span><span class="n">paper_words</span><span class="p">)</span>
-                    <span class="ow">and</span> <span class="n">paper_words</span><span class="p">[</span><span class="n">ii</span> <span class="o">+</span> <span class="n">jj</span><span class="p">]</span> <span class="o">==</span> <span class="n">query_words</span><span class="p">[</span><span class="n">jj</span><span class="p">]</span>
-                <span class="p">):</span>
-                    <span class="n">match_len</span> <span class="o">+=</span> <span class="mi">1</span>
-                <span class="k">else</span><span class="p">:</span>
-                    <span class="k">break</span>
-            <span class="n">common_seq_len</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="n">common_seq_len</span><span class="p">,</span> <span class="n">match_len</span><span class="p">)</span>
-
-        <span class="c1"># Require at least 80% of query words in sequence</span>
-        <span class="k">return</span> <span class="n">common_seq_len</span> <span class="o">&gt;=</span> <span class="nb">len</span><span class="p">(</span><span class="n">query_words</span><span class="p">)</span> <span class="o">*</span> <span class="mf">0.8</span></div>
+<div class="viewcode-block" id="ScholarEngine._is_one_paper">
+<a class="viewcode-back" href="../../../api/metadata_engines.html#scitex_scholar.metadata_engines.ScholarEngine._is_one_paper">[docs]</a>
+    <span class="nd">@staticmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_is_one_paper</span><span class="p">(</span><span class="n">one</span><span class="p">:</span> <span class="n">Dict</span><span class="p">,</span> <span class="n">other</span><span class="p">:</span> <span class="n">Dict</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Whether two records of the same question describe one paper."""</span>
+        <span class="n">dois</span> <span class="o">=</span> <span class="p">[</span><span class="nb">str</span><span class="p">((</span><span class="n">m</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"id"</span><span class="p">)</span> <span class="ow">or</span> <span class="p">{})</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"doi"</span><span class="p">)</span> <span class="ow">or</span> <span class="s2">""</span><span class="p">)</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span> <span class="k">for</span> <span class="n">m</span> <span class="ow">in</span> <span class="p">(</span><span class="n">one</span><span class="p">,</span> <span class="n">other</span><span class="p">)]</span>
+        <span class="k">if</span> <span class="n">dois</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="ow">and</span> <span class="n">dois</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">==</span> <span class="n">dois</span><span class="p">[</span><span class="mi">1</span><span class="p">]:</span>
+            <span class="k">return</span> <span class="kc">True</span>
+        <span class="n">a</span><span class="p">,</span> <span class="n">b</span> <span class="o">=</span> <span class="n">one</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"basic"</span><span class="p">)</span> <span class="ow">or</span> <span class="p">{},</span> <span class="n">other</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"basic"</span><span class="p">)</span> <span class="ow">or</span> <span class="p">{}</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">a</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"title"</span><span class="p">)</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">b</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"title"</span><span class="p">):</span>
+            <span class="k">return</span> <span class="kc">True</span>
+        <span class="k">return</span> <span class="n">is_same_paper</span><span class="p">(</span>
+            <span class="n">a</span><span class="p">[</span><span class="s2">"title"</span><span class="p">],</span>
+            <span class="n">b</span><span class="p">[</span><span class="s2">"title"</span><span class="p">],</span>
+            <span class="n">subtitle</span><span class="o">=</span><span class="n">b</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"subtitle"</span><span class="p">),</span>
+            <span class="n">year</span><span class="o">=</span><span class="n">a</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"year"</span><span class="p">),</span>
+            <span class="n">found_year</span><span class="o">=</span><span class="n">b</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"year"</span><span class="p">),</span>
+            <span class="n">authors</span><span class="o">=</span><span class="n">a</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"authors"</span><span class="p">),</span>
+            <span class="n">found_authors</span><span class="o">=</span><span class="n">b</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"authors"</span><span class="p">),</span>
+        <span class="p">)</span></div>
 
 
 <div class="viewcode-block" id="ScholarEngine._combine_metadata">
 <a class="viewcode-back" href="../../../api/metadata_engines.html#scitex_scholar.metadata_engines.ScholarEngine._combine_metadata">[docs]</a>
-    <span class="k">def</span><span class="w"> </span><span class="nf">_combine_metadata</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">engine_results</span><span class="p">:</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Dict</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Dict</span><span class="p">]:</span>
-<span class="w">        </span><span class="sd">"""Combine metadata with query validation."""</span>
-        <span class="k">if</span> <span class="ow">not</span> <span class="n">engine_results</span><span class="p">:</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_combine_metadata</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span> <span class="n">engine_results</span><span class="p">:</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Dict</span><span class="p">],</span> <span class="n">asked</span><span class="p">:</span> <span class="n">Dict</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Dict</span><span class="p">]:</span>
+<span class="w">        </span><span class="sd">"""One record from the answers that are the paper asked for, or None."""</span>
+        <span class="n">answers</span> <span class="o">=</span> <span class="p">{</span>
+            <span class="n">name</span><span class="p">:</span> <span class="n">metadata</span>
+            <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">metadata</span> <span class="ow">in</span> <span class="n">engine_results</span><span class="o">.</span><span class="n">items</span><span class="p">()</span>
+            <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_has_answer</span><span class="p">(</span><span class="n">metadata</span><span class="p">,</span> <span class="n">asked</span><span class="p">)</span>
+        <span class="p">}</span>
+        <span class="n">valid_engines</span><span class="p">:</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Dict</span><span class="p">]</span> <span class="o">=</span> <span class="p">{}</span>
+        <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">metadata</span> <span class="ow">in</span> <span class="n">answers</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+            <span class="n">found</span> <span class="o">=</span> <span class="p">(</span><span class="n">metadata</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"basic"</span><span class="p">)</span> <span class="ow">or</span> <span class="p">{})</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"title"</span><span class="p">)</span>
+            <span class="k">if</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">_is_what_was_asked</span><span class="p">(</span><span class="n">metadata</span><span class="p">,</span> <span class="n">asked</span><span class="p">):</span>
+                <span class="n">logger</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2"> found another paper, not used: </span><span class="si">{</span><span class="n">found</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+            <span class="k">elif</span> <span class="ow">not</span> <span class="nb">all</span><span class="p">(</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">_is_one_paper</span><span class="p">(</span><span class="n">kept</span><span class="p">,</span> <span class="n">metadata</span><span class="p">)</span> <span class="k">for</span> <span class="n">kept</span> <span class="ow">in</span> <span class="n">valid_engines</span><span class="o">.</span><span class="n">values</span><span class="p">()</span>
+            <span class="p">):</span>
+                <span class="n">logger</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2"> has another paper of this title, not used"</span><span class="p">)</span>
+            <span class="k">else</span><span class="p">:</span>
+                <span class="n">valid_engines</span><span class="p">[</span><span class="n">name</span><span class="p">]</span> <span class="o">=</span> <span class="n">metadata</span>
+
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">valid_engines</span><span class="p">:</span>
             <span class="k">return</span> <span class="kc">None</span>
-
-        <span class="n">query_title</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="s2">"_last_query_title"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
-        <span class="n">valid_engines</span> <span class="o">=</span> <span class="p">{}</span>
-        <span class="k">for</span> <span class="n">engine_name</span><span class="p">,</span> <span class="n">metadata</span> <span class="ow">in</span> <span class="n">engine_results</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
-            <span class="k">if</span> <span class="n">metadata</span> <span class="ow">and</span> <span class="bp">self</span><span class="o">.</span><span class="n">_validate_against_query</span><span class="p">(</span><span class="n">metadata</span><span class="p">,</span> <span class="n">query_title</span><span class="p">):</span>
-                <span class="n">valid_engines</span><span class="p">[</span><span class="n">engine_name</span><span class="p">]</span> <span class="o">=</span> <span class="n">metadata</span>
-
-        <span class="k">if</span> <span class="ow">not</span> <span class="n">valid_engines</span><span class="p">:</span>
-            <span class="c1"># Return all engine results without validation if nothing matches</span>
-            <span class="c1"># This allows partial enrichment even if title validation fails</span>
-            <span class="n">logger</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span><span class="s2">"No engines returned matching metadata, using all results"</span><span class="p">)</span>
-            <span class="n">valid_engines</span> <span class="o">=</span> <span class="p">{</span><span class="n">k</span><span class="p">:</span> <span class="n">v</span> <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">engine_results</span><span class="o">.</span><span class="n">items</span><span class="p">()</span> <span class="k">if</span> <span class="n">v</span><span class="p">}</span>
-
-        <span class="c1"># If still no valid engines, return empty structure</span>
-        <span class="k">if</span> <span class="ow">not</span> <span class="n">valid_engines</span><span class="p">:</span>
-            <span class="n">logger</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span><span class="s2">"No engine returned any metadata"</span><span class="p">)</span>
-            <span class="k">return</span> <span class="p">{}</span>
 
         <span class="c1"># Start with the first valid engine as base</span>
         <span class="n">base_metadata</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">valid_engines</span><span class="o">.</span><span class="n">values</span><span class="p">())[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
@@ -1024,6 +972,12 @@
         <span class="c1"># Merge all other valid engines</span>
         <span class="k">for</span> <span class="n">engine_name</span><span class="p">,</span> <span class="n">metadata</span> <span class="ow">in</span> <span class="nb">list</span><span class="p">(</span><span class="n">valid_engines</span><span class="o">.</span><span class="n">items</span><span class="p">())[</span><span class="mi">1</span><span class="p">:]:</span>
             <span class="n">base_metadata</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_merge_metadata_structures</span><span class="p">(</span><span class="n">base_metadata</span><span class="p">,</span> <span class="n">metadata</span><span class="p">)</span>
+
+        <span class="c1"># The DOI as it was asked for: databases differ in upper and lower case.</span>
+        <span class="n">doi</span> <span class="o">=</span> <span class="p">(</span><span class="n">asked</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"doi"</span><span class="p">)</span> <span class="ow">or</span> <span class="s2">""</span><span class="p">)</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s2">"doi.org/"</span><span class="p">)[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>
+        <span class="n">ids</span> <span class="o">=</span> <span class="n">base_metadata</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"id"</span><span class="p">)</span> <span class="ow">or</span> <span class="p">{}</span>
+        <span class="k">if</span> <span class="n">doi</span> <span class="ow">and</span> <span class="nb">str</span><span class="p">(</span><span class="n">ids</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"doi"</span><span class="p">)</span> <span class="ow">or</span> <span class="s2">""</span><span class="p">)</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span> <span class="o">==</span> <span class="n">doi</span><span class="o">.</span><span class="n">lower</span><span class="p">():</span>
+            <span class="n">ids</span><span class="p">[</span><span class="s2">"doi"</span><span class="p">]</span> <span class="o">=</span> <span class="n">doi</span>
 
         <span class="c1"># Track all attempted searches</span>
         <span class="k">if</span> <span class="s2">"system"</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">base_metadata</span><span class="p">:</span>
@@ -1051,6 +1005,26 @@
             <span class="s2">"PubMed"</span><span class="p">:</span> <span class="mi">1</span><span class="p">,</span>
             <span class="s2">"arXiv"</span><span class="p">:</span> <span class="mi">1</span><span class="p">,</span>
         <span class="p">}</span>
+
+        <span class="k">def</span><span class="w"> </span><span class="nf">rank</span><span class="p">(</span><span class="n">engines</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
+            <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">engines</span><span class="p">,</span> <span class="nb">str</span><span class="p">):</span>
+                <span class="n">engines</span> <span class="o">=</span> <span class="p">[</span><span class="n">engines</span><span class="p">]</span>
+            <span class="k">return</span> <span class="n">engine_priority</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">engines</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="k">if</span> <span class="n">engines</span> <span class="k">else</span> <span class="s2">""</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span>
+
+        <span class="c1"># First and last page describe one range: both from the same engine.</span>
+        <span class="n">additional</span> <span class="o">=</span> <span class="p">{</span><span class="n">name</span><span class="p">:</span> <span class="nb">dict</span><span class="p">(</span><span class="n">data</span><span class="p">)</span> <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">data</span> <span class="ow">in</span> <span class="n">additional</span><span class="o">.</span><span class="n">items</span><span class="p">()}</span>
+        <span class="n">pages</span> <span class="o">=</span> <span class="n">additional</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"publication"</span><span class="p">,</span> <span class="p">{})</span>
+        <span class="k">if</span> <span class="n">merged</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"publication"</span><span class="p">,</span> <span class="p">{})</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"first_page"</span><span class="p">)</span> <span class="ow">and</span> <span class="n">pages</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"first_page"</span><span class="p">):</span>
+            <span class="n">keys</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"first_page"</span><span class="p">,</span> <span class="s2">"last_page"</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">rank</span><span class="p">(</span><span class="n">pages</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"first_page_engines"</span><span class="p">))</span> <span class="o">&gt;</span> <span class="n">rank</span><span class="p">(</span>
+                <span class="n">merged</span><span class="p">[</span><span class="s2">"publication"</span><span class="p">]</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"first_page_engines"</span><span class="p">)</span>
+            <span class="p">):</span>
+                <span class="k">for</span> <span class="n">key</span> <span class="ow">in</span> <span class="n">keys</span><span class="p">:</span>
+                    <span class="n">merged</span><span class="p">[</span><span class="s2">"publication"</span><span class="p">][</span><span class="n">key</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
+                    <span class="n">merged</span><span class="p">[</span><span class="s2">"publication"</span><span class="p">][</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">key</span><span class="si">}</span><span class="s2">_engines"</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
+            <span class="k">else</span><span class="p">:</span>
+                <span class="k">for</span> <span class="n">key</span> <span class="ow">in</span> <span class="n">keys</span><span class="p">:</span>
+                    <span class="n">pages</span><span class="o">.</span><span class="n">pop</span><span class="p">(</span><span class="n">key</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
 
         <span class="k">for</span> <span class="n">section</span><span class="p">,</span> <span class="n">section_data</span> <span class="ow">in</span> <span class="n">additional</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
             <span class="k">if</span> <span class="n">section</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">merged</span><span class="p">:</span>
@@ -1088,7 +1062,10 @@
                     <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">value</span><span class="p">)</span> <span class="o">&gt;</span> <span class="nb">len</span><span class="p">(</span><span class="n">current_value</span><span class="p">):</span>
                         <span class="n">should_replace</span> <span class="o">=</span> <span class="kc">True</span>
                 <span class="k">elif</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="nb">str</span><span class="p">)</span> <span class="ow">and</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">current_value</span><span class="p">,</span> <span class="nb">str</span><span class="p">):</span>
-                    <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">value</span><span class="p">)</span> <span class="o">&gt;</span> <span class="nb">len</span><span class="p">(</span><span class="n">current_value</span><span class="p">):</span>
+                    <span class="c1"># The longer text is the fuller abstract or title. For the</span>
+                    <span class="c1"># venue, longer means nothing ("Machine-mediated learning"</span>
+                    <span class="c1"># is not a better "Machine Learning"): priority decides.</span>
+                    <span class="k">if</span> <span class="n">section</span> <span class="o">!=</span> <span class="s2">"publication"</span> <span class="ow">and</span> <span class="nb">len</span><span class="p">(</span><span class="n">value</span><span class="p">)</span> <span class="o">&gt;</span> <span class="nb">len</span><span class="p">(</span><span class="n">current_value</span><span class="p">):</span>
                         <span class="n">should_replace</span> <span class="o">=</span> <span class="kc">True</span>
 
                 <span class="k">if</span> <span class="n">should_replace</span><span class="p">:</span>
@@ -1109,7 +1086,7 @@
     <span class="kn">import</span><span class="w"> </span><span class="nn">asyncio</span>
     <span class="kn">from</span><span class="w"> </span><span class="nn">pprint</span><span class="w"> </span><span class="kn">import</span> <span class="n">pformat</span>
 
-    <span class="kn">from</span><span class="w"> </span><span class="nn">scitex_scholar</span><span class="w"> </span><span class="kn">import</span> <span class="n">ScholarEngine</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">scitex_scholar.metadata_engines.ScholarEngine</span><span class="w"> </span><span class="kn">import</span> <span class="n">ScholarEngine</span>
 
     <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">main_async</span><span class="p">():</span>
         <span class="c1"># Query</span>
