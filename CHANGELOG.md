@@ -60,6 +60,11 @@ this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   a limit left out. Highlights in Zotero PDFs are read, tags find their papers, and files of
   group libraries get the right address. A misspelt Mendeley folder gives an error and no longer
   imports the whole library.
+- Scholar ends only browsers it started itself. Opening a browser profile that was in use closed
+  the browser of the user or of another run; now a message names the process that has it open.
+  Starting the virtual display no longer ends other programs either. The unused function
+  `cleanup_scholar_processes`, which closed every Chrome and every virtual display of the user,
+  is gone.
 - Enrichment fills gaps and replaces nothing. The title and the abstract in your entry were
   exchanged for those of the record found, when its title was longer.
 - An entry without a title is kept, with a warning. It was dropped without a word.
