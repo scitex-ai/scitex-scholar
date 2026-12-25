@@ -7,6 +7,21 @@ this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Fixed
+
+- `library export --format bibtex` makes the key of a paper from the family name of the first
+  author, also for "Smith, John". Before, it took the given name: `John2020_ABCD1234`. The key such
+  a paper had is in the field `ids` of its entry, by which biblatex finds it; with BibTeX, cite
+  the new key.
+- `add_paper` keeps the authors that are given next to the title, not in a section. Before, they
+  were lost.
+- The MCP tool that reads a PDF finds it by the DOI of the paper. Before, it found none.
+
+### Removed
+
+- `handle_project_operations` in `scitex_scholar.cli.handlers`. No command led to it, and its list
+  of a project ended in a `TypeError`. Use `scitex-scholar library list PROJECT`.
+
 ## [1.37.1] - 2026-12-26
 
 ### Changed
