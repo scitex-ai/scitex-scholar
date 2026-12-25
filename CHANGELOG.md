@@ -7,16 +7,39 @@ this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
-### Fixed
+### Changed
 
-- `add_paper` keeps the authors that are given next to the title, not in a section. Before, they
-  were lost.
-- The MCP tool that reads a PDF finds it by the DOI of the paper. Before, it found none.
+- Save and Save of several no longer take a `library_id` from outside that the library does not
+  have. The paper gets an id from its DOI or title; the answer names it.
 
 ### Removed
 
 - `handle_project_operations` in `scitex_scholar.cli.handlers`. No command led to it, and its list
   of a project ended in a `TypeError`. Use `scitex-scholar library list PROJECT`.
+- The folder of a project may be a link, for example to another disk: `library refresh` keeps the
+  project in the records of its papers and renews the links in it, which led nowhere after the
+  move. Before, it took the project out of the records, and could remove a good link and write a
+  dead one. The web page of a local person offers such a project, lists its papers and saves into
+  it. In a host these folders are left out, as before.
+- The MCP tools for the library's status and for checking PDFs find the papers of a project, which
+  lie behind its links, and those of a `MASTER` on another disk. Before, they counted none. The
+  details of the status give title and DOI again, and the id of the paper. The papers of a
+  project are the same as for `library refresh`; no other folder is searched.
+- "Save" in the search and in the citation graph, the import of a `.bib` file and the Zotero import
+  on the web page find a paper that the command line or the hub stored under another id, and fill
+  its record. Before, Save made a second record; two records of one DOI kept the web page from
+  showing the library. The DOI decides, in any spelling. Where one of the two has no DOI, the title
+  must be the same, the first author or the year must be known on both sides, and first author,
+  year (one year apart is the same), volume and first page must not contradict. Two records of one
+  DOI that a library has already are found by `library dedupe`, which sets one of them aside.
+  A `library_id` that comes with a paper and is in the library decides, as before, also when DOI
+  or title were corrected.
+
+### Fixed
+
+- `add_paper` keeps the authors that are given next to the title, not in a section. Before, they
+  were lost.
+- The MCP tool that reads a PDF finds it by the DOI of the paper. Before, it found none.
 
 ## [1.37.1] - 2026-12-26
 
