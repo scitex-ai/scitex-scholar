@@ -11,22 +11,39 @@ Provides PDF downloading functionality from DOIs and BibTeX files.
 from __future__ import annotations
 
 import asyncio
-import json
 import shutil
-from datetime import datetime
+import tempfile
+from itertools import islice, zip_longest
 from pathlib import Path
-from typing import TYPE_CHECKING, Dict, List, Optional, Union
+from typing import TYPE_CHECKING, Dict, List, Optional, Tuple, Union
 
 import scitex_logging as logging
 
-from scitex_scholar._library_files import write_record
 from scitex_scholar.auth.core.AuthenticationGateway import AuthenticationGateway
+from scitex_scholar.config.core._path_helpers import stored_paper_id
 from scitex_scholar.pdf_download.ScholarPDFDownloader import ScholarPDFDownloader
 
 if TYPE_CHECKING:
+    from ..Paper import Paper, PathMetadata
     from ..Papers import Papers
 
 logger = logging.getLogger(__name__)
+
+
+def _name_first(record: PathMetadata, pdf: Path, method: str) -> None:
+    """Name ``pdf`` first in a paper's record, before the PDFs named already.
+
+    ``pdfs_engines`` says for each of ``pdfs`` how it came into the library.
+    """
+    # A library may have moved: the folder and the name tell the file.
+    old = zip_longest(record.pdfs, record.pdfs_engines, fillvalue="unknown")
+    others = [
+        (path, engine)
+        for path, engine in islice(old, len(record.pdfs))
+        if Path(path).parts[-2:] != pdf.parts[-2:]
+    ]
+    record.pdfs = [str(pdf), *(path for path, _ in others)]
+    record.pdfs_engines = [method, *(engine for _, engine in others)]
 
 
 class PDFDownloadMixin:
@@ -38,291 +55,118 @@ class PDFDownloadMixin:
         output_dir: Optional[Path] = None,
         max_concurrent: int = 1,
     ) -> Dict[str, int]:
-        """Download PDFs for given DOIs using ScholarPDFDownloader.
+        """Download the PDFs of these DOIs into the library, one after the other.
 
         Args:
             dois: List of DOI strings
-            output_dir: Output directory (not used - downloads to the library primary store)
-            max_concurrent: Maximum concurrent downloads (default: 1 for sequential)
+            output_dir: Not used: a PDF is stored with its paper in the library
+            max_concurrent: Not used: one browser takes one paper at a time
 
         Returns
         -------
             Dictionary with download statistics
         """
+        results = {"downloaded": 0, "failed": 0, "errors": 0}
         if not dois:
-            return {"downloaded": 0, "failed": 0, "errors": 0}
+            return results
 
-        (
-            browser,
-            context,
-        ) = await self._browser_manager.get_authenticated_browser_and_context_async()
-
+        manager = self._browser_manager
+        _, context = await manager.get_authenticated_browser_and_context_async()
         try:
-            pdf_downloader = ScholarPDFDownloader(
-                context=context,
+            gateway = AuthenticationGateway(
+                auth_manager=self._auth_manager,
+                browser_manager=manager,
                 config=self.config,
             )
-
-            logger.info(
-                f"{self.name}: Starting PDF download for {len(dois)} DOIs "
-                f"(max_concurrent={max_concurrent})"
-            )
-
-            results = await pdf_downloader.download_from_dois(
-                dois=dois,
-                output_dir=str(output_dir) if output_dir else "/tmp/",
-                max_concurrent=max_concurrent,
-            )
-
-            stats = {"downloaded": 0, "failed": 0, "errors": 0}
-            library_dir = self.config.path_manager.library_dir
-            master_dir = library_dir / "MASTER"
-            master_dir.mkdir(parents=True, exist_ok=True)
-
-            for doi, downloaded_paths in zip(dois, results):
-                try:
-                    if downloaded_paths and len(downloaded_paths) > 0:
-                        temp_pdf_path = downloaded_paths[0]
-
-                        paper_id = self.config.path_manager._generate_paper_id(doi=doi)
-                        storage_path = master_dir / paper_id
-                        storage_path.mkdir(parents=True, exist_ok=True)
-
-                        pdf_filename = (
-                            f"DOI_{doi.replace('/', '_').replace(':', '_')}.pdf"
-                        )
-                        master_pdf_path = storage_path / pdf_filename
-                        shutil.move(str(temp_pdf_path), str(master_pdf_path))
-
-                        metadata_file = storage_path / "metadata.json"
-                        if metadata_file.exists():
-                            with open(metadata_file) as f:
-                                metadata = json.load(f)
-                        else:
-                            metadata = {
-                                "doi": doi,
-                                "scitex_id": paper_id,
-                                "created_at": datetime.now().isoformat(),
-                                "created_by": "SciTeX Scholar",
-                            }
-
-                        metadata["pdf_path"] = str(
-                            master_pdf_path.relative_to(library_dir)
-                        )
-                        metadata["pdf_downloaded_at"] = datetime.now().isoformat()
-                        metadata["pdf_size_bytes"] = master_pdf_path.stat().st_size
-                        metadata["updated_at"] = datetime.now().isoformat()
-
-                        write_record(metadata_file, metadata)
-
-                        if self.project not in ["master", "MASTER"]:
-                            self._library_manager.update_symlink(
-                                master_storage_path=storage_path,
-                                project=self.project,
-                            )
-
-                        logger.success(
-                            f"{self.name}: Downloaded and organized PDF for {doi}: "
-                            f"{master_pdf_path}"
-                        )
-                        stats["downloaded"] += 1
-                    else:
-                        logger.warning(f"{self.name}: No PDF downloaded for DOI: {doi}")
-                        stats["failed"] += 1
-
-                except Exception as e:
-                    logger.error(f"{self.name}: Failed to organize PDF for {doi}: {e}")
-                    stats["errors"] += 1
-                    stats["failed"] += 1
-
-            return stats
-
-        finally:
-            await self._browser_manager.close()
-
-    async def _download_pdfs_sequential(
-        self, dois: List[str], output_dir: Optional[Path] = None
-    ) -> Dict[str, int]:
-        """Sequential PDF download with authentication gateway."""
-        results = {"downloaded": 0, "failed": 0, "errors": 0}
-
-        (
-            browser,
-            context,
-        ) = await self._browser_manager.get_authenticated_browser_and_context_async()
-
-        auth_gateway = AuthenticationGateway(
-            auth_manager=self._auth_manager,
-            browser_manager=self._browser_manager,
-            config=self.config,
-        )
-
-        pdf_downloader = ScholarPDFDownloader(
-            context=context,
-            config=self.config,
-        )
-
-        library_dir = self.config.path_manager.library_dir
-        master_dir = library_dir / "MASTER"
-        project_dir = library_dir / self.project
-        master_dir.mkdir(parents=True, exist_ok=True)
-        project_dir.mkdir(parents=True, exist_ok=True)
-
-        for doi in dois:
-            try:
+            downloader = ScholarPDFDownloader(context=context, config=self.config)
+            for doi in dois:
                 logger.info(f"{self.name}: Processing DOI: {doi}")
-
-                _url_context = await auth_gateway.prepare_context_async(
-                    doi=doi, context=context
-                )
-
-                urls = await self._find_urls_for_doi_async(doi, context)
-                pdf_urls = urls.get("urls_pdf", [])
-
-                if not pdf_urls:
-                    logger.warning(f"{self.name}: No PDF URLs found for DOI: {doi}")
+                try:
+                    await gateway.prepare_context_async(doi=doi, context=context)
+                    urls = await self._find_urls_for_doi_async(doi, context)
+                    stored = await self._download_into_library(
+                        doi, urls.get("urls_pdf") or [], downloader
+                    )
+                    results["downloaded" if stored else "failed"] += 1
+                except Exception as e:
+                    logger.error(f"{self.name}: Failed to process {doi}: {e}")
+                    results["errors"] += 1
                     results["failed"] += 1
-                    continue
-
-                downloaded_path = None
-                for pdf_entry in pdf_urls:
-                    pdf_url = (
-                        pdf_entry.get("url")
-                        if isinstance(pdf_entry, dict)
-                        else pdf_entry
-                    )
-
-                    if not pdf_url:
-                        continue
-
-                    temp_output = (
-                        Path("/tmp") / f"{doi.replace('/', '_').replace(':', '_')}.pdf"
-                    )
-
-                    result = await pdf_downloader.download_from_url(
-                        pdf_url=pdf_url, output_path=temp_output
-                    )
-
-                    if result and result.exists():
-                        downloaded_path = result
-                        break
-
-                if downloaded_path:
-                    self._store_downloaded_pdf(
-                        doi, downloaded_path, library_dir, master_dir
-                    )
-                    downloaded_path.unlink()
-                    results["downloaded"] += 1
-                else:
-                    logger.warning(
-                        f"{self.name}: Failed to download any PDF for DOI: {doi}"
-                    )
-                    results["failed"] += 1
-
-            except Exception as e:
-                logger.error(f"{self.name}: Failed to process {doi}: {e}")
-                results["errors"] += 1
-                results["failed"] += 1
-
-        await self._browser_manager.close()
+        finally:
+            await manager.close()
         logger.info(f"{self.name}: PDF download complete: {results}")
         return results
 
-    def _store_downloaded_pdf(
-        self,
-        doi: str,
-        downloaded_path: Path,
-        library_dir: Path,
-        master_dir: Path,
-    ) -> None:
-        """Store downloaded PDF in library structure."""
+    async def _download_into_library(
+        self, doi: str, pdf_urls: List, downloader
+    ) -> Optional[Path]:
+        """Store the first PDF these addresses give; None if none gives one."""
+        with tempfile.TemporaryDirectory() as folder:
+            for entry in pdf_urls:
+                url = entry.get("url") if isinstance(entry, dict) else entry
+                if not url:
+                    continue
+                pdf = await downloader.download_from_url(
+                    pdf_url=url, output_path=Path(folder) / "paper.pdf", doi=doi
+                )
+                if pdf and Path(pdf).exists():
+                    paper_id, paper = await self._paper_with_doi(doi)
+                    context = getattr(downloader, "context", None)
+                    by_hand = getattr(context, "_scitex_is_manual_mode", False)
+                    method = "manual_download" if by_hand else "automated"
+                    return self._store_downloaded_pdf(
+                        paper_id, paper, Path(pdf), method
+                    )
+        logger.warning(f"{self.name}: No PDF could be downloaded for DOI: {doi}")
+        return None
+
+    async def _paper_with_doi(self, doi: str) -> Tuple[str, Paper]:
+        """The stored paper with this DOI, or a new one with its metadata."""
         from ..Paper import Paper
         from ..Papers import Papers
 
-        paper_id = self.config.path_manager._generate_paper_id(doi=doi)
-        storage_path = master_dir / paper_id
-        storage_path.mkdir(parents=True, exist_ok=True)
+        paper_id = stored_paper_id(doi, self.config.get_library_master_dir())
+        if self._library_manager.has_metadata(paper_id):
+            return paper_id, self._library_manager.load_stored_paper(paper_id)
+        paper = Paper()
+        paper.metadata.set_doi(doi)
+        paper = (await self.enrich_papers_async(Papers([paper])))[0]
+        paper.container.scitex_id = paper_id
+        return paper_id, paper
 
-        readable_name = None
-        temp_paper = None
-        try:
-            temp_paper = Paper()
-            temp_paper.metadata.id.doi = doi
-            temp_papers = Papers([temp_paper])
-            enriched = asyncio.run(self.enrich_papers_async(temp_papers))
-            if enriched and len(enriched) > 0:
-                temp_paper = enriched[0]
+    def _store_downloaded_pdf(
+        self, paper_id: str, paper: Paper, pdf: Path, method: str = "automated"
+    ) -> Optional[Path]:
+        """Put ``pdf`` beside the record of ``paper`` and name it there.
 
-            first_author = "Unknown"
-            authors = temp_paper.metadata.basic.authors
-            if authors and len(authors) > 0:
-                author_parts = authors[0].split()
-                if len(author_parts) > 1:
-                    first_author = author_parts[-1]
-                else:
-                    first_author = author_parts[0]
+        A PDF that may be of another paper never replaces an earlier one.
+        """
+        from scitex_scholar.pipelines._pdf_identity import is_pdf_of
 
-            year = temp_paper.metadata.basic.year
-            year_str = str(year) if year else "Unknown"
-
-            journal_clean = "Unknown"
-            journal = temp_paper.metadata.publication.journal
-            if journal:
-                journal_clean = "".join(
-                    c for c in journal if c.isalnum() or c in " "
-                ).replace(" ", "")
-                if not journal_clean:
-                    journal_clean = "Unknown"
-
-            readable_name = f"{first_author}-{year_str}-{journal_clean}"
-        except Exception as exc:
-            logger.debug(
-                f"readable_name generation failed, falling back to DOI form "
-                f"({type(exc).__name__}: {exc})"
+        doi = paper.metadata.id.doi
+        folder = self.config.get_library_master_dir() / paper_id
+        stored = folder / f"DOI_{doi.replace('/', '_').replace(':', '_')}.pdf"
+        if not is_pdf_of(pdf, paper):
+            told = (
+                f"{self.name}: The PDF downloaded for {doi} shows neither this DOI "
+                "nor the title on its first pages."
             )
+            if stored.exists():
+                logger.warning(f"{told} The PDF in the library stays.")
+                return None
+            logger.warning(f"{told} Please check that it is this paper.")
+        folder.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(pdf, stored)
 
-        if not readable_name:
-            readable_name = f"DOI_{doi.replace('/', '_').replace(':', '_')}"
-
-        pdf_filename = f"DOI_{doi.replace('/', '_').replace(':', '_')}.pdf"
-        master_pdf_path = storage_path / pdf_filename
-        shutil.copy2(downloaded_path, master_pdf_path)
-
-        metadata_file = storage_path / "metadata.json"
-        if metadata_file.exists():
-            with open(metadata_file) as f:
-                metadata = json.load(f)
-            logger.debug(f"{self.name}: Loaded existing metadata for {paper_id}")
-        else:
-            metadata = {
-                "doi": doi,
-                "scitex_id": paper_id,
-                "created_at": datetime.now().isoformat(),
-                "created_by": "SciTeX Scholar",
-            }
-
-            if temp_paper:
-                paper_dict = temp_paper.to_dict()
-                for key, value in paper_dict.items():
-                    if value is not None and key not in ["doi", "scitex_id"]:
-                        metadata[key] = value
-
-        metadata["pdf_path"] = str(master_pdf_path.relative_to(library_dir))
-        metadata["pdf_downloaded_at"] = datetime.now().isoformat()
-        metadata["pdf_size_bytes"] = master_pdf_path.stat().st_size
-        metadata["updated_at"] = datetime.now().isoformat()
-
-        write_record(metadata_file, metadata)
-
+        _name_first(paper.metadata.path, stored, method)
+        paper.container.pdf_size_bytes = stored.stat().st_size
+        self._library_manager.save_paper_incremental(paper_id, paper)
         if self.project not in ["master", "MASTER"]:
             self._library_manager.update_symlink(
-                master_storage_path=storage_path,
-                project=self.project,
+                master_storage_path=folder, project=self.project
             )
-
-        logger.success(
-            f"{self.name}: Downloaded PDF for {doi}: MASTER/{paper_id}/{pdf_filename}"
-        )
+        logger.success(f"{self.name}: Downloaded PDF for {doi}: {stored}")
+        return stored
 
     def download_pdfs_from_dois(
         self, dois: List[str], output_dir: Optional[Path] = None

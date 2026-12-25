@@ -33,8 +33,8 @@ class ScholarPDFDownloader:
     """Download PDFs from URLs with multiple fallback strategies.
 
     Strategies tried in order:
-    - Chrome PDF Viewer
-    - Direct Download (ERR_ABORTED)
+    - Direct Download (a file, a PDF in the viewer or in a frame)
+    - Chrome PDF Viewer (a click on its download button)
     - Response Body Extraction
     - Manual Download Fallback
 
@@ -249,8 +249,8 @@ class ScholarPDFDownloader:
             return None
 
         try_download_methods = [
-            ("Chrome PDF", chrome_pdf_wrapper),
             ("Direct Download", direct_download_wrapper),
+            ("Chrome PDF", chrome_pdf_wrapper),
             ("From Response Body", response_body_wrapper),
             ("Manual Download", manual_fallback_wrapper),
         ]

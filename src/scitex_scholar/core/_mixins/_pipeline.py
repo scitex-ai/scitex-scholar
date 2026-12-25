@@ -15,6 +15,7 @@ from typing import TYPE_CHECKING, List, Optional, Union
 
 import scitex_logging as logging
 
+from scitex_scholar.config.core._path_helpers import stored_paper_id
 from scitex_scholar.pdf_download.ScholarPDFDownloader import ScholarPDFDownloader
 from scitex_scholar.url_finder.ScholarURLFinder import ScholarURLFinder
 
@@ -87,8 +88,9 @@ class PipelineMixin:
                 logger.error(f"Could not resolve DOI from title: {title}")
                 raise ValueError(f"Could not resolve DOI from title: {title}")
 
-        paper_id = self.config.path_manager._generate_paper_id(doi=doi)
-        storage_path = self.config.get_library_master_dir() / paper_id
+        master_dir = self.config.get_library_master_dir()
+        paper_id = stored_paper_id(doi, master_dir)
+        storage_path = master_dir / paper_id
 
         logger.info(f"Paper ID: {paper_id}")
         logger.info(f"Storage: {storage_path}")
@@ -96,7 +98,7 @@ class PipelineMixin:
         # Stage 1: Load or create Paper from storage
         logger.info("\nStage 1: Loading/creating metadata...")
         if self._library_manager.has_metadata(paper_id):
-            paper = self._library_manager.load_paper_from_id(paper_id)
+            paper = self._library_manager.load_stored_paper(paper_id)
             logger.info("Loaded existing metadata from storage")
         else:
             paper = Paper()
