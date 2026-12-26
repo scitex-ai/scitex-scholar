@@ -7,6 +7,13 @@ this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Fixed
+
+- Search results of PMC, DOAJ and PLOS leave the journal empty when the source gives none;
+  they said "PMC Open Access", "DOAJ Journal" or "PLOS Journal".
+- PMC search results carry the DOI and the PubMed id; the DOI was looked for in a field that
+  the service does not send.
+
 ## [1.38.0] - 2026-12-26
 
 Save no longer writes a paper twice, keys stay.
