@@ -29,7 +29,11 @@ def _esummary(uid, **over):
         "pubdate": "2023 Jan 5",
         "source": "Frontiers in Testing",
         "volume": "14",
-        "elocationid": "10.1234/test",
+        "articleids": [
+            {"idtype": "pmid", "value": "37808219"},
+            {"idtype": "pmcid", "value": f"PMC{uid}"},
+            {"idtype": "doi", "value": "10.1234/test"},
+        ],
     }
     doc.update(over)
     return {"result": {"uids": [uid], uid: doc}}
@@ -132,3 +136,37 @@ def test_pmc_is_registered_and_selectable():
         _tiers.ONLINE_ENGINES.get("PMC") is PMCSearchEngine,
         canonical,
     ) == (True, ["PMC"])
+
+
+def _one(**over):
+    engine = PMCSearchEngine()
+    engine._session = _StubSession(
+        [("esearch", _esearch("7")), ("esummary", _esummary("7", **over))]
+    )
+    (found,) = engine.search_by_keywords("hippocampus", max_results=1)
+    return found
+
+
+def test_pmc_takes_doi_and_pmid_from_the_list_of_ids():
+    # Arrange
+    given = {}
+    # Act
+    found = _one(**given)
+    # Assert
+    assert (found["id"]["doi"], found["id"]["pmid"]) == ("10.1234/test", "37808219")
+
+
+def test_pmc_leaves_empty_what_the_source_does_not_give():
+    # Arrange
+    given = {"source": "", "articleids": [{"idtype": "pmid", "value": "0"}]}
+    # Act
+    found = _one(**given)
+    # Assert
+    assert (
+        found["publication"]["journal"],
+        found["id"]["doi"],
+        found["id"]["pmid"],
+    ) == (None, None, None)
+
+
+# EOF

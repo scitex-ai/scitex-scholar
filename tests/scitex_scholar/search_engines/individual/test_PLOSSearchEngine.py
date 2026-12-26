@@ -127,3 +127,15 @@ def test_plos_is_registered_and_selectable():
         _tiers.ONLINE_ENGINES.get("PLOS") is PLOSSearchEngine,
         canonical,
     ) == (True, ["PLOS"])
+
+
+def test_plos_leaves_a_missing_journal_empty():
+    # Arrange
+    engine = PLOSSearchEngine()
+    # Act
+    found = engine._solr_doc_to_standard_format({"title": "A paper"})
+    # Assert
+    assert found["publication"]["journal"] is None
+
+
+# EOF
