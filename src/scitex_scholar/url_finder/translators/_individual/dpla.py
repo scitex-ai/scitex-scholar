@@ -16,6 +16,7 @@ Metadata:
 """
 
 import json
+import os
 import re
 from typing import Any, Dict, List, Optional
 
@@ -47,8 +48,6 @@ class DPLATranslator:
         "software": "computerProgram",
         "sound": "audioRecording",
     }
-
-    API_KEY = "910de961922b85c6e95ee1311938ece6"
 
     def detect_web(self, doc, url: str) -> Optional[str]:
         """
@@ -118,8 +117,12 @@ class DPLATranslator:
         Returns:
             List of items
         """
+        api_key = os.environ.get("SCITEX_SCHOLAR_DPLA_API_KEY")
+        if not api_key:
+            raise RuntimeError("Set SCITEX_SCHOLAR_DPLA_API_KEY to use the DPLA API.")
+
         # Construct API URL
-        f"http://api.dp.la/v2/items/{','.join(ids)}?api_key={self.API_KEY}"
+        f"https://api.dp.la/v2/items/{','.join(ids)}?api_key={api_key}"
 
         # In real implementation, would fetch from API
         # For now, return empty list

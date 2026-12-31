@@ -85,7 +85,7 @@ cd src/scitex_scholar
 python -m scitex.scholar \
     --bibtex data/neurovista.bib \
     --enrich \
-    --output data/neurovista_enriched.bib
+    --output ./enriched.bib
 
 # With project storage
 python -m scitex.scholar \
@@ -99,7 +99,7 @@ python -m scitex.scholar \
 ```bash
 # Download from enriched BibTeX (primary storage with project symlinks)
 python -m scitex.scholar \
-    --bibtex data/neurovista_enriched.bib \
+    --bibtex ./enriched.bib \
     --project neurovista \
     --download
 
@@ -140,10 +140,12 @@ python -m scitex.scholar \
 
 ### 4. Filtering Examples
 
+First generate `./enriched.bib` using the enrichment example above.
+
 ```bash
 # Download only high-impact recent papers
 python -m scitex.scholar \
-    --bibtex data/pac-seizure_prediction_enriched.bib \
+    --bibtex ./enriched.bib \
     --project high_impact \
     --year-min 2022 \
     --min-citations 100 \
