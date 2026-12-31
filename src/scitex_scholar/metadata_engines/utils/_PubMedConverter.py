@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 # Timestamp: "2025-08-11 05:35:30 (ywatanabe)"
-# File: /home/ywatanabe/proj/scitex_repo/src/scitex/scholar/metadata/doi/utils/_PubMedConverter.py
+# File: src/scitex_scholar/metadata_engines/utils/_PubMedConverter.py
 # ----------------------------------------
 from __future__ import annotations
 

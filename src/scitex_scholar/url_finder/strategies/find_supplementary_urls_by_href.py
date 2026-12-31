@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 # Timestamp: "2025-10-11 01:19:50 (ywatanabe)"
-# File: /home/ywatanabe/proj/scitex_repo/src/scitex/scholar/url/strategies/find_supplementary_urls_by_href.py
+# File: src/scitex_scholar/url_finder/strategies/find_supplementary_urls_by_href.py
 # ----------------------------------------
 from __future__ import annotations
 

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# File: /home/ywatanabe/proj/scitex-code/src/scitex/scholar/core/oa_cache.py
+# File: src/scitex_scholar/core/oa_cache.py
 """
 Open Access Sources Cache.
 

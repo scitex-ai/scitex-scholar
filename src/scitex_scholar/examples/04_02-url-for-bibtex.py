@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 # Timestamp: "2025-08-22 06:52:13 (ywatanabe)"
-# File: /home/ywatanabe/proj/SciTeX-Code/src/scitex/scholar/examples/04_02-url-for-bibtex.py
+# File: src/scitex_scholar/examples/04_02-url-for-bibtex.py
 # ----------------------------------------
 from __future__ import annotations
 
@@ -289,7 +289,7 @@ def run_main() -> None:
 if __name__ == "__main__":
     run_main()
 
-# /home/ywatanabe/proj/SciTeX-Code/src/scitex/scholar/examples/04_02-url-for-bibtex.py --no-cache-url-finder --browser-mode stealth --n-samples 10
-# /home/ywatanabe/proj/SciTeX-Code/src/scitex/scholar/examples/04_02-url-for-bibtex.py --no-cache-url-finder --browser-mode stealth
+# src/scitex_scholar/examples/04_02-url-for-bibtex.py --no-cache-url-finder --browser-mode stealth --n-samples 10
+# src/scitex_scholar/examples/04_02-url-for-bibtex.py --no-cache-url-finder --browser-mode stealth
 
 # EOF

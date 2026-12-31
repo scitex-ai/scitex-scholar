@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # Timestamp: "2025-10-13 06:32:08 (ywatanabe)"
-# File: /home/ywatanabe/proj/scitex_repo/src/scitex/scholar/url_finder/strategies/find_pdf_urls_by_zotero_translators.py
+# File: src/scitex_scholar/url_finder/strategies/find_pdf_urls_by_zotero_translators.py
 # ----------------------------------------
 from __future__ import annotations
 

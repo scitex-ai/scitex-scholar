@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # Timestamp: "2026-01-24 (ywatanabe)"
-# File: /home/ywatanabe/proj/scitex-python/src/scitex/scholar/storage/_mixins/_resolution.py
+# File: src/scitex_scholar/storage/_mixins/_resolution.py
 
 """
 DOI resolution mixin for LibraryManager.

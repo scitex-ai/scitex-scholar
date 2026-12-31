@@ -11,7 +11,6 @@ checkbox. VERIFY: pins with offline-stubbed HTTP (no network).
 
 from __future__ import annotations
 
-from scitex_scholar.search_engines import _source_tiers as _tiers
 from scitex_scholar.search_engines.individual.DOAJSearchEngine import (
     DOAJSearchEngine,
 )
@@ -120,3 +119,17 @@ def test_doaj_is_registered_selectable_and_checked():
         _tiers.ONLINE_ENGINES.get("DOAJ") is DOAJSearchEngine,
         canonical,
     ) == (True, ["DOAJ"])
+
+
+def test_doaj_leaves_a_missing_journal_empty():
+    # Arrange
+    engine = DOAJSearchEngine()
+
+    # Act
+    found = engine._bibjson_to_standard_format({"title": "A paper"})
+
+    # Assert
+    assert found["publication"]["journal"] is None
+
+
+# EOF

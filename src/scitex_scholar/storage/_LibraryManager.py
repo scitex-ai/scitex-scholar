@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # Timestamp: "2026-01-24 (ywatanabe)"
-# File: /home/ywatanabe/proj/scitex-python/src/scitex/scholar/storage/_LibraryManager.py
+# File: src/scitex_scholar/storage/_LibraryManager.py
 
 """
 Unified manager for Scholar library structure and paper storage.

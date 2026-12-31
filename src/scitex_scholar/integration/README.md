@@ -440,7 +440,7 @@ Most APIs have rate limits:
 
 ## Examples
 
-See `/home/ywatanabe/proj/scitex_repo/src/scitex/scholar/examples/`:
+See `src/scitex_scholar/examples/`:
 - `zotero_integration.py` - Complete Zotero examples
 - `mendeley_integration.py` - Mendeley examples
 - `refman_comparison.py` - Compare multiple managers

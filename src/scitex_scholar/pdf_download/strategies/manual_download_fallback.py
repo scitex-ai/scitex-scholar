@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # Timestamp: "2025-10-13 08:00:08 (ywatanabe)"
-# File: /home/ywatanabe/proj/scitex_repo/src/scitex/scholar/pdf_download/strategies/manual_download_fallback.py
+# File: src/scitex_scholar/pdf_download/strategies/manual_download_fallback.py
 # ----------------------------------------
 from __future__ import annotations
 

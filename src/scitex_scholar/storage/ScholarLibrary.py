@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 # Timestamp: "2025-09-30 04:18:54 (ywatanabe)"
-# File: /home/ywatanabe/proj/scitex_repo/src/scitex/scholar/storage/ScholarLibrary.py
+# File: src/scitex_scholar/storage/ScholarLibrary.py
 # ----------------------------------------
 from __future__ import annotations
 

@@ -351,7 +351,7 @@ if __name__ == "__main__":
 
 **Run test**:
 ```bash
-cd /home/ywatanabe/proj/scitex_repo
+cd .
 python .dev/test_phase1_storage_helpers.py
 ```
 

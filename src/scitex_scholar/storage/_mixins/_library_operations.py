@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # Timestamp: "2026-01-24 (ywatanabe)"
-# File: /home/ywatanabe/proj/scitex-python/src/scitex/scholar/storage/_mixins/_library_operations.py
+# File: src/scitex_scholar/storage/_mixins/_library_operations.py
 
 """
 Library operations mixin for LibraryManager.

@@ -1,7 +1,7 @@
 <!-- ---
 !-- Timestamp: 2025-09-30 21:05:08
 !-- Author: ywatanabe
-!-- File: /home/ywatanabe/proj/SciTeX-Code/src/scitex/scholar/core/README.md
+!-- File: src/scitex_scholar/core/README.md
 !-- --- -->
 
 # Scholar Module - Global Entry Point

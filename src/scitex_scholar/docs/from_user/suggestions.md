@@ -1,7 +1,7 @@
 <!-- ---
 !-- Timestamp: 2025-07-31 17:24:35
 !-- Author: ywatanabe
-!-- File: /home/ywatanabe/proj/scitex_repo/src/scitex/scholar/docs/suggestions.md
+!-- File: src/scitex_scholar/docs/from_user/suggestions.md
 !-- --- -->
 
 Of course. It's easy to get lost when an automated process creates many files. Your agent is working hard but has made one critical mistake that is causing all the timeouts and confusion.

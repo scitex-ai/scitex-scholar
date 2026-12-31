@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 # Timestamp: "2025-08-07 13:58:10 (ywatanabe)"
-# File: /home/ywatanabe/proj/scitex_repo/src/scitex/scholar/auth/library/_BaseAuthenticator.py
+# File: src/scitex_scholar/auth/providers/BaseAuthenticator.py
 # ----------------------------------------
 from __future__ import annotations
 

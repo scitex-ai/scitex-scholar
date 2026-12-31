@@ -90,8 +90,7 @@ jobs:
     # branch's history remains linear-via-PR.
     needs: sphinx-via-org-reusable
     if: github.event_name == 'push' && github.ref == 'refs/heads/develop'
-    # PS-169: self-hosted like the rest of CI, not GitHub-hosted.
-    runs-on: ${{ fromJSON(vars.CI_RUNS_ON || '["self-hosted","Linux","X64","scitex-ci"]') }}
+    runs-on: ubuntu-24.04
     # Rolling vendor PR (option b): one run's refresh supersedes the
     # previous, so cancel the stale run instead of racing force-pushes.
     concurrency:

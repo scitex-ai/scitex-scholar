@@ -204,7 +204,7 @@ async def main():
     parser.add_argument(
         "--csv",
         type=str,
-        default="/home/ywatanabe/proj/SciTeX-Code/src/scitex/scholar/examples/99_maintenance_out/data/scholar/pac_title_and_doi_url.csv",
+        default="papers.csv",
         help="Path to CSV file with DOIs",
     )
     parser.add_argument(

@@ -325,7 +325,7 @@ pip install pyzotero
 
 ## Examples
 
-See `/home/ywatanabe/proj/scitex_repo/src/scitex/scholar/examples/zotero_integration.py` for complete examples.
+See `src/scitex_scholar/examples/zotero_integration.py` for complete examples.
 
 ## License
 

@@ -244,7 +244,7 @@ The `ImpactFactorEngine` uses a JCR (Journal Citation Reports) database:
 Test script: `/src/scitex/scholar/.dev/test_impactor_integration.py`
 
 ```bash
-cd /home/ywatanabe/proj/scitex-code/src/scitex/scholar
+cd src/scitex_scholar
 python .dev/test_impactor_integration.py
 ```
 

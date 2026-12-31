@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 # Timestamp: "2025-08-12 14:26:28 (ywatanabe)"
-# File: /home/ywatanabe/proj/scitex_repo/src/scitex/scholar/storage/_LibraryCacheManager.py
+# File: src/scitex_scholar/storage/_LibraryCacheManager.py
 # ----------------------------------------
 from __future__ import annotations
 

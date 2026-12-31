@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 # Timestamp: "2025-10-13 07:26:24 (ywatanabe)"
-# File: /home/ywatanabe/proj/scitex_repo/src/scitex/scholar/examples/06_find_and_download.py
+# File: src/scitex_scholar/examples/06_find_and_download.py
 # ----------------------------------------
 from __future__ import annotations
 
@@ -218,6 +218,6 @@ def run_main():
 if __name__ == "__main__":
     run_main()
 
-# /home/ywatanabe/proj/SciTeX-Code/src/scitex/scholar/examples/06_find_and_download.py --doi 10.1016/j.neubiorev.2020.07.005 -bm interactive
+# src/scitex_scholar/examples/06_find_and_download.py --doi 10.1016/j.neubiorev.2020.07.005 -bm interactive
 
 # EOF

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 # Timestamp: "2025-10-10 03:24:07 (ywatanabe)"
-# File: /home/ywatanabe/proj/scitex_repo/src/scitex/scholar/auth/AuthenticationGateway.py
+# File: src/scitex_scholar/auth/core/AuthenticationGateway.py
 # ----------------------------------------
 from __future__ import annotations
 

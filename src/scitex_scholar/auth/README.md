@@ -1,7 +1,7 @@
 <!-- ---
 !-- Timestamp: 2025-08-09 01:15:13
 !-- Author: ywatanabe
-!-- File: /home/ywatanabe/proj/scitex_repo/src/scitex/scholar/auth/README.md
+!-- File: src/scitex_scholar/auth/README.md
 !-- --- -->
 
 # Authentication Module

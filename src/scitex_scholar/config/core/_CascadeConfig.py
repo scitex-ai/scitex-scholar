@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 # Timestamp: "2025-08-18 18:36:53 (ywatanabe)"
-# File: /home/ywatanabe/proj/SciTeX-Code/src/scitex/scholar/config/_CascadeConfig.py
+# File: src/scitex_scholar/config/core/_CascadeConfig.py
 # ----------------------------------------
 from __future__ import annotations
 

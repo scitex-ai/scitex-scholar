@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 # Timestamp: "2025-08-16 23:56:08 (ywatanabe)"
-# File: /home/ywatanabe/proj/SciTeX-Code/src/scitex/scholar/cli/download_pdf.py
+# File: src/scitex_scholar/cli/download_pdf.py
 # ----------------------------------------
 from __future__ import annotations
 

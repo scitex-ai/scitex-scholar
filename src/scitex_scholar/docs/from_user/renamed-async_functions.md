@@ -1,7 +1,7 @@
 <!-- ---
 !-- Timestamp: 2025-08-06 15:14:51
 !-- Author: ywatanabe
-!-- File: /home/ywatanabe/proj/scitex_repo/src/scitex/scholar/docs/from_user/renamed-async_functions.md
+!-- File: src/scitex_scholar/docs/from_user/renamed-async_functions.md
 !-- --- -->
 
 # This works
@@ -45,7 +45,7 @@ File: docs/from_agents/feature-requests/scholar-openathens-authentication.md
   47   5     async def download_with_auth_async(self, url: str, session: Session) -> bytes:
   55   1 async def download_pdf_async(self, doi: str) -> Optional[Path]:
 
-File: docs/zenrows_official/with_playwright.md
+File: docs/zenrows-references.md
   60   1 async def scrape_asyncr_async():
  111   1 async def scrape_asyncr_async(url):
 

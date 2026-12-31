@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 # Timestamp: "2025-08-21 22:00:58 (ywatanabe)"
-# File: /home/ywatanabe/proj/SciTeX-Code/src/scitex/scholar/examples/02_browser.py
+# File: src/scitex_scholar/examples/02_browser.py
 # ----------------------------------------
 from __future__ import annotations
 

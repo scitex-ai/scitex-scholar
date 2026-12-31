@@ -113,6 +113,9 @@ class PMCSearchEngine(BaseSearchEngine):
         record = payload.get(str(pmc_id), {})
         if not record:
             return None
+        return self._record_to_standard_format(pmc_id, record)
+
+    def _record_to_standard_format(self, pmc_id: str, record: dict) -> dict:
         title = record.get("title") or None
         authors = [
             a.get("name", "").strip()
@@ -123,13 +126,19 @@ class PMCSearchEngine(BaseSearchEngine):
         pubdate = record.get("pubdate", "") or ""
         if len(pubdate) >= 4 and pubdate[:4].isdigit():
             year = int(pubdate[:4])
-        journal = record.get("source") or "PMC Open Access"
-        doi = record.get("elocationid") or None
-        if doi and not doi.startswith("10."):
-            doi = None
+        journal = record.get("source") or None
+        given = {
+            str(one.get("idtype", "")).lower(): str(one.get("value") or "").strip()
+            for one in record.get("articleids") or []
+        }
+        doi = given.get("doi") or None
+        pmid = given.get("pmid") or given.get("pubmed") or None
+        if pmid == "0":  # PMC's word for "not in PubMed"
+            pmid = None
         return {
             "id": {
                 "pmc": f"PMC{pmc_id}",
+                "pmid": pmid,
                 "doi": doi,
                 "doi_engines": [self.name] if doi else None,
             },

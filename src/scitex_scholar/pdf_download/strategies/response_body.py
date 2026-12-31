@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 # Timestamp: "2025-10-13 08:02:32 (ywatanabe)"
-# File: /home/ywatanabe/proj/scitex_repo/src/scitex/scholar/pdf_download/strategies/response_body.py
+# File: src/scitex_scholar/pdf_download/strategies/response_body.py
 # ----------------------------------------
 from __future__ import annotations
 

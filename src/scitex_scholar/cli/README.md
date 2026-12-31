@@ -1,7 +1,7 @@
 <!-- ---
 !-- Timestamp: 2025-10-06 11:30:00
 !-- Author: ywatanabe
-!-- File: /home/ywatanabe/proj/scitex_repo/src/scitex/scholar/cli/README.md
+!-- File: src/scitex_scholar/cli/README.md
 !-- --- -->
 
 # SciTeX Scholar CLI Documentation
@@ -81,7 +81,7 @@ Where:
 
 ```bash
 # Enrich neurovista dataset
-cd /home/ywatanabe/proj/scitex_repo/src/scitex/scholar
+cd src/scitex_scholar
 python -m scitex.scholar \
     --bibtex data/neurovista.bib \
     --enrich \
@@ -328,7 +328,7 @@ python -m scitex.scholar chrome
 
 | Component | Location |
 |-----------|----------|
-| **Main Entry** | `/home/ywatanabe/proj/scitex_repo/src/scitex/scholar/__main__.py` |
+| **Main Entry** | `src/scitex_scholar/_cli_main.py` |
 | **Library** | `~/.scitex/scholar/library/` |
 | **URL Cache** | `~/.scitex/scholar/cache/url_finder/` |
 | **Browser Profiles** | `~/.scitex/scholar/cache/chrome/` |

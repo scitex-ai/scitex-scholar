@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 # Timestamp: "2026-01-22 16:32:41 (ywatanabe)"
-# File: /home/ywatanabe/proj/scitex-code/src/scitex/scholar/pipelines/ScholarPipelineBibTeX.py
+# File: src/scitex_scholar/pipelines/ScholarPipelineBibTeX.py
 
 
 """

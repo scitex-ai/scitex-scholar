@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 # Timestamp: "2025-10-11 07:52:38 (ywatanabe)"
-# File: /home/ywatanabe/proj/scitex_repo/src/scitex/scholar/auth/gateway/_OpenURLResolver.py
+# File: src/scitex_scholar/auth/gateway/_OpenURLResolver.py
 # ----------------------------------------
 from __future__ import annotations
 

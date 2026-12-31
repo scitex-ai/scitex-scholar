@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 # Timestamp: "2025-10-08 06:23:06 (ywatanabe)"
-# File: /home/ywatanabe/proj/scitex_repo/src/scitex/scholar/engines/utils/_standardize_metadata.py
+# File: src/scitex_scholar/metadata_engines/utils/_standardize_metadata.py
 # ----------------------------------------
 from __future__ import annotations
 
@@ -334,7 +334,7 @@ def to_bibtex_entry(metadata, key=None):
 # #!/usr/bin/env python3
 # # -*- coding: utf-8 -*-
 # # Timestamp: "2025-08-14 06:53:44 (ywatanabe)"
-# # File: /home/ywatanabe/proj/SciTeX-Code/src/scitex/scholar/metadata/doi/utils/_standardize_metadata.py
+# # File: src/scitex_scholar/metadata_engines/utils/_standardize_metadata.py
 # # ----------------------------------------
 # from __future__ import annotations
 # import os

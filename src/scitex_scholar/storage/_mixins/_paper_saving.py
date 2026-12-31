@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # Timestamp: "2026-01-24 (ywatanabe)"
-# File: /home/ywatanabe/proj/scitex-python/src/scitex/scholar/storage/_mixins/_paper_saving.py
+# File: src/scitex_scholar/storage/_mixins/_paper_saving.py
 
 """
 Paper saving mixin for LibraryManager.
