@@ -18,7 +18,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Optional
 
-import pymupdf
+from . import pymupdf
 
 from ._annotator import add_legend_page, apply_highlights
 from ._blocks import Block, extract_blocks

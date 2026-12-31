@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 # Timestamp: "2025-10-12 07:17:04 (ywatanabe)"
-# File: /home/ywatanabe/proj/scitex_repo/src/scitex/scholar/impact_factor/jcr/build_database.py
+# File: src/scitex_scholar/impact_factor/jcr/build_database.py
 # ----------------------------------------
 from __future__ import annotations
 

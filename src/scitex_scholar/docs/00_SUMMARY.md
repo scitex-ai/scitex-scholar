@@ -102,12 +102,12 @@ rm -rf ~/.scitex/scholar/library/neurovista/pdfs
 
 ## 📁 File Locations
 
-- **Main Entry**: `/home/ywatanabe/proj/scitex_repo/src/scitex/scholar/__main__.py`
-- **Scholar Interface**: `/home/ywatanabe/proj/SciTeX-Code/src/scitex/scholar/core/Scholar.py`
+- **Main Entry**: `src/scitex_scholar/_cli_main.py`
+- **Scholar Interface**: `src/scitex_scholar/core/Scholar.py`
 - **Storage**: `~/.scitex/scholar/library/`
 - **Documentation**:
-  - `/home/ywatanabe/proj/scitex_repo/src/scitex/scholar/README.md`
-  - `/home/ywatanabe/proj/scitex_repo/src/scitex/scholar/cli/README.md`
+  - `src/scitex_scholar/README.md`
+  - `src/scitex_scholar/cli/README.md`
 
 ## 🔄 Next Steps
 

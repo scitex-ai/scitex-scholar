@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 # Timestamp: "2025-10-10 01:33:13 (ywatanabe)"
-# File: /home/ywatanabe/proj/scitex_repo/src/scitex/scholar/url/strategies/publisher_patterns.py
+# File: src/scitex_scholar/url_finder/strategies/find_pdf_urls_by_publisher_patterns.py
 # ----------------------------------------
 from __future__ import annotations
 

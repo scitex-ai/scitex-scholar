@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # Timestamp: "2025-10-13 05:03:58 (ywatanabe)"
-# File: /home/ywatanabe/proj/scitex_repo/src/scitex/scholar/config/core/_PathManager.py
+# File: src/scitex_scholar/config/core/_PathManager.py
 # ----------------------------------------
 from __future__ import annotations
 

@@ -12,7 +12,6 @@ hub dirt). Shape follows `PubMedSearchEngine` + offline-stubbed pins.
 
 from __future__ import annotations
 
-from scitex_scholar.search_engines import _source_tiers as _tiers
 from scitex_scholar.search_engines.individual.PMCSearchEngine import (
     PMCSearchEngine,
 )
@@ -29,7 +28,11 @@ def _esummary(uid, **over):
         "pubdate": "2023 Jan 5",
         "source": "Frontiers in Testing",
         "volume": "14",
-        "elocationid": "10.1234/test",
+        "articleids": [
+            {"idtype": "pmid", "value": "37808219"},
+            {"idtype": "pmcid", "value": f"PMC{uid}"},
+            {"idtype": "doi", "value": "10.1234/test"},
+        ],
     }
     doc.update(over)
     return {"result": {"uids": [uid], uid: doc}}
@@ -124,7 +127,9 @@ def test_pmc_failure_returns_empty_never_raises():
 
 
 def test_pmc_is_registered_and_selectable():
-    # Arrange (no Arrange step: static registration inspection)
+    # Arrange
+    from scitex_scholar.search_engines import _source_tiers as _tiers
+
     # Act
     canonical = _tiers.normalize_sources("pmc")
     # Assert -- engine registered, alias resolves.
@@ -132,3 +137,34 @@ def test_pmc_is_registered_and_selectable():
         _tiers.ONLINE_ENGINES.get("PMC") is PMCSearchEngine,
         canonical,
     ) == (True, ["PMC"])
+
+
+def test_pmc_takes_doi_and_pmid_from_the_list_of_ids():
+    # Arrange
+    engine = PMCSearchEngine()
+    response = _esummary("7")
+
+    # Act
+    found = engine._record_to_standard_format("7", response["result"]["7"])
+
+    # Assert
+    assert (found["id"]["doi"], found["id"]["pmid"]) == ("10.1234/test", "37808219")
+
+
+def test_pmc_leaves_empty_what_the_source_does_not_give():
+    # Arrange
+    engine = PMCSearchEngine()
+    record = {"source": "", "articleids": [{"idtype": "pmid", "value": "0"}]}
+
+    # Act
+    found = engine._record_to_standard_format("7", record)
+
+    # Assert
+    assert (
+        found["publication"]["journal"],
+        found["id"]["doi"],
+        found["id"]["pmid"],
+    ) == (None, None, None)
+
+
+# EOF

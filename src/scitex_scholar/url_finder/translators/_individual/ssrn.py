@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 # Timestamp: "2025-10-09 23:39:08 (ywatanabe)"
-# File: /home/ywatanabe/proj/zotero-translators-python/src/zotero_translators_python/individual/ssrn.py
+# File: src/scitex_scholar/url_finder/translators/_individual/ssrn.py
 # ----------------------------------------
 from __future__ import annotations
 

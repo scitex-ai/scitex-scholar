@@ -1,7 +1,7 @@
 <!-- ---
 !-- Timestamp: 2025-08-07 07:02:22
 !-- Author: ywatanabe
-!-- File: /home/ywatanabe/proj/scitex_repo/src/scitex/scholar/docs/from_user/crawl4ai.md
+!-- File: src/scitex_scholar/docs/from_user/crawl4ai.md
 !-- --- -->
 
 # https://github.com/unclecode/crawl4ai

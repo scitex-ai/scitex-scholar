@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 # Timestamp: "2025-10-11 07:53:46 (ywatanabe)"
-# File: /home/ywatanabe/proj/scitex_repo/src/scitex/scholar/browser/ScholarBrowserManager.py
+# File: src/scitex_scholar/browser/ScholarBrowserManager.py
 # ----------------------------------------
 from __future__ import annotations
 

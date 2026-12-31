@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # Timestamp: "2025-08-04 08:15:00 (ywatanabe)"
-# File: /home/ywatanabe/proj/scitex_repo/src/scitex/scholar/doi/utils/__init__.py
+# File: src/scitex_scholar/metadata_engines/utils/__init__.py
 # ----------------------------------------
 from __future__ import annotations
 

@@ -7,12 +7,13 @@ this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
-## [1.38.0] - 2026-12-26
+## [1.38.0] - 2026-12-31
 
 Save no longer writes a paper twice, keys stay.
 
 ### Changed
 
+- Semantic PDF highlighting uses the optional `scitex-scholar[all]` install.
 - The key of a paper in `library export --format bibtex` stays when author or year are corrected
   later; the record keeps it in `container.export_key`. A paper that is in the library already keeps
   the key that every earlier export gave it, also where that is the given name ("Smith, John" is
@@ -23,11 +24,16 @@ Save no longer writes a paper twice, keys stay.
 
 ### Removed
 
+- Bundled copies of ZenRows documentation and articles were replaced with links and short summaries.
 - `handle_project_operations` in `scitex_scholar.cli.handlers`. No command led to it, and its list
   of a project ended in a `TypeError`. Use `scitex-scholar library list PROJECT`.
 
 ### Fixed
 
+- Search results of PMC, DOAJ and PLOS leave the journal empty when the source gives none;
+  they said "PMC Open Access", "DOAJ Journal" or "PLOS Journal".
+- PMC search results carry the DOI and the PubMed id; the DOI was looked for in a field that
+  the service does not send.
 - The resolution of DOIs from Python no longer replaces the record of a paper that the library has.
   In all versions so far, `LibraryManager.resolve_and_create_library_structure` (also `..._async`)
   wrote it anew. Lost were its projects, the list of its PDFs, the key of the `.bib` file, the day it

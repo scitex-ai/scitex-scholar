@@ -37,6 +37,8 @@ Five rhetorical categories, five colours:
 Precision-biased: when a sentence does not clearly fall into one category, the classifier
 returns ``none`` and no highlight is drawn.
 
+Install the PDF highlighting dependencies with ``pip install 'scitex-scholar[all]'``.
+
 Pipeline
 --------
 

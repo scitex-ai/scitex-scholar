@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 # Timestamp: "2025-10-11 07:54:32 (ywatanabe)"
-# File: /home/ywatanabe/proj/scitex_repo/src/scitex/scholar/auth/utils/AuthCacheManager.py
+# File: src/scitex_scholar/auth/session/AuthCacheManager.py
 # ----------------------------------------
 from __future__ import annotations
 

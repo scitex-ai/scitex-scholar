@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 # Timestamp: "2025-10-10 00:48:00 (ywatanabe)"
-# File: /home/ywatanabe/proj/scitex_repo/src/scitex/scholar/auth/ScholarAuthManager.py
+# File: src/scitex_scholar/auth/ScholarAuthManager.py
 # ----------------------------------------
 from __future__ import annotations
 

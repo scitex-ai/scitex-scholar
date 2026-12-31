@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 # Timestamp: "2025-10-10 01:11:16 (ywatanabe)"
-# File: /home/ywatanabe/proj/zotero-translators-python/src/zotero_translators_python/core/registry.py
+# File: src/scitex_scholar/url_finder/translators/_core/registry.py
 # ----------------------------------------
 from __future__ import annotations
 

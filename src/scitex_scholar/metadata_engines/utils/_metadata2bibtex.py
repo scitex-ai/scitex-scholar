@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 # Timestamp: "2025-08-22 22:12:13 (ywatanabe)"
-# File: /home/ywatanabe/proj/SciTeX-Code/src/scitex/scholar/engines/utils/_metadata2bibtex.py
+# File: src/scitex_scholar/metadata_engines/utils/_metadata2bibtex.py
 # ----------------------------------------
 from __future__ import annotations
 

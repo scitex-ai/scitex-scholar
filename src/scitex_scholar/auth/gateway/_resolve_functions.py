@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 # Timestamp: "2025-10-10 03:24:00 (ywatanabe)"
-# File: /home/ywatanabe/proj/scitex_repo/src/scitex/scholar/auth/gateway/_resolve_functions.py
+# File: src/scitex_scholar/auth/gateway/_resolve_functions.py
 # ----------------------------------------
 from __future__ import annotations
 

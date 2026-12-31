@@ -22,3 +22,37 @@ def test_import__annotator_module_loads_via_importorskip():
     mod = pytest.importorskip(name)
     # Assert
     assert mod.__name__ == name
+
+
+def test_pdf_highlight_explains_how_to_install_the_optional_backend():
+    # Arrange
+    import subprocess
+    import sys
+    from pathlib import Path
+
+    source = Path(__file__).resolve().parents[3] / "src"
+    script = """
+import sys
+
+sys.path.insert(0, sys.argv[1])
+import scitex_scholar
+
+try:
+    import scitex_scholar.pdf_highlight
+except ModuleNotFoundError as exc:
+    print(exc)
+"""
+
+    # Act
+    result = subprocess.run(
+        [sys.executable, "-I", "-S", "-c", script, str(source)],
+        check=True,
+        capture_output=True,
+        text=True,
+    )
+
+    # Assert
+    assert result.stdout.strip() == (
+        "Semantic PDF highlighting requires PyMuPDF. "
+        "Install it with pip install 'scitex-scholar[all]'."
+    )

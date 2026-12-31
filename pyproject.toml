@@ -61,8 +61,6 @@ dependencies = [
     # aiohttp is imported at module level in core/journal_normalizer,
     # core/open_access, core/oa_cache, and several metadata engines.
     "aiohttp>=3.8.0",
-    # pymupdf is imported at module level in pdf_highlight/*.
-    "pymupdf>=1.24.0",
     "beautifulsoup4>=4.12.0",
     "bibtexparser>=1.4.0",
     "feedparser>=6.0.0",
@@ -151,8 +149,8 @@ dev = [
     # tests/integration/test_clew_integration.py — used (with importorskip)
     # to exercise the optional scitex-clew provenance path in storage/PaperIO.
     "scitex-clew>=0.1.0",
-    # `[pdf]`-era completeness; pdfplumber is the bundled PDF text-layer
-    # backend exercised by pdf_highlight/* code paths.
+    # PDF text parsing and semantic highlighting.
+    "pymupdf>=1.24.0",
     "pdfplumber>=0.9.0",
     # the DOI printed on a PDF; validation of PDFs
     "pypdf>=3.0.0",
@@ -181,6 +179,7 @@ all = [
     "scitex-clew>=0.1.0",
     "openpyxl>=3.1.0",
     "fastmcp>=2.0.0",
+    "pymupdf>=1.24.0",
     "pdfplumber>=0.9.0",
     # the DOI printed on a PDF; validation of PDFs
     "pypdf>=3.0.0",

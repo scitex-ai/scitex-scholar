@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 # Timestamp: "2025-10-08 06:23:39 (ywatanabe)"
-# File: /home/ywatanabe/proj/scitex_repo/src/scitex/scholar/engines/individual/ArXivEngine.py
+# File: src/scitex_scholar/metadata_engines/individual/ArXivEngine.py
 # ----------------------------------------
 from __future__ import annotations
 

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 # Timestamp: "2025-08-22 00:00:41 (ywatanabe)"
-# File: /home/ywatanabe/proj/SciTeX-Code/src/scitex/scholar/engines/individual/OpenAlexEngine.py
+# File: src/scitex_scholar/metadata_engines/individual/OpenAlexEngine.py
 # ----------------------------------------
 from __future__ import annotations
 

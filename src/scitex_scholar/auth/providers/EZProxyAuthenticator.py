@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 # Timestamp: "2025-10-10 00:41:41 (ywatanabe)"
-# File: /home/ywatanabe/proj/scitex_repo/src/scitex/scholar/auth/library/_EZProxyAuthenticator.py
+# File: src/scitex_scholar/auth/providers/EZProxyAuthenticator.py
 # ----------------------------------------
 from __future__ import annotations
 

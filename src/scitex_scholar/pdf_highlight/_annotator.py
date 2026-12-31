@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import Any, Iterable, Optional
 
-import pymupdf
+from . import pymupdf
 
 from ._blocks import Block
 from ._colors import CATEGORIES, CATEGORY_LABELS, COLOR_RGB

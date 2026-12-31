@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # Timestamp: "2026-01-24 (ywatanabe)"
-# File: /home/ywatanabe/proj/scitex-python/src/scitex/scholar/core/_mixins/_pipeline.py
+# File: src/scitex_scholar/core/_mixins/_pipeline.py
 
 """
 Pipeline mixin for Scholar class.

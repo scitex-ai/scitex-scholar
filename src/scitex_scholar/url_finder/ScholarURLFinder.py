@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 # Timestamp: "2025-10-26 17:04:54 (ywatanabe)"
-# File: /home/ywatanabe/proj/scitex-code/src/scitex/scholar/url_finder/ScholarURLFinder.py
+# File: src/scitex_scholar/url_finder/ScholarURLFinder.py
 # ----------------------------------------
 from __future__ import annotations
 

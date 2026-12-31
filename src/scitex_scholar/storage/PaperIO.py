@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # Timestamp: "2025-10-11 23:45:23 (ywatanabe)"
-# File: /home/ywatanabe/proj/scitex_repo/src/scitex/scholar/storage/PaperIO.py
+# File: src/scitex_scholar/storage/PaperIO.py
 # ----------------------------------------
 from __future__ import annotations
 

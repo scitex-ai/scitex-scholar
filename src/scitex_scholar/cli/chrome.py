@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 # Timestamp: "2025-08-18 23:46:05 (ywatanabe)"
-# File: /home/ywatanabe/proj/SciTeX-Code/src/scitex/scholar/cli/chrome.py
+# File: src/scitex_scholar/cli/chrome.py
 # ----------------------------------------
 from __future__ import annotations
 

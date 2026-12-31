@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# File: /home/ywatanabe/proj/scitex_repo/src/scitex/scholar/auth/gateway/__init__.py
+# File: src/scitex_scholar/auth/gateway/__init__.py
 # ----------------------------------------
 """
 Authentication Gateway Module

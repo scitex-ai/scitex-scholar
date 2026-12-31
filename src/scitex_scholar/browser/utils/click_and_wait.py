@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 # Timestamp: "2025-10-13 06:01:49 (ywatanabe)"
-# File: /home/ywatanabe/proj/scitex_repo/src/scitex/scholar/browser/utils/click_and_wait.py
+# File: src/scitex_scholar/browser/utils/click_and_wait.py
 # ----------------------------------------
 from __future__ import annotations
 

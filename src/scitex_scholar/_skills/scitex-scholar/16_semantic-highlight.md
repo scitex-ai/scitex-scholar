@@ -34,6 +34,8 @@ PDF
   → save
 ```
 
+Install the PDF highlighting dependencies with `pip install 'scitex-scholar[all]'`.
+
 ## CLI
 
 ```bash

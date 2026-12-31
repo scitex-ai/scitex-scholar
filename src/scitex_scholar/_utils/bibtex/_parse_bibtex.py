@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 # Timestamp: "2025-08-18 04:46:42 (ywatanabe)"
-# File: /home/ywatanabe/proj/SciTeX-Code/src/scitex/scholar/utils/_parse_bibtex.py
+# File: src/scitex_scholar/_utils/bibtex/_parse_bibtex.py
 # ----------------------------------------
 from __future__ import annotations
 

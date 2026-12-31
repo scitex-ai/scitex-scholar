@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 # Timestamp: "2025-10-10 02:00:31 (ywatanabe)"
-# File: /home/ywatanabe/proj/scitex_repo/src/scitex/scholar/auth/gateway/_OpenURLLinkFinder.py
+# File: src/scitex_scholar/auth/gateway/_OpenURLLinkFinder.py
 # ----------------------------------------
 from __future__ import annotations
 

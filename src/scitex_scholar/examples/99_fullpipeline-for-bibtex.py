@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 # Timestamp: "2025-09-24 21:47:39 (ywatanabe)"
-# File: /home/ywatanabe/proj/scitex_repo/src/scitex/scholar/examples/99_fullpipeline-for-bibtex.py
+# File: src/scitex_scholar/examples/99_fullpipeline-for-bibtex.py
 # ----------------------------------------
 from __future__ import annotations
 

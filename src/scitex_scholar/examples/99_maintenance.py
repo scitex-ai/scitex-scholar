@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 # Timestamp: "2025-08-22 03:04:54 (ywatanabe)"
-# File: /home/ywatanabe/proj/SciTeX-Code/src/scitex/scholar/examples/99_maintenance.py
+# File: src/scitex_scholar/examples/99_maintenance.py
 # ----------------------------------------
 from __future__ import annotations
 

@@ -171,4 +171,3 @@ def test_a_file_kept_earlier_is_not_written_over(edited):
     # Assert
     kept = sorted(file.read_text() for file in place.parent.glob("thesis.replaced-*"))
     assert kept == [before, before + "% second"]
-

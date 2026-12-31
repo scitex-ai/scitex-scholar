@@ -1,7 +1,7 @@
 <!-- ---
 !-- Timestamp: 2025-07-31 17:24:28
 !-- Author: ywatanabe
-!-- File: /home/ywatanabe/proj/scitex_repo/src/scitex/scholar/sso_automation/README.md
+!-- File: src/scitex_scholar/auth/sso/README.md
 !-- --- -->
 
 # SSO Automations

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 # Timestamp: "2025-10-13 11:22:44 (ywatanabe)"
-# File: /home/ywatanabe/proj/scitex_repo/src/scitex/scholar/browser/utils/close_unwanted_pages.py
+# File: src/scitex_scholar/browser/utils/close_unwanted_pages.py
 # ----------------------------------------
 from __future__ import annotations
 
