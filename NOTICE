@@ -1,0 +1,1976 @@
+SciTeX Scholar third-party notices
+
+SciTeX Scholar is distributed under AGPL-3.0-only. See LICENSE.
+An upstream AGPL-3.0-or-later notice permits use under version 3 (LICENSE, section 14).
+The original grants are preserved in the Python ports.
+Zotero gives a project-wide AGPL version 3 default and separately encourages AGPL
+for contributed translators. The entries below report the notice in each source file.
+https://www.zotero.org/support/licensing
+https://www.zotero.org/support/dev/translators#licensing
+
+Upstream sources are pinned to the revision identified in each link.  "Last updated"
+is Zotero metadata from that revision.  "Port metadata" is the date recorded locally
+when different. These dates are separate from the original copyright year.
+The Python ports and URL matching stubs were recorded in SciTeX Scholar by
+scitex-scholar on 2026-10-24. The first rewrite date, where earlier, is unrecorded.
+https://github.com/scitex-ai/scitex-scholar/commit/308a4f04146b8cb8add461c3636238dae3d3634f
+
+Python ports
+
+BOFiP_Impots.py <- BOFiP-Impots.js
+  Original creator: Guillaume Adreani
+  Upstream license: no explicit grant found in the file
+  Last updated: 2017-01-01 14:53:42
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/BOFiP-Impots.js#L1-L12
+
+Baidu_Scholar.py <- Baidu Scholar.js
+  Original creator: Philipp Zumstein
+  Upstream license: AGPL-3.0-or-later
+  Last updated: 2021-06-16 17:43:54
+  Copyright © 2017 Philipp Zumstein
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Baidu%20Scholar.js#L15-L36
+
+Bangkok_Post.py <- Bangkok Post.js
+  Original creator: Matt Mayer
+  Upstream license: AGPL-3.0-or-later
+  Last updated: 2024-06-18 20:46:45
+  Copyright © 2020 Matt Mayer
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Bangkok%20Post.js#L15-L36
+
+Baruch_Foundation.py <- Baruch Foundation.js
+  Original creator: Abe Jellinek
+  Upstream license: AGPL-3.0-or-later
+  Last updated: 2021-08-20 18:55:13
+  Copyright © 2021 Abe Jellinek
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Baruch%20Foundation.js#L15-L36
+
+Beobachter.py <- Beobachter.js
+  Original creator: Sebastian Karcher
+  Upstream license: AGPL-3.0-or-later
+  Last updated: 2022-02-05 20:11:36
+  Copyright © 2022 Sebastian Karcher
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Beobachter.js#L15-L36
+
+Bezneng_Gajit.py <- Bezneng Gajit.js
+  Original creator: Avram Lyon
+  Upstream license: no explicit grant found in the file
+  Last updated: 2016-11-01 18:22:20
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Bezneng%20Gajit.js#L1-L12
+
+BibLaTeX.py <- BibLaTeX.js
+  Original creator: Simon Kornblith, Richard Karnesky and Anders Johansson
+  Upstream license: AGPL-3.0-or-later
+  Last updated: 2026-12-09 14:49:22
+  Port metadata: 2024-03-25 14:49:42
+  Copyright © 2019 Simon Kornblith, Richard Karnesky and Anders Johansson
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/BibLaTeX.js#L23-L44
+
+BibTeX.py <- BibTeX.js
+  Original creator: Simon Kornblith, Richard Karnesky and Emiliano heyns
+  Upstream license: AGPL-3.0-or-later
+  Last updated: 2026-12-09 14:49:22
+  Port metadata: 2024-05-23 02:08:36
+  Copyright (C) 2019 CHNM, Simon Kornblith, Richard Karnesky and Emiliano heyns
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/BibTeX.js#L24-L40
+
+Biblio_com.py <- Biblio.com.js
+  Original creator: Adam Crymble, Michael Berkowitz, Sebastian Karcher, and Abe Jellinek
+  Upstream license: AGPL-3.0-or-later
+  Last updated: 2021-07-14 21:52:42
+  Copyright © 2021 Abe Jellinek
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Biblio.com.js#L15-L36
+
+Camara_Brasileira_do_Livro_ISBN.py <- Camara Brasileira do Livro ISBN.js
+  Original creator: Abe Jellinek
+  Upstream license: AGPL-3.0-or-later
+  Last updated: 2023-09-26 16:11:18
+  Copyright © 2023 Abe Jellinek
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Camara%20Brasileira%20do%20Livro%20ISBN.js#L14-L35
+
+CanLII.py <- CanLII.js
+  Original creator: Sebastian Karcher
+  Upstream license: AGPL-3.0-or-later
+  Last updated: 2023-03-15 05:20:22
+  Copyright © 2012 Sebastian Karcher
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/CanLII.js#L15-L36
+
+Canada_com.py <- Canada.com.js
+  Original creator: Adam Crymble
+  Upstream license: no explicit grant found in the file
+  Last updated: 2021-12-28 04:34:11
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Canada.com.js#L1-L12
+
+Canadian_Letters_and_Images.py <- Canadian Letters and Images.js
+  Original creator: Philipp Zumstein
+  Upstream license: AGPL-3.0-or-later
+  Last updated: 2016-09-09 19:45:42
+  Copyright © 2016 Philipp Zumstein
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Canadian%20Letters%20and%20Images.js#L15-L36
+
+Canadiana_ca.py <- Canadiana.ca.js
+  Original creator: Adam Crymble, Sebastian Karcher
+  Upstream license: no explicit grant found in the file
+  Last updated: 2012-07-03 16:44:04
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Canadiana.ca.js#L1-L12
+
+Cascadilla_Proceedings_Project.py <- Cascadilla Proceedings Project.js
+  Original creator: Abe Jellinek
+  Upstream license: AGPL-3.0-or-later
+  Last updated: 2021-10-29 00:35:04
+  Copyright © 2021 Abe Jellinek
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Cascadilla%20Proceedings%20Project.js#L15-L36
+
+Central_and_Eastern_European_Online_Library_Journals.py <- Central and Eastern European Online Library Journals.js
+  Original creator: Timotheus Kim
+  Upstream license: AGPL-3.0-or-later
+  Last updated: 2021-09-22 20:12:37
+  Copyright © 2021 Timotheus Kim
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Central%20and%20Eastern%20European%20Online%20Library%20Journals.js#L15-L36
+
+Champlain_Society_Collection.py <- Champlain Society - Collection.js
+  Original creator: Adam Crymble
+  Upstream license: no explicit grant found in the file
+  Last updated: 2021-12-28 04:41:28
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Champlain%20Society%20-%20Collection.js#L1-L12
+
+Chicago_Journal_of_Theoretical_Computer_Science.py <- Chicago Journal of Theoretical Computer Science.js
+  Original creator: Morgan Shirley
+  Upstream license: AGPL-3.0-or-later
+  Last updated: 2025-05-14 00:10:19
+  Copyright © 2025 Morgan Shirley
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Chicago%20Journal%20of%20Theoretical%20Computer%20Science.js#L15-L36
+
+Christian_Science_Monitor.py <- Christian Science Monitor.js
+  Original creator: Sebastian Karcher
+  Upstream license: AGPL-3.0-or-later
+  Last updated: 2016-11-01 18:26:01
+  Copyright © 2011 Sebastian Karcher and CHNM
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Christian%20Science%20Monitor.js#L19-L41
+
+Columbia_University_Press.py <- Columbia University Press.js
+  Original creator: Philipp Zumstein
+  Upstream license: AGPL-3.0-or-later
+  Last updated: 2016-09-10 11:35:07
+  Copyright © 2016 Philipp Zumstein
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Columbia%20University%20Press.js#L15-L36
+
+Common_Place.py <- Common-Place.js
+  Original creator: Frederick Gibbs, Philipp Zumstein
+  Upstream license: no explicit grant found in the file
+  Last updated: 2016-09-10 09:34:34
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Common-Place.js#L1-L12
+
+Cornell_LII.py <- Cornell LII.js
+  Original creator: Bill McKinney
+  Upstream license: no explicit grant found in the file
+  Last updated: 2013-02-09 12:09:10
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Cornell%20LII.js#L1-L12
+
+Cornell_University_Press.py <- Cornell University Press.js
+  Original creator: Sebastian Karcer
+  Upstream license: AGPL-3.0-or-later
+  Last updated: 2016-09-10 11:32:31
+  Copyright © 2012 Sebastian Karcher
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Cornell%20University%20Press.js#L15-L36
+
+CourtListener.py <- CourtListener.js
+  Original creator: Sebastian Karcher
+  Upstream license: AGPL-3.0-or-later
+  Last updated: 2025-04-29 03:02:00
+  Copyright © 2024 Sebastian Karcher
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/CourtListener.js#L15-L36
+
+DAI_Zenon.py <- DAI-Zenon.js
+  Original creator: Philipp Zumstein, Sebastian Karcher
+  Upstream license: AGPL-3.0-or-later
+  Last updated: 2020-10-13 15:24:32
+  Copyright © 2014-2020 Philipp Zumstein and Sebastian Karcher
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/DAI-Zenon.js#L15-L36
+
+access_medicine.py <- Access Medicine.js
+  Original creator: Jaret M. Karnuta
+  Upstream license: AGPL-3.0-or-later
+  Last updated: 2017-01-12 22:14:02
+  Copyright © 2016 Jaret M. Karnuta
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Access%20Medicine.js#L15-L36
+
+acm_digital_library.py <- ACM Digital Library.js
+  Original creator: Guy Aglionby
+  Upstream license: AGPL-3.0-or-later
+  Last updated: 2026-12-07 20:12:11
+  Copyright © 2019 Guy Aglionby
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/ACM%20Digital%20Library.js#L15-L35
+
+aps_physics.py <- APS-Physics.js
+  Original creator: Will Shanks and Abe Jellinek
+  Upstream license: AGPL-3.0-or-later
+  Last updated: 2021-08-31 22:13:29
+  Copyright © 2021 Abe Jellinek
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/APS-Physics.js#L15-L36
+
+artforum.py <- Artforum.js
+  Original creator: czar
+  Upstream license: AGPL-3.0-or-later
+  Last updated: 2021-09-02 00:33:38
+  Copyright © 2018 czar
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Artforum.js#L15-L37
+
+arxiv_org.py <- arXiv.org.js
+  Original creator: Sean Takats and Michael Berkowitz
+  Upstream license: AGPL-3.0-or-later
+  Last updated: 2026-05-19 15:28:10
+  Copyright © 2019 Sean Takats and Michael Berkowitz
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/arXiv.org.js#L15-L36
+
+atlanta_journal_constitution.py <- Atlanta Journal-Constitution.js
+  Original creator: Abe Jellinek
+  Upstream license: AGPL-3.0-or-later
+  Last updated: 2021-07-14 19:41:44
+  Copyright © 2021 Abe Jellinek
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Atlanta%20Journal-Constitution.js#L15-L36
+
+atypon_journals.py <- Atypon Journals.js
+  Original creator: Sebastian Karcher and Abe Jellinek
+  Upstream license: AGPL-3.0-or-later
+  Last updated: 2022-10-25 02:51:38
+  Copyright © 2011-2022 Sebastian Karcher and Abe Jellinek
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Atypon%20Journals.js#L15-L37
+
+austlii_and_nzlii.py <- AustLII and NZLII.js
+  Original creator: Justin Warren, Philipp Zumstein
+  Upstream license: AGPL-3.0-or-later
+  Last updated: 2024-11-21 18:54:11
+  Copyright © 2018 Justin Warren, Philipp Zumstein
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/AustLII%20and%20NZLII.js#L15-L36
+
+australian_dictionary_of_biography.py <- Australian Dictionary of Biography.js
+  Original creator: Sebastian Karcher
+  Upstream license: AGPL-3.0-or-later
+  Last updated: 2021-07-14 04:18:08
+  Copyright © 2012-2021 Sebastian Karcher and Abe Jellinek
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Australian%20Dictionary%20of%20Biography.js#L15-L36
+
+bailii.py <- BAILII.js
+  Original creator: Bill McKinney
+  Upstream license: AGPL-3.0-or-later
+  Last updated: 2021-09-16 20:57:17
+  Copyright © 2021 Bill McKinney
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/BAILII.js#L15-L36
+
+bbc.py <- BBC.js
+  Original creator: Philipp Zumstein, Vera de Kok
+  Upstream license: AGPL-3.0-or-later
+  Last updated: 2026-10-15 12:10:00
+  Copyright © 2016 Philipp Zumstein
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/BBC.js#L15-L36
+
+bbc_genome.py <- BBC Genome.js
+  Original creator: Philipp Zumstein
+  Upstream license: AGPL-3.0-or-later
+  Last updated: 2017-09-04 22:38:30
+  Copyright © 2017 Philipp Zumstein
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/BBC%20Genome.js#L15-L36
+
+biblioteca_nacional_de_maestros.py <- Biblioteca Nacional de Maestros.js
+  Original creator: Sebastian Karcher
+  Upstream license: AGPL-3.0-or-later
+  Last updated: 2020-06-22 00:23:44
+  Copyright © 2020 Sebastian Karcher
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Biblioteca%20Nacional%20de%20Maestros.js#L15-L36
+
+bibliotheque_archives_nationale_quebec_pistard.py <- Bibliotheque et Archives Nationale du Quebec (Pistard).js
+  Original creator: Adam Crymble
+  Upstream license: no explicit grant found in the file
+  Last updated: 2008-08-06 17:00:00
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Bibliotheque%20et%20Archives%20Nationale%20du%20Quebec%20%28Pistard%29.js#L1-L12
+
+bibliotheque_archives_nationales_quebec.py <- Bibliotheque et Archives Nationales du Quebec.js
+  Original creator: Adam Crymble
+  Upstream license: no explicit grant found in the file
+  Last updated: 2015-06-29 17:02:02
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Bibliotheque%20et%20Archives%20Nationales%20du%20Quebec.js#L1-L12
+
+bibliotheque_nationale_france.py <- Bibliotheque nationale de France.js
+  Original creator: Florian Ziche, Sylvain Machefert
+  Upstream license: AGPL-3.0-or-later
+  Last updated: 2024-01-09 03:40:58
+  Copyright © 2010-2024 Florian Ziche, Sylvain Machefert
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Bibliotheque%20nationale%20de%20France.js#L15-L36
+
+bibsys.py <- BIBSYS.js
+  Original creator: Ramesh Srigiriraju
+  Upstream license: no explicit grant found in the file
+  Last updated: 2021-12-28 04:44:52
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/BIBSYS.js#L1-L12
+
+bioconductor.py <- Bioconductor.js
+  Original creator: Qiang Hu
+  Upstream license: AGPL-3.0-or-later
+  Last updated: 2019-09-17 16:47:07
+  Copyright © 2019 Qiang Hu
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Bioconductor.js#L15-L37
+
+biomed_central.py <- BioMed Central.js
+  Original creator: Philipp Zumstein
+  Upstream license: AGPL-3.0-or-later
+  Last updated: 2020-12-01 16:45:33
+  Copyright © 2015 Philipp Zumstein
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/BioMed%20Central.js#L15-L36
+
+blogger.py <- Blogger.js
+  Original creator: Adam Crymble
+  Upstream license: no explicit grant found in the file
+  Last updated: 2016-09-05 23:14:05
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Blogger.js#L1-L12
+
+bloomberg.py <- Bloomberg.js
+  Original creator: Philipp Zumstein
+  Upstream license: AGPL-3.0-or-later
+  Last updated: 2016-09-08 20:56:54
+  Copyright © 2016 Philipp Zumstein
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Bloomberg.js#L15-L36
+
+bloomsbury_food_library.py <- Bloomsbury Food Library.js
+  Original creator: Abe Jellinek
+  Upstream license: AGPL-3.0-or-later
+  Last updated: 2021-08-03 01:17:12
+  Copyright © 2021 Abe Jellinek
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Bloomsbury%20Food%20Library.js#L15-L36
+
+bluesky.py <- Bluesky.js
+  Original creator: Stephan Hügel
+  Upstream license: AGPL-3.0-or-later
+  Last updated: 2025-03-26 14:26:25
+  Copyright © 2024 Stephan Hügel <urschrei@gmail.com>
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Bluesky.js#L15-L36
+
+bnf_isbn.py <- BnF ISBN.js
+  Original creator: Abe Jellinek
+  Upstream license: AGPL-3.0-or-later
+  Last updated: 2021-07-30 21:23:00
+  Copyright © 2021 Abe Jellinek
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/BnF%20ISBN.js#L15-L36
+
+bocc.py <- BOCC.js
+  Original creator: José Antonio Meira da Rocha
+  Upstream license: GPL-3.0-or-later
+  Last updated: 2014-04-04 10:08:43
+  Copyright (C) 2010 José Antonio Meira da Rocha
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/BOCC.js#L18-L34
+
+boe.py <- BOE.js
+  Original creator: Félix Brezo (@febrezo)
+  Upstream license: AGPL-3.0-or-later
+  Last updated: 2021-07-26 17:07:40
+  Copyright (C) 2020-2021 Félix Brezo, felixbrezo@disroot.org
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/BOE.js#L15-L31
+
+business_standard.py <- Business Standard.js
+  Original creator: Sebastian Karcher
+  Upstream license: AGPL-3.0-or-later
+  Last updated: 2016-11-01 18:25:24
+  Copyright (C) 2012 Sebastian Karcher an Avram Lyon
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Business%20Standard.js#L17-L33
+
+cabi_cab_abstracts.py <- CABI - CAB Abstracts.js
+  Original creator: Sebastian Karcher
+  Upstream license: AGPL-3.0-or-later
+  Last updated: 2017-06-14 03:41:30
+  Copyright © 2017 Sebastian Karcher
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/CABI%20-%20CAB%20Abstracts.js#L15-L36
+
+cambridge_core.py <- Cambridge Core.js
+  Original creator: Sebastian Karcher
+  Upstream license: AGPL-3.0-or-later
+  Last updated: 2026-08-06 17:19:45
+  Copyright © 2016-2024 Sebastian Karcher
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Cambridge%20Core.js#L15-L36
+
+caod.py <- CAOD.js
+  Original creator: Guy Aglionby
+  Upstream license: AGPL-3.0-or-later
+  Last updated: 2018-09-08 13:38:50
+  Copyright © 2018 Guy Aglionby
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/CAOD.js#L15-L35
+
+cbc.py <- CBC.js
+  Original creator: Geoff Banh
+  Upstream license: AGPL-3.0-or-later
+  Last updated: 2024-03-14 20:55:10
+  Copyright © 2024 Geoff Banh
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/CBC.js#L15-L35
+
+ccfr_bnf.py <- CCfr (BnF).js
+  Original creator: Sylvain Machefert, Aurimas Vinckevicius
+  Upstream license: no explicit grant found in the file
+  Last updated: 2014-09-18 14:08:05
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/CCfr%20%28BnF%29.js#L1-L12
+
+cell_press.py <- Cell Press.js
+  Original creator: Michael Berkowitz, Sebastian Karcher, Aurimas Vinckevicius
+  Upstream license: AGPL-3.0-or-later
+  Last updated: 2017-06-06 22:03:36
+  Copyright © 2011 Sebastian Karcher and Aurimas Vinckevicius
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Cell%20Press.js#L15-L37
+
+cia_world_factbook.py <- CIA World Factbook.js
+  Original creator: Abe Jellinek
+  Upstream license: AGPL-3.0-or-later
+  Last updated: 2021-07-20 03:58:54
+  Copyright © 2021 Abe Jellinek
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/CIA%20World%20Factbook.js#L15-L36
+
+crossref_rest.py <- Crossref REST.js
+  Original creator: Martynas Bagdonas
+  Upstream license: AGPL-3.0-or-later
+  Last updated: 2025-08-03 05:38:26
+  Copyright © 2018
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Crossref%20REST.js#L14-L35
+
+current_affairs.py <- Current Affairs.js
+  Original creator: Abe Jellinek
+  Upstream license: AGPL-3.0-or-later
+  Last updated: 2021-08-07 00:42:35
+  Copyright © 2021 Abe Jellinek
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Current%20Affairs.js#L15-L36
+
+dabi.py <- DABI.js
+  Original creator: Jens Mittelbach
+  Upstream license: AGPL-3.0-or-later
+  Last updated: 2021-09-10 18:58:10
+  Copyright © 2018 Jens Mittelbach
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/DABI.js#L15-L37
+
+dagstuhl.py <- Dagstuhl Research Online Publication Server.js
+  Original creator: Philipp Zumstein
+  Upstream license: AGPL-3.0-or-later
+  Last updated: 2025-07-19 19:20:18
+  Port metadata: 2024-11-30 08:38:44
+  Copyright © 2016-2025 Philipp Zumstein and Zotero contributors
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Dagstuhl%20Research%20Online%20Publication%20Server.js#L15-L36
+
+dar_almandumah.py <- Dar Almandumah.js
+  Original creator: Abe Jellinek
+  Upstream license: AGPL-3.0-or-later
+  Last updated: 2021-07-30 23:08:33
+  Copyright © 2021 Abe Jellinek
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Dar%20Almandumah.js#L15-L36
+
+dart_europe.py <- DART-Europe.js
+  Original creator: Sebastian Karcher
+  Upstream license: AGPL-3.0-or-later
+  Last updated: 2022-05-04 03:09:28
+  Copyright (c) 2013 Sebastian Karcher
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/DART-Europe.js#L15-L31
+
+data_gov.py <- Data.gov.js
+  Original creator: Abe Jellinek
+  Upstream license: AGPL-3.0-or-later
+  Last updated: 2021-07-21 21:34:07
+  Copyright © 2021 Abe Jellinek
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Data.gov.js#L15-L36
+
+databrary.py <- Databrary.js
+  Original creator: Sebastian Karcher
+  Upstream license: AGPL-3.0-or-later
+  Last updated: 2023-04-19 16:49:05
+  Copyright © 2023 Sebastian Karcher
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Databrary.js#L15-L36
+
+datacite_json.py <- Datacite JSON.js
+  Original creator: Philipp Zumstein
+  Upstream license: AGPL-3.0-or-later
+  Last updated: 2025-04-29 03:02:00
+  Copyright © 2019 Philipp Zumstein
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Datacite%20JSON.js#L14-L35
+
+dataverse.py <- Dataverse.js
+  Original creator: Abe Jellinek, Sebastian Karcher
+  Upstream license: AGPL-3.0-or-later
+  Last updated: 2023-05-01 12:09:04
+  Copyright © 2023 Abe Jellinek & Sebastian Karcher
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Dataverse.js#L15-L36
+
+daum_news.py <- Daum News.js
+  Original creator: Kagami Sascha Rosylight
+  Upstream license: AGPL-3.0-or-later
+  Last updated: 2021-06-07 16:41:08
+  Copyright © 2021 Kagami Sascha Rosylight
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Daum%20News.js#L15-L36
+
+dblp.py <- DBLP Computer Science Bibliography.js
+  Original creator: Sebastian Karcher, Philipp Zumstein, and Abe Jellinek
+  Upstream license: AGPL-3.0-or-later
+  Last updated: 2023-04-20 13:37:43
+  Copyright © 2011-2021 Sebastian Karcher, Philipp Zumstein, and Abe Jellinek
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/DBLP%20Computer%20Science%20Bibliography.js#L15-L36
+
+dblp_computer_science_bibliography.py <- DBLP Computer Science Bibliography.js
+  Original creator: Sebastian Karcher, Philipp Zumstein, and Abe Jellinek
+  Upstream license: AGPL-3.0-or-later
+  Last updated: 2023-04-20 13:37:43
+  Copyright © 2011-2021 Sebastian Karcher, Philipp Zumstein, and Abe Jellinek
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/DBLP%20Computer%20Science%20Bibliography.js#L15-L36
+
+dbpia.py <- DBpia.js
+  Original creator: Yunwoo Song, Philipp Zumstein
+  Upstream license: AGPL-3.0-or-later
+  Last updated: 2021-09-14 00:23:40
+  Copyright © 2017 Yunwoo Song and Philipp Zumstein
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/DBpia.js#L15-L37
+
+defense_technical_information_center.py <- Defense Technical Information Center.js
+  Original creator: Matt Burton
+  Upstream license: no explicit grant found in the file
+  Last updated: 2013-01-09 15:36:32
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Defense%20Technical%20Information%20Center.js#L1-L12
+
+delpher.py <- Delpher.js
+  Original creator: Philipp Zumstein
+  Upstream license: AGPL-3.0-or-later
+  Last updated: 2022-01-20 14:35:30
+  Copyright © 2016 Philipp Zumstein
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Delpher.js#L15-L36
+
+demographic_research.py <- Demographic Research.js
+  Original creator: Sebatian Karcher
+  Upstream license: AGPL-3.0-or-later
+  Last updated: 2018-05-05 11:04:17
+  Demographic Research translator Copyright © 2014 Sebastian Karcher
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Demographic%20Research.js#L15-L35
+
+denik_cz.py <- Denik CZ.js
+  Original creator: Jiří Sedláček, Philipp Zumstein
+  Upstream license: AGPL-3.0-or-later
+  Last updated: 2026-08-13 17:04:12
+  Port metadata: 2018-01-07 09:27:42
+  Copyright © 2017-2026 Jiří Sedláček, Philipp Zumstein
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Denik%20CZ.js#L15-L36
+
+depatisnet.py <- DEPATISnet.js
+  Original creator: Klaus Flittner
+  Upstream license: AGPL-3.0-or-later
+  Last updated: 2019-12-07 20:44:27
+  DEPATISnet translator - Copyright © 2014 Klaus Flittner
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/DEPATISnet.js#L15-L34
+
+der_freitag.py <- Der Freitag.js
+  Original creator: Sebastian Karcher
+  Upstream license: AGPL-3.0-or-later
+  Last updated: 2022-04-15 16:29:59
+  Copyright © 2012 Sebatian Karcher
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Der%20Freitag.js#L15-L37
+
+der_spiegel.py <- Der Spiegel.js
+  Original creator: Martin Meyerhoff and Abe Jellinek
+  Upstream license: AGPL-3.0-or-later
+  Last updated: 2021-07-05 17:55:21
+  Copyright © 2021 Abe Jellinek
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Der%20Spiegel.js#L15-L36
+
+dpla.py <- DPLA.js
+  Original creator: Sebastian Karcher
+  Upstream license: AGPL-3.0-or-later
+  Last updated: 2016-09-12 06:17:30
+  Copyright (c) 2012 Sebastian Karcher
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/DPLA.js#L15-L31
+
+dspace.py <- DSpace Intermediate Metadata.js
+  Original creator: Sebastian Karcher
+  Upstream license: AGPL-3.0-or-later
+  Last updated: 2022-12-24 19:29:02
+  Copyright © 2022 Sebastian Karcher
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/DSpace%20Intermediate%20Metadata.js#L14-L35
+
+frontiers.py <- Frontiers.js
+  Original creator: Abe Jellinek
+  Upstream license: AGPL-3.0-or-later
+  Last updated: 2025-04-03 18:50:17
+  Copyright © 2021 Abe Jellinek
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Frontiers.js#L15-L36
+
+gms_german_medical_science.py <- GMS German Medical Science.js
+  Original creator: Philipp Zumstein
+  Upstream license: AGPL-3.0-or-later
+  Last updated: 2018-11-12 15:53:36
+  Copyright © 2017 Philipp Zumstein
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/GMS%20German%20Medical%20Science.js#L15-L36
+
+ieee_computer_society.py <- IEEE Computer Society.js
+  Original creator: Philipp Zumstein
+  Upstream license: AGPL-3.0-or-later
+  Last updated: 2017-06-07 18:52:06
+  Copyright © 2016 Philipp Zumstein
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/IEEE%20Computer%20Society.js#L15-L36
+
+ieee_xplore.py <- IEEE Xplore.js
+  Original creator: Simon Kornblith, Michael Berkowitz, Bastian Koenings, and Avram Lyon
+  Upstream license: AGPL-3.0-or-later
+  Last updated: 2025-04-04 18:55:24
+  Copyright © 2023 Simon Kornblith, Michael Berkowitz, Bastian Koenings, and Avram Lyon
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/IEEE%20Xplore.js#L15-L36
+
+inter_research_science_center.py <- Inter-Research Science Center.js
+  Original creator: Philipp Zumstein
+  Upstream license: AGPL-3.0-or-later
+  Last updated: 2017-10-22 20:07:17
+  Copyright © 2017 Philipp Zumstein
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Inter-Research%20Science%20Center.js#L15-L36
+
+jstor.py <- JSTOR.js
+  Original creator: Simon Kornblith, Sean Takats, Michael Berkowitz, Eli Osherovich, czar
+  Upstream license: AGPL-3.0-or-later
+  Last updated: 2024-03-31 15:58:08
+  Copyright © 2019-2022 Simon Kornblith, Sean Takats, Michael Berkowitz,
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/JSTOR.js#L15-L37
+
+lingbuzz.py <- LingBuzz.js
+  Original creator: Göktuğ Kayaalp and Abe Jellinek
+  Upstream license: AGPL-3.0-or-later
+  Last updated: 2026-12-26 03:10:46
+  Copyright © 2021 Göktuğ Kayaalp <self at gkayaalp dot com> and Abe Jellinek
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/LingBuzz.js#L15-L36
+
+mdpi.py <- MDPI Journals.js
+  Original creator: Sebastian Karcher
+  Upstream license: AGPL-3.0-or-later
+  Last updated: 2022-01-24 13:33:03
+  Copyright (C) 2013 Sebastian Karcher
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/MDPI%20Journals.js#L15-L31
+
+nature_publishing_group.py <- Nature Publishing Group.js
+  Original creator: Aurimas Vinckevicius
+  Upstream license: AGPL-3.0-or-later
+  Last updated: 2026-12-10 16:26:08
+  Copyright (c) 2012 Aurimas Vinckevicius
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Nature%20Publishing%20Group.js#L15-L31
+
+openedition_journals.py <- OpenEdition Journals.js
+  Original creator: Aurimas Vinckevicius, Pierre-Alain Mignot, Michael Berkowitz, Hélène Prieto, Jean-François Rivière
+  Upstream license: AGPL-3.0-or-later
+  Last updated: 2021-07-02 00:22:25
+  Copyright © 2020-2021 Aurimas Vinckevicius, Pierre-Alain Mignot, Michael Berkowitz, Hélène Prieto, Jean-François Rivière
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/OpenEdition%20Journals.js#L15-L36
+
+orcid.py <- ORCID.js
+  Original creator: Philipp Zumstein
+  Upstream license: AGPL-3.0-or-later
+  Last updated: 2018-10-12 18:52:49
+  Copyright © 2016 Philipp Zumstein
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/ORCID.js#L15-L36
+
+oxford.py <- Oxford University Press.js
+  Original creator: Jingjing Yin and Qiang Fang
+  Upstream license: AGPL-3.0-or-later
+  Last updated: 2022-10-05 01:20:38
+  Copyright © 2017 Philipp Zumstein
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Oxford%20University%20Press.js#L15-L36
+
+plos.py <- PLoS Journals.js
+  Original creator: Michael Berkowitz, Rintze Zelle, and Sebastian Karcher
+  Upstream license: AGPL-3.0-or-later
+  Last updated: 2017-01-22 19:28:36
+  Copyright © 2012-2016 Rintze Zelle, Michael Berkowitz, and Sebastian Karcher
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/PLoS%20Journals.js#L15-L36
+
+pubmed.py <- PubMed.js
+  Original creator: Philipp Zumstein
+  Upstream license: AGPL-3.0-or-later
+  Last updated: 2026-10-07 15:45:06
+  Copyright © 2015 Philipp Zumstein
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/PubMed.js#L15-L36
+
+pubmed_central.py <- PubMed Central.js
+  Original creator: Michael Berkowitz and Rintze Zelle
+  Upstream license: AGPL-3.0-or-later
+  Last updated: 2025-11-06 20:33:49
+  Copyright © 2017-2019 Michael Berkowitz and Rintze Zelle
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/PubMed%20Central.js#L15-L36
+
+sage_journals.py <- SAGE Journals.js
+  Original creator: Sebastian Karcher
+  Upstream license: AGPL-3.0-or-later
+  Last updated: 2026-12-10 17:01:25
+  Copyright © 2016 Philipp Zumstein
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/SAGE%20Journals.js#L15-L36
+
+sciencedirect.py <- ScienceDirect.js
+  Original creator: Michael Berkowitz and Aurimas Vinckevicius
+  Upstream license: no explicit grant found in the file
+  Last updated: 2026-06-05 15:27:44
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/ScienceDirect.js#L1-L12
+
+scinapse.py <- scinapse.js
+  Original creator: Vincent Carret
+  Upstream license: AGPL-3.0-or-later
+  Last updated: 2021-06-14 21:01:40
+  Copyright © 2019-2021 Vincent Carret
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/scinapse.js#L15-L36
+
+silverchair.py <- Silverchair.js
+  Original creator: Sebastian Karcher
+  Upstream license: AGPL-3.0-or-later
+  Last updated: 2026-08-10 21:08:51
+  Copyright © 2020-2022 Sebastian Karcher and Abe Jellinek
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Silverchair.js#L15-L36
+
+springer.py <- Springer Link.js
+  Original creator: Aurimas Vinckevicius
+  Upstream license: AGPL-3.0-or-later
+  Last updated: 2024-07-22 20:08:47
+  Copyright (C) 2020 Aurimas Vinckevicius and Sebastian Karcher
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Springer%20Link.js#L15-L31
+
+ssrn.py <- SSRN.js
+  Original creator: Sebastian Karcher
+  Upstream license: AGPL-3.0-or-later
+  Last updated: 2022-04-04 18:26:02
+  Copyright © 2013-2022 Sebastian Karcher and Abe Jellinek
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/SSRN.js#L15-L36
+
+wiley.py <- Wiley Online Library.js
+  Original creator: Sean Takats, Michael Berkowitz, Avram Lyon and Aurimas Vinckevicius
+  Upstream license: AGPL-3.0-or-later
+  Last updated: 2025-06-11 15:32:23
+  Copyright (C) 2011-2021 CHNM, Avram Lyon and Aurimas Vinckevicius
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Wiley%20Online%20Library.js#L15-L31
+
+URL-matching stubs with verified source targets
+
+These stubs use the upstream label and URL target. No extraction logic was
+ported in these files. Each link opens the source and file-level notice where present.
+
+CLASE.py <- CLASE.js | Sebastian Karcher | no explicit file-level grant found | 2013-12-07 15:15:58
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/CLASE.js#L1-L12
+COBISS.py <- COBISS.js | Brendan O'Connell | AGPL-3.0-or-later | 2023-08-17 18:57:34
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/COBISS.js#L15-L36
+CQ_Press.py <- CQ Press.js | Abe Jellinek | AGPL-3.0-or-later | 2021-09-01 21:06:24
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/CQ%20Press.js#L15-L36
+CROSBI.py <- CROSBI.js | Abe Jellinek | AGPL-3.0-or-later | 2021-07-09 22:29:09
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/CROSBI.js#L15-L36
+CalMatters.py <- CalMatters.js | Abe Jellinek | AGPL-3.0-or-later | 2021-07-07 18:07:46
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/CalMatters.js#L15-L36
+Calisphere.py <- Calisphere.js | Abe Jellinek | AGPL-3.0-or-later | 2021-07-07 21:01:11
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Calisphere.js#L15-L36
+access_engineering.py <- Access Engineering.js | Vinoth K - highwirepress.com | AGPL-3.0-or-later | 2023-09-09 09:42:36
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Access%20Engineering.js#L15-L31
+access_science.py <- Access Science.js | Vinoth K - highwirepress.com | AGPL-3.0-or-later | 2023-10-17 20:19:39
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Access%20Science.js#L15-L36
+acls_humanities_ebook.py <- ACLS Humanities EBook.js | Abe Jellinek | AGPL-3.0-or-later | 2021-08-03 01:54:15
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/ACLS%20Humanities%20EBook.js#L15-L36
+aclweb.py <- ACLWeb.js | Guy Aglionby | AGPL-3.0-or-later | 2022-11-10 10:36:48
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/ACLWeb.js#L15-L35
+adam_matthew_digital.py <- Adam Matthew Digital.js | Abe Jellinek | AGPL-3.0-or-later | 2021-10-21 05:00:48
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Adam%20Matthew%20Digital.js#L15-L36
+aea_web.py <- AEA Web.js | Sebatian Karcher | AGPL-3.0-or-later | 2025-05-08 17:43:18
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/AEA%20Web.js#L15-L35
+agencia_del_isbn.py <- Agencia del ISBN.js | Michael Berkowitz | no explicit file-level grant found | 2015-06-10 11:33:38
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Agencia%20del%20ISBN.js#L1-L12
+agris.py <- AGRIS.js | Abe Jellinek | AGPL-3.0-or-later | 2021-08-12 21:34:16
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/AGRIS.js#L15-L36
+ahval_news.py <- Ahval News.js | Abe Jellinek | AGPL-3.0-or-later | 2021-08-12 20:49:38
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Ahval%20News.js#L15-L36
+aip.py <- AIP.js | Aurimas Vinckevicius | no explicit file-level grant found | 2015-10-17 17:37:33
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/AIP.js#L1-L12
+airiti.py <- Airiti.js | Aurimas Vinckevicius | no explicit file-level grant found | 2023-08-04 05:04:16
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Airiti.js#L1-L12
+all_africa.py <- AllAfrica.js | Sebastian Karcher and Abe Jellinek | AGPL-3.0-or-later | 2021-10-22 19:33:08
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/AllAfrica.js#L15-L36
+allafrica.py <- AllAfrica.js | Sebastian Karcher and Abe Jellinek | AGPL-3.0-or-later | 2021-10-22 19:33:08
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/AllAfrica.js#L15-L36
+alsharekh.py <- Alsharekh.js | Abe Jellinek | AGPL-3.0-or-later | 2023-07-24 02:21:59
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Alsharekh.js#L15-L36
+amazon.py <- Amazon.js | Sean Takats, Michael Berkowitz, and Simon Kornblith | no explicit file-level grant found | 2026-11-24 17:17:31
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Amazon.js#L1-L12
+american_archive_public_broadcasting.py <- American Archive of Public Broadcasting.js | Abe Jellinek | AGPL-3.0-or-later | 2021-08-28 19:23:21
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/American%20Archive%20of%20Public%20Broadcasting.js#L15-L36
+american_institute_aeronautics_astronautics.py <- American Institute of Aeronautics and Astronautics.js | Michael Berkowitz | AGPL-3.0-or-later | 2013-12-12 03:22:14
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/American%20Institute%20of%20Aeronautics%20and%20Astronautics.js#L15-L38
+american_prospect.py <- American Prospect.js | Sebastian Karcher | AGPL-3.0-or-later | 2013-01-09 15:36:32
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/American%20Prospect.js#L21-L42
+ams_journals.py <- AMS Journals.js | Michael Berkowitz | no explicit file-level grant found | 2016-09-03 20:50:31
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/AMS%20Journals.js#L1-L12
+ams_mathscinet.py <- AMS MathSciNet.js | Sebastian Karcher | AGPL-3.0-or-later | 2023-07-14 11:04:37
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/AMS%20MathSciNet.js#L15-L36
+ams_mathscinet_legacy.py <- AMS MathSciNet (Legacy).js | Simon Kornblith, Sebastian Karcher | AGPL-3.0-or-later | 2023-07-06 17:03:34
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/AMS%20MathSciNet%20%28Legacy%29.js#L16-L37
+ancestry_com_us_federal_census.py <- Ancestry.com US Federal Census.js | Abe Jellinek | AGPL-3.0-or-later | 2021-07-22 19:20:28
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Ancestry.com%20US%20Federal%20Census.js#L15-L36
+ancestry_us_federal_census.py <- Ancestry.com US Federal Census.js | Abe Jellinek | AGPL-3.0-or-later | 2021-07-22 19:20:28
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Ancestry.com%20US%20Federal%20Census.js#L15-L36
+antikvarium_hu.py <- Antikvarium.hu.js | Velősy Péter Kristóf | AGPL-3.0-or-later | 2021-09-22 19:39:49
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Antikvarium.hu.js#L15-L36
+aosic.py <- Archive Ouverte en Sciences de l'Information et de la Communication  (AOSIC).js | Michael Berkowitz | AGPL-3.0-or-later | 2021-12-27 20:43:34
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Archive%20Ouverte%20en%20Sciences%20de%20l%27Information%20et%20de%20la%20Communication%20%20%28AOSIC%29.js#L15-L36
+apa_psycnet.py <- APA PsycNET.js | Philipp Zumstein | AGPL-3.0-or-later | 2025-03-10 19:48:42
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/APA%20PsycNET.js#L15-L36
+aps.py <- APS.js | Aurimas Vinckevicius and Abe Jellinek | AGPL-3.0-or-later | 2024-11-21 18:50:09
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/APS.js#L15-L36
+aquadocs.py <- AquaDocs.js | Sebastian Karcher | AGPL-3.0-or-later | 2023-08-24 02:41:29
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/AquaDocs.js#L15-L36
+archeion.py <- Archeion.js | Sebastian Karcher | AGPL-3.0-or-later | 2018-03-05 07:08:54
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Archeion.js#L15-L35
+archiv_fuer_sozialgeschichte.py <- Archiv fuer Sozialgeschichte.js | Sebastian Karcher | AGPL-3.0-or-later | 2013-05-15 20:05:47
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Archiv%20fuer%20Sozialgeschichte.js#L15-L35
+archive_ouverte_aosic.py <- Archive Ouverte en Sciences de l'Information et de la Communication  (AOSIC).js | Michael Berkowitz | AGPL-3.0-or-later | 2021-12-27 20:43:34
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Archive%20Ouverte%20en%20Sciences%20de%20l%27Information%20et%20de%20la%20Communication%20%20%28AOSIC%29.js#L15-L36
+archive_ouverte_en_sciences_de_l_information_et_de_la_communication___aosic_.py <- Archive Ouverte en Sciences de l'Information et de la Communication  (AOSIC).js | Michael Berkowitz | AGPL-3.0-or-later | 2021-12-27 20:43:34
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Archive%20Ouverte%20en%20Sciences%20de%20l%27Information%20et%20de%20la%20Communication%20%20%28AOSIC%29.js#L15-L36
+archives_canada.py <- Archives Canada.js | Adam Crymble | AGPL-3.0-or-later | 2019-06-13 23:00:25
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Archives%20Canada.js#L16-L37
+ariana_news.py <- Ariana News.js | Abe Jellinek | AGPL-3.0-or-later | 2021-08-16 15:20:38
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Ariana%20News.js#L15-L36
+art_institute_of_chicago.py <- Art Institute of Chicago.js | nikhil trivedi, Illya Moskvin | AGPL-3.0-or-later | 2021-06-04 20:08:22
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Art%20Institute%20of%20Chicago.js#L15-L36
+artefacts_canada.py <- Artefacts Canada.js | Adam Crymble | no explicit file-level grant found | 2013-09-16 00:25:18
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Artefacts%20Canada.js#L1-L12
+artfl_encyclopedie.py <- ARTFL Encyclopedie.js | Sean Takats, Sebastian Karcher, and Abe Jellinek | AGPL-3.0-or-later | 2021-06-30 19:55:06
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/ARTFL%20Encyclopedie.js#L15-L36
+artnet.py <- artnet.js | Abe Jellinek | AGPL-3.0-or-later | 2021-07-20 15:14:28
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/artnet.js#L15-L36
+artnews.py <- ARTnews.js | czar | AGPL-3.0-or-later | 2017-03-12 00:18:33
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/ARTnews.js#L16-L38
+artstor.py <- ARTstor.js | Abe Jellinek | AGPL-3.0-or-later | 2021-07-23 05:46:04
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/ARTstor.js#L15-L36
+asce.py <- ASCE.js | Sebastian Karcher | AGPL-3.0-or-later | 2020-06-28 02:29:25
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/ASCE.js#L15-L36
+asco_meeting_library.py <- ASCO Meeting Library.js | Sebastian Karcher | AGPL-3.0-or-later | 2021-06-07 16:47:39
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/ASCO%20Meeting%20Library.js#L20-L40
+astis.py <- ASTIS.js | Abe Jellinek | AGPL-3.0-or-later | 2021-08-04 19:44:55
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/ASTIS.js#L15-L36
+ats_international_journal.py <- ATS International Journal.js | Philipp Zumstein | AGPL-3.0-or-later | 2019-09-10 19:50:28
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/ATS%20International%20Journal.js#L15-L36
+atypon.py <- Atypon Journals.js | Sebastian Karcher and Abe Jellinek | AGPL-3.0-or-later | 2022-10-25 02:51:38
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Atypon%20Journals.js#L15-L37
+beck_online.py <- beck-online.js | Philipp Zumstein, Lukas Collier | AGPL-3.0-or-later | 2026-12-10 17:54:43
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/beck-online.js#L16-L36
+bibliotheque_et_archives_nationale_du_quebec__pistard_.py <- Bibliotheque et Archives Nationale du Quebec (Pistard).js | Adam Crymble | no explicit file-level grant found | 2008-08-06 17:00:00
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Bibliotheque%20et%20Archives%20Nationale%20du%20Quebec%20%28Pistard%29.js#L1-L12
+bibliotheque_et_archives_nationales_du_quebec.py <- Bibliotheque et Archives Nationales du Quebec.js | Adam Crymble | no explicit file-level grant found | 2015-06-29 17:02:02
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Bibliotheque%20et%20Archives%20Nationales%20du%20Quebec.js#L1-L12
+bibliotheque_nationale_de_france.py <- Bibliotheque nationale de France.js | Florian Ziche, Sylvain Machefert | AGPL-3.0-or-later | 2024-01-09 03:40:58
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Bibliotheque%20nationale%20de%20France.js#L15-L36
+blaetter.py <- Blaetter.js | Martin Meyerhoff | GPL-3.0-or-later | 2014-04-03 16:42:18
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Blaetter.js#L15-L31
+bookmarks.py <- Bookmarks.js | Avram Lyon | GPL-3.0-or-later | 2022-07-14 20:21:20
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Bookmarks.js#L14-L30
+bookshop_org.py <- Bookshop.org.js | Abe Jellinek | AGPL-3.0-or-later | 2021-07-01 17:14:32
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Bookshop.org.js#L15-L36
+boston_review.py <- Boston Review.js | Sebastian Karcher | AGPL-3.0-or-later | 2023-08-18 06:17:49
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Boston%20Review.js#L15-L36
+bosworth_toller_anglo_saxon_dictionary.py <- Bosworth Toller's Anglo-Saxon Dictionary Online.js | Zoë C. Ma | AGPL-3.0-or-later | 2023-08-18 07:39:58
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Bosworth%20Toller%27s%20Anglo-Saxon%20Dictionary%20Online.js#L15-L36
+bosworth_toller_s_anglo_saxon_dictionary_online.py <- Bosworth Toller's Anglo-Saxon Dictionary Online.js | Zoë C. Ma | AGPL-3.0-or-later | 2023-08-18 07:39:58
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Bosworth%20Toller%27s%20Anglo-Saxon%20Dictionary%20Online.js#L15-L36
+bracero_history_archive.py <- Bracero History Archive.js | Adam Crymble | no explicit file-level grant found | 2021-12-28 04:32:48
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Bracero%20History%20Archive.js#L1-L12
+brill.py <- Brill.js | Abe Jellinek | AGPL-3.0-or-later | 2024-06-14 15:36:55
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Brill.js#L15-L36
+brukerhandboken.py <- Brukerhandboken.js | Sondre Bogen-Straume | AGPL-3.0-or-later | 2024-06-27 16:03:43
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Brukerhandboken.js#L15-L36
+bryn_mawr_classical_review.py <- Bryn Mawr Classical Review.js | Michael Berkowitz, John Muccigrosso, and Abe Jellinek | AGPL-3.0-or-later | 2021-06-22 05:27:16
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Bryn%20Mawr%20Classical%20Review.js#L15-L30
+bundesgesetzblatt.py <- Bundesgesetzblatt.js | Philipp Zumstein | AGPL-3.0-or-later | 2017-07-22 20:35:31
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Bundesgesetzblatt.js#L15-L36
+cabi___cab_abstracts.py <- CABI - CAB Abstracts.js | Sebastian Karcher | AGPL-3.0-or-later | 2017-06-14 03:41:30
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/CABI%20-%20CAB%20Abstracts.js#L15-L36
+cairn.py <- Cairn.info.js | Sebastian Karcher, Sylvain Machefert and Nicolas Chachereau | AGPL-3.0-or-later | 2023-10-23 08:08:57
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Cairn.info.js#L15-L31
+cairn_info.py <- Cairn.info.js | Sebastian Karcher, Sylvain Machefert and Nicolas Chachereau | AGPL-3.0-or-later | 2023-10-23 08:08:57
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Cairn.info.js#L15-L31
+cambridge.py <- Cambridge Core.js | Sebastian Karcher | AGPL-3.0-or-later | 2026-08-06 17:19:45
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Cambridge%20Core.js#L15-L36
+cambridge_engage_preprints.py <- Cambridge Engage Preprints.js | Sebastian Karcher | AGPL-3.0-or-later | 2023-10-23 08:35:07
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Cambridge%20Engage%20Preprints.js#L15-L36
+ccfr__bnf_.py <- CCfr (BnF).js | Sylvain Machefert, Aurimas Vinckevicius | no explicit file-level grant found | 2014-09-18 14:08:05
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/CCfr%20%28BnF%29.js#L1-L12
+cern_document_server.py <- CERN Document Server.js | Sebastian Karcher | AGPL-3.0-or-later | 2023-04-13 01:12:36
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/CERN%20Document%20Server.js#L15-L36
+ceur_workshop_proceedings.py <- CEUR Workshop Proceedings.js | Abe Jellinek | AGPL-3.0-or-later | 2021-08-25 17:43:52
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/CEUR%20Workshop%20Proceedings.js#L15-L36
+cff.py <- CFF.js | Sebastian Karcher | AGPL-3.0-or-later | 2023-05-04 13:21:10
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/CFF.js#L14-L35
+cff_references.py <- CFF References.js | Sebastian Karcher, Dave Bunten | AGPL-3.0-or-later | 2024-05-17 20:02:13
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/CFF%20References.js#L14-L35
+champlain_society___collection.py <- Champlain Society - Collection.js | Adam Crymble | no explicit file-level grant found | 2021-12-28 04:41:28
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Champlain%20Society%20-%20Collection.js#L1-L12
+chronicling_america.py <- Chronicling America.js | Sebastian Karcher | AGPL-3.0-or-later | 2013-03-31 23:29:08
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Chronicling%20America.js#L15-L31
+cinii_research.py <- CiNii Research.js | Michael Berkowitz, Mitsuo Yoshida and Satoshi Ando | AGPL-3.0-or-later | 2024-09-26 14:22:20
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/CiNii%20Research.js#L15-L36
+citavi_5_xml.py <- Citavi 5 XML.js | Philipp Zumstein, Tomasz Najdek | AGPL-3.0-or-later | 2025-01-04 01:03:00
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Citavi%205%20XML.js#L18-L39
+citeseer.py <- CiteSeer.js | Sebastian Karcher, Guy Aglionby | AGPL-3.0-or-later | 2018-01-28 16:31:16
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/CiteSeer.js#L15-L35
+citizen_lab.py <- Citizen Lab.js | Abe Jellinek | AGPL-3.0-or-later | 2021-09-14 01:28:37
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Citizen%20Lab.js#L15-L36
+civilization_ca.py <- Civilization.ca.js | Adam Crymble | no explicit file-level grant found | 2021-12-28 04:38:36
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Civilization.ca.js#L1-L12
+clacso.py <- CLACSO.js | Sebastian Karcher | AGPL-3.0-or-later | 2013-02-28 14:47:57
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/CLACSO.js#L15-L36
+climate_change_and_human_health_literature_portal.py <- Climate Change and Human Health Literature Portal.js | Sebastian Karcher | AGPL-3.0-or-later | 2026-10-07 15:45:07
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Climate%20Change%20and%20Human%20Health%20Literature%20Portal.js#L15-L36
+climate_change_human_health.py <- Climate Change and Human Health Literature Portal.js | Sebastian Karcher | AGPL-3.0-or-later | 2026-10-07 15:45:07
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Climate%20Change%20and%20Human%20Health%20Literature%20Portal.js#L15-L36
+clinical_key.py <- Clinical Key.js | Jaret M. Karnuta, Mike Davidson | AGPL-3.0-or-later | 2017-01-30 08:08:52
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Clinical%20Key.js#L15-L36
+clinicaltrials_gov.py <- clinicaltrials.gov.js | Ryan Velazquez and contributors | AGPL-3.0-or-later | 2026-06-04 15:43:48
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/clinicaltrials.gov.js#L15-L36
+code4lib_journal.py <- Code4Lib Journal.js | Michael Berkowitz | no explicit file-level grant found | 2018-08-23 11:15:21
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Code4Lib%20Journal.js#L1-L12
+colorado_state_legislature.py <- Colorado State Legislature.js | Andrew Schwartz | AGPL-3.0-or-later | 2021-08-18 19:52:53
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Colorado%20State%20Legislature.js#L15-L36
+computer_history_museum_archive.py <- Computer History Museum Archive.js | Bo An | AGPL-3.0-or-later | 2021-06-07 16:40:38
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Computer%20History%20Museum%20Archive.js#L15-L30
+copernicus.py <- Copernicus.js | Abe Jellinek | AGPL-3.0-or-later | 2023-01-25 15:59:41
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Copernicus.js#L15-L36
+crossref_unixref_xml.py <- Crossref Unixref XML.js | Sebastian Karcher | AGPL-3.0-or-later | 2026-10-12 18:02:00
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Crossref%20Unixref%20XML.js#L17-L38
+csiro_publishing.py <- CSIRO Publishing.js | Michael Berkowitz | no explicit file-level grant found | 2021-06-07 16:46:32
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/CSIRO%20Publishing.js#L1-L12
+csiro_publishing_dup.py <- CSIRO Publishing.js | Michael Berkowitz | no explicit file-level grant found | 2021-06-07 16:46:32
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/CSIRO%20Publishing.js#L1-L12
+dagens_nyheter.py <- Dagens Nyheter.js | Sebastian Berlin | AGPL-3.0-or-later | 2018-07-19 12:35:38
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Dagens%20Nyheter.js#L15-L36
+dagstuhl_research_online_publication_server.py <- Dagstuhl Research Online Publication Server.js | Philipp Zumstein | AGPL-3.0-or-later | 2025-07-19 19:20:18
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Dagstuhl%20Research%20Online%20Publication%20Server.js#L15-L36
+de_gruyter_brill.py <- De Gruyter Brill.js | Abe Jellinek | AGPL-3.0-or-later | 2026-01-23 15:59:51
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/De%20Gruyter%20Brill.js#L15-L36
+dejure_org.py <- dejure.org.js | Philipp Zumstein | AGPL-3.0-or-later | 2017-01-16 20:00:51
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/dejure.org.js#L15-L36
+desiring_god.py <- Desiring God.js | Luke van der Hoeven | AGPL-3.0-or-later | 2021-06-11 17:20:18
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Desiring%20God.js#L15-L35
+dhistory.py <- dhistory.js | Tim Sherratt | AGPL-3.0-or-later | 2012-08-27 09:42:02
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/dhistory.js#L17-L33
+dialnet.py <- Dialnet.js | Philipp Zumstein | AGPL-3.0-or-later | 2023-01-05 20:54:41
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Dialnet.js#L15-L36
+die_zeit.py <- Die Zeit.js | Philipp Zumstein | AGPL-3.0-or-later | 2018-11-25 19:35:23
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Die%20Zeit.js#L15-L36
+digibib_net.py <- digibib.net.js | Heiko Jansen (hbz), Ingolf Kuss (hbz), Bernhard Assmann (hbz) | GPL-3.0-or-later | 2017-06-05 17:35:41
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/digibib.net.js#L15-L33
+digital_humanities_quarterly.py <- Digital Humanities Quarterly.js | Michael Berkowitz | AGPL-3.0-or-later | 2024-05-15 15:07:13
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Digital%20Humanities%20Quarterly.js#L15-L36
+digizeitschriften.py <- DigiZeitschriften.js | Philipp Zumstein | AGPL-3.0-or-later | 2018-01-07 09:28:38
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/DigiZeitschriften.js#L15-L35
+dimensions.py <- Dimensions.js | Abe Jellinek | AGPL-3.0-or-later | 2021-08-12 22:22:43
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Dimensions.js#L15-L36
+doaj.py <- DOAJ.js | Abe Jellinek | AGPL-3.0-or-later | 2025-08-08 16:00:53
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/DOAJ.js#L15-L36
+douban.py <- Douban.js | Ace Strong<acestrong@gmail.com> | GPL-3.0-or-later | 2024-08-07 08:46:18
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Douban.js#L15-L31
+dreier_neuerscheinungsdienst.py <- Dreier Neuerscheinungsdienst.js | Denis Maier | AGPL-3.0-or-later | 2021-08-25 08:40:51
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Dreier%20Neuerscheinungsdienst.js#L15-L36
+drugbank_ca.py <- DrugBank.ca.js | Tom Hodder <tom@limepepper.co.uk> | GPL-3.0-or-later | 2017-01-01 16:52:59
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/DrugBank.ca.js#L17-L33
+dryad.py <- Dryad Digital Repository.js | Nathan Day | AGPL-3.0-or-later | 2021-06-07 02:15:00
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Dryad%20Digital%20Repository.js#L15-L36
+dryad_digital_repository.py <- Dryad Digital Repository.js | Nathan Day | AGPL-3.0-or-later | 2021-06-07 02:15:00
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Dryad%20Digital%20Repository.js#L15-L36
+dspace_intermediate_metadata.py <- DSpace Intermediate Metadata.js | Sebastian Karcher | AGPL-3.0-or-later | 2022-12-24 19:29:02
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/DSpace%20Intermediate%20Metadata.js#L14-L35
+duke_university_press_books.py <- Duke University Press Books.js | Sebastian Karcher | AGPL-3.0-or-later | 2023-10-23 09:05:55
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Duke%20University%20Press%20Books.js#L15-L36
+eastview.py <- Eastview.js | Sebastian Karcher and Abe Jellinek | AGPL-3.0-or-later | 2021-10-21 04:57:23
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Eastview.js#L15-L36
+ebrary.py <- ebrary.js | Sebastian Karcher | GPL-3.0-or-later | 2015-08-29 22:03:15
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/ebrary.js#L15-L31
+ebsco_discovery_layer.py <- EBSCO Discovery Layer.js | Sebastian Karcher | AGPL-3.0-or-later | 2026-12-11 15:06:38
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/EBSCO%20Discovery%20Layer.js#L15-L36
+ebscohost.py <- EBSCOhost.js | Simon Kornblith, Michael Berkowitz, Josh Geller | AGPL-3.0-or-later | 2024-04-15 01:50:53
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/EBSCOhost.js#L15-L36
+education_week.py <- Education Week.js | Ben Parr | AGPL-3.0-or-later | 2021-01-29 15:47:14
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Education%20Week.js#L15-L36
+el_comercio__peru_.py <- El Comercio (Peru).js | Sebastian Karcher | AGPL-3.0-or-later | 2022-08-22 02:12:03
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/El%20Comercio%20%28Peru%29.js#L15-L36
+el_pais.py <- El Pais.js | Sebastian Karcher | AGPL-3.0-or-later | 2018-01-07 16:59:34
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/El%20Pais.js#L15-L36
+electronic_colloquium_on_computational_complexity.py <- Electronic Colloquium on Computational Complexity.js | Jonas Schrieb and Morgan Shirley | AGPL-3.0-or-later | 2023-08-14 06:03:23
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Electronic%20Colloquium%20on%20Computational%20Complexity.js#L15-L36
+elibrary_ru.py <- eLibrary.ru.js | Avram Lyon | AGPL-3.0-or-later | 2026-04-01 18:00:00
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/eLibrary.ru.js#L15-L37
+elicit.py <- Elicit.js | Abe Jellinek | AGPL-3.0-or-later | 2022-04-28 21:18:17
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Elicit.js#L15-L36
+elife.py <- eLife.js | Aurimas Vinckevicius, Sebastian Karcher | AGPL-3.0-or-later | 2025-07-10 18:26:20
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/eLife.js#L15-L36
+elsevier_health_journals.py <- Elsevier Health Journals.js | Sebastian Karcher | AGPL-3.0-or-later | 2021-11-24 23:10:20
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Elsevier%20Health%20Journals.js#L15-L30
+elsevier_pure.py <- Elsevier Pure.js | Abe Jellinek | AGPL-3.0-or-later | 2021-08-31 04:08:43
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Elsevier%20Pure.js#L15-L36
+emedicine.py <- eMedicine.js | William Smith | no explicit file-level grant found | 2013-04-15 18:04:37
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/eMedicine.js#L1-L12
+emerald.py <- Emerald Insight.js | Sebastian Karcher | AGPL-3.0-or-later | 2024-08-29 15:32:04
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Emerald%20Insight.js#L15-L36
+emerald_insight.py <- Emerald Insight.js | Sebastian Karcher | AGPL-3.0-or-later | 2024-08-29 15:32:04
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Emerald%20Insight.js#L15-L36
+emja.py <- eMJA.js | Sebastian Karcher | AGPL-3.0-or-later | 2021-06-18 17:31:29
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/eMJA.js#L15-L35
+encyclopedia_of_chicago.py <- Encyclopedia of Chicago.js | Brodie Austin | no explicit file-level grant found | 2016-11-01 18:30:35
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Encyclopedia%20of%20Chicago.js#L1-L12
+encyclopedia_of_korean_culture.py <- Encyclopedia of Korean Culture.js | jacoblee36251 | AGPL-3.0-or-later | 2023-09-15 20:07:33
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Encyclopedia%20of%20Korean%20Culture.js#L15-L36
+endnote_xml.py <- Endnote XML.js | Sebastian Karcher | no explicit file-level grant found | 2021-07-14 20:41:42
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Endnote%20XML.js#L1-L12
+engineering_village.py <- Engineering Village.js | Ben Parr, Sebastian Karcher | AGPL-3.0-or-later | 2022-10-04 02:24:06
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Engineering%20Village.js#L15-L35
+envidat.py <- Envidat.js | Alain Borel | AGPL-3.0-or-later | 2026-11-24 15:37:44
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Envidat.js#L15-L36
+epa_national_library_catalog.py <- EPA National Library Catalog.js | Sebastian Karcher | AGPL-3.0-or-later | 2016-09-14 10:36:08
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/EPA%20National%20Library%20Catalog.js#L15-L31
+epicurious.py <- Epicurious.js | Philipp Zumstein | AGPL-3.0-or-later | 2016-09-14 10:54:06
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Epicurious.js#L15-L36
+eprint_iacr.py <- ePrint IACR.js | Jonas Schrieb | AGPL-3.0-or-later | 2025-10-19 18:51:24
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/ePrint%20IACR.js#L15-L36
+eric.py <- ERIC.js | Sebastian Karcher | AGPL-3.0-or-later | 2024-07-05 11:56:39
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/ERIC.js#L15-L31
+erudit.py <- Erudit.js | Philipp Zumstein | AGPL-3.0-or-later | 2018-01-02 22:48:58
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Erudit.js#L15-L36
+espacenet.py <- ESpacenet.js | Sebastian Karcher, Aurimas Vinckevicius, Philipp Zumstein, and Abe Jellinek | AGPL-3.0-or-later | 2021-07-06 19:45:27
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/ESpacenet.js#L15-L36
+etatar_ru.py <- etatar.ru.js | Avram Lyon | AGPL-3.0-or-later | 2011-09-13 10:20:59
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/etatar.ru.js#L18-L34
+euclid.py <- Euclid.js | Guy Freeman and Avram Lyon | AGPL-3.0-or-later | 2014-06-05 07:32:38
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Euclid.js#L15-L31
+eurasianet.py <- EurasiaNet.js | Avram Lyon | AGPL-3.0-or-later | 2016-11-01 18:32:28
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/EurasiaNet.js#L17-L33
+eurogamerusgamer.py <- EurogamerUSgamer.js | czar | AGPL-3.0-or-later | 2018-07-14 19:42:21
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/EurogamerUSgamer.js#L15-L37
+europe_pmc.py <- Europe PMC.js | Abe Jellinek | AGPL-3.0-or-later | 2024-03-23 01:38:15
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Europe%20PMC.js#L15-L36
+evernote.py <- Evernote.js | Volodymir Skipa | GPL-3.0-or-later | 2019-10-11 07:30:00
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Evernote.js#L17-L33
+f1000_research.py <- F1000 Research.js | Abe Jellinek | AGPL-3.0-or-later | 2024-03-21 19:05:49
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/F1000%20Research.js#L15-L36
+fachportal_padagogik.py <- Fachportal Padagogik.js | Philipp Zumstein | AGPL-3.0-or-later | 2017-10-14 07:01:47
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Fachportal%20Padagogik.js#L15-L36
+factiva.py <- Factiva.js | Philipp Zumstein and Aurimas Vinckevicius | AGPL-3.0-or-later | 2015-02-13 21:54:59
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Factiva.js#L15-L35
+failed_architecture.py <- Failed Architecture.js | Abe Jellinek | AGPL-3.0-or-later | 2021-09-05 21:18:37
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Failed%20Architecture.js#L15-L36
+fairfax_australia.py <- Fairfax Australia.js | Martin Lewis | AGPL-3.0-or-later | 2017-06-07 11:47:30
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Fairfax%20Australia.js#L17-L39
+fatcat.py <- Fatcat.js | Abe Jellinek | AGPL-3.0-or-later | 2021-07-18 23:05:26
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Fatcat.js#L15-L36
+faz_net.py <- FAZ.NET.js | Philipp Zumstein | AGPL-3.0-or-later | 2017-11-11 11:24:04
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/FAZ.NET.js#L15-L36
+feb_web_ru.py <- feb-web.ru.js | Avram Lyon | AGPL-3.0-or-later | 2017-01-01 16:09:57
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/feb-web.ru.js#L15-L31
+figshare.py <- Figshare.js | Sebatian Karcher | AGPL-3.0-or-later | 2017-06-20 03:57:47
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Figshare.js#L15-L35
+financial_times.py <- Financial Times.js | Sebastian Karcher and Abe Jellinek | AGPL-3.0-or-later | 2023-03-27 05:16:52
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Financial%20Times.js#L15-L36
+finna.py <- Finna.js | Abe Jellinek | AGPL-3.0-or-later | 2021-08-04 20:33:47
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Finna.js#L15-L36
+fishpond_co_nz.py <- fishpond.co.nz.js | Sopheak Hean, Sebastian Karcher | GPL-3.0-or-later | 2017-06-07 17:26:42
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/fishpond.co.nz.js#L15-L32
+flickr.py <- Flickr.js | Sean Takats, Rintze Zelle, and Aurimas Vinckevicius | no explicit file-level grant found | 2025-06-27 14:29:20
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Flickr.js#L1-L12
+foreign_affairs.py <- Foreign Affairs.js | Sebastian Karcher, Philipp Zumstein, Wenzhi Dave Ding | AGPL-3.0-or-later | 2025-01-21 16:26:22
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Foreign%20Affairs.js#L15-L36
+foreign_policy.py <- Foreign Policy.js | Sebastian Karcher | no explicit file-level grant found | 2014-01-04 16:38:42
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Foreign%20Policy.js#L1-L12
+fr_online_de.py <- fr-online.de.js | Martin Meyerhoff | GPL-3.0-or-later | 2014-04-03 17:37:43
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/fr-online.de.js#L15-L31
+freecite.py <- FreeCite.js | Philipp Zumstein | AGPL-3.0-or-later | 2015-03-16 23:13:55
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/FreeCite.js#L15-L36
+freepatentsonline.py <- FreePatentsOnline.js | Adam Crymble, Philipp Zumstein | AGPL-3.0-or-later | 2022-12-13 17:39:29
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/FreePatentsOnline.js#L15-L36
+frieze.py <- Frieze.js | czar | AGPL-3.0-or-later | 2021-06-11 16:34:07
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Frieze.js#L15-L37
+gale_databases.py <- Gale Databases.js | Abe Jellinek and Jim Miazek | AGPL-3.0-or-later | 2026-05-20 19:58:42
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Gale%20Databases.js#L15-L36
+galegdc.py <- GaleGDC.js | GaleGDC | GPL-3.0-or-later | 2014-08-26 03:45:45
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/GaleGDC.js#L15-L28
+galegroup.py <- Galegroup.js | Sebastian Karcher and Aurimas Vinckevicius | AGPL-3.0-or-later | 2018-10-07 16:06:56
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Galegroup.js#L15-L35
+gallica.py <- Gallica.js | Philipp Zumstein | AGPL-3.0-or-later | 2016-09-21 09:49:15
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Gallica.js#L15-L36
+game_studies.py <- Game Studies.js | John Weis | GPL-3.0-or-later | 2016-11-01 18:36:12
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Game%20Studies.js#L16-L32
+gamespot.py <- GameSpot.js | czar | AGPL-3.0-or-later | 2017-03-11 09:11:19
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/GameSpot.js#L16-L38
+gamestar_gamepro.py <- GameStar GamePro.js | Matthias Mailänder | AGPL-3.0-or-later | 2021-06-01 22:28:52
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/GameStar%20GamePro.js#L15-L36
+gasyrlar_awazy.py <- Gasyrlar Awazy.js | Avram Lyon | no explicit file-level grant found | 2012-03-03 23:38:39
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Gasyrlar%20Awazy.js#L1-L12
+gene_ontology.py <- Gene Ontology.js | Amelia Ireland and Abe Jellinek | GPL-3.0-or-later | 2021-06-18 21:31:51
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Gene%20Ontology.js#L15-L31
+github.py <- GitHub.js | Martin Fenner, Philipp Zumstein | AGPL-3.0-or-later | 2026-11-25 15:49:04
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/GitHub.js#L15-L31
+globes.py <- Globes.js | Eran Rosenthal | AGPL-3.0-or-later | 2019-12-21 07:49:34
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Globes.js#L15-L31
+gmail.py <- Gmail.js | Aurimas Vinckevicius | no explicit file-level grant found | 2017-01-01 16:53:13
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Gmail.js#L1-L12
+goodreads.py <- Goodreads.js | Abe Jellinek | AGPL-3.0-or-later | 2024-12-11 18:50:04
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Goodreads.js#L15-L36
+google_books.py <- Google Books.js | Simon Kornblith, Michael Berkowitz, Rintze Zelle, and Sebastian Karcher | AGPL-3.0-or-later | 2026-07-22 16:19:17
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Google%20Books.js#L15-L35
+google_patents.py <- Google Patents.js | Philipp Zumstein | AGPL-3.0-or-later | 2021-07-05 17:15:19
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Google%20Patents.js#L15-L36
+google_play.py <- Google Play.js | Avram Lyon | AGPL-3.0-or-later | 2017-06-07 18:01:47
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Google%20Play.js#L15-L37
+google_presentation.py <- Google Presentation.js | Philipp Zumstein | AGPL-3.0-or-later | 2024-02-19 09:33:28
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Google%20Presentation.js#L15-L36
+google_research.py <- Google Research.js | Guy Aglionby | AGPL-3.0-or-later | 2020-01-01 19:36:16
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Google%20Research.js#L15-L35
+govinfo.py <- govinfo.js | Abe Jellinek | AGPL-3.0-or-later | 2022-10-28 14:47:36
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/govinfo.js#L15-L36
+gpo_access_e_cfr.py <- GPO Access e-CFR.js | Bill McKinney, Sebastian Karcher | no explicit file-level grant found | 2014-04-03 17:38:54
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/GPO%20Access%20e-CFR.js#L1-L12
+gulag_many_days__many_lives.py <- Gulag Many Days, Many Lives.js | Adam Crymble | no explicit file-level grant found | 2012-01-30 22:49:27
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Gulag%20Many%20Days%2C%20Many%20Lives.js#L1-L12
+haaretz.py <- Haaretz.js | Eran Rosenthal | AGPL-3.0-or-later | 2023-11-05 08:15:35
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Haaretz.js#L15-L31
+habr.py <- Habr.js | Ilya Zonov | AGPL-3.0-or-later | 2025-03-29 18:23:31
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Habr.js#L15-L36
+handelszeitung.py <- Handelszeitung.js | ibex | GPL-3.0-or-later | 2016-10-31 18:41:26
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Handelszeitung.js#L15-L32
+hanrei_watch.py <- Hanrei Watch.js | Frank Bennett | no explicit file-level grant found | 2012-01-30 22:49:15
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Hanrei%20Watch.js#L1-L12
+harper_s_magazine.py <- Harper's Magazine.js | Abe Jellinek | AGPL-3.0-or-later | 2021-07-22 00:16:38
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Harper%27s%20Magazine.js#L15-L36
+harvard_business_review.py <- Harvard Business Review.js | Philipp Zumstein | AGPL-3.0-or-later | 2018-10-11 17:02:23
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Harvard%20Business%20Review.js#L15-L36
+harvard_caselaw_access_project.py <- Harvard Caselaw Access Project.js | Franklin Pezzuti Dyer | AGPL-3.0-or-later | 2024-01-17 01:22:49
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Harvard%20Caselaw%20Access%20Project.js#L15-L36
+harvard_university_press_books.py <- Harvard University Press Books.js | Sebastian Karcher | AGPL-3.0-or-later | 2022-10-06 14:39:23
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Harvard%20University%20Press%20Books.js#L15-L36
+hathitrust.py <- HathiTrust.js | Sebastian Karcher and Abe Jellinek | AGPL-3.0-or-later | 2025-04-29 03:02:00
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/HathiTrust.js#L15-L39
+hcsp.py <- HCSP.js | Joris Muller | GPL-3.0-or-later | 2016-10-31 19:16:45
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/HCSP.js#L15-L32
+herder.py <- Herder.js | Abe Jellinek | AGPL-3.0-or-later | 2021-07-06 21:21:28
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Herder.js#L15-L36
+highbeam.py <- HighBeam.js | Philipp Zumstein | AGPL-3.0-or-later | 2018-01-07 09:32:09
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/HighBeam.js#L15-L36
+highwire.py <- HighWire.js | Simon Kornblith | no explicit file-level grant found | 2015-06-02 17:33:54
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/HighWire.js#L1-L12
+highwire2.py <- HighWire 2.0.js | Matt Burton, Sebastian Karcher | AGPL-3.0-or-later | 2022-06-13 22:14:27
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/HighWire%202.0.js#L15-L31
+highwire_2_0.py <- HighWire 2.0.js | Matt Burton, Sebastian Karcher | AGPL-3.0-or-later | 2022-06-13 22:14:27
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/HighWire%202.0.js#L15-L31
+hindawi_publishers.py <- Hindawi Publishers.js | Sebastian Karcher | AGPL-3.0-or-later | 2021-03-07 03:48:04
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Hindawi%20Publishers.js#L15-L31
+hispanic_american_periodical_index.py <- Hispanic-American Periodical Index.js | Sebastian Karcher | AGPL-3.0-or-later | 2021-09-03 18:32:03
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Hispanic-American%20Periodical%20Index.js#L15-L35
+homeland_security_digital_library.py <- Homeland Security Digital Library.js | Abe Jellinek | AGPL-3.0-or-later | 2021-09-26 20:12:30
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Homeland%20Security%20Digital%20Library.js#L15-L36
+hudoc.py <- HUDOC.js | Jonas Skorzak | AGPL-3.0-or-later | 2021-07-19 21:19:21
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/HUDOC.js#L15-L36
+huff_post.py <- Huff Post.js | Philipp Zumstein | AGPL-3.0-or-later | 2016-10-31 21:35:41
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Huff%20Post.js#L15-L36
+human_rights_watch.py <- Human Rights Watch.js | Abe Jellinek | AGPL-3.0-or-later | 2021-08-14 03:16:54
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Human%20Rights%20Watch.js#L15-L36
+ibisworld.py <- IBISWorld.js | Sebastian Karcher | AGPL-3.0-or-later | 2014-03-12 04:43:57
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/IBISWorld.js#L16-L31
+idea_alm.py <- IDEA ALM.js | Abe Jellinek | AGPL-3.0-or-later | 2021-07-22 23:39:19
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/IDEA%20ALM.js#L15-L36
+idref.py <- Idref.js | Sylvain Machefert | AGPL-3.0-or-later | 2021-06-29 09:01:54
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Idref.js#L15-L36
+ietf.py <- IETF.js | Abe Jellinek | AGPL-3.0-or-later | 2022-01-14 12:11:37
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/IETF.js#L15-L36
+ign.py <- IGN.js | czar | AGPL-3.0-or-later | 2016-06-15 16:37:47
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/IGN.js#L16-L38
+imdb.py <- IMDb.js | Philipp Zumstien and Abe Jellinek | AGPL-3.0-or-later | 2025-07-29 17:25:50
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/IMDb.js#L15-L36
+in_these_times.py <- In These Times.js | Sebastian Karcher | AGPL-3.0-or-later | 2016-11-01 17:45:07
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/In%20These%20Times.js#L19-L42
+informationssystem_medienpaedagogik.py <- Informationssystem Medienpaedagogik.js | Sebastian Karcher | AGPL-3.0-or-later | 2017-01-01 16:54:04
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Informationssystem%20Medienpaedagogik.js#L15-L35
+informit_database.py <- informIT database.js | Adam Crymble, Sebastian Karcher | no explicit file-level grant found | 2012-10-15 10:37:49
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/informIT%20database.js#L1-L12
+infotrac.py <- InfoTrac.js | Simon Kornblith | no explicit file-level grant found | 2021-12-28 04:42:55
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/InfoTrac.js#L1-L12
+ingenta_connect.py <- IngentaConnect.js | Michael Berkowitz | AGPL-3.0-or-later | 2022-07-12 05:41:32
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/IngentaConnect.js#L15-L36
+ingentaconnect.py <- IngentaConnect.js | Michael Berkowitz | AGPL-3.0-or-later | 2022-07-12 05:41:32
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/IngentaConnect.js#L15-L36
+inside_higher_ed.py <- Inside Higher Ed.js | Sebastian Karcher | AGPL-3.0-or-later | 2021-10-11 01:45:31
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Inside%20Higher%20Ed.js#L15-L36
+insignia_opac.py <- Insignia OPAC.js | Niko | no explicit file-level grant found | 2017-01-01 15:21:20
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Insignia%20OPAC.js#L1-L12
+inspire.py <- INSPIRE.js | Abe Jellinek | AGPL-3.0-or-later | 2023-04-06 18:53:02
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/INSPIRE.js#L15-L36
+institute_of_contemporary_art.py <- Institute of Contemporary Art.js | Abe Jellinek | AGPL-3.0-or-later | 2021-07-16 15:43:34
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Institute%20of%20Contemporary%20Art.js#L15-L36
+institute_of_physics.py <- Institute of Physics.js | Michael Berkowitz and Avram Lyon and Sebastian Karcher | AGPL-3.0-or-later | 2016-11-01 12:54:14
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Institute%20of%20Physics.js#L15-L31
+integrum.py <- Integrum.js | Sebastian Karcher | AGPL-3.0-or-later | 2017-12-05 03:14:12
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Integrum.js#L15-L36
+intellixir.py <- Intellixir.js | Maxime Escourbiac | no explicit file-level grant found | 2017-01-01 16:54:26
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Intellixir.js#L1-L12
+international_nuclear_information_system.py <- International Nuclear Information System.js | Abe Jellinek | AGPL-3.0-or-later | 2021-08-12 23:15:14
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/International%20Nuclear%20Information%20System.js#L15-L36
+internet_archive.py <- Internet Archive.js | Adam Crymble, Sebastian Karcher | AGPL-3.0-or-later | 2020-07-16 13:38:10
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Internet%20Archive.js#L15-L37
+internet_archive_scholar.py <- Internet Archive Scholar.js | Abe Jellinek | AGPL-3.0-or-later | 2021-06-22 07:47:04
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Internet%20Archive%20Scholar.js#L15-L36
+internet_archive_wayback.py <- Internet Archive Wayback Machine.js | Sean Takats, Philipp Zumstein | AGPL-3.0-or-later | 2021-06-09 19:05:33
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Internet%20Archive%20Wayback%20Machine.js#L15-L36
+internet_archive_wayback_machine.py <- Internet Archive Wayback Machine.js | Sean Takats, Philipp Zumstein | AGPL-3.0-or-later | 2021-06-09 19:05:33
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Internet%20Archive%20Wayback%20Machine.js#L15-L36
+io_port.py <- io-port.js | Sebastian Karcher | AGPL-3.0-or-later | 2014-03-08 16:26:00
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/io-port.js#L15-L36
+iop.py <- Institute of Physics.js | Michael Berkowitz and Avram Lyon and Sebastian Karcher | AGPL-3.0-or-later | 2016-11-01 12:54:14
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Institute%20of%20Physics.js#L15-L31
+ipcc.py <- IPCC.js | Abe Jellinek | AGPL-3.0-or-later | 2023-09-18 01:10:08
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/IPCC.js#L15-L36
+isidore.py <- Isidore.js | Abe Jellinek | AGPL-3.0-or-later | 2021-06-29 03:29:14
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Isidore.js#L15-L36
+istc.py <- ISTC.js | Maike Kittelmann | AGPL-3.0-or-later | 2016-12-28 14:39:45
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/ISTC.js#L15-L35
+j_stage.py <- J-Stage.js | Sebastian Karcher, Satoshi Ando | AGPL-3.0-or-later | 2023-10-06 07:23:03
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/J-Stage.js#L15-L36
+jahrbuch.py <- Jahrbuch.js | Aurimas Vinckevicius | no explicit file-level grant found | 2017-11-04 10:50:28
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Jahrbuch.js#L1-L12
+japan_times_online.py <- Japan Times Online.js | Sebastian Karcher | AGPL-3.0-or-later | 2016-11-01 18:46:38
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Japan%20Times%20Online.js#L20-L35
+jets.py <- JETS.js | Luke van der Hoeven | AGPL-3.0-or-later | 2021-06-18 00:00:50
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/JETS.js#L15-L35
+jisc_historical_texts.py <- JISC Historical Texts.js | Sebastian Karcher | AGPL-3.0-or-later | 2021-06-07 16:45:40
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/JISC%20Historical%20Texts.js#L15-L36
+journal_of_electronic_publishing.py <- Journal of Electronic Publishing.js | Sebastian Karcher | AGPL-3.0-or-later | 2018-01-31 20:16:13
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Journal%20of%20Electronic%20Publishing.js#L15-L31
+journal_of_extension.py <- Journal of Extension.js | John Weis | GPL-3.0-or-later | 2016-11-01 18:47:05
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Journal%20of%20Extension.js#L16-L32
+journal_of_machine_learning_research.py <- Journal of Machine Learning Research.js | Abe Jellinek | AGPL-3.0-or-later | 2021-09-16 20:23:32
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Journal%20of%20Machine%20Learning%20Research.js#L15-L36
+journal_of_religion_and_society.py <- Journal of Religion and Society.js | Vincent Carret | AGPL-3.0-or-later | 2021-07-14 20:06:32
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Journal%20of%20Religion%20and%20Society.js#L15-L36
+jrc_publications_repository.py <- JRC Publications Repository.js | Philipp Zumstein | AGPL-3.0-or-later | 2017-01-01 15:24:49
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/JRC%20Publications%20Repository.js#L15-L36
+jstage.py <- J-Stage.js | Sebastian Karcher, Satoshi Ando | AGPL-3.0-or-later | 2023-10-06 07:23:03
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/J-Stage.js#L15-L36
+juricaf.py <- Juricaf.js | Guillaume Adreani and Abe Jellinek | AGPL-3.0-or-later | 2021-07-12 16:37:43
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Juricaf.js#L15-L36
+jurion.py <- jurion.js | Philipp Zumstein | AGPL-3.0-or-later | 2017-01-30 20:15:34
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/jurion.js#L15-L36
+juris.py <- Juris.js | Reto Mantz | AGPL-3.0-or-later | 2018-08-27 10:42:50
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Juris.js#L15-L38
+jurpc.py <- JurPC.js | Oliver Vivell and Michael Berkowitz | no explicit file-level grant found | 2021-06-07 18:03:03
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/JurPC.js#L1-L12
+kanopy.py <- Kanopy.js | Abe Jellinek | AGPL-3.0-or-later | 2021-08-16 23:36:22
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Kanopy.js#L15-L36
+khaama_press.py <- Khaama Press.js | Abe Jellinek | AGPL-3.0-or-later | 2021-08-16 03:29:02
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Khaama%20Press.js#L15-L36
+kitapyurdu_com.py <- KitapYurdu.com.js | Hasan Huseyin DER | AGPL-3.0-or-later | 2026-12-07 20:14:17
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/KitapYurdu.com.js#L15-L34
+kommersant.py <- Kommersant.js | Avram Lyon | AGPL-3.0-or-later | 2017-01-01 16:02:40
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Kommersant.js#L18-L40
+korean_national_library.py <- Korean National Library.js | Sebastian Karcher | AGPL-3.0-or-later | 2026-04-01 18:00:00
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Korean%20National%20Library.js#L15-L36
+kstudy.py <- KStudy.js | Yunwoo Song, Frank Bennett, Philipp Zumstein | AGPL-3.0-or-later | 2018-01-03 13:10:00
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/KStudy.js#L15-L37
+l_annee_philologique.py <- L'Annee Philologique.js | Sebastian Karcher and Abe Jellinek | AGPL-3.0-or-later | 2021-08-13 02:22:54
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/L%27Annee%20Philologique.js#L15-L36
+la_croix.py <- La Croix.js | Philipp Zumstein | AGPL-3.0-or-later | 2016-11-03 20:18:42
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/La%20Croix.js#L15-L36
+la_nacion__argentina_.py <- La Nacion (Argentina).js | Sebastian Karcher and Abe Jellinek | AGPL-3.0-or-later | 2021-07-23 03:22:23
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/La%20Nacion%20%28Argentina%29.js#L15-L36
+la_presse.py <- La Presse.js | Sebastian Karcher and Abe Jellinek | AGPL-3.0-or-later | 2021-08-27 05:05:03
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/La%20Presse.js#L15-L36
+la_republica__peru_.py <- La Republica (Peru).js | Abe Jellinek | AGPL-3.0-or-later | 2022-07-14 18:50:45
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/La%20Republica%20%28Peru%29.js#L15-L36
+la_times.py <- LA Times.js | Sebastian Karcher | AGPL-3.0-or-later | 2016-11-07 04:08:21
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/LA%20Times.js#L21-L36
+lagen_nu.py <- Lagen.nu.js | Isak Bergdahl | GPL-3.0-or-later | 2016-11-03 20:33:09
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Lagen.nu.js#L18-L34
+landesbibliographie_baden_wurttemberg.py <- Landesbibliographie Baden-Wurttemberg.js | Philipp Zumstein | AGPL-3.0-or-later | 2021-07-12 18:14:55
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Landesbibliographie%20Baden-Wurttemberg.js#L15-L36
+lapham_s_quarterly.py <- Lapham's Quarterly.js | Zoë C. Ma | AGPL-3.0-or-later | 2023-04-11 10:35:51
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Lapham%27s%20Quarterly.js#L15-L31
+le_devoir.py <- Le Devoir.js | Philipp Zumstein | AGPL-3.0-or-later | 2017-01-01 15:26:06
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Le%20Devoir.js#L15-L36
+le_figaro.py <- Le Figaro.js | Philipp Zumstein | AGPL-3.0-or-later | 2016-05-29 22:56:59
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Le%20Figaro.js#L15-L36
+le_maitron.py <- Le Maitron.js | czar | AGPL-3.0-or-later | 2022-09-24 22:15:07
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Le%20Maitron.js#L15-L37
+le_monde.py <- Le Monde.js | Philipp Zumstein | AGPL-3.0-or-later | 2025-11-06 22:47:06
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Le%20Monde.js#L15-L36
+le_monde_diplomatique.py <- Le monde diplomatique.js | Martin Meyerhoff | GPL-3.0-or-later | 2016-11-04 22:01:09
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Le%20monde%20diplomatique.js#L15-L31
+legifrance.py <- Legifrance.js | Guillaume Adreani | AGPL-3.0-or-later | 2021-06-07 16:46:17
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Legifrance.js#L15-L36
+legislative_insight.py <- Legislative Insight.js | Kari Hemdal | AGPL-3.0-or-later | 2021-12-28 04:36:45
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Legislative%20Insight.js#L15-L35
+lexis_.py <- Lexis+.js | bfahrenfort | AGPL-3.0-or-later | 2023-05-26 04:11:53
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Lexis%2B.js#L15-L36
+lexisnexis.py <- LexisNexis.js | Philipp Zumstein | AGPL-3.0-or-later | 2014-03-20 20:48:18
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/LexisNexis.js#L15-L35
+libraries_tasmania.py <- Libraries Tasmania.js | Tim Sherratt (tim@timsherratt.org) | AGPL-3.0-or-later | 2026-03-04 06:44:20
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Libraries%20Tasmania.js#L15-L36
+library_catalog__aleph_.py <- Library Catalog (Aleph).js | Simon Kornblith, Michael Berkowitz, Ming Yeung Cheung | AGPL-3.0-or-later | 2021-05-21 03:54:32
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Library%20Catalog%20%28Aleph%29.js#L15-L36
+library_catalog__amicus_.py <- Library Catalog (Amicus).js | Sebastian Karcher | AGPL-3.0-or-later | 2014-08-26 03:47:57
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Library%20Catalog%20%28Amicus%29.js#L15-L37
+library_catalog__aquabrowser_.py <- Library Catalog (Aquabrowser).js | Sebastian Karcher | AGPL-3.0-or-later | 2014-08-26 03:51:35
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Library%20Catalog%20%28Aquabrowser%29.js#L15-L38
+library_catalog__bibliocommons_.py <- Library Catalog (BiblioCommons).js | Avram Lyon and Abe Jellinek | AGPL-3.0-or-later | 2021-05-19 21:14:05
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Library%20Catalog%20%28BiblioCommons%29.js#L15-L37
+library_catalog__blacklight_.py <- Library Catalog (Blacklight).js | Sebastian Karcher | AGPL-3.0-or-later | 2020-11-03 01:34:52
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Library%20Catalog%20%28Blacklight%29.js#L15-L36
+library_catalog__capita_prism_.py <- Library Catalog (Capita Prism).js | Sebastian Karcher | AGPL-3.0-or-later | 2016-07-02 21:37:30
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Library%20Catalog%20%28Capita%20Prism%29.js#L15-L35
+library_catalog__dynix_.py <- Library Catalog (Dynix).js | Simon Kornblith and Sylvain Machefert | no explicit file-level grant found | 2014-08-26 03:59:09
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Library%20Catalog%20%28Dynix%29.js#L1-L12
+library_catalog__encore_.py <- Library Catalog (Encore).js | Sebastian Karcher | AGPL-3.0-or-later | 2017-11-25 15:51:49
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Library%20Catalog%20%28Encore%29.js#L15-L36
+library_catalog__innopac_.py <- Library Catalog (InnoPAC).js | Simon Kornblith and Michael Berkowitz | no explicit file-level grant found | 2021-08-04 21:15:52
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Library%20Catalog%20%28InnoPAC%29.js#L1-L12
+library_catalog__koha_.py <- Library Catalog (Koha).js | Sebastian Karcher | AGPL-3.0-or-later | 2015-10-17 18:23:11
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Library%20Catalog%20%28Koha%29.js#L15-L35
+library_catalog__mango_.py <- Library Catalog (Mango).js | Sebastian Karcher | AGPL-3.0-or-later | 2012-09-24 12:32:34
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Library%20Catalog%20%28Mango%29.js#L15-L37
+library_catalog__opals_.py <- Library Catalog (OPALS).js | Opals | GPL-3.0-or-later | 2014-08-26 04:06:03
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Library%20Catalog%20%28OPALS%29.js#L16-L32
+library_catalog__pica2_.py <- Library Catalog (PICA2).js | Sean Takats, Michael Berkowitz, Sylvain Machefert, Sebastian Karcher, Aurimas Vinckevicius | AGPL-3.0-or-later | 2014-08-26 04:07:48
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Library%20Catalog%20%28PICA2%29.js#L15-L35
+library_catalog__pica_.py <- Library Catalog (PICA).js | Sean Takats, Michael Berkowitz, Sylvain Machefert, Sebastian Karcher, Stéphane Gully, Mathis Eon | AGPL-3.0-or-later | 2026-11-24 17:17:31
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Library%20Catalog%20%28PICA%29.js#L15-L36
+library_catalog__pika_.py <- Library Catalog (Pika).js | Abe Jellinek | AGPL-3.0-or-later | 2021-08-17 23:44:24
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Library%20Catalog%20%28Pika%29.js#L15-L36
+library_catalog__polaris_.py <- Library Catalog (Polaris).js | Aurimas Vinckevicius | AGPL-3.0-or-later | 2015-02-19 04:55:29
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Library%20Catalog%20%28Polaris%29.js#L15-L37
+library_catalog__quolto_.py <- Library Catalog (Quolto).js | Sebastian Karcher | AGPL-3.0-or-later | 2020-11-12 03:27:27
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Library%20Catalog%20%28Quolto%29.js#L15-L36
+library_catalog__rero_ils_.py <- Library Catalog (RERO ILS).js | Abe Jellinek | AGPL-3.0-or-later | 2024-07-24 20:02:01
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Library%20Catalog%20%28RERO%20ILS%29.js#L15-L36
+library_catalog__sirsi_.py <- Library Catalog (SIRSI).js | Sean Takats,  Hicham El Kasmi | no explicit file-level grant found | 2021-12-27 20:16:50
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Library%20Catalog%20%28SIRSI%29.js#L1-L12
+library_catalog__sirsi_elibrary_.py <- Library Catalog (SIRSI eLibrary).js | Mang Sun | no explicit file-level grant found | 2021-12-27 20:32:49
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Library%20Catalog%20%28SIRSI%20eLibrary%29.js#L1-L12
+library_catalog__slims_.py <- Library Catalog (SLIMS).js | Sebastian Karcher | AGPL-3.0-or-later | 2014-08-26 04:10:09
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Library%20Catalog%20%28SLIMS%29.js#L15-L35
+library_catalog__tind_ils_.py <- Library Catalog (TIND ILS).js | Abe Jellinek | AGPL-3.0-or-later | 2025-05-30 08:40:02
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Library%20Catalog%20%28TIND%20ILS%29.js#L15-L36
+library_catalog__tinread_.py <- Library Catalog (TinREAD).js | Franklin Pezzuti Dyer | AGPL-3.0-or-later | 2024-08-01 14:15:46
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Library%20Catalog%20%28TinREAD%29.js#L15-L36
+library_catalog__visual_library_2021_.py <- Library Catalog (Visual Library 2021).js | Abe Jellinek | AGPL-3.0-or-later | 2021-07-19 16:39:31
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Library%20Catalog%20%28Visual%20Library%202021%29.js#L15-L36
+library_catalog__voyager_.py <- Library Catalog (Voyager).js | Simon Kornblith | no explicit file-level grant found | 2021-12-28 04:30:33
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Library%20Catalog%20%28Voyager%29.js#L1-L12
+library_catalog__voyager_7_.py <- Library Catalog (Voyager 7).js | Sean Takats | no explicit file-level grant found | 2014-08-26 04:12:22
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Library%20Catalog%20%28Voyager%207%29.js#L1-L12
+library_catalog__vtls_.py <- Library Catalog (VTLS).js | Simon Kornblith | no explicit file-level grant found | 2014-08-26 04:13:58
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Library%20Catalog%20%28VTLS%29.js#L1-L12
+library_genesis.py <- Library Genesis.js | Reverend Wicks Cherrycoke | AGPL-3.0-or-later | 2021-06-10 13:41:46
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Library%20Genesis.js#L15-L35
+library_hub_discover.py <- Library Hub Discover.js | Vincent Carret | AGPL-3.0-or-later | 2021-07-14 15:57:12
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Library%20Hub%20Discover.js#L15-L36
+library_of_congress_digital_collections.py <- Library of Congress Digital Collections.js | Abe Jellinek and Adam Bravo | AGPL-3.0-or-later | 2024-08-22 14:22:18
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Library%20of%20Congress%20Digital%20Collections.js#L15-L36
+lippincott_williams_and_wilkins.py <- Lippincott Williams and Wilkins.js | Philipp Zumstein | AGPL-3.0-or-later | 2017-09-01 17:23:56
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Lippincott%20Williams%20and%20Wilkins.js#L15-L36
+literary_hub.py <- Literary Hub.js | Zoë C. Ma | AGPL-3.0-or-later | 2023-04-22 01:23:39
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Literary%20Hub.js#L15-L36
+litres.py <- Litres.js | Ilya Zonov | AGPL-3.0-or-later | 2025-05-21 14:38:11
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Litres.js#L15-L36
+livejournal.py <- LiveJournal.js | Avram Lyon | AGPL-3.0-or-later | 2016-11-04 20:37:13
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/LiveJournal.js#L25-L41
+livivo.py <- LIVIVO.js | Abe Jellinek | AGPL-3.0-or-later | 2021-08-31 17:55:33
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/LIVIVO.js#L15-L36
+london_review_of_books.py <- London Review of Books.js | Philipp Zumstein | AGPL-3.0-or-later | 2021-09-21 16:56:33
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/London%20Review%20of%20Books.js#L15-L36
+lookus.py <- LookUs.js | Abe Jellinek | AGPL-3.0-or-later | 2021-09-14 19:35:09
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/LookUs.js#L15-L36
+lulu.py <- Lulu.js | Aurimas Vinckevicius | no explicit file-level grant found | 2024-10-24 19:22:51
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Lulu.js#L1-L12
+lwn_net.py <- LWN.net.js | Tim Hollmann | AGPL-3.0-or-later | 2025-08-28 14:37:28
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/LWN.net.js#L15-L36
+lww.py <- Lippincott Williams and Wilkins.js | Philipp Zumstein | AGPL-3.0-or-later | 2017-09-01 17:23:56
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Lippincott%20Williams%20and%20Wilkins.js#L15-L36
+mab2.py <- MAB2.js | Simon Kornblith. Adaptions for MAB2: Leon Krauthausen (FUB) | no explicit file-level grant found | 2014-05-20 17:57:47
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/MAB2.js#L1-L12
+magazines_russ_ru.py <- magazines.russ.ru.js | Avram Lyon | AGPL-3.0-or-later | 2016-12-31 10:22:19
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/magazines.russ.ru.js#L15-L37
+mailman.py <- Mailman.js | Robin Paulson | AGPL-3.0-or-later | 2017-01-01 16:55:04
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Mailman.js#L15-L33
+mainichi_daily_news.py <- Mainichi Daily News.js | Philipp Zumstein | AGPL-3.0-or-later | 2019-12-17 20:25:31
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Mainichi%20Daily%20News.js#L15-L36
+marc.py <- MARC.js | Simon Kornblith, Sylvain Machefert | AGPL-3.0-or-later | 2026-12-10 16:37:00
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/MARC.js#L14-L35
+marcxml.py <- MARCXML.js | Sebastian Karcher | AGPL-3.0-or-later | 2025-03-28 15:11:06
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/MARCXML.js#L14-L35
+mastodon.py <- Mastodon.js | Sebastian Karcher | AGPL-3.0-or-later | 2026-12-07 16:33:30
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Mastodon.js#L15-L36
+matbugat_ru.py <- Matbugat.ru.js | Avram Lyon | GPL-3.0-or-later | 2017-01-01 16:03:35
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Matbugat.ru.js#L18-L34
+max_planck_institute_for_the_history_of_science_virtual_laboratory_library.py <- Max Planck Institute for the History of Science Virtual Laboratory Library.js | Sean Takats, Philipp Zumstein | AGPL-3.0-or-later | 2018-01-31 23:20:18
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Max%20Planck%20Institute%20for%20the%20History%20of%20Science%20Virtual%20Laboratory%20Library.js#L15-L36
+mcv.py <- MCV.js | czar and Abe Jellinek | AGPL-3.0-or-later | 2021-06-12 00:34:16
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/MCV.js#L15-L37
+mdpi_journals.py <- MDPI Journals.js | Sebastian Karcher | AGPL-3.0-or-later | 2022-01-24 13:33:03
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/MDPI%20Journals.js#L15-L31
+medes.py <- medes.js | Philipp Zumstein | AGPL-3.0-or-later | 2016-12-27 13:01:58
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/medes.js#L15-L36
+medium.py <- Medium.js | Philipp Zumstein | AGPL-3.0-or-later | 2021-07-20 01:55:16
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Medium.js#L15-L36
+medline_nbib.py <- MEDLINEnbib.js | Sebastian Karcher | AGPL-3.0-or-later | 2025-04-29 03:02:00
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/MEDLINEnbib.js#L17-L40
+medlinenbib.py <- MEDLINEnbib.js | Sebastian Karcher | AGPL-3.0-or-later | 2025-04-29 03:02:00
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/MEDLINEnbib.js#L17-L40
+medra.py <- mEDRA.js | Aurimas Vinckevicius | no explicit file-level grant found | 2025-07-14 17:55:30
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/mEDRA.js#L1-L12
+metalib.py <- MetaLib.js | Aurimas Vinckevicius | AGPL-3.0-or-later | 2017-01-01 15:26:24
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/MetaLib.js#L15-L31
+mets.py <- METS.js | Abe Jellinek | AGPL-3.0-or-later | 2021-07-13 20:44:34
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/METS.js#L17-L38
+microbiology_society_journals.py <- Microbiology Society Journals.js | Philipp Zumstein | AGPL-3.0-or-later | 2023-01-14 04:26:02
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Microbiology%20Society%20Journals.js#L15-L36
+microsoft_academic.py <- Microsoft Academic.js | Philipp Zumstein | AGPL-3.0-or-later | 2018-03-04 19:36:45
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Microsoft%20Academic.js#L15-L36
+midas_journals.py <- MIDAS Journals.js | Rupert Brooks | AGPL-3.0-or-later | 2018-04-16 11:27:22
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/MIDAS%20Journals.js#L15-L31
+mikromarc.py <- Mikromarc.js | Abe Jellinek | AGPL-3.0-or-later | 2022-03-07 21:18:01
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Mikromarc.js#L15-L36
+milli_kutuphane.py <- Milli Kutuphane.js | Philipp Zumstein, Sebastian Karcher | AGPL-3.0-or-later | 2024-03-15 18:16:49
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Milli%20Kutuphane.js#L15-L36
+mit_press_books.py <- MIT Press Books.js | Guy Aglionby | AGPL-3.0-or-later | 2025-08-05 20:50:04
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/MIT%20Press%20Books.js#L15-L35
+mods.py <- MODS.js | Simon Kornblith, Richard Karnesky, and Abe Jellinek | AGPL-3.0-or-later | 2022-10-31 14:01:52
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/MODS.js#L20-L41
+mpg_pure.py <- MPG PuRe.js | Abe Jellinek | AGPL-3.0-or-later | 2021-09-07 20:00:26
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/MPG%20PuRe.js#L15-L36
+musee_du_louvre.py <- Musee du Louvre.js | Philipp Zumstein and Abe Jellinek | AGPL-3.0-or-later | 2021-06-11 13:07:46
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Musee%20du%20Louvre.js#L15-L36
+nagoya_university_opac.py <- Nagoya University OPAC.js | Frank Bennett | no explicit file-level grant found | 2021-12-28 04:47:51
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Nagoya%20University%20OPAC.js#L1-L12
+nasa_ads.py <- NASA ADS.js | Tim Hostetler, Abe Jellinek, Zoë C. Ma, Jennifer Chen | AGPL-3.0-or-later | 2025-07-25 19:49:19
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/NASA%20ADS.js#L15-L36
+nasa_ntrs.py <- NASA NTRS.js | Andrew Bergan and Abe Jellinek | AGPL-3.0-or-later | 2024-03-21 20:00:21
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/NASA%20NTRS.js#L15-L36
+national_academies_press.py <- National Academies Press.js | Abe Jellinek | AGPL-3.0-or-later | 2022-12-12 19:59:23
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/National%20Academies%20Press.js#L15-L36
+national_agriculture_library.py <- National Agriculture Library.js | Abe Jellinek | AGPL-3.0-or-later | 2021-08-11 22:01:59
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/National%20Agriculture%20Library.js#L15-L36
+national_archives_of_australia.py <- National Archives of Australia.js | Tim Sherratt, Aurimas Vinckevicius | AGPL-3.0-or-later | 2021-02-13 11:39:57
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/National%20Archives%20of%20Australia.js#L15-L31
+national_archives_of_south_africa.py <- National Archives of South Africa.js | Adam Crymble | no explicit file-level grant found | 2014-03-12 22:00:51
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/National%20Archives%20of%20South%20Africa.js#L1-L12
+national_diet_library_catalogue.py <- National Diet Library Catalogue.js | Philipp Zumstein | AGPL-3.0-or-later | 2015-08-15 16:07:22
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/National%20Diet%20Library%20Catalogue.js#L15-L36
+national_gallery_of_art___usa.py <- National Gallery of Art - USA.js | Adam Crymble and Abe Jellinek | AGPL-3.0-or-later | 2021-10-08 03:45:09
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/National%20Gallery%20of%20Art%20-%20USA.js#L15-L36
+national_gallery_of_australia.py <- National Gallery of Australia.js | Ben Swift | AGPL-3.0-or-later | 2021-08-25 17:02:37
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/National%20Gallery%20of%20Australia.js#L15-L36
+national_library_of_australia__new_catalog_.py <- National Library of Australia (new catalog).js | Philipp Zumstein and Tim Sherratt | AGPL-3.0-or-later | 2022-08-02 21:35:50
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/National%20Library%20of%20Australia%20%28new%20catalog%29.js#L15-L36
+national_library_of_belarus.py <- National Library of Belarus.js | Philipp Zumstein | AGPL-3.0-or-later | 2017-01-01 15:28:10
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/National%20Library%20of%20Belarus.js#L15-L36
+national_library_of_norway.py <- National Library of Norway.js | Dan Michael O. Heggø | AGPL-3.0-or-later | 2026-11-24 17:17:31
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/National%20Library%20of%20Norway.js#L15-L37
+national_post.py <- National Post.js | Adam Crymble and Abe Jellinek | AGPL-3.0-or-later | 2021-06-12 02:31:11
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/National%20Post.js#L15-L36
+national_technical_reports_library.py <- National Technical Reports Library.js | Abe Jellinek | AGPL-3.0-or-later | 2021-08-31 19:24:13
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/National%20Technical%20Reports%20Library.js#L15-L36
+national_transportation_library_rosa_p.py <- National Transportation Library ROSA P.js | Abe Jellinek | AGPL-3.0-or-later | 2021-08-11 21:32:59
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/National%20Transportation%20Library%20ROSA%20P.js#L15-L36
+nature.py <- Nature Publishing Group.js | Aurimas Vinckevicius | AGPL-3.0-or-later | 2026-12-10 16:26:08
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Nature%20Publishing%20Group.js#L15-L31
+ncbi_nucleotide.py <- NCBI Nucleotide.js | Martin Fenner | AGPL-3.0-or-later | 2026-07-22 16:19:17
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/NCBI%20Nucleotide.js#L15-L31
+neural_information_processing_systems.py <- Neural Information Processing Systems.js | Fei Qi, Sebastian Karcher, Guy Aglionby, and Abe Jellinek | AGPL-3.0-or-later | 2026-06-16 21:27:35
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Neural%20Information%20Processing%20Systems.js#L15-L36
+new_left_review.py <- New Left Review.js | Bo An | AGPL-3.0-or-later | 2021-06-16 21:17:31
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/New%20Left%20Review.js#L15-L30
+new_zealand_herald.py <- New Zealand Herald.js | Philipp Zumstein, Vera de Kok | AGPL-3.0-or-later | 2026-10-15 14:35:00
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/New%20Zealand%20Herald.js#L15-L36
+newlines_magazine.py <- Newlines Magazine.js | Abe Jellinek | AGPL-3.0-or-later | 2021-08-17 03:23:02
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Newlines%20Magazine.js#L15-L36
+news_corp_australia.py <- News Corp Australia.js | Michael Berkowitz and Abe Jellinek | AGPL-3.0-or-later | 2023-07-14 10:46:05
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/News%20Corp%20Australia.js#L15-L36
+newsbank.py <- NewsBank.js | Reuben Peterkin | AGPL-3.0-or-later | 2021-12-12 02:50:32
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/NewsBank.js#L15-L36
+newshub_co_nz.py <- newshub.co.nz.js | Philipp Zumstein | AGPL-3.0-or-later | 2016-12-28 20:22:36
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/newshub.co.nz.js#L15-L36
+newsnettamedia.py <- NewsnetTamedia.js | Philipp Zumstein | AGPL-3.0-or-later | 2018-04-29 11:03:04
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/NewsnetTamedia.js#L15-L36
+noor_digital_library.py <- Noor Digital Library.js | Abe Jellinek | AGPL-3.0-or-later | 2021-09-03 19:35:04
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Noor%20Digital%20Library.js#L15-L36
+note_html.py <- Note HTML.js | Martynas Bagdonas | AGPL-3.0-or-later | 2024-07-10 15:30:00
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Note%20HTML.js#L20-L43
+note_markdown.py <- Note Markdown.js | Martynas Bagdonas | AGPL-3.0-or-later | 2024-07-10 16:00:00
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Note%20Markdown.js#L20-L43
+notre_dame_philosophical_reviews.py <- Notre Dame Philosophical Reviews.js | Emiliano Heyns and Abe Jellinek | AGPL-3.0-or-later | 2021-08-31 17:03:45
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Notre%20Dame%20Philosophical%20Reviews.js#L15-L36
+npr.py <- NPR.js | Abe Jellinek, Vera de Kok | AGPL-3.0-or-later | 2026-10-15 12:10:00
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/NPR.js#L16-L37
+nrc_nl.py <- NRC.nl.js | Martijn Staal | AGPL-3.0-or-later | 2023-06-20 08:03:28
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/NRC.nl.js#L15-L36
+nrc_research_press.py <- NRC Research Press.js | Sebastian Karcher | AGPL-3.0-or-later | 2016-05-24 13:18:11
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/NRC%20Research%20Press.js#L15-L38
+ntsb_accident_reports.py <- NTSB Accident Reports.js | Abe Jellinek | AGPL-3.0-or-later | 2021-07-26 18:39:23
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/NTSB%20Accident%20Reports.js#L15-L36
+nypl_menus.py <- NYPL Menus.js | Abe Jellinek | AGPL-3.0-or-later | 2021-06-23 00:03:16
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/NYPL%20Menus.js#L15-L36
+nypl_research_catalog.py <- NYPL Research Catalog.js | Abe Jellinek | AGPL-3.0-or-later | 2026-12-22 17:52:30
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/NYPL%20Research%20Catalog.js#L15-L36
+nytimes_com.py <- NYTimes.com.js | Philipp Zumstein | AGPL-3.0-or-later | 2026-01-20 19:13:44
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/NYTimes.com.js#L15-L36
+nzz_ch.py <- NZZ.ch.js | Philipp Zumstein | AGPL-3.0-or-later | 2022-04-05 17:23:30
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/NZZ.ch.js#L15-L36
+oapen.py <- OAPEN.js | Abe Jellinek | AGPL-3.0-or-later | 2021-10-22 00:17:40
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/OAPEN.js#L15-L36
+oclc_worldcat_firstsearch.py <- OCLC WorldCat FirstSearch.js | Simon Kornblith | no explicit file-level grant found | 2017-01-01 15:28:35
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/OCLC%20WorldCat%20FirstSearch.js#L1-L12
+oecd.py <- OECD.js | Sebastian Karcher and Abe Jellinek | AGPL-3.0-or-later | 2021-10-08 04:15:50
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/OECD.js#L15-L35
+ohiolink.py <- OhioLINK.js | Aurimas Vinckevicius | no explicit file-level grant found | 2017-01-01 15:28:48
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/OhioLINK.js#L1-L12
+open_conf.py <- Open Conf.js | Sebastian Karcher | AGPL-3.0-or-later | 2017-05-26 15:41:56
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Open%20Conf.js#L15-L36
+open_knowledge_repository.py <- Open Knowledge Repository.js | Abe Jellinek | AGPL-3.0-or-later | 2021-09-20 19:05:06
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Open%20Knowledge%20Repository.js#L15-L36
+open_worldcat.py <- Open WorldCat.js | Simon Kornblith, Sebastian Karcher, Abe Jellinek | AGPL-3.0-or-later | 2026-08-28 17:44:19
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Open%20WorldCat.js#L15-L36
+openalex.py <- OpenAlex.js | Sebastian Karcher | AGPL-3.0-or-later | 2024-07-29 14:16:50
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/OpenAlex.js#L15-L36
+openalex_json.py <- OpenAlex JSON.js | Sebastian Karcher | AGPL-3.0-or-later | 2024-07-29 14:16:09
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/OpenAlex%20JSON.js#L14-L35
+openedition_books.py <- OpenEdition Books.js | Cédric Chatelain | no explicit file-level grant found | 2017-01-03 11:17:56
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/OpenEdition%20Books.js#L1-L12
+openjur.py <- openJur.js | Abe Jellinek | AGPL-3.0-or-later | 2021-10-18 20:30:28
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/openJur.js#L15-L36
+optical_society_of_america.py <- Optical Society of America.js | Philipp Zumstein | AGPL-3.0-or-later | 2022-11-22 16:05:46
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Optical%20Society%20of%20America.js#L15-L36
+optimization_online.py <- Optimization Online.js | Pascal Quach | AGPL-3.0-or-later | 2023-07-15 13:50:06
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Optimization%20Online.js#L15-L36
+osa.py <- Optical Society of America.js | Philipp Zumstein | AGPL-3.0-or-later | 2022-11-22 16:05:46
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Optical%20Society%20of%20America.js#L15-L36
+osti_energy_citations.py <- OSTI Energy Citations.js | Michael Berkowitz | AGPL-3.0-or-later | 2017-07-27 10:41:29
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/OSTI%20Energy%20Citations.js#L15-L31
+ovid.py <- Ovid.js | Simon Kornblith, Michael Berkowitz, and Ovid Technologies | AGPL-3.0-or-later | 2025-03-03 21:51:19
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Ovid.js#L15-L31
+ovid_tagged.py <- OVID Tagged.js | Sebastian Karcher | AGPL-3.0-or-later | 2025-03-03 21:50:09
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/OVID%20Tagged.js#L14-L39
+oxford_dictionaries_premium.py <- Oxford Dictionaries Premium.js | Abe Jellinek | AGPL-3.0-or-later | 2021-07-13 22:07:32
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Oxford%20Dictionaries%20Premium.js#L15-L36
+oxford_english_dictionary.py <- Oxford English Dictionary.js | Sebastian Karcher and Emiliano Heyns | AGPL-3.0-or-later | 2021-06-14 21:23:46
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Oxford%20English%20Dictionary.js#L15-L35
+oxford_music_and_art_online.py <- Oxford Music and Art Online.js | Michael Berkowitz | no explicit file-level grant found | 2015-06-02 21:05:15
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Oxford%20Music%20and%20Art%20Online.js#L1-L12
+oxford_reference.py <- Oxford Reference.js | Sonali Gupta | AGPL-3.0-or-later | 2017-06-22 13:47:01
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Oxford%20Reference.js#L15-L36
+oxford_university_press.py <- Oxford University Press.js | Jingjing Yin and Qiang Fang | AGPL-3.0-or-later | 2022-10-05 01:20:38
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Oxford%20University%20Press.js#L15-L36
+ozon_ru.py <- OZON.ru.js | Mikhail Akimov | AGPL-3.0-or-later | 2017-01-04 20:51:33
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/OZON.ru.js#L15-L32
+pajhwok_afghan_news.py <- Pajhwok Afghan News.js | Abe Jellinek | AGPL-3.0-or-later | 2021-08-16 03:38:53
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Pajhwok%20Afghan%20News.js#L15-L36
+papers_past.py <- Papers Past.js | Philipp Zumstein, Abe Jellinek, and Jason Murphy | AGPL-3.0-or-later | 2025-10-21 16:34:21
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Papers%20Past.js#L15-L36
+paris_review.py <- Paris Review.js | Avram Lyon, Philipp Zumstein | AGPL-3.0-or-later | 2017-01-22 12:19:22
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Paris%20Review.js#L15-L37
+pastebin.py <- Pastebin.js | febrezo | AGPL-3.0-or-later | 2017-01-22 12:41:39
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Pastebin.js#L15-L31
+patents___uspto.py <- Patents - USPTO.js | Bill McKinney | no explicit file-level grant found | 2014-04-04 10:11:27
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Patents%20-%20USPTO.js#L1-L12
+pc_gamer.py <- PC Gamer.js | czar, Bao Trinh | AGPL-3.0-or-later | 2021-08-15 21:10:04
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/PC%20Gamer.js#L15-L37
+pc_games.py <- PC Games.js | Matthias Mailänder | AGPL-3.0-or-later | 2021-04-06 11:16:12
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/PC%20Games.js#L15-L36
+peeters.py <- Peeters.js | Timotheus Kim | AGPL-3.0-or-later | 2018-03-27 05:23:49
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Peeters.js#L15-L36
+pei_archival_information_network.py <- PEI Archival Information Network.js | Philipp Zumstein | AGPL-3.0-or-later | 2017-01-22 15:45:20
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/PEI%20Archival%20Information%20Network.js#L15-L36
+perceiving_systems.py <- Perceiving Systems.js | Abe Jellinek | AGPL-3.0-or-later | 2021-09-09 04:00:49
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Perceiving%20Systems.js#L15-L36
+perlego.py <- Perlego.js | Brendan O'Connell | AGPL-3.0-or-later | 2023-04-26 14:52:00
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Perlego.js#L15-L36
+philosopher_s_imprint.py <- Philosopher's Imprint.js | Philipp Zumstein | AGPL-3.0-or-later | 2021-09-01 04:27:44
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Philosopher%27s%20Imprint.js#L15-L36
+philpapers.py <- PhilPapers.js | Sebastian Karcher | AGPL-3.0-or-later | 2026-12-07 20:14:17
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/PhilPapers.js#L15-L36
+pkp_catalog_systems.py <- PKP Catalog Systems.js | Aurimas Vinckevicius and Abe Jellinek | AGPL-3.0-or-later | 2026-12-07 19:58:24
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/PKP%20Catalog%20Systems.js#L15-L36
+pleade.py <- Pleade.js | DIA Modou | GPL-2.0-or-later | 2015-01-30 15:32:05
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Pleade.js#L15-L41
+plos_journals.py <- PLoS Journals.js | Michael Berkowitz, Rintze Zelle, and Sebastian Karcher | AGPL-3.0-or-later | 2017-01-22 19:28:36
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/PLoS%20Journals.js#L15-L36
+polygon.py <- Polygon.js | czar | AGPL-3.0-or-later | 2021-05-26 20:04:38
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Polygon.js#L15-L37
+potsdamer_neueste_nachrichten.py <- Potsdamer Neueste Nachrichten.js | Martin Meyerhoff | GPL-3.0-or-later | 2014-04-06 16:15:15
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Potsdamer%20Neueste%20Nachrichten.js#L15-L31
+prc_history_review.py <- PRC History Review.js | Bo An | AGPL-3.0-or-later | 2021-12-30 18:33:59
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/PRC%20History%20Review.js#L15-L36
+preprints_org.py <- Preprints.org.js | Abe Jellinek | AGPL-3.0-or-later | 2023-08-23 07:21:42
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Preprints.org.js#L15-L36
+primo.py <- Primo.js | Matt Burton, Avram Lyon, Etienne Cavalié, Rintze Zelle, Philipp Zumstein, Sebastian Karcher, Aurimas Vinckevicius | AGPL-3.0-or-later | 2020-02-04 01:29:32
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Primo.js#L15-L33
+primo_2018.py <- Primo 2018.js | Philipp Zumstein | AGPL-3.0-or-later | 2025-05-20 15:10:00
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Primo%202018.js#L15-L36
+primo_normalized_xml.py <- Primo Normalized XML.js | Philipp Zumstein | AGPL-3.0-or-later | 2026-11-24 17:17:31
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Primo%20Normalized%20XML.js#L17-L38
+probing_the_past.py <- Probing the Past.js | Philipp Zumstein | AGPL-3.0-or-later | 2018-01-28 20:46:55
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Probing%20the%20Past.js#L15-L36
+project_gutenberg.py <- Project Gutenberg.js | Adam Crymble, Avram Lyon | no explicit file-level grant found | 2014-04-03 18:55:01
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Project%20Gutenberg.js#L1-L12
+project_muse.py <- Project MUSE.js | Sebastian Karcher and Abe Jellinek | AGPL-3.0-or-later | 2022-12-08 13:34:54
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Project%20MUSE.js#L15-L35
+promed.py <- ProMED.js | Brandon Minich | no explicit file-level grant found | 2013-11-19 00:12:31
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/ProMED.js#L1-L12
+proquest.py <- ProQuest.js | Avram Lyon | AGPL-3.0-or-later | 2025-07-31 17:15:12
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/ProQuest.js#L15-L35
+proquest_ebook_central.py <- ProQuest Ebook Central.js | Sebastian Karcher | AGPL-3.0-or-later | 2024-07-03 17:15:06
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/ProQuest%20Ebook%20Central.js#L15-L36
+proquest_policyfile.py <- ProQuest PolicyFile.js | Sebastian Karcher | GPL-3.0-or-later | 2013-12-12 03:22:14
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/ProQuest%20PolicyFile.js#L16-L32
+protein_data_bank.py <- Protein Data Bank.js | Philipp Zumstein | AGPL-3.0-or-later | 2017-06-03 18:51:04
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Protein%20Data%20Bank.js#L15-L36
+pubfactory_journals.py <- PubFactory Journals.js | Brendan O'Connell | AGPL-3.0-or-later | 2026-09-11 03:55:49
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/PubFactory%20Journals.js#L15-L36
+public_record_office_victoria.py <- Public Record Office Victoria.js | Tim Sherratt (tim@timsherratt.au) | AGPL-3.0-or-later | 2024-08-21 01:51:41
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Public%20Record%20Office%20Victoria.js#L15-L36
+publications_du_quebec.py <- Publications du Quebec.js | Marc Lajoie | GPL-3.0-or-later | 2017-06-03 15:38:52
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Publications%20du%20Quebec.js#L15-L31
+publications_office_of_the_european_union.py <- Publications Office of the European Union.js | Abe Jellinek | AGPL-3.0-or-later | 2024-03-08 17:58:08
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Publications%20Office%20of%20the%20European%20Union.js#L15-L36
+pubmed_xml.py <- PubMed XML.js | Simon Kornblith, Michael Berkowitz, Avram Lyon, and Rintze Zelle | AGPL-3.0-or-later | 2026-10-07 15:45:06
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/PubMed%20XML.js#L17-L38
+pubpub.py <- PubPub.js | Abe Jellinek | AGPL-3.0-or-later | 2021-09-14 20:35:00
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/PubPub.js#L15-L36
+pypi.py <- PyPI.js | Philipp Zumstein | AGPL-3.0-or-later | 2018-11-03 08:21:27
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/PyPI.js#L15-L36
+qatar_digital_library.py <- Qatar Digital Library.js | Abe Jellinek | AGPL-3.0-or-later | 2021-07-08 23:32:09
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Qatar%20Digital%20Library.js#L15-L36
+queensland_state_archives.py <- Queensland State Archives.js | Tim Sherratt (tim@timsherratt.au) | AGPL-3.0-or-later | 2024-08-28 06:00:51
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Queensland%20State%20Archives.js#L15-L36
+r_packages.py <- R-Packages.js | Sebastian Karcher | AGPL-3.0-or-later | 2021-06-11 17:26:25
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/R-Packages.js#L15-L37
+rand.py <- RAND.js | Abe Jellinek | AGPL-3.0-or-later | 2021-08-10 16:23:46
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/RAND.js#L15-L36
+rdf.py <- RDF.js | Simon Kornblith | AGPL-3.0-or-later | 2026-08-12 16:51:38
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/RDF.js#L18-L41
+rechtspraak_nl.py <- Rechtspraak.nl.js | Pieter van der Wees | AGPL-3.0-or-later | 2024-01-09 03:25:57
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Rechtspraak.nl.js#L15-L36
+reddit.py <- reddit.js | Lukas Kawerau | AGPL-3.0-or-later | 2026-12-10 16:45:44
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/reddit.js#L15-L30
+referbibix.py <- ReferBibIX.js | Simon Kornblith | no explicit file-level grant found | 2023-10-27 09:03:42
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/ReferBibIX.js#L1-L12
+refworks_tagged.py <- RefWorks Tagged.js | Simon Kornblith, Aurimas Vinckevicius, and Sebastian Karcher | no explicit file-level grant found | 2016-06-21 08:45:20
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/RefWorks%20Tagged.js#L1-L12
+regeringskansliet.py <- Regeringskansliet.js | Isak Bergdahl | GPL-3.0-or-later | 2013-04-15 18:04:37
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Regeringskansliet.js#L16-L32
+repec___econpapers.py <- RePEc - Econpapers.js | Sebastian Karcher | AGPL-3.0-or-later | 2025-04-29 03:02:00
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/RePEc%20-%20Econpapers.js#L15-L36
+repec___ideas.py <- RePEc - IDEAS.js | Philipp Zumstein | AGPL-3.0-or-later | 2017-06-05 07:38:26
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/RePEc%20-%20IDEAS.js#L15-L36
+repec_ideas.py <- RePEc - IDEAS.js | Philipp Zumstein | AGPL-3.0-or-later | 2017-06-05 07:38:26
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/RePEc%20-%20IDEAS.js#L15-L36
+research_square.py <- Research Square.js | Abe Jellinek | AGPL-3.0-or-later | 2024-04-01 19:07:11
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Research%20Square.js#L15-L36
+researchgate.py <- ResearchGate.js | Philipp Zumstein | AGPL-3.0-or-later | 2020-10-18 04:03:07
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/ResearchGate.js#L15-L36
+retsinformation.py <- Retsinformation.js | Roald Frøsig and Abe Jellinek | AGPL-3.0-or-later | 2024-01-15 18:52:34
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Retsinformation.js#L15-L36
+reuters.py <- Reuters.js | Avram Lyon, Michael Berkowitz, Sebastian Karcher | AGPL-3.0-or-later | 2021-07-05 16:50:37
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Reuters.js#L15-L37
+ris.py <- RIS.js | Simon Kornblith and Aurimas Vinckevicius | AGPL-3.0-or-later | 2026-12-07 19:58:10
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/RIS.js#L23-L44
+rock__paper__shotgun.py <- Rock, Paper, Shotgun.js | czar, Bao Trinh | AGPL-3.0-or-later | 2021-08-15 21:00:12
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Rock%2C%20Paper%2C%20Shotgun.js#L15-L37
+roll_call.py <- Roll Call.js | Philipp Zumstein | AGPL-3.0-or-later | 2017-06-04 17:53:19
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Roll%20Call.js#L15-L36
+rsc_publishing.py <- RSC Publishing.js | Sebastian Karcher | AGPL-3.0-or-later | 2021-06-22 14:44:14
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/RSC%20Publishing.js#L15-L37
+russian_state_library.py <- Russian State Library.js | PChemGuy | AGPL-3.0-or-later | 2025-05-01 14:50:41
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Russian%20State%20Library.js#L15-L36
+sacramento_bee.py <- Sacramento Bee.js | czar | AGPL-3.0-or-later | 2017-07-09 05:05:18
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Sacramento%20Bee.js#L15-L37
+sae_papers.py <- SAE Papers.js | Sebastian Karcher | AGPL-3.0-or-later | 2017-07-07 05:40:25
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/SAE%20Papers.js#L15-L33
+safari_books_online.py <- Safari Books Online.js | Jeffrey Jones | GPL-3.0-or-later | 2017-06-24 09:40:05
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Safari%20Books%20Online.js#L15-L28
+sage.py <- SAGE Journals.js | Sebastian Karcher | AGPL-3.0-or-later | 2026-12-10 17:01:25
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/SAGE%20Journals.js#L15-L36
+sage_knowledge.py <- SAGE Knowledge.js | ProQuest, Philipp Zumstein | GPL-3.0-or-later | 2026-07-22 16:19:17
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/SAGE%20Knowledge.js#L15-L28
+saildart.py <- SAILDART.js | Abe Jellinek | AGPL-3.0-or-later | 2021-07-26 17:34:38
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/SAILDART.js#L15-L36
+salt_research_archives.py <- SALT Research Archives.js | Abe Jellinek | AGPL-3.0-or-later | 2021-08-13 22:05:16
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/SALT%20Research%20Archives.js#L15-L36
+scholars_portal_journals.py <- Scholars Portal Journals.js | Bartek Kawula | AGPL-3.0-or-later | 2021-02-05 18:25:57
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Scholars%20Portal%20Journals.js#L15-L36
+scholia.py <- Scholia.js | Abe Jellinek | AGPL-3.0-or-later | 2021-07-29 16:59:07
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Scholia.js#L15-L36
+schweizer_radio_und_fernsehen_srf.py <- Schweizer Radio und Fernsehen SRF.js | ibex, Sebastian Karcher | GPL-3.0-or-later | 2017-06-24 22:06:07
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Schweizer%20Radio%20und%20Fernsehen%20SRF.js#L15-L32
+scielo.py <- SciELO.js | Sebastian Karcher | AGPL-3.0-or-later | 2024-12-06 18:29:19
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/SciELO.js#L15-L31
+scopus.py <- Scopus.js | Michael Berkowitz, Rintze Zelle and Avram Lyon | AGPL-3.0-or-later | 2026-12-07 20:01:26
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Scopus.js#L15-L31
+semantics_visual_library.py <- semantics Visual Library.js | Philipp Zumstein | AGPL-3.0-or-later | 2014-12-29 11:56:09
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/semantics%20Visual%20Library.js#L15-L36
+sfu_ipinch.py <- SFU IPinCH.js | Aurimas Vinckevicius | AGPL-3.0-or-later | 2013-06-19 10:30:31
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/SFU%20IPinCH.js#L15-L37
+sipri.py <- SIPRI.js | Abe Jellinek | AGPL-3.0-or-later | 2021-08-16 23:05:44
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/SIPRI.js#L15-L36
+sirs_knowledge_source.py <- SIRS Knowledge Source.js | ProQuest PME Team | GPL-3.0-or-later | 2015-02-02 23:47:53
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/SIRS%20Knowledge%20Source.js#L15-L28
+slate.py <- Slate.js | Sebastian Karcher | AGPL-3.0-or-later | 2021-09-13 21:28:22
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Slate.js#L15-L36
+slideshare.py <- SlideShare.js | Michael Berkowitz | no explicit file-level grant found | 2017-01-01 15:33:29
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/SlideShare.js#L1-L12
+slub_dresden.py <- SLUB Dresden.js | Abe Jellinek | AGPL-3.0-or-later | 2021-06-29 00:22:54
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/SLUB%20Dresden.js#L15-L36
+sora.py <- SORA.js | Philipp Zumstein | AGPL-3.0-or-later | 2017-06-24 15:08:40
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/SORA.js#L15-L36
+springer_link.py <- Springer Link.js | Aurimas Vinckevicius | AGPL-3.0-or-later | 2024-07-22 20:08:47
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Springer%20Link.js#L15-L31
+ssoar.py <- SSOAR.js | Philipp Zumstein | AGPL-3.0-or-later | 2016-06-15 21:48:00
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/SSOAR.js#L15-L35
+stack_exchange.py <- Stack Exchange.js | Abe Jellinek | AGPL-3.0-or-later | 2022-04-03 13:21:00
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Stack%20Exchange.js#L15-L36
+standard_ebooks.py <- Standard Ebooks.js | Brendan O'Connell | AGPL-3.0-or-later | 2023-02-24 09:12:54
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Standard%20Ebooks.js#L15-L30
+stanford_encyclopedia_of_philosophy.py <- Stanford Encyclopedia of Philosophy.js | Sebastian Karcher | AGPL-3.0-or-later | 2023-05-04 15:33:21
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Stanford%20Encyclopedia%20of%20Philosophy.js#L15-L36
+stanford_university_press.py <- Stanford University Press.js | Abe Jellinek | AGPL-3.0-or-later | 2021-07-01 17:49:50
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Stanford%20University%20Press.js#L15-L36
+state_records_office_of_western_australia.py <- State Records Office of Western Australia.js | Mike O'Connor | AGPL-3.0-or-later | 2018-10-09 15:42:45
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/State%20Records%20Office%20of%20Western%20Australia.js#L15-L40
+state_records_office_wa.py <- State Records Office of Western Australia.js | Mike O'Connor | AGPL-3.0-or-later | 2018-10-09 15:42:45
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/State%20Records%20Office%20of%20Western%20Australia.js#L15-L40
+stitcher.py <- Stitcher.js | Sebastian Karcher | AGPL-3.0-or-later | 2021-03-10 04:41:29
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Stitcher.js#L15-L36
+store_norske_leksikon.py <- Store norske leksikon.js | Håkon Malmedal | AGPL-3.0-or-later | 2017-06-24 20:57:00
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Store%20norske%20leksikon.js#L15-L30
+stuff_co_nz.py <- Stuff.co.nz.js | Sopheak Hean (University of Waikato, Faculty of Education) | GPL-3.0-or-later | 2014-08-23 05:56:33
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Stuff.co.nz.js#L15-L31
+substack.py <- Substack.js | Abe Jellinek | AGPL-3.0-or-later | 2025-02-03 19:52:49
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Substack.js#L15-L36
+sud_ouest.py <- Sud Ouest.js | Sylvain Machefert | AGPL-3.0-or-later | 2021-07-06 17:27:22
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Sud%20Ouest.js#L15-L36
+sueddeutsche_de.py <- Sueddeutsche.de.js | Martin Meyerhoff | GPL-3.0-or-later | 2017-06-24 21:03:57
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Sueddeutsche.de.js#L15-L31
+summon_2.py <- Summon 2.js | Abe Jellinek | AGPL-3.0-or-later | 2021-07-20 21:07:15
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Summon%202.js#L15-L36
+superlib.py <- Superlib.js | 018<lyb018@gmail.com> | AGPL-3.0-or-later | 2021-08-18 19:44:00
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Superlib.js#L15-L36
+svenska_dagbladet.py <- Svenska Dagbladet.js | Sebastian Berlin | AGPL-3.0-or-later | 2018-08-31 11:59:13
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Svenska%20Dagbladet.js#L15-L36
+sveriges_radio.py <- Sveriges radio.js | Sebastian Berlin | AGPL-3.0-or-later | 2021-06-11 19:10:14
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Sveriges%20radio.js#L15-L36
+svt_nyheter.py <- SVT Nyheter.js | Sebastian Berlin | AGPL-3.0-or-later | 2026-07-04 10:22:01
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/SVT%20Nyheter.js#L15-L36
+tagesspiegel.py <- Tagesspiegel.js | Martin Meyerhoff, Sebastian Karcher, Jaco Lüken | GPL-3.0-or-later | 2021-08-18 12:46:30
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Tagesspiegel.js#L15-L31
+talis_aspire.py <- Talis Aspire.js | Sebastian Karcher and Abe Jellinek | AGPL-3.0-or-later | 2021-07-08 16:59:21
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Talis%20Aspire.js#L15-L35
+talisprism.py <- TalisPrism.js | William Smith and Emma Reisz | GPL-3.0-or-later | 2014-02-27 23:48:15
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/TalisPrism.js#L15-L38
+tatknigafund.py <- Tatknigafund.js | Avram Lyon | GPL-3.0-or-later | 2012-08-06 19:23:07
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Tatknigafund.js#L15-L31
+tatpressa_ru.py <- Tatpressa.ru.js | Avram Lyon | AGPL-3.0-or-later | 2017-01-01 16:04:06
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Tatpressa.ru.js#L19-L41
+taylor___francis_ebooks.py <- Taylor & Francis eBooks.js | Abe Jellinek | AGPL-3.0-or-later | 2024-02-27 13:57:59
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Taylor%20%26%20Francis%20eBooks.js#L15-L36
+taylor_and_francis_nejm.py <- Taylor and Francis+NEJM.js | Sebastian Karcher | AGPL-3.0-or-later | 2026-11-04 17:14:59
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Taylor%20and%20Francis%2BNEJM.js#L15-L37
+taylor_francis.py <- Taylor and Francis+NEJM.js | Sebastian Karcher | AGPL-3.0-or-later | 2026-11-04 17:14:59
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Taylor%20and%20Francis%2BNEJM.js#L15-L37
+taylor_francis_nejm.py <- Taylor and Francis+NEJM.js | Sebastian Karcher | AGPL-3.0-or-later | 2026-11-04 17:14:59
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Taylor%20and%20Francis%2BNEJM.js#L15-L37
+taz_de.py <- taz.de.js | Philipp Zumstein | AGPL-3.0-or-later | 2017-07-10 16:55:04
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/taz.de.js#L15-L36
+tei.py <- TEI.js | Stefan Majewski | GPL-3.0-or-later | 2026-05-20 17:56:18
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/TEI.js#L31-L35
+tesis_doctorals_en_xarxa.py <- Tesis Doctorals en Xarxa.js | CSUC | AGPL-3.0-or-later | 2017-03-11 20:42:11
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Tesis%20Doctorals%20en%20Xarxa.js#L15-L37
+the_art_newspaper.py <- The Art Newspaper.js | czar | AGPL-3.0-or-later | 2021-08-13 20:38:46
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/The%20Art%20Newspaper.js#L15-L37
+the_atlantic.py <- The Atlantic.js | Sebastian Karcher | AGPL-3.0-or-later | 2023-09-16 01:54:13
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/The%20Atlantic.js#L15-L36
+the_chronicle_of_higher_education.py <- The Chronicle of Higher Education.js | Simon Kornblith, Avram Lyon | no explicit file-level grant found | 2017-06-30 05:37:23
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/The%20Chronicle%20of%20Higher%20Education.js#L1-L12
+the_daily_beast.py <- The Daily Beast.js | Philipp Zumstein | AGPL-3.0-or-later | 2017-06-30 06:10:12
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/The%20Daily%20Beast.js#L15-L36
+the_economic_times___the_times_of_india.py <- The Economic Times - The Times of India.js | Sonali Gupta, Sebastian Karcher | AGPL-3.0-or-later | 2021-10-12 19:47:11
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/The%20Economic%20Times%20-%20The%20Times%20of%20India.js#L15-L36
+the_economist.py <- The Economist.js | Michael Berkowitz | no explicit file-level grant found | 2020-10-31 11:08:32
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/The%20Economist.js#L1-L12
+the_free_dictionary.py <- The Free Dictionary.js | Michael Berkowitz | no explicit file-level grant found | 2017-07-10 15:21:32
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/The%20Free%20Dictionary.js#L1-L12
+the_globe_and_mail.py <- The Globe and Mail.js | Sonali Gupta, Abe Jellinek, and Vera de Kok | AGPL-3.0-or-later | 2026-10-15 16:15:47
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/The%20Globe%20and%20Mail.js#L16-L37
+the_guardian.py <- The Guardian.js | Philipp Zumstein, Bao Trinh | AGPL-3.0-or-later | 2021-09-13 21:32:27
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/The%20Guardian.js#L15-L36
+the_hamilton_spectator.py <- The Hamilton Spectator.js | Philipp Zumstein | AGPL-3.0-or-later | 2017-07-10 15:23:44
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/The%20Hamilton%20Spectator.js#L15-L36
+the_hindu.py <- The Hindu.js | Philipp Zumstein | AGPL-3.0-or-later | 2017-07-05 10:59:44
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/The%20Hindu.js#L15-L36
+the_independent.py <- The Independent.js | Laurence Stevens | AGPL-3.0-or-later | 2024-03-05 08:09:46
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/The%20Independent.js#L15-L36
+the_intercept.py <- The Intercept.js | czar | AGPL-3.0-or-later | 2021-06-11 16:49:43
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/The%20Intercept.js#L15-L37
+the_met.py <- The Met.js | Aurimas Vinckevicius, Philipp Zumstein and contributors | AGPL-3.0-or-later | 2025-11-06 16:00:28
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/The%20Met.js#L15-L36
+the_microfinance_gateway.py <- The Microfinance Gateway.js | Philipp Zumstein | AGPL-3.0-or-later | 2017-07-10 15:27:10
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/The%20Microfinance%20Gateway.js#L15-L36
+the_nation.py <- The Nation.js | Philipp Zumstein | AGPL-3.0-or-later | 2017-07-01 20:37:00
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/The%20Nation.js#L15-L36
+the_national_archives__uk_.py <- The National Archives (UK).js | Sebastian Karcher and Abe Jellinek | AGPL-3.0-or-later | 2021-08-12 20:12:57
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/The%20National%20Archives%20%28UK%29.js#L15-L31
+the_new_republic.py <- The New Republic.js | Sebastian Karcher | AGPL-3.0-or-later | 2017-07-01 21:10:41
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/The%20New%20Republic.js#L16-L40
+the_new_york_review_of_books.py <- The New York Review of Books.js | Philipp Zumstein | AGPL-3.0-or-later | 2023-08-03 11:23:30
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/The%20New%20York%20Review%20of%20Books.js#L15-L36
+the_new_yorker.py <- The New Yorker.js | Philipp Zumstein and Abe Jellinek | AGPL-3.0-or-later | 2022-01-20 11:53:09
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/The%20New%20Yorker.js#L15-L36
+the_open_library.py <- The Open Library.js | Sebastian Karcher | AGPL-3.0-or-later | 2017-05-25 13:52:51
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/The%20Open%20Library.js#L15-L35
+the_straits_times.py <- The Straits Times.js | Robert Sim | AGPL-3.0-or-later | 2022-01-23 22:08:18
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/The%20Straits%20Times.js#L15-L36
+the_telegraph.py <- The Telegraph.js | Philipp Zumstein | AGPL-3.0-or-later | 2019-06-10 22:56:17
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/The%20Telegraph.js#L15-L36
+the_times_and_sunday_times.py <- The Times and Sunday Times.js | Philipp Zumstein | AGPL-3.0-or-later | 2019-06-10 22:58:10
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/The%20Times%20and%20Sunday%20Times.js#L15-L36
+the_times_of_israel.py <- The Times of Israel.js | Bardi Harborow | AGPL-3.0-or-later | 2025-05-08 16:30:30
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/The%20Times%20of%20Israel.js#L15-L36
+themarker.py <- TheMarker.js | Eran Rosenthal | AGPL-3.0-or-later | 2017-07-03 10:47:30
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/TheMarker.js#L15-L31
+theory_of_computing.py <- Theory of Computing.js | Piyush Srivastava | AGPL-3.0-or-later | 2019-06-10 22:52:50
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Theory%20of%20Computing.js#L15-L31
+time_com.py <- Time.com.js | Michael Berkowitz | AGPL-3.0-or-later | 2019-10-06 18:12:01
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Time.com.js#L15-L36
+timesmachine.py <- TimesMachine.js | Abe Jellinek, Sebastian Karcher | AGPL-3.0-or-later | 2024-03-26 18:04:55
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/TimesMachine.js#L15-L36
+tony_blair_institute.py <- Tony Blair Institute for Global Change.js | Abe Jellinek | AGPL-3.0-or-later | 2021-08-02 22:24:49
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Tony%20Blair%20Institute%20for%20Global%20Change.js#L15-L36
+tony_blair_institute_for_global_change.py <- Tony Blair Institute for Global Change.js | Abe Jellinek | AGPL-3.0-or-later | 2021-08-02 22:24:49
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Tony%20Blair%20Institute%20for%20Global%20Change.js#L15-L36
+toronto_star.py <- Toronto Star.js | Philipp Zumstein, Bao Trinh | AGPL-3.0-or-later | 2025-10-07 15:39:05
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Toronto%20Star.js#L15-L36
+transportation_research_board.py <- Transportation Research Board.js | Abe Jellinek | AGPL-3.0-or-later | 2022-12-12 20:11:41
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Transportation%20Research%20Board.js#L15-L36
+treesearch.py <- Treesearch.js | Aurimas Vinckevicius | AGPL-3.0-or-later | 2021-06-07 23:05:56
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Treesearch.js#L15-L31
+trove.py <- Trove.js | Tim Sherratt and Abe Jellinek | AGPL-3.0-or-later | 2026-10-01 08:07:16
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Trove.js#L15-L32
+tumblr.py <- Tumblr.js | febrezo | AGPL-3.0-or-later | 2026-12-10 17:00:36
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Tumblr.js#L15-L31
+tv_by_the_numbers.py <- TV by the Numbers.js | Sonali Gupta | AGPL-3.0-or-later | 2019-04-07 20:02:00
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/TV%20by%20the%20Numbers.js#L15-L36
+twitter.py <- Twitter.js | Bo An, Dan Stillman | AGPL-3.0-or-later | 2024-05-24 17:08:12
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Twitter.js#L15-L37
+ubiquity_journals.py <- Ubiquity Journals.js | Sebastian Karcher | AGPL-3.0-or-later | 2021-07-12 18:01:40
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Ubiquity%20Journals.js#L15-L32
+uchicago_vufind.py <- UChicago VuFind.js | Matt Teichman | AGPL-3.0-or-later | 2022-08-17 20:16:09
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/UChicago%20VuFind.js#L15-L36
+university_of_california_press_books.py <- University of California Press Books.js | Abe Jellinek | AGPL-3.0-or-later | 2021-06-29 06:45:51
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/University%20of%20California%20Press%20Books.js#L15-L36
+university_of_chicago_press_books.py <- University of Chicago Press Books.js | Sebastian Karcher | AGPL-3.0-or-later | 2021-12-07 08:14:56
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/University%20of%20Chicago%20Press%20Books.js#L15-L36
+university_of_wisconsin_madison_libraries_catalog.py <- University of Wisconsin-Madison Libraries Catalog.js | Philipp Zumstein | AGPL-3.0-or-later | 2022-05-31 01:20:34
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/University%20of%20Wisconsin-Madison%20Libraries%20Catalog.js#L15-L36
+university_press_scholarship.py <- University Press Scholarship.js | Abe Jellinek | AGPL-3.0-or-later | 2021-07-06 21:55:30
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/University%20Press%20Scholarship.js#L15-L36
+unqualified_dublin_core_rdf.py <- Unqualified Dublin Core RDF.js | Simon Kornblith | AGPL-3.0-or-later | 2019-06-11 13:33:25
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Unqualified%20Dublin%20Core%20RDF.js#L17-L38
+unz_print_archive.py <- UNZ Print Archive.js | czar | AGPL-3.0-or-later | 2021-07-23 03:39:49
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/UNZ%20Print%20Archive.js#L15-L37
+upcommons.py <- UPCommons.js | Sebastian Karcher, Philipp Zumstein | AGPL-3.0-or-later | 2019-06-11 13:35:57
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/UPCommons.js#L15-L36
+uptodate_references.py <- UpToDate References.js | Sebastian Karcher | AGPL-3.0-or-later | 2026-10-07 15:45:07
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/UpToDate%20References.js#L15-L37
+us_national_archives_research_catalog.py <- US National Archives Research Catalog.js | Philipp Zumstein | AGPL-3.0-or-later | 2025-03-20 15:44:13
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/US%20National%20Archives%20Research%20Catalog.js#L15-L36
+usenix.py <- USENIX.js | Tim Leonhard Storm | AGPL-3.0-or-later | 2025-07-29 16:45:18
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/USENIX.js#L15-L36
+vanity_fair.py <- Vanity Fair.js | Sebastian Karcher | AGPL-3.0-or-later | 2021-08-13 22:24:07
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Vanity%20Fair.js#L15-L37
+verniana.py <- Verniana-Jules Verne Studies.js | Aurimas Vinckevicius, Emiliano Heyns | AGPL-3.0-or-later | 2019-06-17 13:39:01
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Verniana-Jules%20Verne%20Studies.js#L15-L31
+verniana_jules_verne_studies.py <- Verniana-Jules Verne Studies.js | Aurimas Vinckevicius, Emiliano Heyns | AGPL-3.0-or-later | 2019-06-17 13:39:01
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Verniana-Jules%20Verne%20Studies.js#L15-L31
+verso_books.py <- Verso Books.js | Bo An | AGPL-3.0-or-later | 2021-06-30 18:30:46
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Verso%20Books.js#L15-L36
+vice.py <- Vice.js | czar | AGPL-3.0-or-later | 2022-01-03 23:13:44
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Vice.js#L15-L37
+victoria___albert_museum.py <- Victoria & Albert Museum.js | Richard Palmer - V&A Digital Media & Publishing | AGPL-3.0-or-later | 2022-04-29 19:15:08
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Victoria%20%26%20Albert%20Museum.js#L15-L36
+vimeo.py <- Vimeo.js | Sebastian Karcher | AGPL-3.0-or-later | 2019-06-11 13:37:31
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Vimeo.js#L15-L31
+voxeu.py <- VoxEU.js | Sebastian Karcher | AGPL-3.0-or-later | 2019-06-12 14:39:41
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/VoxEU.js#L15-L37
+wall_street_journal.py <- Wall Street Journal.js | Philipp Zumstein | AGPL-3.0-or-later | 2025-10-07 13:31:42
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Wall%20Street%20Journal.js#L15-L36
+wanfang_data.py <- Wanfang Data.js | Ace Strong <acestrong@gmail.com> | GPL-3.0-or-later | 2019-06-10 22:46:01
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Wanfang%20Data.js#L15-L31
+washington_monthly.py <- Washington Monthly.js | Philipp Zumstein | AGPL-3.0-or-later | 2019-06-10 22:51:06
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Washington%20Monthly.js#L15-L36
+washington_post.py <- Washington Post.js | Philipp Zumstein | AGPL-3.0-or-later | 2025-01-27 20:23:38
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Washington%20Post.js#L15-L36
+web_of_science_nextgen.py <- Web of Science Nextgen.js | Abe Jellinek | AGPL-3.0-or-later | 2026-12-10 16:23:35
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Web%20of%20Science%20Nextgen.js#L15-L36
+web_of_science_tagged.py <- Web of Science Tagged.js | Michael Berkowitz, Avram Lyon, and contributors | AGPL-3.0-or-later | 2025-08-18 17:06:42
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Web%20of%20Science%20Tagged.js#L14-L35
+welt_online.py <- Welt Online.js | Martin Meyerhoff, Philipp Zumstein | AGPL-3.0-or-later | 2019-06-11 13:27:17
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Welt%20Online.js#L15-L36
+westlaw_uk.py <- WestLaw UK.js | George Gebbett | AGPL-3.0-or-later | 2022-02-13 15:15:03
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/WestLaw%20UK.js#L15-L36
+who.py <- WHO.js | Mario Trojan, Philipp Zumstein, and Abe Jellinek | AGPL-3.0-or-later | 2022-12-06 12:21:28
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/WHO.js#L15-L36
+wikidata.py <- Wikidata.js | Philipp Zumstein | AGPL-3.0-or-later | 2023-08-19 09:56:11
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Wikidata.js#L15-L36
+wikidata_quickstatements.py <- Wikidata QuickStatements.js | Philipp Zumstein with contributors | AGPL-3.0-or-later | 2025-08-11 00:00:00
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Wikidata%20QuickStatements.js#L15-L36
+wikileaks_plusd.py <- WikiLeaks PlusD.js | Sebastian Karcher | AGPL-3.0-or-later | 2017-06-17 20:49:34
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/WikiLeaks%20PlusD.js#L15-L36
+wikimedia_commons.py <- Wikimedia Commons.js | Sebastian Karcher | AGPL-3.0-or-later | 2022-12-06 00:15:52
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Wikimedia%20Commons.js#L15-L36
+wikipedia.py <- Wikipedia.js | Aurimas Vinckevicius | AGPL-3.0-or-later | 2023-01-01 04:28:03
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Wikipedia.js#L15-L31
+wikipedia_citation_templates.py <- Wikipedia Citation Templates.js | Simon Kornblith | AGPL-3.0-or-later | 2023-11-05 21:29:00
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Wikipedia%20Citation%20Templates.js#L17-L38
+wikisource.py <- Wikisource.js | Philipp Zumstein | AGPL-3.0-or-later | 2022-12-06 00:17:12
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Wikisource.js#L15-L36
+wikiwand.py <- Wikiwand.js | Abe Jellinek | AGPL-3.0-or-later | 2021-07-13 22:38:44
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Wikiwand.js#L15-L36
+wiktionary.py <- Wiktionary.js | Abe Jellinek | AGPL-3.0-or-later | 2022-12-05 20:28:20
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Wiktionary.js#L15-L36
+wildlife_biology_in_practice.py <- Wildlife Biology in Practice.js | Michael Berkowitz and Aurimas Vinckevicius | AGPL-3.0-or-later | 2017-01-01 15:47:15
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Wildlife%20Biology%20in%20Practice.js#L15-L36
+wiley_online_library.py <- Wiley Online Library.js | Sean Takats, Michael Berkowitz, Avram Lyon and Aurimas Vinckevicius | AGPL-3.0-or-later | 2025-06-11 15:32:23
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Wiley%20Online%20Library.js#L15-L31
+wilson_center_digital_archive.py <- Wilson Center Digital Archive.js | Abe Jellinek | AGPL-3.0-or-later | 2022-05-11 21:19:38
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Wilson%20Center%20Digital%20Archive.js#L15-L36
+winnipeg_free_press.py <- Winnipeg Free Press.js | Philipp Zumstein | AGPL-3.0-or-later | 2017-06-17 17:27:13
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Winnipeg%20Free%20Press.js#L15-L36
+wipo.py <- WIPO.js | Sebastian Karcher | AGPL-3.0-or-later | 2017-07-27 10:44:58
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/WIPO.js#L15-L31
+wired.py <- Wired.js | czar | AGPL-3.0-or-later | 2026-01-23 16:11:56
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Wired.js#L15-L37
+wiso.py <- wiso.js | Philipp Zumstein | AGPL-3.0-or-later | 2016-06-26 18:54:53
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/wiso.js#L15-L35
+womennews.py <- Womennews.js | Kagami Sascha Rosylight | AGPL-3.0-or-later | 2021-06-07 16:47:08
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Womennews.js#L15-L37
+world_digital_library.py <- World Digital Library.js | Abe Jellinek | AGPL-3.0-or-later | 2021-07-09 17:07:18
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/World%20Digital%20Library.js#L15-L36
+world_history_connected.py <- World History Connected.js | Frederick Gibbs | AGPL-3.0-or-later | 2014-02-27 23:05:02
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/World%20History%20Connected.js#L15-L36
+world_shakespeare_bibliography_online.py <- World Shakespeare Bibliography Online.js | Matthias Heim | AGPL-3.0-or-later | 2014-06-11 22:48:03
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/World%20Shakespeare%20Bibliography%20Online.js#L15-L32
+worldcat_discovery_service.py <- WorldCat Discovery Service.js | Sebastian Karcher and Abe Jellinek | AGPL-3.0-or-later | 2026-08-31 20:55:20
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/WorldCat%20Discovery%20Service.js#L15-L35
+xml_contextobject.py <- XML ContextObject.js | Avram Lyon and Simon Kornblith | AGPL-3.0-or-later | 2015-05-20 00:05:55
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/XML%20ContextObject.js#L18-L40
+yandex_books.py <- Yandex Books.js | Ilya Zonov | AGPL-3.0-or-later | 2025-05-06 18:15:23
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Yandex%20Books.js#L15-L36
+ynet.py <- Ynet.js | Eran Rosenthal and Abe Jellinek | AGPL-3.0-or-later | 2021-06-03 20:46:38
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Ynet.js#L15-L31
+youtube.py <- YouTube.js | Sean Takats, Michael Berkowitz, Matt Burton, Rintze Zelle, and Geoff Banh | AGPL-3.0-or-later | 2026-12-07 20:16:12
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/YouTube.js#L15-L36
+ypfs.py <- YPSF.js | Corey Runkel | AGPL-3.0-or-later | 2021-03-24 13:06:04
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/YPSF.js#L15-L36
+ypsf.py <- YPSF.js | Corey Runkel | AGPL-3.0-or-later | 2021-03-24 13:06:04
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/YPSF.js#L15-L36
+ziponline.py <- ZIPonline.js | Philipp Zumstein | AGPL-3.0-or-later | 2017-01-27 16:22:25
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/ZIPonline.js#L15-L36
+zobodat.py <- ZOBODAT.js | Lars Willighagen | AGPL-3.0-or-later | 2023-10-17 11:17:19
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/ZOBODAT.js#L15-L36
+zotero_org.py <- zotero.org.js | Dan Stillman, Aurimas Vinckevicius, Tomasz Najdek | AGPL-3.0-or-later | 2021-07-18 22:33:42
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/zotero.org.js#L15-L36
+zotero_rdf.py <- Zotero RDF.js | Simon Kornblith | no explicit file-level grant found | 2026-03-06 21:33:15
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Zotero%20RDF.js#L1-L12
+zoterobib.py <- ZoteroBib.js | Dan Stillman | AGPL-3.0-or-later | 2021-06-23 02:34:46
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/ZoteroBib.js#L15-L36

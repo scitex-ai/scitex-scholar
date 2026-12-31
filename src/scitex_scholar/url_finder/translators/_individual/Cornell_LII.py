@@ -1,3 +1,7 @@
+# Rewritten in Python from Zotero's Cornell LII.js; recorded by scitex-scholar on 2026-10-24.
+# Original JavaScript creator (upstream metadata): Bill McKinney.
+# See NOTICE for the original source.
+
 """
 Cornell LII Translator
 

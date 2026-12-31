@@ -1,3 +1,7 @@
+# Rewritten in Python from Zotero's Canada.com.js; recorded by scitex-scholar on 2026-10-24.
+# Original JavaScript creator (upstream metadata): Adam Crymble.
+# See NOTICE for the original source.
+
 r"""
 Canada.com Translator
 

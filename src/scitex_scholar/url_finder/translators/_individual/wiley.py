@@ -1,5 +1,27 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
+# Rewritten in Python from Zotero's Wiley Online Library.js; recorded by scitex-scholar on 2026-10-24.
+# Original JavaScript creator (upstream metadata): Sean Takats, Michael Berkowitz, Avram Lyon and Aurimas Vinckevicius.
+# Original JavaScript license: AGPL-3.0-or-later
+#
+# Wiley Online Translator
+# Copyright (C) 2011-2021 CHNM, Avram Lyon and Aurimas Vinckevicius
+#
+# This program is free software: you can redistribute it and/or modify
+# it under the terms of the GNU Affero General Public License as published by
+# the Free Software Foundation, either version 3 of the License, or
+# (at your option) any later version.
+#
+# This program is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+# GNU Affero General Public License for more details.
+#
+# You should have received a copy of the GNU Affero General Public License
+# along with this program.  If not, see <http://www.gnu.org/licenses/>.
+#
+# See NOTICE for the original source.
+
 """Wiley Online Library translator.
 
 Based on Wiley Online Library.js translator from Zotero.

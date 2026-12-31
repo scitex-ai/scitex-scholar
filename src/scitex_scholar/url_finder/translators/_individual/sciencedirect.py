@@ -1,5 +1,9 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
+# Rewritten in Python from Zotero's ScienceDirect.js; recorded by scitex-scholar on 2026-10-24.
+# Original JavaScript creator (upstream metadata): Michael Berkowitz and Aurimas Vinckevicius.
+# See NOTICE for the original source.
+
 """ScienceDirect translator."""
 
 from __future__ import annotations

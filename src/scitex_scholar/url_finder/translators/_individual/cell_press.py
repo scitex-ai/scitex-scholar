@@ -1,4 +1,31 @@
 #!/usr/bin/env python3
+# Rewritten in Python from Zotero's Cell Press.js; recorded by scitex-scholar on 2026-10-24.
+# Original JavaScript creator (upstream metadata): Michael Berkowitz, Sebastian Karcher, Aurimas Vinckevicius.
+# Original JavaScript license: AGPL-3.0-or-later
+#
+# BEGIN LICENSE BLOCK *****
+#
+# Cell Journals Translator
+# Copyright © 2011 Sebastian Karcher and Aurimas Vinckevicius
+#
+# This file is part of Zotero.
+#
+# Zotero is free software: you can redistribute it and/or modify
+# it under the terms of the GNU Affero General Public License as published by
+# the Free Software Foundation, either version 3 of the License, or
+# (at your option) any later version.
+#
+# Zotero is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+# GNU Affero General Public License for more details.
+#
+# You should have received a copy of the GNU Affero General Public License
+# along with Zotero. If not, see <http://www.gnu.org/licenses/>.
+#
+# END LICENSE BLOCK *****
+# See NOTICE for the original source.
+
 """Cell Press translator.
 
 Based on Zotero Cell Press translator by Michael Berkowitz, Sebastian Karcher,

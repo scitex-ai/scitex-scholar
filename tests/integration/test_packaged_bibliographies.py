@@ -1,4 +1,4 @@
-"""Check the bibliographies in both artifacts made by the release build."""
+"""Check bibliographies and legal notices in both release artifacts."""
 
 import html
 import re
@@ -13,6 +13,7 @@ ALLOWED_FIELDS = {"author", "title", "journal", "year", "doi"}
 ENTRY = re.compile(rb"(?m)^\s*@[a-zA-Z]+\s*[{(]")
 FIELD = re.compile(rb"(?m)(?:^|,)\s*([a-zA-Z][\w-]*)\s*=")
 EMBEDDED_ENTRY = re.compile(rb"(?ms)^ *@[a-zA-Z]+\s*[{(][^\s{},()]+\s*,(.*?)^ *[})]")
+LEGAL_FILES = {"LICENSE", "NOTICE"}
 TEXT_SUFFIXES = {".py", ".md", ".html", ".json"}
 ENRICHED_BIB_LINK = re.compile(r"\bdata/[\w.-]+_enriched\.bib\b", re.IGNORECASE)
 EMBEDDED_FIELD = re.compile(
@@ -56,9 +57,11 @@ def _could_be_bibliography(name):
 
 
 def _should_read(name):
+    path = PurePosixPath(name)
     return (
         _could_be_bibliography(name)
-        or PurePosixPath(name).suffix.lower() in TEXT_SUFFIXES
+        or path.suffix.lower() in TEXT_SUFFIXES
+        or path.name in LEGAL_FILES
     )
 
 
@@ -115,7 +118,22 @@ def _unexpected_fields(archives):
     return issues
 
 
-def test_built_wheel_and_sdist_contain_only_basic_bibliographic_fields(tmp_path):
+def _legal_files_in(archive):
+    files = {}
+    for name, content in _archive_text_files(archive):
+        parts = PurePosixPath(name).parts
+        if archive.suffix == ".whl" and (
+            len(parts) == 3
+            and parts[0].endswith(".dist-info")
+            and parts[1] == "licenses"
+        ):
+            files[parts[-1]] = content
+        if archive.suffix == ".gz" and len(parts) == 2 and parts[-1] in LEGAL_FILES:
+            files[parts[-1]] = content
+    return files
+
+
+def test_built_wheel_and_sdist_contain_clean_bibliographies_and_legal_files(tmp_path):
     # Arrange
     command = [
         sys.executable,
@@ -126,11 +144,19 @@ def test_built_wheel_and_sdist_contain_only_basic_bibliographic_fields(tmp_path)
         str(tmp_path),
     ]
 
+    expected_legal_files = {name: (ROOT / name).read_bytes() for name in LEGAL_FILES}
+
     # Act
     subprocess.run(command, cwd=ROOT, check=True)
     (wheel,) = tmp_path.glob("*.whl")
     (sdist,) = tmp_path.glob("*.tar.gz")
-    issues = _unexpected_fields((wheel, sdist))
+    archives = (wheel, sdist)
+    issues = _unexpected_fields(archives)
+    issues.extend(
+        (archive.suffix, "Missing or modified LICENSE or NOTICE")
+        for archive in archives
+        if _legal_files_in(archive) != expected_legal_files
+    )
 
     # Assert
     assert issues == []

@@ -1,3 +1,7 @@
+# Rewritten in Python from Zotero's Bezneng Gajit.js; recorded by scitex-scholar on 2026-10-24.
+# Original JavaScript creator (upstream metadata): Avram Lyon.
+# See NOTICE for the original source.
+
 """
 Bezneng Gajit Translator
 

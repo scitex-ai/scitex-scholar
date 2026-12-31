@@ -1,3 +1,7 @@
+# Rewritten in Python from Zotero's Canadiana.ca.js; recorded by scitex-scholar on 2026-10-24.
+# Original JavaScript creator (upstream metadata): Adam Crymble, Sebastian Karcher.
+# See NOTICE for the original source.
+
 r"""
 Canadiana.ca Translator
 

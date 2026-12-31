@@ -1,3 +1,7 @@
+# Rewritten in Python from Zotero's BIBSYS.js; recorded by scitex-scholar on 2026-10-24.
+# Original JavaScript creator (upstream metadata): Ramesh Srigiriraju.
+# See NOTICE for the original source.
+
 """
 Translator: BIBSYS
 Description: BIBSYS translator for Zotero

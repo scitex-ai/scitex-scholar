@@ -1,3 +1,7 @@
+# Rewritten in Python from Zotero's BOFiP-Impots.js; recorded by scitex-scholar on 2026-10-24.
+# Original JavaScript creator (upstream metadata): Guillaume Adreani.
+# See NOTICE for the original source.
+
 """
 BOFiP-Impôts Translator
 

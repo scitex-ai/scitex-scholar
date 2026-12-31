@@ -1,3 +1,7 @@
+# Rewritten in Python from Zotero's Defense Technical Information Center.js; recorded by scitex-scholar on 2026-10-24.
+# Original JavaScript creator (upstream metadata): Matt Burton.
+# See NOTICE for the original source.
+
 """
 Defense Technical Information Center Translator
 

@@ -1,3 +1,7 @@
+# Rewritten in Python from Zotero's Common-Place.js; recorded by scitex-scholar on 2026-10-24.
+# Original JavaScript creator (upstream metadata): Frederick Gibbs, Philipp Zumstein.
+# See NOTICE for the original source.
+
 """
 Common-Place Translator
 

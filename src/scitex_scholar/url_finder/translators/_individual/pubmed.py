@@ -1,5 +1,32 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
+# Rewritten in Python from Zotero's PubMed.js; recorded by scitex-scholar on 2026-10-24.
+# Original JavaScript creator (upstream metadata): Philipp Zumstein.
+# Original JavaScript license: AGPL-3.0-or-later
+#
+# BEGIN LICENSE BLOCK *****
+#
+# Copyright © 2015 Philipp Zumstein
+#
+# This file is part of Zotero.
+#
+# Zotero is free software: you can redistribute it and/or modify
+# it under the terms of the GNU Affero General Public License as published by
+# the Free Software Foundation, either version 3 of the License, or
+# (at your option) any later version.
+#
+# Zotero is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+# GNU Affero General Public License for more details.
+#
+# You should have received a copy of the GNU Affero General Public License
+# along with Zotero. If not, see <http://www.gnu.org/licenses/>.
+#
+# END LICENSE BLOCK *****
+#
+# See NOTICE for the original source.
+
 """PubMed translator - extracts metadata from PubMed articles via E-utilities API.
 
 PubMed is the primary free search interface for MEDLINE, the bibliographic database
