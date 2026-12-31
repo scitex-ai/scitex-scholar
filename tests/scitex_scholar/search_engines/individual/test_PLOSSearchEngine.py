@@ -118,7 +118,9 @@ def test_plos_failure_returns_empty_never_raises():
 
 
 def test_plos_is_registered_and_selectable():
-    # Arrange (no Arrange step: static registration inspection)
+    # Arrange
+    from scitex_scholar.search_engines import _source_tiers as _tiers
+
     # Act
     canonical = _tiers.normalize_sources("plos")
     # Assert -- engine registered, alias resolves.

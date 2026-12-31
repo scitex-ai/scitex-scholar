@@ -1,250 +1,329 @@
-"""The release runs its tests on GitHub's machines and builds on our own.
+"""Check that PyPI receives the inspected artifacts of a tested main commit."""
 
-Four conditions belong to that split:
-
-1. the test job gets no secret and can only read the repository;
-2. nothing it makes reaches the build or the publication;
-3. the publication needs the build, the build needs a test that passed;
-4. no build or publish job restores a cache that a test job could have written.
-"""
-
+import ast
 from pathlib import Path
 
 import pytest
 import yaml
 
-ROOT = Path(__file__).resolve().parents[2]
-WORKFLOWS = ROOT / ".github/workflows"
-RELEASE = "pypi-publish-and-github-release-on-tag.yml"
-SEALED = (
-    "scitex-ai/.github/.github/workflows/leaf-release-sif.yml"
-    "@f07514a894088e4e109c26b5a023f3f9868747ab"
-)
-AUTHORIZED = "needs.admission.outputs.native_authorized == 'true'"
+WORKFLOWS = Path(__file__).resolve().parents[2] / ".github/workflows"
+RELEASE = WORKFLOWS / "pypi-publish-and-github-release-on-tag.yml"
+JOBS = ("prove", "build", "inspect", "install", "publish", "github-release")
 
 
-def _jobs(name=RELEASE):
-    return yaml.safe_load((WORKFLOWS / name).read_text())["jobs"]
+def _workflow():
+    return yaml.safe_load(RELEASE.read_text())
 
 
-def _suite():
-    return _jobs("release-tests.yml")["suite"]
+def _job(name):
+    return _workflow()["jobs"][name]
 
 
-def _uses(job):
-    return [step.get("uses", "").split("@")[0] for step in job["steps"]]
+def _action(step):
+    return step.get("uses", "").split("@", 1)[0]
 
 
-# --- the same tests as in the sealed job --------------------------------------
+def _checkout(name):
+    (checkout,) = [
+        step for step in _job(name)["steps"] if _action(step) == "actions/checkout"
+    ]
+    return checkout["with"]
 
 
-def test_the_release_tests_run_the_unchanged_release_driver():
+def _proof_script():
+    (step,) = [
+        step for step in _job("prove")["steps"] if "COMMIT" in step.get("env", {})
+    ]
+    return step["run"].split("\n", 1)[1].rsplit("\nP", 1)[0]
+
+
+def test_release_requires_success_in_every_preceding_stage():
     # Arrange
-    command = _suite()["steps"][-1]["run"]
+    jobs = _workflow()["jobs"]
+
     # Act
-    last_line = command.strip().splitlines()[-1].strip()
+    dependencies = {name: job.get("needs") for name, job in jobs.items()}
+
     # Assert
-    assert last_line == 'bash .github/ci/run-in-sif.sh "$PYTHON_VERSION"'
+    assert dependencies == {
+        "prove": None,
+        "build": "prove",
+        "inspect": "build",
+        "install": ["build", "inspect"],
+        "publish": ["prove", "build", "inspect", "install"],
+        "github-release": ["prove", "build", "inspect", "publish"],
+    }
 
 
-def test_the_release_tests_cover_every_released_python_on_a_hosted_machine():
+@pytest.mark.parametrize("name", JOBS)
+def test_job_does_not_bypass_a_failed_or_skipped_predecessor(name):
     # Arrange
-    suite = _suite()
+    job = _job(name)
+
     # Act
-    versions = suite["strategy"]["matrix"]["python-version"]
+    condition = job.get("if")
+
     # Assert
-    assert (versions, suite["runs-on"]) == (["3.11", "3.12", "3.13"], "ubuntu-24.04")
-
-
-def test_the_release_tests_check_out_the_commit_of_the_tag():
-    # Arrange
-    called = _jobs()["verify"]["with"]["source_commit"]
-    # Act
-    checkout, verify = _suite()["steps"][:2]
-    # Assert
-    assert (called, checkout["with"]["ref"], verify["run"]) == (
-        "${{ needs.preflight.outputs.source_sha }}",
-        "${{ inputs.source_commit }}",
-        'test "$(git rev-parse HEAD)" = "$RELEASE_COMMIT"',
-    )
-
-
-def test_every_skipped_test_is_listed_with_its_reason():
-    # Arrange
-    command = _suite()["steps"][-1]["run"]
-    # Act
-    listed = "PYTEST_ADDOPTS=-rs" in command
-    # Assert
-    assert listed
-
-
-def test_the_release_tests_get_the_postgresql_the_driver_accepts():
-    # Arrange
-    guard = (ROOT / ".github/ci/with-test-postgres.py").read_text()
-    # Act
-    image, digest = _suite()["env"]["POSTGRES_IMAGE"].split("@")
-    version = image.removeprefix("postgres:").split("-")[0]
-    # Assert
-    assert (f'"(PostgreSQL)", "{version}"]' in guard, len(digest)) == (True, 71)
-
-
-# --- 1. no secret, read only ---------------------------------------------------
-
-
-def test_the_test_job_is_called_with_read_permission_and_without_secrets():
-    # Arrange
-    job = _jobs()["verify"]
-    # Act
-    given = (job["uses"], job["permissions"], "secrets" in job)
-    # Assert
-    assert given == (
-        "./.github/workflows/release-tests.yml",
-        {"contents": "read"},
+    assert (condition, job.get("continue-on-error", False)) == (
+        {"prove": "github.event_name == 'push' || github.ref == 'refs/heads/main'"}.get(
+            name
+        ),
         False,
     )
 
 
-def test_the_test_workflow_can_only_read_and_names_no_secret():
+@pytest.mark.parametrize("name", JOBS)
+def test_steps_do_not_ignore_failure_or_skip_a_check(name):
     # Arrange
-    text = (WORKFLOWS / "release-tests.yml").read_text()
+    steps = _job(name)["steps"]
+
     # Act
-    workflow = yaml.safe_load(text)
+    unchecked = [step for step in steps if "continue-on-error" in step or "if" in step]
+
     # Assert
-    assert (
-        workflow["permissions"],
-        "permissions" in workflow["jobs"]["suite"],
-        "secrets." in text or "github.token" in text,
-    ) == ({"contents": "read"}, False, False)
+    assert unchecked == []
 
 
-def test_the_checkout_leaves_no_credential_for_the_tests():
+def test_proof_requires_all_python_tests_and_other_release_checks():
     # Arrange
-    checkout = _suite()["steps"][0]
+    module = ast.parse(_proof_script())
+
     # Act
-    persisted = checkout["with"]["persist-credentials"]
+    (needed,) = [
+        ast.literal_eval(node.value)
+        for node in module.body
+        if isinstance(node, ast.Assign)
+        and any(
+            isinstance(target, ast.Name) and target.id == "NEEDED"
+            for target in node.targets
+        )
+    ]
+
+    # Assert
+    assert set(needed) >= {
+        "pytest-matrix / pytest-matrix-on-ubuntu-py3.11",
+        "pytest-matrix / pytest-matrix-on-ubuntu-py3.12",
+        "pytest-matrix / pytest-matrix-on-ubuntu-py3.13",
+        "import-smoke / import-smoke-on-ubuntu-py3-12",
+        "quality-audit / audit",
+        "sphinx-via-org-reusable / docs-sphinx",
+    }
+
+
+def test_proof_counts_only_successful_checks_on_the_tagged_pull_request_tree():
+    # Arrange
+    script = _proof_script()
+
+    # Act
+    required = (
+        'p["merge_commit_sha"] == commit',
+        'p["base"]["ref"] == "main"',
+        'git("merge-tree", "--write-tree", base, head) != files',
+        "actions/runs?head_sha={head}",
+        'item["event"] != ("pull_request_target" if path == CLA else "pull_request")',
+        'item["conclusion"] != "success"',
+        'if j["conclusion"] == "success"',
+        '([] if cla else ["CLA"])',
+        "if bad or missing:\n    sys.exit",
+    )
+
+    # Assert
+    assert [fragment for fragment in required if fragment not in script] == []
+
+
+def test_build_checks_out_the_proven_tag_commit():
+    # Arrange
+    prove = _job("prove")
+    (resolve,) = [step["run"] for step in prove["steps"] if step.get("id") == "commit"]
+
+    # Act
+    checkout_chain = (
+        _checkout("prove")["ref"],
+        "commit=$(git rev-parse HEAD)" in resolve,
+        "git rev-list --first-parent origin/main" in resolve,
+        'grep -qx "$commit"' in resolve,
+        'echo "commit=$commit" >> "$GITHUB_OUTPUT"' in resolve,
+        prove["outputs"]["commit"],
+        _checkout("build")["ref"],
+    )
+
+    # Assert
+    assert checkout_chain == (
+        "refs/tags/${{ inputs.tag || github.ref_name }}",
+        True,
+        True,
+        True,
+        True,
+        "${{ steps.commit.outputs.commit }}",
+        "${{ needs.prove.outputs.commit }}",
+    )
+
+
+def test_proof_and_build_have_only_the_required_read_permissions():
+    # Arrange
+    workflow = _workflow()
+
+    # Act
+    granted = {
+        name: job.get("permissions", workflow["permissions"])
+        for name, job in workflow["jobs"].items()
+    }
+
+    # Assert
+    assert (workflow["permissions"], granted) == (
+        {},
+        {
+            "prove": {"contents": "read", "actions": "read", "pull-requests": "read"},
+            "build": {"contents": "read"},
+            "inspect": {},
+            "install": {},
+            "publish": {"contents": "read", "id-token": "write"},
+            "github-release": {"contents": "write"},
+        },
+    )
+
+
+@pytest.mark.parametrize("name", ["prove", "build"])
+def test_checkout_does_not_persist_the_read_token(name):
+    # Arrange
+    checkout = _checkout(name)
+
+    # Act
+    persisted = checkout["persist-credentials"]
+
     # Assert
     assert persisted is False
 
 
-# --- 2. nothing flows into the publication -------------------------------------
-
-
-def test_the_test_workflow_hands_out_no_output():
+def test_release_does_not_receive_repository_secrets():
     # Arrange
-    workflow = yaml.safe_load((WORKFLOWS / "release-tests.yml").read_text())
+    config = _workflow()
+
     # Act
-    call = workflow.get("on", workflow.get(True))["workflow_call"]
+    serialized = yaml.safe_dump(config, width=10_000)
+
     # Assert
-    assert ("outputs" in call, "outputs" in workflow["jobs"]["suite"]) == (False, False)
+    assert ("secrets." in serialized, "\n    secrets:" in serialized) == (False, False)
 
 
-def test_the_test_workflow_uses_only_actions_that_keep_nothing():
+def test_only_the_proof_and_publication_api_steps_get_a_github_token():
     # Arrange
-    suite = _suite()
+    jobs = _workflow()["jobs"]
+    token = "github.token"
+
     # Act
-    actions = set(_uses(suite)) - {""}
+    uses = {
+        name: [
+            step.get("env", {}).get("GH_TOKEN")
+            for step in job["steps"]
+            if token in yaml.safe_dump(step)
+        ]
+        for name, job in jobs.items()
+    }
+
     # Assert
-    assert actions == {
-        "actions/checkout",
-        "actions/setup-python",
-        "astral-sh/setup-uv",
+    assert {name: env for name, env in uses.items() if env} == {
+        name: ["${{ github.token }}"] for name in ("prove", "publish", "github-release")
     }
 
 
-@pytest.mark.parametrize("name", ["build", "publish", "release"])
-def test_no_later_job_reads_an_output_of_the_tests(name):
+def test_proof_passes_only_the_commit_and_release_notes_to_later_jobs():
     # Arrange
-    job = _jobs()[name]
+    job = _job("prove")
+
     # Act
-    reads = "needs.verify.outputs" in yaml.safe_dump(job, width=10_000)
+    uploads = [
+        step["with"]
+        for step in job["steps"]
+        if _action(step) == "actions/upload-artifact"
+    ]
+
     # Assert
-    assert not reads
-
-
-# --- 3. no publication without a build, no build without a passed test ----------
-
-
-def test_the_build_runs_on_our_own_machines_only_after_a_passed_test():
-    # Arrange
-    job = _jobs()["build"]
-    # Act
-    gate = (job["uses"], job["needs"], job["if"])
-    # Assert
-    assert gate == (
-        SEALED,
-        ["admission", "preflight", "verify"],
-        f"{AUTHORIZED} && needs.verify.result == 'success'",
+    assert (job["outputs"], uploads) == (
+        {"commit": "${{ steps.commit.outputs.commit }}"},
+        [
+            {
+                "name": "notes",
+                "path": "${{ runner.temp }}/notes/",
+                "if-no-files-found": "error",
+            }
+        ],
     )
 
 
-def test_the_publication_needs_the_build():
+@pytest.mark.parametrize("name", ["inspect", "install", "publish", "github-release"])
+def test_release_uses_the_artifact_by_build_output_id(name):
     # Arrange
-    job = _jobs()["publish"]
+    steps = _job(name)["steps"]
+
     # Act
-    gate = (job["needs"], job["if"])
-    # Assert
-    assert gate == (["admission", "preflight", "build"], AUTHORIZED)
-
-
-def test_the_github_release_needs_the_publication():
-    # Arrange
-    job = _jobs()["release"]
-    # Act
-    gate = (job["needs"], "if" in job)
-    # Assert
-    assert gate == (["preflight", "build", "publish"], False)
-
-
-@pytest.mark.parametrize("function", ["always(", "failure(", "cancelled("])
-def test_no_release_job_replaces_the_implicit_success_check(function):
-    # Arrange
-    # GitHub adds `success() &&` to a condition that names no status function.
-    conditions = [str(job.get("if", "")) for job in _jobs().values()]
-    # Act
-    replaced = any(function in condition for condition in conditions)
-    # Assert
-    assert not replaced
-
-
-def test_a_failed_test_step_cannot_be_ignored():
-    # Arrange
-    suite = _suite()
-    # Act
-    ignoring = [
-        part
-        for part in [suite, *suite["steps"]]
-        if "continue-on-error" in part or "if" in part
+    downloads = [
+        step["with"]
+        for step in steps
+        if _action(step) == "actions/download-artifact"
+        and step["with"]["path"] == "dist"
     ]
+
     # Assert
-    assert ignoring == []
+    assert downloads == [
+        {"artifact-ids": "${{ needs.build.outputs.artifact }}", "path": "dist"}
+    ]
 
 
-# --- 4. no build or publication from a cache -----------------------------------
-
-
-@pytest.mark.parametrize("name", ["preflight", "publish", "release"])
-def test_no_job_around_the_publication_restores_a_cache(name):
+@pytest.mark.parametrize("name", ["publish", "github-release"])
+def test_publication_rechecks_the_inspected_sums_and_the_live_tag(name):
     # Arrange
-    steps = _jobs()[name]["steps"]
+    steps = _job(name)["steps"]
+    (guard,) = [step for step in steps if "COMMIT" in step.get("env", {})]
+
     # Act
-    cached = [
+    run = guard["run"]
+    upload_follows_guard = (
+        name == "publish"
+        and steps.index(guard)
+        < next(
+            i
+            for i, step in enumerate(steps)
+            if _action(step) == "pypa/gh-action-pypi-publish"
+        )
+    ) or (
+        name == "github-release"
+        and run.index("gh release create") > run.index("--jq .sha")
+    )
+    tag_check = 'test "$(gh api "repos/$GITHUB_REPOSITORY/commits/refs/tags/$TAG" --jq .sha)" = "$COMMIT"'
+
+    # Assert
+    assert (
+        guard["env"]["COMMIT"],
+        guard["env"]["SUMS"],
+        'test "$(cd dist && sha256sum -- *)" = "$SUMS"' in run,
+        tag_check in run,
+        upload_follows_guard,
+    ) == (
+        "${{ needs.prove.outputs.commit }}",
+        "${{ needs.inspect.outputs.sums }}",
+        True,
+        True,
+        True,
+    )
+
+
+@pytest.mark.parametrize("name", JOBS)
+def test_release_jobs_do_not_restore_or_write_workflow_caches(name):
+    # Arrange
+    steps = _job(name)["steps"]
+
+    # Act
+    caches = [
         step
         for step in steps
-        if step.get("uses", "").startswith("actions/cache")
+        if _action(step).startswith("actions/cache")
         or "cache" in step.get("with", {})
         or (
-            step.get("uses", "").startswith("astral-sh/setup-uv")
+            _action(step) == "astral-sh/setup-uv"
             and step.get("with", {}).get("enable-cache") is not False
         )
     ]
-    # Assert
-    assert cached == []
 
-
-def test_the_tests_write_no_cache():
-    # Arrange
-    (uv,) = [s for s in _suite()["steps"] if "setup-uv" in s.get("uses", "")]
-    # Act
-    enabled = uv["with"]["enable-cache"]
     # Assert
-    assert enabled is False
+    assert caches == []

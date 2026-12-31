@@ -111,7 +111,9 @@ def test_doaj_failure_returns_empty_never_raises():
 
 
 def test_doaj_is_registered_selectable_and_checked():
-    # Arrange (no Arrange step: static registration inspection)
+    # Arrange
+    from scitex_scholar.search_engines import _source_tiers as _tiers
+
     # Act
     canonical = _tiers.normalize_sources("doaj")
     # Assert -- engine registered, alias resolves, UI checkbox present.
