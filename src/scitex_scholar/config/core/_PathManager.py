@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # Timestamp: "2025-10-13 05:03:58 (ywatanabe)"
-# File: /home/ywatanabe/proj/scitex_repo/src/scitex/scholar/config/core/_PathManager.py
+# File: src/scitex_scholar/config/core/_PathManager.py
 # ----------------------------------------
 from __future__ import annotations
 
@@ -95,7 +95,7 @@ class PathManager:
     ):
         # Root directory (only configurable path)
         if scholar_dir is None:
-            scitex_dir = os.getenv("SCITEX_DIR", Path.home() / ".scitex")
+            scitex_dir = os.getenv("SCITEX_DIR") or Path.home() / ".scitex"
             scholar_dir = Path(scitex_dir) / "scholar"
         self.scholar_dir = Path(scholar_dir).expanduser()
 

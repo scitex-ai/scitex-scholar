@@ -108,6 +108,30 @@ def skills_get(name, as_json):
         click.echo(body)
 
 
+def _install(src: Path, dst: Path, symlink: bool, there: bool) -> None:
+    """Put the skills at ``dst``. The new ones are complete before the old ones go."""
+    import shutil
+    import uuid
+
+    from ..cli._link_instead import swap_in
+
+    new = dst.with_name(f"{dst.name}.new-{uuid.uuid4().hex[:8]}")
+    try:
+        if symlink:
+            new.symlink_to(src.resolve())
+        else:
+            shutil.copytree(src, new)
+        if there:
+            swap_in(dst, new.rename)
+        else:
+            new.rename(dst)
+    finally:
+        if new.is_symlink():
+            new.unlink()
+        elif new.exists():
+            shutil.rmtree(new)
+
+
 @skills.command(
     "install",
     **spec_command_kwargs(
@@ -152,22 +176,16 @@ def skills_install(target, symlink, force, dry_run, yes):
         return
     if not src.is_dir():
         raise click.ClickException(f"Skills source missing: {src}")
-    if dst.exists() or dst.is_symlink():
-        if not force:
-            raise click.ClickException(f"{dst} exists; pass --force to replace")
-        if dst.is_symlink() or dst.is_file():
-            dst.unlink()
-        else:
-            import shutil
-
-            shutil.rmtree(dst)
+    there = dst.exists() or dst.is_symlink()
+    if there and not force:
+        raise click.ClickException(f"{dst} exists; pass --force to replace")
+    if there and not dst.is_symlink() and src.resolve().is_relative_to(dst.resolve()):
+        raise click.ClickException(f"{dst} holds the skills that would be installed")
     dst.parent.mkdir(parents=True, exist_ok=True)
-    if symlink:
-        dst.symlink_to(src.resolve())
-    else:
-        import shutil
-
-        shutil.copytree(src, dst)
+    try:
+        _install(src, dst, symlink, there)
+    except OSError as exc:
+        raise click.ClickException(f"{dst} was not installed: {exc}") from exc
     click.echo(f"Installed skills -> {dst}")
 
 

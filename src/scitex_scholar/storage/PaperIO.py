@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # Timestamp: "2025-10-11 23:45:23 (ywatanabe)"
-# File: /home/ywatanabe/proj/scitex_repo/src/scitex/scholar/storage/PaperIO.py
+# File: src/scitex_scholar/storage/PaperIO.py
 # ----------------------------------------
 from __future__ import annotations
 
@@ -47,6 +47,7 @@ from typing import Any, Dict, List, Optional
 
 import scitex_logging as logging
 
+from scitex_scholar._export_keys import with_export_key
 from scitex_scholar._library_files import read_record
 from scitex_scholar.core import Paper
 
@@ -276,7 +277,9 @@ class PaperIO:
             Path to saved metadata.json
         """
         path = self.get_metadata_path()
-        record = with_unknown_fields(read_record(path), self.paper)
+        before = read_record(path)
+        record = with_unknown_fields(before, self.paper)
+        record = with_export_key(path.parent.name, before, record)
         _atomic_write_json(path, record)
         logger.debug(f"{self.name}: Saved metadata: {path}")
         return path

@@ -9,6 +9,7 @@ import pytest
 
 from scitex_scholar.storage._project_reconcile import (
     build_project_membership,
+    files_of_papers,
     reconcile_projects,
 )
 
@@ -74,3 +75,38 @@ def test_a_paper_with_two_names_in_the_store_keeps_its_project(tmp_path):
     reconcile_projects(tmp_path)
     # Assert
     assert json.loads(record.read_text())["container"]["projects"] == ["demo"]
+
+
+@pytest.mark.parametrize("project", ["demo", None])
+@pytest.mark.parametrize("second", ["AAAA0000", "WXYZ9876"])
+@pytest.mark.parametrize("filed", ["first", "second"])
+def test_a_paper_with_two_names_counts_once_by_its_folder(
+    tmp_path, project, second, filed
+):
+    # Arrange: the project links to one of the two names
+    record = tmp_path / "MASTER" / "ABCD1234" / "metadata.json"
+    record.parent.mkdir(parents=True)
+    record.write_text("{}")
+    (tmp_path / "MASTER" / second).symlink_to("ABCD1234")
+    (tmp_path / "demo").mkdir()
+    name = {"first": "ABCD1234", "second": second}[filed]
+    (tmp_path / "demo" / "Smith-2020").symlink_to(f"../MASTER/{name}")
+    # Act
+    found = files_of_papers(tmp_path, "metadata.json", project)
+    # Assert
+    assert found == [record]
+
+
+def test_the_files_of_a_project_are_those_of_the_papers_that_refresh_finds(tmp_path):
+    # Arrange
+    for paper in ("ABCD1234", "WXYZ9876"):
+        (tmp_path / "MASTER" / paper).mkdir(parents=True)
+        (tmp_path / "MASTER" / paper / "metadata.json").write_text("{}")
+    (tmp_path / "demo" / "not-a-link").mkdir(parents=True)
+    (tmp_path / "demo" / "not-a-link" / "metadata.json").write_text("{}")
+    (tmp_path / "demo" / "Smith-2020").symlink_to("../MASTER/ABCD1234")
+    membership, _broken = build_project_membership(tmp_path)
+    # Act
+    found = files_of_papers(tmp_path, "metadata.json", "demo")
+    # Assert
+    assert {file.parent.name for file in found} == set(membership) == {"ABCD1234"}

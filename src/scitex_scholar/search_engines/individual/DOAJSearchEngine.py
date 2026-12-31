@@ -88,7 +88,7 @@ class DOAJSearchEngine(BaseSearchEngine):
             for a in bibjson.get("author", [])
             if a.get("name", "").strip()
         ]
-        journal = (bibjson.get("journal") or {}).get("title") or "DOAJ Journal"
+        journal = (bibjson.get("journal") or {}).get("title") or None
         year = None
         raw_year = bibjson.get("year")
         if isinstance(raw_year, int):

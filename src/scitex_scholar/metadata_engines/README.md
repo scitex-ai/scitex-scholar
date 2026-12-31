@@ -1,7 +1,7 @@
 <!-- ---
 !-- Timestamp: 2025-08-15 18:57:29
 !-- Author: ywatanabe
-!-- File: /home/ywatanabe/proj/SciTeX-Code/src/scitex/scholar/engines/README.md
+!-- File: src/scitex_scholar/metadata_engines/README.md
 !-- --- -->
 
 ## Usage

@@ -15,10 +15,11 @@ not (2)). The functions here treat (1) as the source of truth and rewrite
 from __future__ import annotations
 
 import json
+import os
 from collections import defaultdict
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Dict, List, Set
+from typing import Dict, List, Optional, Set
 
 from scitex_scholar import _library_files as library_files
 from scitex_scholar._library_names import (
@@ -55,12 +56,41 @@ class ReconcileReport:
 # directory cannot be honoured by one surface and offered by another.
 
 
+def is_project_dir(library_root: Path, folder: Path) -> bool:
+    """Whether ``folder``, which is in the library, is the folder of a project.
+
+    It may be a link to a place outside the library, for example on another disk.
+    Not in a host: there it could lead into the library of another user. A link
+    to a place in the library is only another name for what is there.
+    """
+    if folder.name in RESERVED_LIBRARY_DIRS or not folder.is_dir():
+        return False
+    if not folder.is_symlink():
+        return True
+    if library_files.serves_users():
+        return False
+    place = folder.resolve()
+    return not any(
+        place.is_relative_to(own.resolve())
+        for own in (library_root, library_root / "MASTER")
+    )
+
+
 def _project_dirs(library_root: Path) -> List[Path]:
-    return [
-        p
-        for p in sorted(library_root.iterdir())
-        if p.is_dir() and not p.is_symlink() and p.name not in RESERVED_LIBRARY_DIRS
-    ]
+    """The folders of the projects."""
+    return [p for p in sorted(library_root.iterdir()) if is_project_dir(library_root, p)]
+
+
+def _place_of(entry: Path, master: Path) -> Path:
+    """Where a link in a project leads.
+
+    ``../MASTER/ID`` is meant from the library. It leads nowhere when the folder
+    of the project was moved to another disk and a link left in its place.
+    """
+    meant = Path(os.path.normpath(entry.parent / os.readlink(entry)))
+    if meant.parent == master and meant.exists():
+        return meant.resolve()
+    return entry.resolve(strict=False)
 
 
 def _moved_papers(master: Path) -> Dict[Path, List[str]]:
@@ -79,8 +109,8 @@ def build_project_membership(
     """Walk symlinks and return ``{master_paper_id: {project, ...}}``.
 
     Also returns a list of broken symlink paths (for reporting). The library, the
-    store in it and the folder of a paper may each be a link, for example to
-    another disk.
+    store in it, the folder of a paper and that of a project may each be a link,
+    for example to another disk.
     """
     membership: Dict[str, Set[str]] = defaultdict(set)
     broken: List[str] = []
@@ -94,7 +124,7 @@ def build_project_membership(
             if not entry.is_symlink():
                 continue
             try:
-                target = entry.resolve(strict=False)
+                target = _place_of(entry, master)
             except OSError:
                 broken.append(str(entry.relative_to(library_root)))
                 continue
@@ -114,6 +144,41 @@ def build_project_membership(
             membership[paper_id].add(proj_dir.name)
 
     return membership, broken
+
+
+def files_of_papers(
+    library_root: Path, pattern: str, project: Optional[str] = None
+) -> List[Path]:
+    """The files of this name in the folders of the papers, each paper once.
+
+    ``project`` limits it to the papers that ``library refresh`` finds in that
+    project. Only ``MASTER/<paper>/`` is looked in, so a link to another place is
+    not entered. In a host a paper or file that lies outside the library is left
+    out: it could be another user's.
+    """
+    master = library_root / "MASTER"
+    if not master.is_dir():
+        return []
+    papers = sorted(folder.name for folder in master.iterdir())
+    if project not in (None, "MASTER"):
+        membership, _ = build_project_membership(library_root)
+        papers = [paper for paper in papers if project in membership.get(paper, ())]
+    # A paper may have a second name in the store, a link: its real folder counts
+    papers.sort(key=lambda paper: (master / paper).is_symlink())
+    names: Dict[Path, str] = {}
+    for paper in papers:
+        names.setdefault((master / paper).resolve(), paper)
+    papers = sorted(names.values())
+    files = [
+        file
+        for paper in papers
+        for file in sorted((master / paper).glob(pattern))
+        if file.is_file()
+    ]
+    if library_files.serves_users():
+        inside = library_root.resolve()
+        files = [file for file in files if file.resolve().is_relative_to(inside)]
+    return files
 
 
 def reconcile_projects(library_root: Path, *, dry_run: bool = False) -> ReconcileReport:

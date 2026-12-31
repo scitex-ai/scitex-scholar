@@ -81,7 +81,7 @@ def _merge_metadata(
         if value is None:
             return
         target = merged.setdefault(section, {})
-        if target.get(key) is None:
+        if target.get(key) in (None, []):  # the skeleton has no authors yet
             target[key] = value
 
     for key in ("title", "year", "authors", "abstract"):

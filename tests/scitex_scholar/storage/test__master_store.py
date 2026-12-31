@@ -117,6 +117,16 @@ def test_add_paper_flat_metadata_title(tmp_path):
     assert meta["basic"]["title"] == "Flat Paper"
 
 
+def test_add_paper_flat_metadata_authors(tmp_path):
+    # Arrange
+    flat = {"title": "Flat Paper", "authors": ["Ann Lee"]}
+    # Act
+    ms.add_paper(tmp_path, "10.1000/flat", "doi", metadata=flat)
+    record = tmp_path / "MASTER" / "doi-10.1000_flat" / "metadata.json"
+    # Assert
+    assert json.loads(record.read_text())["metadata"]["basic"]["authors"] == ["Ann Lee"]
+
+
 def test_add_paper_flat_metadata_year(tmp_path):
     # Arrange
     root = tmp_path

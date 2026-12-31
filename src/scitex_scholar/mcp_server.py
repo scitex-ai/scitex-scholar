@@ -109,12 +109,14 @@ class ScholarServer:
             download_pdf_handler,
             download_pdfs_batch_handler,
             enrich_bibtex_handler,
+            entries_of,
             export_papers_handler,
             get_library_status_handler,
             list_projects_handler,
             logout_handler,
             parse_bibtex_handler,
             parse_pdf_content_handler,
+            projects_with_pdfs,
             resolve_dois_handler,
             resolve_openurls_handler,
             search_papers_handler,
@@ -260,17 +262,15 @@ class ScholarServer:
             resources = []
 
             # List projects as resources
-            for project_dir in library_dir.iterdir():
-                if project_dir.is_dir() and not project_dir.name.startswith("."):
-                    pdf_count = len(list(project_dir.rglob("*.pdf")))
-                    resources.append(
-                        types.Resource(
-                            uri=f"scholar://library/{project_dir.name}",
-                            name=f"Library: {project_dir.name}",
-                            description=f"Paper library with {pdf_count} PDFs",
-                            mimeType="application/json",
-                        )
+            for name, pdf_count in projects_with_pdfs(library_dir):
+                resources.append(
+                    types.Resource(
+                        uri=f"scholar://library/{name}",
+                        name=f"Library: {name}",
+                        description=f"Paper library with {pdf_count} PDFs",
+                        mimeType="application/json",
                     )
+                )
 
             # List recent BibTeX files
             for bib_file in sorted(
@@ -297,33 +297,15 @@ class ScholarServer:
 
             if uri.startswith("scholar://library/"):
                 project_name = uri.replace("scholar://library/", "")
-                library_dir = get_scholar_dir() / "library" / project_name
+                library = get_scholar_dir() / "library"
 
-                if not library_dir.exists():
+                if project_name not in dict(projects_with_pdfs(library)):
                     raise ValueError(f"Project not found: {project_name}")
 
-                # Gather project info
-                metadata_files = list(library_dir.rglob("metadata.json"))
-                papers = []
+                from .storage._project_reconcile import files_of_papers
 
-                for meta_file in metadata_files[:100]:
-                    try:
-                        with open(meta_file) as f:
-                            meta = json.load(f)
-                        pdf_exists = any(
-                            (meta_file.parent / f).exists()
-                            for f in meta_file.parent.glob("*.pdf")
-                        )
-                        papers.append(
-                            {
-                                "id": meta_file.parent.name,
-                                "title": meta.get("title"),
-                                "doi": meta.get("doi"),
-                                "has_pdf": pdf_exists,
-                            }
-                        )
-                    except Exception:
-                        pass
+                records = files_of_papers(library, "metadata.json", project_name)
+                papers = entries_of(records[:100])
 
                 content = json.dumps(
                     {

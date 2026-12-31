@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 # Timestamp: "2025-11-12 14:00:00 (ywatanabe)"
-# File: /home/ywatanabe/proj/scitex_repo/src/scitex/scholar/utils/validation/validate_library_dois.py
+# File: src/scitex_scholar/_utils/validation/validate_library_dois.py
 # ----------------------------------------
 """
 Validate all DOIs in a scitex.scholar library.

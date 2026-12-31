@@ -1,7 +1,7 @@
 <!-- ---
 !-- Timestamp: 2025-10-13 09:47:44
 !-- Author: ywatanabe
-!-- File: /home/ywatanabe/proj/scitex_repo/src/scitex/scholar/config/README.md
+!-- File: src/scitex_scholar/config/README.md
 !-- --- -->
 
 ## Cascading Config Environment Variables

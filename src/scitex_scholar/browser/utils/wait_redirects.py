@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 # Timestamp: "2025-10-11 07:51:13 (ywatanabe)"
-# File: /home/ywatanabe/proj/scitex_repo/src/scitex/scholar/browser/utils/wait_redirects.py
+# File: src/scitex_scholar/browser/utils/wait_redirects.py
 # ----------------------------------------
 from __future__ import annotations
 

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # Timestamp: "2025-10-13 08:18:35 (ywatanabe)"
-# File: /home/ywatanabe/proj/scitex_repo/src/scitex/scholar/pdf_download/strategies/chrome_pdf_viewer.py
+# File: src/scitex_scholar/pdf_download/strategies/chrome_pdf_viewer.py
 # ----------------------------------------
 from __future__ import annotations
 

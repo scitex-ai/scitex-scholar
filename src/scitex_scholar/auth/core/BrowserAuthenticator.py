@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # Timestamp: "2025-10-11 01:05:03 (ywatanabe)"
-# File: /home/ywatanabe/proj/scitex_repo/src/scitex/scholar/auth/core/BrowserAuthenticator.py
+# File: src/scitex_scholar/auth/core/BrowserAuthenticator.py
 # ----------------------------------------
 from __future__ import annotations
 

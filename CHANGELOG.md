@@ -7,6 +7,96 @@ this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.38.0] - 2026-12-31
+
+Save no longer writes a paper twice, keys stay.
+
+### Changed
+
+- Semantic PDF highlighting uses the optional `scitex-scholar[all]` install.
+- The key of a paper in `library export --format bibtex` stays when author or year are corrected
+  later; the record keeps it in `container.export_key`. A paper that is in the library already keeps
+  the key that every earlier export gave it, also where that is the given name ("Smith, John" is
+  `John2020_...`), so no manuscript has to change. A paper that is saved from now on gets the family
+  name.
+- Save and Save of several no longer take a `library_id` from outside that the library does not
+  have. The paper gets an id from its DOI or title; the answer names it.
+
+### Removed
+
+- Bundled copies of ZenRows documentation and articles were replaced with links and short summaries.
+- `handle_project_operations` in `scitex_scholar.cli.handlers`. No command led to it, and its list
+  of a project ended in a `TypeError`. Use `scitex-scholar library list PROJECT`.
+
+### Fixed
+
+- Search results of PMC, DOAJ and PLOS leave the journal empty when the source gives none;
+  they said "PMC Open Access", "DOAJ Journal" or "PLOS Journal".
+- PMC search results carry the DOI and the PubMed id; the DOI was looked for in a field that
+  the service does not send.
+- The resolution of DOIs from Python no longer replaces the record of a paper that the library has.
+  In all versions so far, `LibraryManager.resolve_and_create_library_structure` (also `..._async`)
+  wrote it anew. Lost were its projects, the list of its PDFs, the key of the `.bib` file, the day it
+  was added, and keywords and fields of your own in `metadata.json`. The PDF files stayed, and so did
+  the notes, tags and importance that are set on the page: they are in a file of their own.
+  `resolve_and_update_library` emptied author, year and journal where none was given, in records of
+  the form of early versions. No command and no page uses these functions. Now both only fill what is
+  empty, like Save. Scholar cannot bring back what was overwritten; only a backup can.
+- The folder of a project may be a link, for example to another disk: `library refresh` keeps the
+  project in the records of its papers and renews the links in it, which led nowhere after the
+  move. Before, it took the project out of the records, and could remove a good link and write a
+  dead one. The web page of a local person offers such a project, lists its papers and saves into
+  it. In a host these folders are left out, as before.
+- The MCP tools for the library's status and for checking PDFs find the papers of a project, which
+  lie behind its links, and those of a `MASTER` on another disk. Before, they counted none. The
+  details of the status give title and DOI again, and the id of the paper. The papers of a
+  project are the same as for `library refresh`; no other folder is searched.
+- "Save" in the search and in the citation graph, the import of a `.bib` file and the Zotero import
+  on the web page find a paper that the command line or the hub stored under another id, and fill
+  its record. Before, Save made a second record; two records of one DOI kept the web page from
+  showing the library. The DOI decides, in any spelling. Where one of the two has no DOI, the title
+  must be the same, the first author or the year must be known on both sides, and first author,
+  year (one year apart is the same), volume and first page must not contradict. Two records of one
+  DOI that a library has already are found by `library dedupe`, which sets one of them aside.
+  A `library_id` that comes with a paper and is in the library decides, as before, also when DOI
+  or title were corrected.
+- Two papers of the same title without a DOI, for example two called "Editorial", are two records
+  when first author, year, volume or first page differ. Before, Save and the imports of the web page
+  put both into one record, and the second paper was lost.
+- No record that cannot be read is written over, by any part of Scholar. Before, the resolution of
+  the DOIs of a `.bib` file could do so.
+- `bibliography.bib` and `info/<project>.bib` of a project, and a file at the place of a link to a
+  paper, are only replaced when Scholar made them. Before, a file of your own could be deleted. Now
+  it stays, and a line says what was not written. A file that Scholar wrote may have your entries in
+  it: it is kept beside the link as `<name>.replaced-<date>.bib`, and a line names it.
+  (`merged.bib` and `combined.bib`, to which the links lead, are generated anew by each run: put
+  your entries into a `.bib` file of your own.)
+- `--bibtex FILE --project NAME` writes the bibliography of the project. Before, it ended in a
+  `TypeError` when the papers were saved.
+- `dev skills install --force` and `library materialize` keep the old folder or link until the new
+  one is there. Before, both were gone when that failed.
+- Save refuses a DOI that another record of the library has, and names that record. Before, there
+  were two records of one DOI, and the page did not list the library any more. Now it lists both and
+  names `library dedupe`.
+- The list of resources of the MCP server counts the PDFs of a project. Before, it was always 0.
+- The `library` commands and the web page on your own machine take the library in `SCITEX_DIR`
+  when that is set, as the rest of Scholar does. Before, they always took `~/.scitex`. If you have
+  set it and papers were saved there from the web page, name that library with
+  `--library-root ~/.scitex/scholar/library`, or for the web page with
+  `SCITEX_SCHOLAR_LIBRARY_ROOT`. If the library in `SCITEX_DIR` has no papers and that one has,
+  the commands and the page say so and name both folders. Nothing is moved.
+- `library dematerialize`, and `library link-project-tree --force` on a folder, remove the folder
+  only when every file of it is in the library with the same content. Before, the only copy of a
+  PDF or a note could be deleted. Now such files are listed and nothing is changed; so too when the
+  library is not there, lies in the folder, or has only a link into the folder. The folder goes only
+  after the link is made.
+- An empty `SCITEX_DIR` counts as not set. Before, Scholar ended in an error.
+- `ScholarLibrary(Path(...))` works in the library that is named. Before, it read and wrote the
+  default library.
+- `add_paper` keeps the authors that are given next to the title, not in a section. Before, they
+  were lost.
+- The MCP tool that reads a PDF finds it by the DOI of the paper. Before, it found none.
+
 ## [1.37.1] - 2026-12-26
 
 ### Changed

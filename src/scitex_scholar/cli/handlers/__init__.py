@@ -12,12 +12,10 @@ Separation of concerns:
 
 from .bibtex_handler import handle_bibtex_operations
 from .doi_handler import handle_doi_operations
-from .project_handler import handle_project_operations
 
 __all__ = [
     "handle_bibtex_operations",
     "handle_doi_operations",
-    "handle_project_operations",
 ]
 
 # EOF

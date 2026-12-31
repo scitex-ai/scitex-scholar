@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # Timestamp: "2026-01-24 (ywatanabe)"
-# File: /home/ywatanabe/proj/scitex-python/src/scitex/scholar/storage/_mixins/_bibtex_handlers.py
+# File: src/scitex_scholar/storage/_mixins/_bibtex_handlers.py
 
 """
 BibTeX handling mixin for LibraryManager.

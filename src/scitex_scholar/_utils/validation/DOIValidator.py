@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 # Timestamp: "2025-11-12 13:45:00 (ywatanabe)"
-# File: /home/ywatanabe/proj/scitex_repo/src/scitex/scholar/utils/validation/DOIValidator.py
+# File: src/scitex_scholar/_utils/validation/DOIValidator.py
 # ----------------------------------------
 from __future__ import annotations
 

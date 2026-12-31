@@ -182,37 +182,6 @@ def test_monitor_critical_threshold_suppresses_fallback_info(tmp_path):
 
 
 @pytest.mark.parametrize("level", ["info", "critical"])
-def test_project_status_counts_remain_a_complete_plain_report(tmp_path, level):
-    # Arrange
-    code = "from scitex_scholar.cli.handlers.project_handler import _print_project_summary\n_print_project_summary('synthetic',4,{'PDF-3s':1,'PDF-2f':1,'PDF-0p':1,'PDF-1r':1})"
-    # Act
-    result = _run(tmp_path, code, level)
-    # Assert
-    assert all(
-        (
-            result.stdout
-            == "\nProject: synthetic\nPapers: 4\n\nPDF Status:\n  ✓ Downloaded (PDF-3s): 1\n  ✗ Failed (PDF-2f):     1\n  ⧗ Pending (PDF-0p):    1\n  ⟳ Running (PDF-1r):    1\n\nCoverage: 1/4 (25.0%)\n\n",
-            result.stderr == "",
-        )
-    ), result.stderr
-
-
-def test_empty_project_summary_does_not_divide_by_zero(tmp_path):
-    # Arrange
-    code = "from scitex_scholar.cli.handlers.project_handler import _print_project_summary\n_print_project_summary('empty',0,{'PDF-3s':0,'PDF-2f':0,'PDF-0p':0,'PDF-1r':0})"
-    # Act
-    result = _run(tmp_path, code, "critical")
-    # Assert
-    assert all(
-        (
-            "Papers: 0" in result.stdout,
-            "Coverage:" not in result.stdout,
-            result.stderr == "",
-        )
-    ), result.stderr
-
-
-@pytest.mark.parametrize("level", ["info", "critical"])
 def test_scholar_banner_obeys_level_changes_without_duplicate_handlers(tmp_path, level):
     # Arrange
     code = f"logging.configure(level='critical',enable_file=False,capture_prints=True)\nserver._print_banner('127.0.0.1',31297)\nlogging.configure(level={level!r},enable_file=False,capture_prints=True)\nserver._print_banner('127.0.0.1',31297)\nserver._print_banner('127.0.0.1',31297)"

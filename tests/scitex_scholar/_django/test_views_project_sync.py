@@ -192,7 +192,7 @@ def test_library_save_files_into_project(tmp_path):
                 )
             ).content
         )
-        filed = (tmp_path / "projA" / "PIDF").is_symlink()
+        filed = (tmp_path / "projA" / "3E8BFDD8").is_symlink()
         # Assert
         assert (data["project"], filed) == ("projA", True)
 
@@ -277,7 +277,7 @@ def test_library_save_without_project_leaves_unfiled(tmp_path):
             ).content
         )
         # Assert
-        assert (data["project"], (tmp_path / "projA" / "PIDP").exists()) == (
+        assert (data["project"], (tmp_path / "projA" / "9F8BFFE8").exists()) == (
             None,
             False,
         )
@@ -306,7 +306,7 @@ def test_library_save_bulk_files_each_into_project(tmp_path):
                 )
             ).content
         )
-        filed = [(tmp_path / "projA" / f"PIDB{i}").is_symlink() for i in (1, 2)]
+        filed = [(tmp_path / "projA" / name).is_symlink() for name in ("A07DC192", "B2DD1A38")]
         # Assert
         assert (len(data["saved"]), filed) == (2, [True, True])
 

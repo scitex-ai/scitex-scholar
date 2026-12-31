@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 # Timestamp: "2025-08-22 00:10:39 (ywatanabe)"
-# File: /home/ywatanabe/proj/SciTeX-Code/src/scitex/scholar/examples/00_config.py
+# File: src/scitex_scholar/examples/00_config.py
 # ----------------------------------------
 from __future__ import annotations
 
@@ -84,7 +84,7 @@ def demonstrate_library_system(config) -> None:
         Configuration instance
     """
     _console.print("=== Library System ===")
-    _console.print(f"Library base: {config.get_library_project_dir()}")
+    _console.print(f"Library base: {config.path_manager.library_dir}")
     _console.print(f"Project library: {config.get_library_project_dir('my_project')}")
     _console.print(f"Master storage: {config.get_library_master_dir()}")
 

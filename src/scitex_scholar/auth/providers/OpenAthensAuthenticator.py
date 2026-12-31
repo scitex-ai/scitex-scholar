@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # Timestamp: "2026-01-13 (ywatanabe)"
-# File: /home/ywatanabe/proj/scitex-code/src/scitex/scholar/auth/providers/OpenAthensAuthenticator.py
+# File: src/scitex_scholar/auth/providers/OpenAthensAuthenticator.py
 # ----------------------------------------
 from __future__ import annotations
 

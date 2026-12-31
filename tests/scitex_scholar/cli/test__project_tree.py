@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+from contextlib import suppress
 from pathlib import Path
 
 import pytest
@@ -103,30 +104,36 @@ def test_real_dir_without_force_raises(tmp_path: Path):
         link_project_tree(tmp_path)
 
 
-def test_real_dir_with_force_replaces_link_is_symlink(tmp_path: Path):
+def _library(tmp_path: Path) -> Path:
+    library = tmp_path / "library"
+    library.mkdir()
+    return library
+
+
+def test_with_force_a_folder_that_the_library_has_becomes_a_link(tmp_path: Path):
     # Arrange
-    link_path = tmp_path / ".scitex" / "scholar" / "library"
-    link_path.mkdir(parents=True)
-    (link_path / "sentinel").write_text("x")
+    library = _library(tmp_path)
+    folder = tmp_path / ".scitex" / "scholar" / "library"
+    folder.mkdir(parents=True)
+    for root in (library, folder):
+        (root / "sentinel").write_text("x")
     # Act
-    link = link_project_tree(tmp_path, force=True)
-    # Act
+    link = link_project_tree(tmp_path, force=True, library_root=library)
     # Assert
-    assert link.is_symlink()
+    assert link.is_symlink() and link.resolve() == library.resolve()
 
 
-def test_real_dir_with_force_replaces_not_link_path_sentinel_exists_or_link_readlink_home_library(tmp_path: Path):
+def test_with_force_a_folder_with_the_only_copy_of_a_file_stays(tmp_path: Path):
     # Arrange
-    link_path = tmp_path / ".scitex" / "scholar" / "library"
-    link_path.mkdir(parents=True)
-    (link_path / "sentinel").write_text("x")
+    library = _library(tmp_path)
+    folder = tmp_path / ".scitex" / "scholar" / "library"
+    folder.mkdir(parents=True)
+    (folder / "only-here.pdf").write_bytes(b"%PDF")
     # Act
-    link = link_project_tree(tmp_path, force=True)
-    # Act
+    with suppress(FileExistsError):
+        link_project_tree(tmp_path, force=True, library_root=library)
     # Assert
-    assert not (link_path / "sentinel").exists() or link.readlink() == _home_library()
-
-
+    assert (folder / "only-here.pdf").read_bytes() == b"%PDF"
 
 
 def test_project_dir_missing_raises(tmp_path: Path):

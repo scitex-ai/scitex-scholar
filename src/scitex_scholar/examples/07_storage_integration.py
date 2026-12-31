@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 # Timestamp: "2025-10-07 09:55:15 (ywatanabe)"
-# File: /home/ywatanabe/proj/scitex_repo/src/scitex/scholar/examples/07_storage_integration.py
+# File: src/scitex_scholar/examples/07_storage_integration.py
 # ----------------------------------------
 from __future__ import annotations
 

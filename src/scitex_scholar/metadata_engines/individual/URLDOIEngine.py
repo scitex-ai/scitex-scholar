@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 # Timestamp: "2025-08-21 23:59:49 (ywatanabe)"
-# File: /home/ywatanabe/proj/SciTeX-Code/src/scitex/scholar/engines/individual/URLDOIEngine.py
+# File: src/scitex_scholar/metadata_engines/individual/URLDOIEngine.py
 # ----------------------------------------
 from __future__ import annotations
 

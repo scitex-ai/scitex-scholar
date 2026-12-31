@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 # Timestamp: "2025-09-30 22:24:29 (ywatanabe)"
-# File: /home/ywatanabe/proj/SciTeX-Code/src/scitex/scholar/core/Papers.py
+# File: src/scitex_scholar/core/Papers.py
 # ----------------------------------------
 from __future__ import annotations
 

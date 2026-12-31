@@ -1,10 +1,10 @@
 <!-- ---
 !-- Timestamp: 2025-08-23 01:33:24
 !-- Author: ywatanabe
-!-- File: /home/ywatanabe/proj/SciTeX-Code/src/scitex/scholar/examples/README.md
+!-- File: src/scitex_scholar/examples/README.md
 !-- --- -->
 
-EXAMPLE_DIR=/home/ywatanabe/proj/SciTeX-Code/src/scitex/scholar/examples
+EXAMPLE_DIR=src/scitex_scholar/examples
 "$EXAMPLE_DIR"/00_config.py
 "$EXAMPLE_DIR"/01_auth.py
 "$EXAMPLE_DIR"/02_browser.py

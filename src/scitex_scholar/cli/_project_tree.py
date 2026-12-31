@@ -9,8 +9,11 @@ from __future__ import annotations
 
 import os
 from pathlib import Path
+from typing import Optional, Tuple
 
 import scitex_logging as logging
+
+from ._link_instead import link_instead
 
 logger = logging.getLogger(__name__)
 
@@ -31,6 +34,23 @@ def _home_library(library_root: Path | None = None) -> Path:
     return Path("~/.scitex/scholar/library").expanduser().resolve()
 
 
+def _papers_in(library: Path) -> int:
+    return sum(1 for _ in library.glob("MASTER/*/metadata.json"))
+
+
+def papers_elsewhere() -> Optional[Tuple[Path, Path, int]]:
+    """``(library, other, papers)`` if ``SCITEX_DIR`` names a library without papers
+    while the one in the home folder has some; else None."""
+    if not os.getenv("SCITEX_DIR"):
+        return None
+    library = _home_library()
+    other = Path("~/.scitex/scholar/library").expanduser().resolve()
+    if library == other or _papers_in(library):
+        return None
+    papers = _papers_in(other)
+    return (library, other, papers) if papers else None
+
+
 def link_project_tree(
     project_dir: Path, force: bool = False, library_root: Path | None = None
 ) -> Path:
@@ -40,7 +60,8 @@ def link_project_tree(
     Pass ``library_root`` to target another unix user's library.
 
     Idempotent. If a different symlink or a real directory already
-    occupies the path, pass ``force=True`` to replace it.
+    occupies the path, pass ``force=True`` to replace it. A directory is replaced
+    only if the library has every file of it.
 
     Returns the link path.
     """
@@ -67,9 +88,9 @@ def link_project_tree(
             raise FileExistsError(
                 f"{link} exists and is not a symlink; pass --force to replace"
             )
-        import shutil
-
-        shutil.rmtree(link)
+        link_instead(link, target)
+        logger.success(f"Linked {link} → {target}")
+        return link
 
     link.symlink_to(target)
     logger.success(f"Linked {link} → {target}")

@@ -6,6 +6,17 @@ underlying text. Highlights are standard PDF annotation objects
 compatible with any viewer.
 """
 
+try:
+    import pymupdf
+except ModuleNotFoundError as exc:
+    if exc.name != "pymupdf":
+        raise
+    raise ModuleNotFoundError(
+        "Semantic PDF highlighting requires PyMuPDF. "
+        "Install it with pip install 'scitex-scholar[all]'.",
+        name="pymupdf",
+    ) from exc
+
 from .highlighter import (
     CATEGORIES,
     COLOR_RGB,

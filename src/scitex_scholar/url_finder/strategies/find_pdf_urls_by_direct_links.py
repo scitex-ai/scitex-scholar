@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# File: /home/ywatanabe/proj/scitex_repo/src/scitex/scholar/url/strategies/find_pdf_urls_by_direct_links.py
+# File: src/scitex_scholar/url_finder/strategies/find_pdf_urls_by_direct_links.py
 # ----------------------------------------
 """
 Find PDF URLs from direct links (href attributes and dropdown buttons).

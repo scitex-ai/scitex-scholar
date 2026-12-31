@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 # Timestamp: "2025-08-22 19:24:28 (ywatanabe)"
-# File: /home/ywatanabe/proj/SciTeX-Code/src/scitex/scholar/examples/03_01-engine.py
+# File: src/scitex_scholar/examples/03_01-engine.py
 # ----------------------------------------
 from __future__ import annotations
 

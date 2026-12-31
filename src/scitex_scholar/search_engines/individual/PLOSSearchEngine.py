@@ -100,7 +100,7 @@ class PLOSSearchEngine(BaseSearchEngine):
         if isinstance(authors_raw, str):
             authors_raw = [authors_raw]
         authors = [a.strip() for a in authors_raw if a and a.strip()]
-        journal = doc.get("journal") or "PLOS Journal"
+        journal = doc.get("journal") or None
         year = None
         pub_date = doc.get("publication_date", "") or ""
         if len(pub_date) >= 4 and pub_date[:4].isdigit():

@@ -42,7 +42,7 @@ def _complete_var(prog_name: str) -> str:
 
 def _scitex_dir() -> Path:
     """Resolve ``$SCITEX_DIR`` (default ``~/.scitex``)."""
-    return Path(os.environ.get("SCITEX_DIR", os.path.expanduser("~/.scitex")))
+    return Path(os.environ.get("SCITEX_DIR") or os.path.expanduser("~/.scitex"))
 
 
 def _pkg_short(prog_name: str) -> str:

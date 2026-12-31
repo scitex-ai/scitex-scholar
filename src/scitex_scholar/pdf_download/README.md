@@ -1,7 +1,7 @@
 <!-- ---
 !-- Timestamp: 2025-10-08 06:56:32
 !-- Author: ywatanabe
-!-- File: /home/ywatanabe/proj/scitex_repo/src/scitex/scholar/download/README.md
+!-- File: src/scitex_scholar/pdf_download/README.md
 !-- --- -->
 
 

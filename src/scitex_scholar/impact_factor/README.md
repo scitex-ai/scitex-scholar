@@ -1,7 +1,7 @@
 <!-- ---
 !-- Timestamp: 2025-10-12 02:03:49
 !-- Author: ywatanabe
-!-- File: /home/ywatanabe/proj/scitex_repo/src/scitex/scholar/impact_factor/README.md
+!-- File: src/scitex_scholar/impact_factor/README.md
 !-- --- -->
 
 # Impact Factor Module

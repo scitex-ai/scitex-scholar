@@ -1,7 +1,7 @@
 <!-- ---
 !-- Timestamp: 2025-08-22 07:01:33
 !-- Author: ywatanabe
-!-- File: /home/ywatanabe/proj/SciTeX-Code/src/scitex/scholar/url/README.md
+!-- File: src/scitex_scholar/url_finder/README.md
 !-- --- -->
 
 ## TODO

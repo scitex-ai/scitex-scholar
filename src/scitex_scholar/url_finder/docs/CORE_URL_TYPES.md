@@ -1,7 +1,7 @@
 <!-- ---
 !-- Timestamp: 2025-08-08 08:37:40
 !-- Author: ywatanabe
-!-- File: /home/ywatanabe/proj/scitex_repo/src/scitex/scholar/metadata/urls/CORE_URL_TYPES.md
+!-- File: src/scitex_scholar/url_finder/docs/CORE_URL_TYPES.md
 !-- --- -->
 
 # Core URL Types for Scholar Metadata

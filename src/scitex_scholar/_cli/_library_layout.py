@@ -68,7 +68,7 @@ def _do_link_project_tree(project_dir, force, dry_run, yes):
     try:
         link_project_tree(Path(project_dir), force=force)
         sys.exit(0)
-    except (FileNotFoundError, FileExistsError) as exc:
+    except OSError as exc:
         raise click.ClickException(str(exc)) from exc
 
 
@@ -150,6 +150,9 @@ def _library_dematerialize_options(f):
 def library_dematerialize(path, target, dry_run, yes):
     """Replace a materialized library directory with a symlink.
 
+    The directory is removed only if the library has every file of it with the
+    same content. Otherwise the files are listed and nothing is changed.
+
     \b
     Example:
       $ scitex-scholar library dematerialize .scitex/scholar/library
@@ -168,7 +171,7 @@ def _do_dematerialize(path, target, dry_run, yes):
     try:
         dematerialize(Path(path), target=Path(target) if target else None)
         sys.exit(0)
-    except (FileNotFoundError, FileExistsError) as exc:
+    except OSError as exc:
         raise click.ClickException(str(exc)) from exc
 
 

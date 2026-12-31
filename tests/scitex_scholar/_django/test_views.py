@@ -4873,7 +4873,7 @@ def test_library_save_returns_library_id(tmp_path):
         # Act
         data = _json.loads(views.library_save(req).content)
         # Assert
-        assert data["library_id"] == "PID9"
+        assert data["library_id"] == "A8C5002A"
 
 
 def test_library_save_lists_back(tmp_path):
@@ -5051,13 +5051,14 @@ def test_library_save_preserves_full_nested_paper(tmp_path, endpoint):
     payload["container"].update({"created_by": "untrusted", "projects": ["Alpha"]})
     expected = Paper.from_dict(payload).to_dict()
     expected["container"]["created_by"] = "user"
+    expected["container"]["library_id"] = "8D5B8D49"  # from the DOI
     save_view = (
         views.library_save_bulk if endpoint == "save-bulk" else views.library_save
     )
     # Act
     response = save_view(_library_save_request(endpoint, payload, tmp_path))
     persisted = _json.loads(
-        (tmp_path / "MASTER" / "NESTED1" / "metadata.json").read_text()
+        (tmp_path / "MASTER" / "8D5B8D49" / "metadata.json").read_text()
     )
     # Assert -- the whole validated Paper survives, with the request's creator stamp.
     assert (response.status_code, persisted) == (200, expected)
@@ -5199,11 +5200,11 @@ def test_library_save_bulk_keeps_flat_nested_and_bad_rows_separate(tmp_path):
     # Assert -- valid rows retain data; each invalid row reports its original index.
     assert (
         response.status_code == 200
-        and [entry["library_id"] for entry in result["saved"]] == ["FLAT1", "NESTED1"]
+        and [entry["library_id"] for entry in result["saved"]] == ["7333A260", "8D5B8D49"]
         and [entry["index"] for entry in result["failed"]] == [2, 3, 4]
-        and set(by_id) == {"FLAT1", "NESTED1"}
-        and by_id["FLAT1"]["authors"] == ["Jane Author", "John Author"]
-        and by_id["NESTED1"]["doi"] == "10.9/nested"
+        and set(by_id) == {"7333A260", "8D5B8D49"}
+        and by_id["7333A260"]["authors"] == ["Jane Author", "John Author"]
+        and by_id["8D5B8D49"]["doi"] == "10.9/nested"
         and not (tmp_path / "library" / "escape").exists()
     )
 
@@ -5264,7 +5265,7 @@ def test_library_save_flat_row_uses_real_request_user_and_bound_root(
         # Act
         response = save_view(_library_save_request(endpoint, payload, root_a, alice))
         stored = _json.loads(
-            (root_a / "MASTER" / "USER1" / "metadata.json").read_text()
+            (root_a / "MASTER" / "5807A836" / "metadata.json").read_text()
         )
         alice_rows = _json.loads(
             views.library_list(_library_list_request(root_a, alice)).content

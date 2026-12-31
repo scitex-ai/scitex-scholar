@@ -20,6 +20,9 @@ from typing import Iterable
 
 import scitex_logging as logging
 
+from ._link_instead import link_instead, swap_in
+from ._project_tree import _home_library
+
 logger = logging.getLogger(__name__)
 
 
@@ -88,16 +91,16 @@ def materialize(link_path: Path, bib_path: Path) -> tuple[int, Path]:
         dst_entry = staging / "MASTER" / paper_id
         shutil.copytree(src_entry, dst_entry, symlinks=False)
 
-    link_path.unlink()
-    staging.rename(link_path)
+    swap_in(link_path, staging.rename)
     logger.success(f"Materialized {len(mapping)} papers at {link_path}")
     return len(mapping), link_path
 
 
 def dematerialize(materialized_path: Path, target: Path | None = None) -> Path:
     """Replace real directory at ``materialized_path`` with a symlink to
-    ``target`` (defaults to ``~/.scitex/scholar/library``). The original
-    real directory is deleted.
+    ``target`` (defaults to the library of this account). The original
+    real directory is deleted, if the library has every file of it with the same
+    content; else an error lists the files and nothing is changed.
     """
     materialized_path = Path(materialized_path)
     if materialized_path.is_symlink():
@@ -105,13 +108,9 @@ def dematerialize(materialized_path: Path, target: Path | None = None) -> Path:
     if not materialized_path.is_dir():
         raise FileNotFoundError(materialized_path)
 
-    if target is None:
-        target = Path("~/.scitex/scholar/library").expanduser().resolve()
-    else:
-        target = Path(target).expanduser().resolve()
+    target = _home_library(target)
 
-    shutil.rmtree(materialized_path)
-    materialized_path.symlink_to(target)
+    link_instead(materialized_path, target)
     logger.success(f"Dematerialized {materialized_path} → {target}")
     return materialized_path
 
@@ -164,6 +163,6 @@ def run_dematerialize(args) -> int:
     try:
         dematerialize(args.path, target=args.target)
         return 0
-    except (FileNotFoundError, FileExistsError) as exc:
+    except OSError as exc:
         logger.error(str(exc))
         return 1

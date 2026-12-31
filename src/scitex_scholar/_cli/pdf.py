@@ -202,7 +202,12 @@ def _do_pdf_highlight(
 
     from scitex_logging import getLogger
 
-    from ..pdf_highlight._cli import run as _run
+    try:
+        from ..pdf_highlight._cli import run as _run
+    except ModuleNotFoundError as exc:
+        if exc.name != "pymupdf":
+            raise
+        raise click.ClickException(str(exc)) from exc
 
     logger = getLogger(__name__)
 

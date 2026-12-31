@@ -14,6 +14,7 @@ from datetime import datetime
 from pathlib import Path
 
 import scitex_logging as _slog
+
 from .._utils._env import resolve_env
 
 _logger = _slog.getLogger(__name__)
@@ -580,6 +581,52 @@ async def download_pdfs_batch_handler(
         return {"success": False, "error": str(e)}
 
 
+def entries_of(metadata_files: list[Path]) -> list[dict]:
+    """Id, title, DOI and whether there is a PDF, for each of these records."""
+    entries = []
+    for meta_file in metadata_files:
+        try:
+            with open(meta_file) as f:
+                meta = json.load(f)
+            held = meta.get("metadata") or {}  # flat in early versions
+            pdf_exists = any(
+                (meta_file.parent / f).exists()
+                for f in meta_file.parent.glob("*.pdf")
+            )
+            entries.append(
+                {
+                    "id": meta_file.parent.name,
+                    "title": (held.get("basic") or {}).get("title")
+                    or meta.get("title", "Unknown"),
+                    "doi": (held.get("id") or {}).get("doi")
+                    or meta.get("doi"),
+                    "has_pdf": pdf_exists,
+                }
+            )
+        except Exception as exc:
+            _logger.debug(
+                f"library entry scan skipped {meta_file} "
+                f"({type(exc).__name__}: {exc})"
+            )
+    return entries
+
+
+def projects_with_pdfs(library_dir: Path) -> list[tuple[str, int]]:
+    """The store and each project of the library, with the number of its PDFs."""
+    from ..storage._project_reconcile import files_of_papers, is_project_dir
+
+    names = sorted(
+        folder.name
+        for folder in library_dir.iterdir()
+        if folder.name == "MASTER" or is_project_dir(library_dir, folder)
+    )
+    return [
+        (name, len(files_of_papers(library_dir, "*.pdf", name)))
+        for name in names
+        if not name.startswith(".")
+    ]
+
+
 async def get_library_status_handler(
     project: str | None = None,
     include_details: bool = False,
@@ -601,8 +648,10 @@ async def get_library_status_handler(
             }
 
         # Count PDFs
-        pdf_files = list(project_dir.rglob("*.pdf"))
-        metadata_files = list(project_dir.rglob("metadata.json"))
+        from ..storage._project_reconcile import files_of_papers
+
+        pdf_files = files_of_papers(library_dir, "*.pdf", project)
+        metadata_files = files_of_papers(library_dir, "metadata.json", project)
 
         status = {
             "success": True,
@@ -614,30 +663,7 @@ async def get_library_status_handler(
         }
 
         if include_details:
-            entries = []
-            for meta_file in metadata_files[:50]:  # Limit to 50 for performance
-                try:
-                    with open(meta_file) as f:
-                        meta = json.load(f)
-                    pdf_exists = any(
-                        (meta_file.parent / f).exists()
-                        for f in meta_file.parent.glob("*.pdf")
-                    )
-                    entries.append(
-                        {
-                            "id": meta_file.parent.name,
-                            "title": meta.get("title", "Unknown"),
-                            "doi": meta.get("doi"),
-                            "has_pdf": pdf_exists,
-                        }
-                    )
-                except Exception as exc:
-                    _logger.debug(
-                        f"library entry scan skipped {meta_file} "
-                        f"({type(exc).__name__}: {exc})"
-                    )
-
-            status["entries"] = entries
+            status["entries"] = entries_of(metadata_files[:50])
 
         return status
 
@@ -695,12 +721,11 @@ async def validate_pdfs_handler(
 
         if pdf_paths:
             paths = [Path(p) for p in pdf_paths]
-        elif project:
-            library_dir = _get_scholar_dir() / "library" / project
-            paths = list(library_dir.rglob("*.pdf"))
         else:
+            from ..storage._project_reconcile import files_of_papers
+
             library_dir = _get_scholar_dir() / "library"
-            paths = list(library_dir.rglob("*.pdf"))
+            paths = files_of_papers(library_dir, "*.pdf", project)
 
         results = {
             "total": len(paths),
@@ -1371,21 +1396,11 @@ async def parse_pdf_content_handler(
                 target_path = Path(pdf_path)
             elif doi:
                 # Search library for PDF by DOI
-                library_dir = _get_scholar_dir() / "library"
-                master_dir = library_dir / "MASTER"
+                from scitex_scholar.config.core._path_helpers import stored_paper_id
 
-                if master_dir.exists():
-                    for paper_dir in master_dir.iterdir():
-                        if paper_dir.is_dir():
-                            meta_file = paper_dir / "metadata.json"
-                            if meta_file.exists():
-                                with open(meta_file) as f:
-                                    meta = json.load(f)
-                                if meta.get("doi") == doi:
-                                    pdf_files = list(paper_dir.glob("*.pdf"))
-                                    if pdf_files:
-                                        target_path = pdf_files[0]
-                                        break
+                master_dir = _get_scholar_dir() / "library" / "MASTER"
+                paper_dir = master_dir / stored_paper_id(doi, master_dir)
+                target_path = next(iter(sorted(paper_dir.glob("*.pdf"))), None)
 
             if not target_path or not target_path.exists():
                 return {

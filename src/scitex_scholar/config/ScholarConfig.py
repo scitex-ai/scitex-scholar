@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 # Timestamp: "2025-10-11 06:45:52 (ywatanabe)"
-# File: /home/ywatanabe/proj/scitex_repo/src/scitex/scholar/config/ScholarConfig.py
+# File: src/scitex_scholar/config/ScholarConfig.py
 # ----------------------------------------
 from __future__ import annotations
 
@@ -96,7 +96,8 @@ class ScholarConfig:
                 env_expr = match.group(1)
                 if ":-" in env_expr:
                     var_name, default_value = env_expr.split(":-", 1)
-                    value = os.getenv(var_name, default_value.strip('"'))
+                    # As in a shell, ":-" is also for a variable that is empty
+                    value = os.getenv(var_name) or default_value.strip('"')
                 else:
                     value = os.getenv(env_expr)
 

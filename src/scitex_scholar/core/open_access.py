@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# File: /home/ywatanabe/proj/scitex-code/src/scitex/scholar/core/open_access.py
+# File: src/scitex_scholar/core/open_access.py
 """
 Open Access Detection Module.
 

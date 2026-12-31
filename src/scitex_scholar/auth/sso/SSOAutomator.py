@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 # Timestamp: "2025-08-23 11:25:43 (ywatanabe)"
-# File: /home/ywatanabe/proj/SciTeX-Code/src/scitex/scholar/auth/sso_automation/_SSOAutomator.py
+# File: src/scitex_scholar/auth/sso/SSOAutomator.py
 # ----------------------------------------
 from __future__ import annotations
 
