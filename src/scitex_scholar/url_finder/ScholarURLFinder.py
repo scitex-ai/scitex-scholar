@@ -19,7 +19,6 @@ Simple, focused responsibility: Given a page or URL, find PDF URLs.
 
 from contextlib import asynccontextmanager
 from typing import TYPE_CHECKING, Dict, List, Optional, Union
-from urllib.parse import urlsplit
 
 import scitex_logging as logging
 
@@ -37,6 +36,8 @@ from .strategies import (
     find_pdf_urls_by_publisher_patterns,
     find_pdf_urls_by_zotero_translators,
 )
+
+from .translators._core.registry import unsupported_publisher_message
 
 # Strategy execution order (priority order)
 STRATEGIES = [
@@ -68,25 +69,6 @@ STRATEGIES = [
 ]
 
 logger = logging.getLogger(__name__)
-
-# These publishers lost their dedicated PDF translators in 1.38.1.
-_REMOVED_PUBLISHER_DOMAINS = (
-    "biorxiv.org",
-    "medrxiv.org",
-    "science-direct.com",
-    "sciencedirect.com",
-)
-
-
-def _no_pdf_message(url: str) -> str:
-    """Identify an affected publisher after the PDF strategies are exhausted."""
-    hostname = (urlsplit(url).hostname or "").rstrip(".")
-    if any(
-        hostname == domain or hostname.endswith(f".{domain}")
-        for domain in _REMOVED_PUBLISHER_DOMAINS
-    ):
-        return f"this publisher is not supported at present ({hostname})"
-    return f"No PDFs found at {url[:50]}"
 
 
 class ScholarURLFinder:
@@ -141,6 +123,13 @@ class ScholarURLFinder:
     ) -> List[Dict]:
         """Try strategies in priority order."""
         base_url = base_url or page.url
+        message = unsupported_publisher_message(
+            page.url
+        ) or unsupported_publisher_message(base_url)
+        if message:
+            logger.warning(f"{self.name}: {message}")
+            return []
+
         n_strategies = len(STRATEGIES)
 
         for i_strategy, strategy in enumerate(STRATEGIES, 1):
@@ -176,7 +165,9 @@ class ScholarURLFinder:
                 )
                 continue
 
-        await browser_logger.warning(page, f"{self.name}: {_no_pdf_message(base_url)}")
+        await browser_logger.warning(
+            page, f"{self.name}: No PDFs found at {base_url[:50]}"
+        )
         return []
 
     def _extract_doi(self, url: str) -> Optional[str]:
@@ -222,6 +213,11 @@ class ScholarURLFinder:
 
     async def _find_from_url_string(self, url: str) -> List[Dict]:
         """Find PDFs from URL string or DOI."""
+        message = unsupported_publisher_message(url)
+        if message:
+            logger.warning(f"{self.name}: {message}")
+            return []
+
         if not self.context:
             logger.error(f"{self.name}: Browser context required")
             return []
@@ -234,6 +230,10 @@ class ScholarURLFinder:
                 resolved_url = await self.openurl_resolver.resolve_doi(doi, page)
                 if resolved_url:
                     logger.info(f"{self.name}: Resolved DOI to: {resolved_url}")
+                    message = unsupported_publisher_message(resolved_url)
+                    if message:
+                        logger.warning(f"{self.name}: {message}")
+                        return []
                     url = resolved_url
                 else:
                     # Fallback to direct DOI URL (works for open access papers like arXiv)

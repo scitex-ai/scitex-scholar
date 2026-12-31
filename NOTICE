@@ -7,6 +7,9 @@ including Pleade's GPL-2.0-or-later grant, which permits choosing version 3.
 Full GPL texts are in docs/licenses/GPL-3.0.txt and docs/licenses/GPL-2.0.txt.
 https://www.gnu.org/licenses/gpl-3.0.html
 https://www.gnu.org/licenses/old-licenses/gpl-2.0.html
+The Intellixir stub retains the original Apache-2.0 notice. See
+docs/licenses/Apache-2.0.txt for the full license text.
+https://www.apache.org/licenses/LICENSE-2.0
 An upstream AGPL-3.0-or-later notice permits use under version 3 (LICENSE, section 14).
 The original grants are preserved in the Python ports.
 Zotero gives a project-wide AGPL version 3 default and separately encourages AGPL
@@ -669,8 +672,8 @@ URL-matching stubs with verified source targets
 The URL-matching list is based on Zotero's translator list. These stubs use the
 upstream label and URL target. Their extraction methods return empty lists.
 Each link opens the source and file-level notice where present.
-The 67 additional stubs with uncertain provenance only match addresses.
-Their extraction methods likewise return empty lists.
+The 68 additional reviewed stubs, including the Apache-licensed Intellixir
+stub, only match addresses. Their extraction methods likewise return empty lists.
 
 CLASE.py <- CLASE.js | Sebastian Karcher | address pattern only; no explicit file-level grant found | 2013-12-07 15:15:58
   https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/CLASE.js#L1-L12
@@ -1128,8 +1131,8 @@ institute_of_physics.py <- Institute of Physics.js | Michael Berkowitz and Avram
   https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Institute%20of%20Physics.js#L15-L31
 integrum.py <- Integrum.js | Sebastian Karcher | AGPL-3.0-or-later | 2017-12-05 03:14:12
   https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Integrum.js#L15-L36
-intellixir.py <- Intellixir.js | Maxime Escourbiac | address pattern only; no explicit file-level grant found | 2017-01-01 16:54:26
-  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Intellixir.js#L1-L12
+intellixir.py <- Intellixir.js | Maxime Escourbiac | Apache-2.0 (original grant) | 2017-01-01 16:54:26
+  https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/Intellixir.js#L15-L30
 international_nuclear_information_system.py <- International Nuclear Information System.js | Abe Jellinek | AGPL-3.0-or-later | 2021-08-12 23:15:14
   https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/International%20Nuclear%20Information%20System.js#L15-L36
 internet_archive.py <- Internet Archive.js | Adam Crymble, Sebastian Karcher | AGPL-3.0-or-later | 2020-07-16 13:38:10

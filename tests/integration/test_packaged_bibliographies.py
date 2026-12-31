@@ -16,6 +16,7 @@ EMBEDDED_ENTRY = re.compile(rb"(?ms)^ *@[a-zA-Z]+\s*[{(][^\s{},()]+\s*,(.*?)^ *[
 LEGAL_FILES = {
     "LICENSE",
     "NOTICE",
+    "docs/licenses/Apache-2.0.txt",
     "docs/licenses/GPL-2.0.txt",
     "docs/licenses/GPL-3.0.txt",
 }

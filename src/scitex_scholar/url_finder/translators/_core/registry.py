@@ -28,6 +28,7 @@ Usage:
 """
 
 from typing import TYPE_CHECKING, List, Optional, Type
+from urllib.parse import urlsplit
 
 if TYPE_CHECKING:
     from playwright.async_api import Page
@@ -151,6 +152,42 @@ from .._individual.world_digital_library import WorldDigitalLibraryTranslator
 from .._individual.ypfs import YPFSTranslator
 from .._individual.zbmath import ZbMATHTranslator
 from .._individual.zobodat import ZOBODATTranslator
+
+# Publishers whose translators were removed in 1.38.1. arXiv has another
+# translator with the same coverage. Bibliontology RDF was an export format.
+_UNSUPPORTED_PUBLISHER_DOMAINS = (
+    "ask.bibsys.no",
+    "banq.qc.ca",
+    "beznen.ru",
+    "biorxiv.org",
+    "blogspot.com",
+    "bofip.impots.gouv.fr",
+    "canada.com",
+    "ccfr.bnf.fr",
+    "common-place.org",
+    "common-place-archives.org",
+    "eco.canadiana.ca",
+    "law.cornell.edu",
+    "link.library.utoronto.ca",
+    "medrxiv.org",
+    "oai.dtic.mil",
+    "science-direct.com",
+    "sciencedirect.com",
+)
+
+
+def unsupported_publisher_message(url: str) -> Optional[str]:
+    """Report removed publishers by host before attempting PDF matching."""
+    try:
+        hostname = (urlsplit(url).hostname or "").rstrip(".")
+    except ValueError:
+        return None
+    if any(
+        hostname == domain or hostname.endswith(f".{domain}")
+        for domain in _UNSUPPORTED_PUBLISHER_DOMAINS
+    ):
+        return f"this publisher is not supported at present ({hostname})"
+    return None
 
 
 class TranslatorRegistry:
@@ -282,6 +319,9 @@ class TranslatorRegistry:
         Returns:
             Translator class if found, None otherwise
         """
+        if unsupported_publisher_message(url):
+            return None
+
         # Check if pattern-based extraction can handle it
         try:
             from .patterns import AccessPattern, detect_pattern
@@ -309,6 +349,13 @@ class TranslatorRegistry:
         Returns:
             List of PDF URLs found, or empty list if no translator found
         """
+        message = unsupported_publisher_message(url)
+        if not message and page is not None:
+            message = unsupported_publisher_message(page.url)
+        if message:
+            logger.warning(message)
+            return []
+
         # Try pattern-based extraction first
         try:
             from .patterns import extract_pdf_urls_by_pattern
