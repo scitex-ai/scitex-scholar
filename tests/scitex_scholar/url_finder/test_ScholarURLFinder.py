@@ -148,8 +148,7 @@ class _HTMLPage:
 @pytest.mark.parametrize(
     "has_own_pdf", [True, False], ids=["own-link", "references-only"]
 )
-@pytest.mark.asyncio
-async def test_general_search_returns_only_the_article_pdf(
+def test_general_search_returns_only_the_article_pdf(
     tmp_path, origin, article_path, own_pdf, reference_pdf, fallback_pdf, has_own_pdf
 ):
     # Arrange
@@ -178,7 +177,9 @@ async def test_general_search_returns_only_the_article_pdf(
     finder = ScholarURLFinder(None, ScholarConfig(scholar_dir=tmp_path))
 
     # Act
-    urls = await finder.find_pdf_urls(page, "https://academic.oup.com/article/example")
+    urls = asyncio.run(
+        finder.find_pdf_urls(page, "https://academic.oup.com/article/example")
+    )
 
     # Assert
     assert urls == [results[has_own_pdf]]
@@ -229,8 +230,7 @@ class _RedirectingContext:
     ],
     ids=["biorxiv", "medrxiv", "sciencedirect", "sign-in"],
 )
-@pytest.mark.asyncio
-async def test_redirect_to_different_article_or_sign_in_is_rejected(
+def test_redirect_to_different_article_or_sign_in_is_rejected(
     tmp_path, caplog, origin, requested_path, landed_path
 ):
     # Arrange
@@ -246,14 +246,13 @@ async def test_redirect_to_different_article_or_sign_in_is_rejected(
     )
 
     # Act
-    urls = await finder.find_pdf_urls(requested_url)
+    urls = asyncio.run(finder.find_pdf_urls(requested_url))
 
     # Assert
     assert (urls, "Article redirect mismatch" in caplog.text) == ([], True)
 
 
-@pytest.mark.asyncio
-async def test_redirect_to_new_version_uses_only_the_landed_version(tmp_path):
+def test_redirect_to_new_version_uses_only_the_landed_version(tmp_path):
     # Arrange
     from scitex_scholar.config import ScholarConfig
     from scitex_scholar.url_finder.ScholarURLFinder import ScholarURLFinder
@@ -270,7 +269,7 @@ async def test_redirect_to_new_version_uses_only_the_landed_version(tmp_path):
     finder = ScholarURLFinder(None, ScholarConfig(scholar_dir=tmp_path))
 
     # Act
-    urls = await finder.find_pdf_urls(page, f"https://doi.org/{doi}v1")
+    urls = asyncio.run(finder.find_pdf_urls(page, f"https://doi.org/{doi}v1"))
 
     # Assert
     assert urls == [
