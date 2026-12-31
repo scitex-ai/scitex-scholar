@@ -1,3 +1,24 @@
+# Rewritten in Python from Zotero's DPLA.js; recorded by scitex-scholar on 2026-10-24.
+# Original JavaScript creator (upstream metadata): Sebastian Karcher.
+# Original JavaScript license: AGPL-3.0-or-later
+#
+# Copyright (c) 2012 Sebastian Karcher
+#
+# This program is free software: you can redistribute it and/or
+# modify it under the terms of the GNU Affero General Public License
+# as published by the Free Software Foundation, either version 3 of
+# the License, or (at your option) any later version.
+#
+# This program is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU
+# Affero General Public License for more details.
+#
+# You should have received a copy of the GNU Affero General Public
+# License along with this program. If not, see
+# <http://www.gnu.org/licenses/>.
+# See NOTICE for the original source.
+
 """
 DPLA Translator
 
@@ -16,6 +37,7 @@ Metadata:
 """
 
 import json
+import os
 import re
 from typing import Any, Dict, List, Optional
 
@@ -47,8 +69,6 @@ class DPLATranslator:
         "software": "computerProgram",
         "sound": "audioRecording",
     }
-
-    API_KEY = "910de961922b85c6e95ee1311938ece6"
 
     def detect_web(self, doc, url: str) -> Optional[str]:
         """
@@ -118,8 +138,12 @@ class DPLATranslator:
         Returns:
             List of items
         """
+        api_key = os.environ.get("SCITEX_SCHOLAR_DPLA_API_KEY")
+        if not api_key:
+            raise RuntimeError("Set SCITEX_SCHOLAR_DPLA_API_KEY to use the DPLA API.")
+
         # Construct API URL
-        f"http://api.dp.la/v2/items/{','.join(ids)}?api_key={self.API_KEY}"
+        f"https://api.dp.la/v2/items/{','.join(ids)}?api_key={api_key}"
 
         # In real implementation, would fetch from API
         # For now, return empty list

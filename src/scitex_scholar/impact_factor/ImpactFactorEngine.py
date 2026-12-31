@@ -144,7 +144,6 @@ def get_journal_metrics(journal_name: str) -> Optional[Dict]:
     -------
     >>> metrics = get_journal_metrics("Nature")
     >>> print(metrics["impact_factor"])
-    64.8
     """
     engine = ImpactFactorEngine()
     return engine.get_metrics(journal_name)

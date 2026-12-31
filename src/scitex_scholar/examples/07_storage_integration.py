@@ -68,10 +68,7 @@ async def demonstrate_paper_storage() -> None:
     )
     paper.metadata.basic.authors = ["Claude AI", "SciTeX Team"]
     paper.metadata.basic.year = 2025
-    paper.metadata.basic.abstract = "This paper demonstrates enhanced storage integration capabilities for scientific literature management systems."
     paper.metadata.publication.journal = "Nature AI Research"
-    paper.metadata.publication.impact_factor = 42.778
-    paper.metadata.citation_count.total = 1234
     paper.metadata.set_doi("10.1038/nature.ai.2025.001")  # Auto-syncs DOI and URL
     paper.container.projects = ["storage_demo"]
 

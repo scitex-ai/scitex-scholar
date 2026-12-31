@@ -639,18 +639,18 @@ if __name__ == "__main__":
 
     # 2. Set basic metadata
     logger.info("\n2. Set basic metadata:")
-    paper.metadata.basic.title = "Attention Is All You Need"
+    paper.metadata.basic.title = "A Sample Paper for the Metadata Demo"
     paper.metadata.basic.authors = [
-        "Vaswani, Ashish",
-        "Shazeer, Noam",
-        "Parmar, Niki",
+        "Example, Alice",
+        "Example, Bob",
+        "Example, Carol",
     ]
     paper.metadata.basic.year = 2017
-    paper.metadata.basic.abstract = "The dominant sequence transduction models are based on complex recurrent or convolutional neural networks."
+    paper.metadata.basic.abstract = "This synthetic record illustrates the metadata fields."
     paper.metadata.basic.keywords = [
-        "transformer",
-        "attention",
-        "neural networks",
+        "demo",
+        "metadata",
+        "example",
     ]
     logger.info(f"   Title: {paper.metadata.basic.title}")
     logger.info(f"   Authors: {paper.metadata.basic.authors[:2]}...")
@@ -658,24 +658,24 @@ if __name__ == "__main__":
 
     # 3. Set DOI (auto-syncs URL)
     logger.info("\n3. Set DOI (auto-syncs DOI URL):")
-    paper.metadata.set_doi("10.48550/arXiv.1706.03762")
+    paper.metadata.set_doi("10.0000/example.paper")
     logger.info(f"   DOI: {paper.metadata.id.doi}")
     logger.info(f"   DOI URL (auto-synced): {paper.metadata.url.doi}")
 
     # 4. Set publication details
     logger.info("\n4. Set publication details:")
-    paper.metadata.publication.journal = "NeurIPS"
+    paper.metadata.publication.journal = "Example Journal"
     paper.metadata.publication.volume = "30"
-    paper.metadata.publication.impact_factor = 12.345
+    paper.metadata.publication.impact_factor = 1.5
     logger.info(f"   Journal: {paper.metadata.publication.journal}")
     logger.info(f"   Volume: {paper.metadata.publication.volume}")
     logger.info(f"   Impact Factor: {paper.metadata.publication.impact_factor}")
 
     # 5. Set citation counts with year breakdown
     logger.info("\n5. Set citation counts:")
-    paper.metadata.citation_count.total = 85432
-    paper.metadata.citation_count.y2024 = 15234
-    paper.metadata.citation_count.y2023 = 18765
+    paper.metadata.citation_count.total = 12
+    paper.metadata.citation_count.y2024 = 4
+    paper.metadata.citation_count.y2023 = 3
     logger.info(f"   Total citations: {paper.metadata.citation_count.total}")
     logger.info(f"   2024 citations: {paper.metadata.citation_count.y2024}")
     logger.info(f"   2023 citations: {paper.metadata.citation_count.y2023}")
@@ -684,7 +684,7 @@ if __name__ == "__main__":
     logger.info("\n6. Set container metadata:")
     paper.container.projects = ["transformers_research", "nlp_2024"]
     paper.container.library_id = "ABC12345"
-    paper.container.readable_name = "Vaswani-2017-NeurIPS"
+    paper.container.readable_name = "Example-2017-Demo"
     logger.info(f"   Projects: {paper.container.projects}")
     logger.info(f"   Library ID: {paper.container.library_id}")
     logger.info(f"   Readable name: {paper.container.readable_name}")
@@ -713,7 +713,7 @@ if __name__ == "__main__":
 
     # Reset to valid value
     paper.metadata.basic.year = 2017
-    paper.metadata.citation_count.total = 85432
+    paper.metadata.citation_count.total = 12
 
     # 8. Serialize to JSON (with aliases)
     logger.info("\n8. Serialize to JSON with field aliases:")
@@ -727,13 +727,13 @@ if __name__ == "__main__":
     sample_data = {
         "metadata": {
             "basic": {
-                "title": "BERT: Pre-training of Deep Bidirectional Transformers",
+                "title": "A Second Sample Paper",
                 "year": 2019,
             },
-            "id": {"doi": "10.18653/v1/N19-1423"},
+            "id": {"doi": "10.0000/example.second"},
             "citation_count": {
-                "2024": 5678,  # Numeric key maps to y2024
-                "total": 45000,
+                "2024": 2,  # Numeric key maps to y2024
+                "total": 5,
             },
         }
     }

@@ -51,7 +51,7 @@ paper.metadata.id.doi = "10.1038/nature12373"
 enriched = await pipeline.enrich_paper_async(paper)
 
 print(enriched.metadata.publication.journal)          # "Nature"
-print(enriched.metadata.citation_count.total)         # 1798
+print(enriched.metadata.citation_count.total)
 print(enriched.metadata.publication.impact_factor)    # IF value (if in DB)
 ```
 
@@ -176,18 +176,9 @@ Paper.metadata.publication
 All enriched data is stored in the `Paper` object with source tracking:
 
 ```python
-paper = Paper()
-
-# Citation counts
-paper.metadata.citation_count.total = 1798
-paper.metadata.citation_count.total_engines = ["OpenAlex"]
-paper.metadata.citation_count.y2024 = 134
-paper.metadata.citation_count.y2023 = 186
-
-# Impact factor
-paper.metadata.publication.journal = "Nature"
-paper.metadata.publication.impact_factor = 64.8
-paper.metadata.publication.impact_factor_engines = ["JCR 2023"]
+# Inspect values in a user's enriched record.
+print(enriched.metadata.citation_count.total)
+print(enriched.metadata.publication.impact_factor)
 ```
 
 ## BibTeX Export
@@ -200,9 +191,6 @@ When papers are exported to BibTeX, the enriched fields are included:
   author = {Kucsko, G. and Maurer, P. C. and ...},
   journal = {Nature},
   year = {2013},
-  citations = {1798},
-  impactfactor = {64.8},
-  ...
 }
 ```
 
@@ -252,8 +240,6 @@ python .dev/test_impactor_integration.py
 ```
 Title: Nanometre-scale thermometry in a living cell
 Journal: Nature
-Impact Factor: None (or actual value if in database)
-Citations: 1798 ✅
 Year: 2013
 ```
 

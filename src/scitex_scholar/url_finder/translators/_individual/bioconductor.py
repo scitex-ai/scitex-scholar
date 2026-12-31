@@ -1,3 +1,30 @@
+# Rewritten in Python from Zotero's Bioconductor.js; recorded by scitex-scholar on 2026-10-24.
+# Original JavaScript creator (upstream metadata): Qiang Hu.
+# Original JavaScript license: AGPL-3.0-or-later
+#
+# BEGIN LICENSE BLOCK *****
+#
+# Bioconductor Packages Translator
+# Copyright © 2019 Qiang Hu
+#
+# This file is part of Zotero.
+#
+# Zotero is free software: you can redistribute it and/or modify
+# it under the terms of the GNU Affero General Public License as published by
+# the Free Software Foundation, either version 3 of the License, or
+# (at your option) any later version.
+#
+# Zotero is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+# GNU Affero General Public License for more details.
+#
+# You should have received a copy of the GNU Affero General Public License
+# along with Zotero. If not, see <http://www.gnu.org/licenses/>.
+#
+# END LICENSE BLOCK *****
+# See NOTICE for the original source.
+
 r"""
 Bioconductor Translator
 
