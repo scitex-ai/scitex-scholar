@@ -16,6 +16,7 @@ Metadata:
 """
 
 import json
+import os
 import re
 from typing import Any, Dict, List
 
@@ -52,7 +53,7 @@ class CamaraBrasileiraDoLivroISBNTranslator:
         self, items: List[Dict[str, Any]], request_json_func
     ) -> List[Dict[str, Any]]:
         """
-        Search for books by ISBN.
+        Search for books by ISBN using SCITEX_SCHOLAR_CBL_API_KEY.
 
         Args:
             items: List of items with ISBN
@@ -62,6 +63,15 @@ class CamaraBrasileiraDoLivroISBNTranslator:
             List of Zotero items
         """
         items = self._clean_data(items)
+        if not items:
+            return []
+
+        api_key = os.environ.get("SCITEX_SCHOLAR_CBL_API_KEY")
+        if not api_key:
+            raise ValueError(
+                "Set SCITEX_SCHOLAR_CBL_API_KEY to search the Câmara Brasileira do Livro ISBN database."
+            )
+
         results = []
 
         for item in items:
@@ -89,7 +99,7 @@ class CamaraBrasileiraDoLivroISBNTranslator:
 
             headers = {
                 "Content-Type": "application/json; charset=UTF-8",
-                "api-key": "100216A23C5AEE390338BBD19EA86D29",
+                "api-key": api_key,
                 "Origin": "https://www.cblservicos.org.br",
                 "Referer": "https://www.cblservicos.org.br/",
             }
