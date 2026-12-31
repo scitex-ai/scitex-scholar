@@ -37,7 +37,10 @@ from .strategies import (
     find_pdf_urls_by_zotero_translators,
 )
 
-from .strategies.find_pdf_urls_by_direct_links import find_article_pdf_links
+from .strategies.find_pdf_urls_by_direct_links import (
+    article_identifier,
+    find_article_pdf_urls,
+)
 from .translators._core.registry import (
     article_pdf_publisher,
     unsupported_publisher_message,
@@ -123,7 +126,11 @@ class ScholarURLFinder:
     # ==========================================================================
 
     async def _find_pdf_urls_with_strategies(
-        self, page: Page, base_url: Optional[str] = None
+        self,
+        page: Page,
+        base_url: Optional[str] = None,
+        *,
+        requested_url: Optional[str] = None,
     ) -> List[Dict]:
         """Try strategies in priority order."""
         base_url = base_url or page.url
@@ -134,10 +141,20 @@ class ScholarURLFinder:
             logger.warning(f"{self.name}: {message}")
             return []
 
+        requested_article = article_identifier(requested_url or base_url)
+        if requested_article:
+            landed_article = article_identifier(page.url)
+            if requested_article != landed_article:
+                logger.warning(
+                    f"{self.name}: Article redirect mismatch (requested "
+                    f"{requested_article}, landed on {landed_article or 'no article identifier'})"
+                )
+                return []
+
         publisher = article_pdf_publisher(page.url)
         if publisher:
-            urls = await find_article_pdf_links(page, publisher)
-            return self._as_pdf_dicts(urls, "direct_link")
+            urls, source = await find_article_pdf_urls(page, publisher)
+            return self._as_pdf_dicts(urls, source)
         if article_pdf_publisher(base_url):
             return []
 
@@ -235,6 +252,7 @@ class ScholarURLFinder:
 
         # Check if input is a DOI and resolve it to publisher URL
         doi = self._extract_doi(url)
+        requested_url = f"https://doi.org/{doi}" if doi else url
         if doi:
             logger.info(f"{self.name}: Detected DOI: {doi}")
             async with self._managed_page() as page:
@@ -262,7 +280,9 @@ class ScholarURLFinder:
                     wait_until="domcontentloaded",
                     timeout=self.PAGE_LOAD_TIMEOUT,
                 )
-                return await self._find_pdf_urls_with_strategies(page)
+                return await self._find_pdf_urls_with_strategies(
+                    page, requested_url=requested_url
+                )
             except Exception as e:
                 # logger.warning(f"{self.name}: Failed to load page: {e}")
                 await browser_logger.error(page, f"{self.name}: Navigation Error {e}")

@@ -672,8 +672,8 @@ URL-matching stubs with verified source targets
 The URL-matching list is based on Zotero's translator list. These stubs use the
 upstream label and URL target. Their extraction methods return empty lists.
 Each link opens the source and file-level notice where present.
-The 68 additional reviewed stubs, including Intellixir (Apache-2.0), match
-addresses and return empty extraction results.
+The 68 additional uncredited stubs match addresses and return empty extraction
+results. Intellixir is credited separately under Apache-2.0.
 
 CLASE.py <- CLASE.js | Sebastian Karcher | address pattern only; no explicit file-level grant found | 2013-12-07 15:15:58
   https://github.com/zotero/translators/blob/7c0e26330ccc7cbdbc26df09f66a3067a0b17f84/CLASE.js#L1-L12

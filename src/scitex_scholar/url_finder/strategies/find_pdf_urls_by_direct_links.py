@@ -24,6 +24,8 @@ from scitex_browser.debugging import browser_logger
 
 from scitex_scholar.config import PublisherRules, ScholarConfig
 
+from ..translators._core.registry import article_pdf_publisher
+
 
 async def find_pdf_urls_by_direct_links(
     page: Page,
@@ -69,27 +71,55 @@ async def find_pdf_urls_by_direct_links(
         return []
 
 
-async def find_article_pdf_links(page: Page, publisher: str) -> List[str]:
-    """Accept only same-publisher PDF endpoints for this article's DOI or PII."""
+_PREPRINT_PUBLISHERS = {"biorxiv.org", "medrxiv.org"}
+_PREPRINT_DOI = r"(10\.(?:1101|64898)/\d+(?:\.\d+)*)(v\d+)?"
+_PREPRINT_ARTICLE = re.compile(
+    rf"/content/{_PREPRINT_DOI}(?:\.(?:full-text|full|abstract))?/?",
+    re.IGNORECASE,
+)
+_SCIENCEDIRECT_ARTICLE = re.compile(r"/science/article/(?:abs/)?pii/([A-Za-z0-9]+)/?")
+
+
+def article_identifier(url: str) -> str | None:
+    """Return a DOI without its version or the PII for the supported sites."""
+    try:
+        address = urlsplit(url)
+    except ValueError:
+        return None
+    publisher = article_pdf_publisher(url)
+    if publisher in _PREPRINT_PUBLISHERS:
+        match = _PREPRINT_ARTICLE.fullmatch(address.path)
+    elif publisher:
+        match = _SCIENCEDIRECT_ARTICLE.fullmatch(address.path)
+    elif address.hostname in {"doi.org", "dx.doi.org"}:
+        match = re.fullmatch(rf"/{_PREPRINT_DOI}/?", address.path, re.IGNORECASE)
+    else:
+        return None
+    return match[1].lower() if match else None
+
+
+async def find_article_pdf_urls(page: Page, publisher: str) -> tuple[List[str], str]:
+    """Find PDF links for the current article or derive its canonical PDF URL."""
     page_url = page.url
     article = urlsplit(page_url)
-    if publisher in {"biorxiv.org", "medrxiv.org"}:
-        match = re.fullmatch(
-            r"(/content/10\.1101/\d+(?:\.\d+)*(?:v\d+)?)(?:\.(?:full|abstract))?/?",
-            article.path,
-        )
+    if publisher in _PREPRINT_PUBLISHERS:
+        match = _PREPRINT_ARTICLE.fullmatch(article.path)
         if not match:
-            return []
-        stem = match[1]
-        pdf_paths = {f"{stem}.full.pdf", f"{stem}.pdf"}
+            return [], "direct_link"
+        doi, version = match.groups()
+        fallback_path = f"/content/{doi}{version or ''}.full.pdf"
+        pdf_version = re.escape(version) if version else r"(?:v\d+)?"
+        pdf_path = re.compile(
+            rf"/content/{re.escape(doi)}{pdf_version}(?:\.full)?\.pdf",
+            re.IGNORECASE,
+        )
     else:
-        match = re.fullmatch(
-            r"/science/article/(?:abs/)?pii/([A-Za-z0-9]+)/?", article.path
-        )
+        match = _SCIENCEDIRECT_ARTICLE.fullmatch(article.path)
         if not match:
-            return []
+            return [], "direct_link"
         stem = f"/science/article/pii/{match[1]}"
-        pdf_paths = {f"{stem}/pdfft", f"{stem}/pdf"}
+        fallback_path = f"{stem}/pdfft"
+        pdf_path = re.compile(rf"{re.escape(stem)}/(?:pdfft|pdf)")
 
     document = BeautifulSoup(await page.content(), "html.parser")
     candidates = [link.get("href") for link in document.select("a[href]")]
@@ -109,10 +139,14 @@ async def find_article_pdf_links(page: Page, publisher: str) -> List[str]:
         if (
             pdf.scheme == article.scheme
             and pdf.netloc.lower() == article.netloc.lower()
-            and pdf.path in pdf_paths
+            and pdf_path.fullmatch(pdf.path)
         ):
             urls[pdf._replace(fragment="").geturl()] = None
-    return list(urls)
+    if urls:
+        return list(urls), "direct_link"
+
+    fallback = article._replace(path=fallback_path, query="", fragment="").geturl()
+    return [fallback], "publisher_pattern"
 
 
 async def _find_from_href_attributes(
