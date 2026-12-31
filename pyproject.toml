@@ -52,7 +52,7 @@ dependencies = [
     "matplotlib>=3.5.0",
     # 0.7.2: BibTeX loader returns field values verbatim (no `--`/`~`/escape
     # rewriting), so load -> write round-trips byte-identically.
-    "scitex-io>=0.7.2",
+    "scitex-io>=0.16.4",
     "scitex-browser>=0.1.15",
     "scitex-logging>=0.2.1",
     # playwright is reached at top-level import (ScholarBrowserManager →
