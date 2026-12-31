@@ -19,6 +19,7 @@ Simple, focused responsibility: Given a page or URL, find PDF URLs.
 
 from contextlib import asynccontextmanager
 from typing import TYPE_CHECKING, Dict, List, Optional, Union
+from urllib.parse import urlsplit
 
 import scitex_logging as logging
 
@@ -67,6 +68,25 @@ STRATEGIES = [
 ]
 
 logger = logging.getLogger(__name__)
+
+# These publishers lost their dedicated PDF translators in 1.38.1.
+_REMOVED_PUBLISHER_DOMAINS = (
+    "biorxiv.org",
+    "medrxiv.org",
+    "science-direct.com",
+    "sciencedirect.com",
+)
+
+
+def _no_pdf_message(url: str) -> str:
+    """Identify an affected publisher after the PDF strategies are exhausted."""
+    hostname = (urlsplit(url).hostname or "").rstrip(".")
+    if any(
+        hostname == domain or hostname.endswith(f".{domain}")
+        for domain in _REMOVED_PUBLISHER_DOMAINS
+    ):
+        return f"this publisher is not supported at present ({hostname})"
+    return f"No PDFs found at {url[:50]}"
 
 
 class ScholarURLFinder:
@@ -156,6 +176,7 @@ class ScholarURLFinder:
                 )
                 continue
 
+        await browser_logger.warning(page, f"{self.name}: {_no_pdf_message(base_url)}")
         return []
 
     def _extract_doi(self, url: str) -> Optional[str]:
@@ -230,14 +251,7 @@ class ScholarURLFinder:
                     wait_until="domcontentloaded",
                     timeout=self.PAGE_LOAD_TIMEOUT,
                 )
-                pdfs = await self._find_pdf_urls_with_strategies(page)
-
-                if not pdfs:
-                    await browser_logger.warning(
-                        page, f"{self.name}: No PDFs from URL: {url[:50]}"
-                    )
-
-                return pdfs
+                return await self._find_pdf_urls_with_strategies(page)
             except Exception as e:
                 # logger.warning(f"{self.name}: Failed to load page: {e}")
                 await browser_logger.error(page, f"{self.name}: Navigation Error {e}")
@@ -248,12 +262,7 @@ class ScholarURLFinder:
     ) -> List[Dict]:
         """Find PDFs from existing page."""
         try:
-            pdfs = await self._find_pdf_urls_with_strategies(page, base_url)
-
-            if not pdfs:
-                await browser_logger.warning(page, f"{self.name}: No PDFs on page")
-
-            return pdfs
+            return await self._find_pdf_urls_with_strategies(page, base_url)
         except Exception as e:
             # logger.error(f"{self.name}: Error finding PDFs: {e}")
             await browser_logger.error(page, f"{self.name}: PDF Search Error {e}")

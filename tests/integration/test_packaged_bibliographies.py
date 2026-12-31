@@ -13,7 +13,32 @@ ALLOWED_FIELDS = {"author", "title", "journal", "year", "doi"}
 ENTRY = re.compile(rb"(?m)^\s*@[a-zA-Z]+\s*[{(]")
 FIELD = re.compile(rb"(?m)(?:^|,)\s*([a-zA-Z][\w-]*)\s*=")
 EMBEDDED_ENTRY = re.compile(rb"(?ms)^ *@[a-zA-Z]+\s*[{(][^\s{},()]+\s*,(.*?)^ *[})]")
-LEGAL_FILES = {"LICENSE", "NOTICE"}
+LEGAL_FILES = {
+    "LICENSE",
+    "NOTICE",
+    "docs/licenses/GPL-2.0.txt",
+    "docs/licenses/GPL-3.0.txt",
+}
+LEGAL_FILENAMES = {PurePosixPath(name).name for name in LEGAL_FILES}
+REMOVED_TRANSLATORS = {
+    "BOFiP_Impots.py",
+    "Bezneng_Gajit.py",
+    "Bibliontology_RDF.py",
+    "Canada_com.py",
+    "Canadiana_ca.py",
+    "Champlain_Society_Collection.py",
+    "Common_Place.py",
+    "Cornell_LII.py",
+    "arxiv.py",
+    "bibliotheque_archives_nationale_quebec_pistard.py",
+    "bibliotheque_archives_nationales_quebec.py",
+    "bibsys.py",
+    "biorxiv.py",
+    "blogger.py",
+    "ccfr_bnf.py",
+    "defense_technical_information_center.py",
+    "sciencedirect.py",
+}
 TEXT_SUFFIXES = {".py", ".md", ".html", ".json"}
 ENRICHED_BIB_LINK = re.compile(r"\bdata/[\w.-]+_enriched\.bib\b", re.IGNORECASE)
 EMBEDDED_FIELD = re.compile(
@@ -61,7 +86,7 @@ def _should_read(name):
     return (
         _could_be_bibliography(name)
         or path.suffix.lower() in TEXT_SUFFIXES
-        or path.name in LEGAL_FILES
+        or path.name in LEGAL_FILENAMES
     )
 
 
@@ -102,7 +127,14 @@ def _unexpected_fields(archives):
     issues = []
     for archive in archives:
         found = False
+        zbmath_credited = False
         for name, content in _archive_text_files(archive):
+            path = PurePosixPath(name)
+            if path.parent.name == "_individual":
+                if path.name in REMOVED_TRANSLATORS:
+                    issues.append((archive.suffix, name, "Removed translator shipped"))
+                if path.name == "zbmath.py":
+                    zbmath_credited = b"2014 Philipp Zumstein" in content
             embedded = _embedded_issues(name, content)
             if embedded:
                 issues.append((archive.suffix, name, embedded))
@@ -115,6 +147,10 @@ def _unexpected_fields(archives):
                 issues.append((archive.suffix, name, unexpected))
         if not found:
             issues.append((archive.suffix, "No bibliographies in the artifact"))
+        if not zbmath_credited:
+            issues.append(
+                (archive.suffix, "Missing zbMATH translator or original credit")
+            )
     return issues
 
 
@@ -122,14 +158,19 @@ def _legal_files_in(archive):
     files = {}
     for name, content in _archive_text_files(archive):
         parts = PurePosixPath(name).parts
-        if archive.suffix == ".whl" and (
-            len(parts) == 3
+        if (
+            archive.suffix == ".whl"
+            and len(parts) >= 3
             and parts[0].endswith(".dist-info")
             and parts[1] == "licenses"
         ):
-            files[parts[-1]] = content
-        if archive.suffix == ".gz" and len(parts) == 2 and parts[-1] in LEGAL_FILES:
-            files[parts[-1]] = content
+            relative = "/".join(parts[2:])
+        elif archive.suffix == ".gz":
+            relative = "/".join(parts[1:])
+        else:
+            continue
+        if relative in LEGAL_FILES:
+            files[relative] = content
     return files
 
 
@@ -153,7 +194,7 @@ def test_built_wheel_and_sdist_contain_clean_bibliographies_and_legal_files(tmp_
     archives = (wheel, sdist)
     issues = _unexpected_fields(archives)
     issues.extend(
-        (archive.suffix, "Missing or modified LICENSE or NOTICE")
+        (archive.suffix, "Missing or modified legal files")
         for archive in archives
         if _legal_files_in(archive) != expected_legal_files
     )

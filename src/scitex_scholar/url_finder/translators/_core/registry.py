@@ -57,7 +57,6 @@ from .._individual.annual_reviews import AnnualReviewsTranslator
 from .._individual.aosic import AOSICTranslator
 from .._individual.aps import APSTranslator
 from .._individual.aps_physics import APSPhysicsTranslator
-from .._individual.arxiv import ArXivTranslator
 from .._individual.arxiv_org import ArXivOrgTranslator
 from .._individual.asce import ASCETranslator
 
@@ -65,7 +64,6 @@ from .._individual.asce import ASCETranslator
 from .._individual.atypon_journals import AtyponJournalsTranslator
 from .._individual.biomed_central import BioMedCentralTranslator
 from .._individual.bioone import BioOneTranslator
-from .._individual.biorxiv import BioRxivTranslator
 from .._individual.brill import BrillTranslator
 from .._individual.cairn import CairnTranslator
 from .._individual.cambridge import CambridgeTranslator
@@ -128,7 +126,6 @@ from .._individual.rsc import RSCTranslator
 from .._individual.sage import SAGETranslator
 from .._individual.sage_journals import SAGEJournalsTranslator
 from .._individual.scholars_portal_journals import ScholarsPortalJournalsTranslator
-from .._individual.sciencedirect import ScienceDirectTranslator
 from .._individual.scinapse import ScinapseTranslator
 from .._individual.semantic_scholar import SemanticScholarTranslator
 from .._individual.silverchair import SilverchairTranslator
@@ -169,12 +166,9 @@ class TranslatorRegistry:
         SSRNTranslator,
         NatureTranslator,
         NaturePublishingGroupTranslator,
-        ScienceDirectTranslator,
         WileyTranslator,
         IEEEXploreTranslator,
         MDPITranslator,
-        ArXivTranslator,
-        BioRxivTranslator,
         FrontiersTranslator,
         PLoSTranslator,
         SemanticScholarTranslator,
