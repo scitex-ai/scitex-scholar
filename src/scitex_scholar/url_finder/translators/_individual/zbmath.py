@@ -1,9 +1,33 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
+# Rewritten in Python from Zotero's zbMATH.js; recorded by scitex-scholar on 2026-10-24.
+# Original JavaScript creator (upstream metadata): Philipp Zumstein.
+# Original JavaScript license: AGPL-3.0-or-later
+# ***** BEGIN LICENSE BLOCK *****
+#
+# zbMATH Translator, Copyright © 2014 Philipp Zumstein
+# This file is part of Zotero.
+#
+# Zotero is free software: you can redistribute it and/or modify
+# it under the terms of the GNU Affero General Public License as published by
+# the Free Software Foundation, either version 3 of the License, or
+# (at your option) any later version.
+#
+# Zotero is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+# GNU Affero General Public License for more details.
+#
+# You should have received a copy of the GNU Affero General Public License
+# along with Zotero. If not, see <http://www.gnu.org/licenses/>.
+#
+# ***** END LICENSE BLOCK *****
+# See NOTICE for the original source.
+
 """Python implementation of zbMATH translator.
 
 Original JavaScript: zbMATH.js
-Translator ID: 9302e5aa-f424-4ece-849a-c376cffd84d9
+Translator ID: 1d84c107-9dbb-4b87-8208-e3632b87889f
 
 zbMATH is a mathematics bibliography database.
 Key features:

@@ -37,6 +37,15 @@ from .strategies import (
     find_pdf_urls_by_zotero_translators,
 )
 
+from .strategies.find_pdf_urls_by_direct_links import (
+    article_identifier,
+    find_article_pdf_urls,
+)
+from .translators._core.registry import (
+    article_pdf_publisher,
+    unsupported_publisher_message,
+)
+
 # Strategy execution order (priority order)
 STRATEGIES = [
     # 1. Zotero translators (most reliable)
@@ -117,10 +126,38 @@ class ScholarURLFinder:
     # ==========================================================================
 
     async def _find_pdf_urls_with_strategies(
-        self, page: Page, base_url: Optional[str] = None
+        self,
+        page: Page,
+        base_url: Optional[str] = None,
+        *,
+        requested_url: Optional[str] = None,
     ) -> List[Dict]:
         """Try strategies in priority order."""
         base_url = base_url or page.url
+        message = unsupported_publisher_message(
+            page.url
+        ) or unsupported_publisher_message(base_url)
+        if message:
+            logger.warning(f"{self.name}: {message}")
+            return []
+
+        requested_article = article_identifier(requested_url or base_url)
+        if requested_article:
+            landed_article = article_identifier(page.url)
+            if requested_article != landed_article:
+                logger.warning(
+                    f"{self.name}: Article redirect mismatch (requested "
+                    f"{requested_article}, landed on {landed_article or 'no article identifier'})"
+                )
+                return []
+
+        publisher = article_pdf_publisher(page.url)
+        if publisher:
+            urls, source = await find_article_pdf_urls(page, publisher)
+            return self._as_pdf_dicts(urls, source)
+        if article_pdf_publisher(base_url):
+            return []
+
         n_strategies = len(STRATEGIES)
 
         for i_strategy, strategy in enumerate(STRATEGIES, 1):
@@ -156,6 +193,9 @@ class ScholarURLFinder:
                 )
                 continue
 
+        await browser_logger.warning(
+            page, f"{self.name}: No PDFs found at {base_url[:50]}"
+        )
         return []
 
     def _extract_doi(self, url: str) -> Optional[str]:
@@ -201,18 +241,28 @@ class ScholarURLFinder:
 
     async def _find_from_url_string(self, url: str) -> List[Dict]:
         """Find PDFs from URL string or DOI."""
+        message = unsupported_publisher_message(url)
+        if message:
+            logger.warning(f"{self.name}: {message}")
+            return []
+
         if not self.context:
             logger.error(f"{self.name}: Browser context required")
             return []
 
         # Check if input is a DOI and resolve it to publisher URL
         doi = self._extract_doi(url)
+        requested_url = f"https://doi.org/{doi}" if doi else url
         if doi:
             logger.info(f"{self.name}: Detected DOI: {doi}")
             async with self._managed_page() as page:
                 resolved_url = await self.openurl_resolver.resolve_doi(doi, page)
                 if resolved_url:
                     logger.info(f"{self.name}: Resolved DOI to: {resolved_url}")
+                    message = unsupported_publisher_message(resolved_url)
+                    if message:
+                        logger.warning(f"{self.name}: {message}")
+                        return []
                     url = resolved_url
                 else:
                     # Fallback to direct DOI URL (works for open access papers like arXiv)
@@ -230,14 +280,9 @@ class ScholarURLFinder:
                     wait_until="domcontentloaded",
                     timeout=self.PAGE_LOAD_TIMEOUT,
                 )
-                pdfs = await self._find_pdf_urls_with_strategies(page)
-
-                if not pdfs:
-                    await browser_logger.warning(
-                        page, f"{self.name}: No PDFs from URL: {url[:50]}"
-                    )
-
-                return pdfs
+                return await self._find_pdf_urls_with_strategies(
+                    page, requested_url=requested_url
+                )
             except Exception as e:
                 # logger.warning(f"{self.name}: Failed to load page: {e}")
                 await browser_logger.error(page, f"{self.name}: Navigation Error {e}")
@@ -248,12 +293,7 @@ class ScholarURLFinder:
     ) -> List[Dict]:
         """Find PDFs from existing page."""
         try:
-            pdfs = await self._find_pdf_urls_with_strategies(page, base_url)
-
-            if not pdfs:
-                await browser_logger.warning(page, f"{self.name}: No PDFs on page")
-
-            return pdfs
+            return await self._find_pdf_urls_with_strategies(page, base_url)
         except Exception as e:
             # logger.error(f"{self.name}: Error finding PDFs: {e}")
             await browser_logger.error(page, f"{self.name}: PDF Search Error {e}")

@@ -12,7 +12,7 @@ Good:
     translator = TranslatorRegistry.get_translator_for_url(url)
 
 Bad:
-    from scitex_scholar.url_finder.translators._individual.arxiv import ArXivTranslator
+    from scitex_scholar.url_finder.translators._individual.arxiv_org import ArXivOrgTranslator
 
 Why?
 - Implementation details may change

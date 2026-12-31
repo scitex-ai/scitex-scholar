@@ -28,6 +28,7 @@ Usage:
 """
 
 from typing import TYPE_CHECKING, List, Optional, Type
+from urllib.parse import urlsplit
 
 if TYPE_CHECKING:
     from playwright.async_api import Page
@@ -57,7 +58,6 @@ from .._individual.annual_reviews import AnnualReviewsTranslator
 from .._individual.aosic import AOSICTranslator
 from .._individual.aps import APSTranslator
 from .._individual.aps_physics import APSPhysicsTranslator
-from .._individual.arxiv import ArXivTranslator
 from .._individual.arxiv_org import ArXivOrgTranslator
 from .._individual.asce import ASCETranslator
 
@@ -65,7 +65,6 @@ from .._individual.asce import ASCETranslator
 from .._individual.atypon_journals import AtyponJournalsTranslator
 from .._individual.biomed_central import BioMedCentralTranslator
 from .._individual.bioone import BioOneTranslator
-from .._individual.biorxiv import BioRxivTranslator
 from .._individual.brill import BrillTranslator
 from .._individual.cairn import CairnTranslator
 from .._individual.cambridge import CambridgeTranslator
@@ -128,7 +127,6 @@ from .._individual.rsc import RSCTranslator
 from .._individual.sage import SAGETranslator
 from .._individual.sage_journals import SAGEJournalsTranslator
 from .._individual.scholars_portal_journals import ScholarsPortalJournalsTranslator
-from .._individual.sciencedirect import ScienceDirectTranslator
 from .._individual.scinapse import ScinapseTranslator
 from .._individual.semantic_scholar import SemanticScholarTranslator
 from .._individual.silverchair import SilverchairTranslator
@@ -155,6 +153,63 @@ from .._individual.ypfs import YPFSTranslator
 from .._individual.zbmath import ZbMATHTranslator
 from .._individual.zobodat import ZOBODATTranslator
 
+# Publishers whose translators were removed in 1.38.1. arXiv has another
+# translator with the same coverage. Bibliontology RDF was an export format.
+_UNSUPPORTED_PUBLISHER_DOMAINS = (
+    "ask.bibsys.no",
+    "banq.qc.ca",
+    "beznen.ru",
+    "blogspot.com",
+    "bofip.impots.gouv.fr",
+    "canada.com",
+    "ccfr.bnf.fr",
+    "common-place.org",
+    "common-place-archives.org",
+    "eco.canadiana.ca",
+    "law.cornell.edu",
+    "link.library.utoronto.ca",
+    "oai.dtic.mil",
+)
+
+
+_ARTICLE_PDF_PUBLISHERS = (
+    "biorxiv.org",
+    "medrxiv.org",
+    "science-direct.com",
+    "sciencedirect.com",
+)
+
+
+def _hostname(url: str) -> str:
+    try:
+        return (urlsplit(url).hostname or "").rstrip(".")
+    except ValueError:
+        return ""
+
+
+def article_pdf_publisher(url: str) -> Optional[str]:
+    """Identify publishers that support only article-matched general PDF search."""
+    host = _hostname(url)
+    return next(
+        (
+            domain
+            for domain in _ARTICLE_PDF_PUBLISHERS
+            if host == domain or host.endswith(f".{domain}")
+        ),
+        None,
+    )
+
+
+def unsupported_publisher_message(url: str) -> Optional[str]:
+    """Report removed publishers with no PDF search available."""
+    hostname = _hostname(url)
+    if any(
+        hostname == domain or hostname.endswith(f".{domain}")
+        for domain in _UNSUPPORTED_PUBLISHER_DOMAINS
+    ):
+        return f"this publisher is not supported at present ({hostname})"
+    return None
+
 
 class TranslatorRegistry:
     """Central registry for all Python translator implementations.
@@ -169,12 +224,9 @@ class TranslatorRegistry:
         SSRNTranslator,
         NatureTranslator,
         NaturePublishingGroupTranslator,
-        ScienceDirectTranslator,
         WileyTranslator,
         IEEEXploreTranslator,
         MDPITranslator,
-        ArXivTranslator,
-        BioRxivTranslator,
         FrontiersTranslator,
         PLoSTranslator,
         SemanticScholarTranslator,
@@ -288,6 +340,9 @@ class TranslatorRegistry:
         Returns:
             Translator class if found, None otherwise
         """
+        if article_pdf_publisher(url) or unsupported_publisher_message(url):
+            return None
+
         # Check if pattern-based extraction can handle it
         try:
             from .patterns import AccessPattern, detect_pattern
@@ -315,6 +370,18 @@ class TranslatorRegistry:
         Returns:
             List of PDF URLs found, or empty list if no translator found
         """
+        message = unsupported_publisher_message(url)
+        if not message and page is not None:
+            message = unsupported_publisher_message(page.url)
+        if message:
+            logger.warning(message)
+            return []
+
+        if article_pdf_publisher(url) or (
+            page is not None and article_pdf_publisher(page.url)
+        ):
+            return []
+
         # Try pattern-based extraction first
         try:
             from .patterns import extract_pdf_urls_by_pattern
