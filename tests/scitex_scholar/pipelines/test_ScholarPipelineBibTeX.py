@@ -42,7 +42,7 @@ ARXIV_BIB = r"""@misc{lu2024aiscientist,
 
 AI_SCIENTIST_DOI = "10.48550/arXiv.2408.06292"
 XSCIENTIST_TITLE = "{XScientist}: Agentic {DNA} Design with Protected {RNA} Acronyms"
-ABSTRACT = "One of the grand challenges of artificial general intelligence."
+ABSTRACT = "This synthetic abstract exercises the enrichment output."
 
 
 @pytest.fixture

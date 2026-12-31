@@ -217,7 +217,7 @@ The `--enrich` operation adds the following metadata to each paper:
 | **PMID** | PubMed | PubMed ID |
 | **ArXiv ID** | arXiv | arXiv identifier |
 
-### Example Enriched Entry
+### Example Bibliography Entry
 
 ```bibtex
 @article{Cook2013,
@@ -226,11 +226,6 @@ The `--enrich` operation adds the following metadata to each paper:
   year = {2013},
   journal = {The Lancet Neurology},
   doi = {10.1016/s1474-4422(13)70075-9},
-  abstract = {Seizure prediction would be a valuable capability for...},
-  citation_count = {543},
-  journal_impact_factor = {59.935},
-  doi_source = {crossref},
-  abstract_source = {semantic_scholar},
 }
 ```
 

@@ -7,6 +7,10 @@ this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.38.1] - 2027-01-01
+
+- Third-party material removed.
+
 ## [1.38.0] - 2026-12-31
 
 Save no longer writes a paper twice, keys stay.
