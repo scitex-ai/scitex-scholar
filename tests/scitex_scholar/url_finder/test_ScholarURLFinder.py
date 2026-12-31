@@ -5,9 +5,9 @@ as the module matures. Satisfies the src<->tests mirror audit rule.
 """
 
 import asyncio
+from dataclasses import dataclass
 
 import pytest
-import pytest_asyncio
 
 
 def test_import_ScholarURLFinder_module_loads_via_importorskip():
@@ -81,19 +81,6 @@ def test_registry_preserves_supported_translators(url):
     assert translator is not None
 
 
-_SCIENCEDIRECT_URL = "https://www.sciencedirect.com/science/article/pii/INVENTED"
-_SCIENCEDIRECT_PAGE = """
-<!doctype html>
-<title>An invented ScienceDirect article</title>
-<h1>The article has no PDF link</h1>
-<section aria-label="References">
-  <a class="article-pdfLink" href="https://example.org/references/another-paper.pdf">
-    PDF of a cited paper
-  </a>
-</section>
-"""
-
-
 def test_removed_publisher_url_reports_unsupported(tmp_path, caplog):
     # Arrange
     from scitex_scholar.config import ScholarConfig
@@ -102,59 +89,81 @@ def test_removed_publisher_url_reports_unsupported(tmp_path, caplog):
     finder = ScholarURLFinder(None, ScholarConfig(scholar_dir=tmp_path))
 
     # Act
-    asyncio.run(finder.find_pdf_urls(_SCIENCEDIRECT_URL))
+    asyncio.run(finder.find_pdf_urls("https://www.canada.com/article/example"))
 
     # Assert
-    assert (
-        "this publisher is not supported at present (www.sciencedirect.com)"
-        in caplog.text
-    )
+    assert "this publisher is not supported at present (www.canada.com)" in caplog.text
 
 
-@pytest_asyncio.fixture
-async def sciencedirect_page():
-    from playwright.async_api import Error, async_playwright
+@dataclass
+class _HTMLPage:
+    """An in-memory HTML document with the page interface used by direct search."""
 
-    async with async_playwright() as playwright:
-        try:
-            browser = await playwright.chromium.launch()
-        except Error as exc:
-            if "Executable doesn't exist" in str(exc):
-                pytest.skip("Playwright Chromium is unavailable")
-            raise
-        try:
-            page = await browser.new_page()
-            await page.route(
-                _SCIENCEDIRECT_URL,
-                lambda route: route.fulfill(
-                    body=_SCIENCEDIRECT_PAGE, content_type="text/html"
-                ),
-            )
-            await page.goto(_SCIENCEDIRECT_URL)
-            yield page
-        finally:
-            await browser.close()
+    url: str
+    html: str
+
+    async def content(self) -> str:
+        return self.html
 
 
+@pytest.mark.parametrize(
+    "origin, article_path, own_pdf, reference_pdf",
+    [
+        (
+            "https://www.biorxiv.org",
+            "/content/10.1101/2000.01.01.123451v1.full",
+            "/content/10.1101/2000.01.01.123451v1.full.pdf",
+            "/content/10.1101/2000.01.01.1234512v1.full.pdf",
+        ),
+        (
+            "https://www.medrxiv.org",
+            "/content/10.1101/2000.01.01.123452v2",
+            "/content/10.1101/2000.01.01.123452v2.full.pdf",
+            "/content/10.1101/2000.01.01.1234523v2.full.pdf",
+        ),
+        (
+            "https://www.sciencedirect.com",
+            "/science/article/abs/pii/INVENTED",
+            "/science/article/pii/INVENTED/pdfft?download=true",
+            "/science/article/pii/INVENTEDREF/pdfft?download=true",
+        ),
+    ],
+    ids=["biorxiv", "medrxiv", "sciencedirect"],
+)
+@pytest.mark.parametrize(
+    "has_own_pdf", [True, False], ids=["own-link", "references-only"]
+)
 @pytest.mark.asyncio
-async def test_sciencedirect_page_does_not_return_a_reference_pdf(
-    sciencedirect_page, tmp_path
+async def test_general_search_returns_only_the_article_pdf(
+    tmp_path, origin, article_path, own_pdf, reference_pdf, has_own_pdf
 ):
     # Arrange
     from scitex_scholar.config import ScholarConfig
     from scitex_scholar.url_finder.ScholarURLFinder import ScholarURLFinder
 
-    finder = ScholarURLFinder(
-        sciencedirect_page.context, ScholarConfig(scholar_dir=tmp_path)
+    article_links = ("", f'<a href="{own_pdf}">Download this article</a>')
+    own_link = article_links[has_own_pdf]
+    expected = [{"url": origin + own_pdf, "source": "direct_link"}] * has_own_pdf
+    page = _HTMLPage(
+        url=origin + article_path,
+        html=f"""
+        <!doctype html>
+        <title>An invented article</title>
+        <meta name="citation_pdf_url" content="{reference_pdf}">
+        <article><h1>An invented article</h1>{own_link}</article>
+        <section aria-label="References">
+          <a class="article-pdfLink" href="{reference_pdf}">Same-site cited PDF</a>
+          <a class="article-pdfLink" href="https://example.org{own_pdf}">Other site</a>
+        </section>
+        """,
     )
+    finder = ScholarURLFinder(None, ScholarConfig(scholar_dir=tmp_path))
 
     # Act
-    urls = await finder.find_pdf_urls(
-        sciencedirect_page, "https://academic.oup.com/article/example"
-    )
+    urls = await finder.find_pdf_urls(page, "https://academic.oup.com/article/example")
 
     # Assert
-    assert urls == []
+    assert urls == expected
 
 
 def test_zbmath_uses_its_credited_translator():

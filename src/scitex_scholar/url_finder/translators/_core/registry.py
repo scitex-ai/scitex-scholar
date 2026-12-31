@@ -159,7 +159,6 @@ _UNSUPPORTED_PUBLISHER_DOMAINS = (
     "ask.bibsys.no",
     "banq.qc.ca",
     "beznen.ru",
-    "biorxiv.org",
     "blogspot.com",
     "bofip.impots.gouv.fr",
     "canada.com",
@@ -169,19 +168,41 @@ _UNSUPPORTED_PUBLISHER_DOMAINS = (
     "eco.canadiana.ca",
     "law.cornell.edu",
     "link.library.utoronto.ca",
-    "medrxiv.org",
     "oai.dtic.mil",
+)
+
+
+_ARTICLE_PDF_PUBLISHERS = (
+    "biorxiv.org",
+    "medrxiv.org",
     "science-direct.com",
     "sciencedirect.com",
 )
 
 
-def unsupported_publisher_message(url: str) -> Optional[str]:
-    """Report removed publishers by host before attempting PDF matching."""
+def _hostname(url: str) -> str:
     try:
-        hostname = (urlsplit(url).hostname or "").rstrip(".")
+        return (urlsplit(url).hostname or "").rstrip(".")
     except ValueError:
-        return None
+        return ""
+
+
+def article_pdf_publisher(url: str) -> Optional[str]:
+    """Identify publishers that support only article-matched general PDF search."""
+    host = _hostname(url)
+    return next(
+        (
+            domain
+            for domain in _ARTICLE_PDF_PUBLISHERS
+            if host == domain or host.endswith(f".{domain}")
+        ),
+        None,
+    )
+
+
+def unsupported_publisher_message(url: str) -> Optional[str]:
+    """Report removed publishers with no PDF search available."""
+    hostname = _hostname(url)
     if any(
         hostname == domain or hostname.endswith(f".{domain}")
         for domain in _UNSUPPORTED_PUBLISHER_DOMAINS
@@ -319,7 +340,7 @@ class TranslatorRegistry:
         Returns:
             Translator class if found, None otherwise
         """
-        if unsupported_publisher_message(url):
+        if article_pdf_publisher(url) or unsupported_publisher_message(url):
             return None
 
         # Check if pattern-based extraction can handle it
@@ -354,6 +375,11 @@ class TranslatorRegistry:
             message = unsupported_publisher_message(page.url)
         if message:
             logger.warning(message)
+            return []
+
+        if article_pdf_publisher(url) or (
+            page is not None and article_pdf_publisher(page.url)
+        ):
             return []
 
         # Try pattern-based extraction first

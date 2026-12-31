@@ -10,9 +10,9 @@ this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 ## [1.38.1] - 2027-01-01
 
 - Third-party material removed.
-- PDF finding is unavailable on bioRxiv, medRxiv, and ScienceDirect. The finder
-  reports these publishers as unsupported and stops before trying other
-  extraction methods. arXiv remains supported by its other translator.
+- General PDF search remains available on bioRxiv, medRxiv, and ScienceDirect.
+  It uses links that match the current article's DOI or PII. The dedicated
+  translators for these sites were removed. arXiv retains its translator.
 - Removed translator modules for BAnQ and its Pistard catalogue, Bezneng Gajit,
   BIBSYS, Blogger, BOFiP-Impôts, Canada.com, Canadiana.ca, CCfr, the Champlain
   Society collection, Common-Place, Cornell LII, and the Defense Technical

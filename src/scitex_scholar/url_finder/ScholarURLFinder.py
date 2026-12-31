@@ -37,7 +37,11 @@ from .strategies import (
     find_pdf_urls_by_zotero_translators,
 )
 
-from .translators._core.registry import unsupported_publisher_message
+from .strategies.find_pdf_urls_by_direct_links import find_article_pdf_links
+from .translators._core.registry import (
+    article_pdf_publisher,
+    unsupported_publisher_message,
+)
 
 # Strategy execution order (priority order)
 STRATEGIES = [
@@ -128,6 +132,13 @@ class ScholarURLFinder:
         ) or unsupported_publisher_message(base_url)
         if message:
             logger.warning(f"{self.name}: {message}")
+            return []
+
+        publisher = article_pdf_publisher(page.url)
+        if publisher:
+            urls = await find_article_pdf_links(page, publisher)
+            return self._as_pdf_dicts(urls, "direct_link")
+        if article_pdf_publisher(base_url):
             return []
 
         n_strategies = len(STRATEGIES)

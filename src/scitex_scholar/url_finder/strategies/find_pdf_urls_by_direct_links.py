@@ -12,7 +12,11 @@ This strategy combines:
 
 from __future__ import annotations
 
+import re
 from typing import TYPE_CHECKING, List
+from urllib.parse import urljoin, urlsplit
+
+from bs4 import BeautifulSoup
 
 if TYPE_CHECKING:
     from playwright.async_api import Page
@@ -63,6 +67,52 @@ async def find_pdf_urls_by_direct_links(
     except Exception as e:
         await browser_logger.debug(page, f"{func_name}: {str(e)}")
         return []
+
+
+async def find_article_pdf_links(page: Page, publisher: str) -> List[str]:
+    """Accept only same-publisher PDF endpoints for this article's DOI or PII."""
+    page_url = page.url
+    article = urlsplit(page_url)
+    if publisher in {"biorxiv.org", "medrxiv.org"}:
+        match = re.fullmatch(
+            r"(/content/10\.1101/\d+(?:\.\d+)*(?:v\d+)?)(?:\.(?:full|abstract))?/?",
+            article.path,
+        )
+        if not match:
+            return []
+        stem = match[1]
+        pdf_paths = {f"{stem}.full.pdf", f"{stem}.pdf"}
+    else:
+        match = re.fullmatch(
+            r"/science/article/(?:abs/)?pii/([A-Za-z0-9]+)/?", article.path
+        )
+        if not match:
+            return []
+        stem = f"/science/article/pii/{match[1]}"
+        pdf_paths = {f"{stem}/pdfft", f"{stem}/pdf"}
+
+    document = BeautifulSoup(await page.content(), "html.parser")
+    candidates = [link.get("href") for link in document.select("a[href]")]
+    candidates.extend(
+        meta.get("content")
+        for meta in document.select('meta[name="citation_pdf_url"][content]')
+    )
+    urls: dict[str, None] = {}
+    for candidate in candidates:
+        if not candidate:
+            continue
+        try:
+            resolved = urljoin(page_url, candidate)
+            pdf = urlsplit(resolved)
+        except ValueError:
+            continue
+        if (
+            pdf.scheme == article.scheme
+            and pdf.netloc.lower() == article.netloc.lower()
+            and pdf.path in pdf_paths
+        ):
+            urls[pdf._replace(fragment="").geturl()] = None
+    return list(urls)
 
 
 async def _find_from_href_attributes(
