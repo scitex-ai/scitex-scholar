@@ -43,7 +43,7 @@ def held():
         "container": {
             "projects": ["demo"],
             "bibtex": {"key": "mykey", "entry_type": "article", "fields": {}},
-            "export_key": "John2020_ABCD1234",
+            "export_key": "saved",
             "created_at": "2024-01-01",
         },
         "my_field": {"kept": True},

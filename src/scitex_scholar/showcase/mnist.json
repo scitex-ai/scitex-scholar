@@ -60,7 +60,7 @@
       ]
     },
     {
-      "key": "vanschoren2014",
+      "key": "openml",
       "role": "dataset platform used by the computed bundle",
       "title": "OpenML: networked science in machine learning",
       "authors": [
