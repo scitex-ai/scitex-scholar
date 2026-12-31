@@ -167,7 +167,7 @@ def test_a_key_that_comes_with_a_new_paper_is_not_taken(tmp_path):
     # Arrange
     file = tmp_path / "MASTER" / "ABCD1234" / "metadata.json"
     file.parent.mkdir(parents=True)
-    foreign = _record(["Smith, John"], 2020, export_key="Other2001_WXYZ9876")
+    foreign = _record(["Smith, John"], 2020, export_key="foreign")
     # Act
     write_record(file, foreign)
     # Assert
