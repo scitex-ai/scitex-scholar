@@ -75,6 +75,27 @@ your email to an engine to supply your own contact details. Basic requests to
 PubMed, PMC, Crossref, and OpenAlex work without an email. Unpaywall requires
 one, so Scholar skips those lookups until you provide an address.
 
+## Try the Gaia citation map
+
+Download about 47 astronomy papers selected on 2027-01-02 from the public
+OpenAlex Works API (CC0 1.0). You need an internet connection for the download.
+Search titles and abstracts or draw the saved sample offline.
+
+```bash
+pip install scitex-scholar networkx
+scitex-scholar fetch-sample --to gaia-sample --yes
+scitex-scholar search "black hole" --sample gaia-sample
+scitex-scholar plot-citation-map --sample gaia-sample --output gaia-citations.svg
+```
+
+In Python, `from scitex_scholar import fetch_sample` followed by
+`fetch_sample("gaia-sample")` downloads the same sample. Use `--dry-run`
+to see the plan and choose a new or empty folder. The list of DOIs is fixed,
+and OpenAlex may update the records. For the full index, use
+`scitex-scholar search` online without `--sample`. The
+[OpenAlex snapshot](https://help.openalex.org/access/snapshot/) takes about
+675 GB compressed for works alone and several terabytes when unpacked.
+
 ## Architecture
 
 ```mermaid

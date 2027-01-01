@@ -37,20 +37,30 @@ import click
 # (that cycle made a cold ``import scitex_scholar._cli.<group>`` fail).
 # Re-exported here for back-compat with the old import site.
 from ._cli._scaffolding import (  # noqa: F401
+    _INT_OR_HELP,
     CONTEXT_SETTINGS,
     _CategorizedGroup,
-    _INT_OR_HELP,
     _IntOrHelp,
     _warn_deprecated,
     spec_group_kwargs,
 )
 
-
 # Top-level cli: SpecGroup (audit §4b) with the old Workflow / Service / Dev
 # split as command_categories. Replaces the bespoke `_RootGroup` subclass —
 # doctrine-standard section rendering now covers it.
 _ROOT_CATEGORIES = [
-    ("Workflow", ["paper", "bibtex", "pdf", "library", "auth"]),
+    (
+        "Workflow",
+        [
+            "paper",
+            "bibtex",
+            "pdf",
+            "library",
+            "auth",
+            "fetch-sample",
+            "plot-citation-map",
+        ],
+    ),
     ("Service", ["gui"]),
     (
         "Dev",
@@ -190,6 +200,11 @@ from ._cli.search import search  # noqa: E402
 
 cli.add_command(search)
 
+from ._cli.sample import fetch_sample, plot_citation_map  # noqa: E402
+
+cli.add_command(fetch_sample)
+cli.add_command(plot_citation_map)
+
 
 # ---------------------------------------------------------------------------
 # Group: mcp  (extracted -> ._cli.mcp; see GITIGNORED/REFACTORING.md)
@@ -218,9 +233,7 @@ try:
 
     dev = _SpecGroup(
         "dev",
-        help_spec=_CliHelp(
-            summary="Package self-maintenance commands (doctrine §13)."
-        ),
+        help_spec=_CliHelp(summary="Package self-maintenance commands (doctrine §13)."),
     )
     dev.add_command(skills)
     cli.add_command(dev)

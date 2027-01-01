@@ -58,6 +58,7 @@ __all__ = [
     "apply_filters",
     "clean_abstract",
     "ensure_workspace",
+    "fetch_sample",
     "ScholarSearchEngine",
     "SearchQueryParser",
     "papers_list",
@@ -94,6 +95,7 @@ _LAZY: dict[str, tuple[str, str]] = {
     "from_connected_papers": (".migration", "from_connected_papers"),
     "to_connected_papers": (".migration", "to_connected_papers"),
     "apply_filters": (".filters", "apply_filters"),
+    "fetch_sample": ("._sample", "fetch_sample"),
     "ensure_workspace": (".ensure_workspace", "ensure_workspace"),
     # Stable facade over search internals that scitex-hub consumes (it
     # currently deep-imports `.search_engines.ScholarSearchEngine` and
@@ -137,6 +139,7 @@ def __dir__() -> list[str]:
 
 if TYPE_CHECKING:
     # Re-export types for static checkers without paying import cost at runtime.
+    from ._sample import fetch_sample  # noqa: F401
     from .auth import ScholarAuthManager  # noqa: F401
     from .browser import ScholarBrowserManager  # noqa: F401
     from .citation_graph import (  # noqa: F401
