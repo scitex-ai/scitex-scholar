@@ -1,6 +1,6 @@
 # Citation Graph Module
 
-Build and analyze citation networks for academic papers using CrossRef data.
+Build citation networks from OpenAlex or analyze citation similarity with crossref-local.
 
 ## Features
 
@@ -8,6 +8,38 @@ Build and analyze citation networks for academic papers using CrossRef data.
 - **Similarity metrics**: Co-citation and bibliographic coupling analysis
 - **Network building**: Construct graphs of related papers
 - **Export formats**: JSON for D3.js, vis.js, Cytoscape
+
+## Find papers citing a DOI with OpenAlex
+
+Install Scholar and the graph plotting dependency:
+
+```sh
+pip install scitex-scholar networkx
+```
+
+This example looks up the Gaia DR3 data paper and fetches up to 50 papers
+from 2024 that cite it. Each arrow points from a citing paper to a paper it
+references. OpenAlex orders each page by total citation count, and the graph
+includes citation links among the returned works. This is a bounded list,
+not a complete search or a reading recommendation.
+
+```python
+from scitex_scholar.citation_graph import (
+    build_openalex_citation_graph,
+    plot_citation_graph,
+)
+
+graph = build_openalex_citation_graph(
+    "10.1051/0004-6361/202243940",
+    citing_per_seed=50,
+    publication_year=2024,
+)
+plot_citation_graph(graph, backend="matplotlib", output="gaia-citations.svg")
+```
+
+Internet access is required. Basic queries can run without a key. To use
+your own key, pass it as `api_key` from your environment.
+[OpenAlex data and request limits](https://help.openalex.org/api/authentication/).
 
 ## Quick Start
 

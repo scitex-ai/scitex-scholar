@@ -102,6 +102,11 @@ flowchart TB
 `Scholar` (enrich, download, save, library), `Paper` / `Papers` (records and
 export), `ScholarSearchEngine` (federated search), `to_bibtex` / `to_ris` /
 `to_endnote` (formats), `CitationGraphBuilder` (citation graph).
+
+[Find papers that cite a DOI](src/scitex_scholar/citation_graph/README.md#find-papers-citing-a-doi-with-openalex)
+using the public OpenAlex API. For citation-similarity analysis with
+`CitationGraphBuilder`, set up a
+[running crossref-local server](src/scitex_scholar/citation_graph/README.md#backend).
 `scitex-scholar list-python-apis -v` prints the full surface.
 
 **[Full API reference](https://scitex-scholar.readthedocs.io/en/latest/api/index.html)**
