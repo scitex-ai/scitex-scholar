@@ -66,6 +66,7 @@ def smtp_settings(
         "PASSWORD": password,
     }
     values = {k: v or os.getenv(prefix + k, "") for k, v in values.items()}
+    values["ADDRESS"] = values["ADDRESS"].strip()
     missing = [prefix + name for name, value in values.items() if not value]
     if missing:
         raise MailNotConfigured(

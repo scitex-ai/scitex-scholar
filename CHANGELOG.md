@@ -9,6 +9,7 @@ this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 - No default contact address any more. Set `SCHOLAR_EMAIL` or pass your own
   address to supply contact details. Unpaywall lookups require an address.
+- Sign-in email requires a sender address in `SCITEX_SCHOLAR_FROM_EMAIL_ADDRESS`.
 - Build citation graphs directly from OpenAlex using one or more starting DOIs.
 - Download the Gaia sample with `fetch-sample` and use it offline for search
   and citation maps.
