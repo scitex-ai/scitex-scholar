@@ -22,6 +22,7 @@ from typing import Optional
 import aiohttp
 import scitex_logging as logging
 
+from scitex_scholar._utils._contact import USER_AGENT, contact_email
 from scitex_scholar.config import ScholarConfig
 
 logger = logging.getLogger(__name__)
@@ -52,10 +53,10 @@ def _get_oa_journals() -> tuple:
     return tuple(j.lower() for j in journals)
 
 
-def _get_unpaywall_email() -> str:
+def _get_unpaywall_email() -> str | None:
     """Get Unpaywall API email from config."""
     config = _get_config()
-    return config.get("unpaywall_email") or "research@scitex.io"
+    return contact_email(config.get("unpaywall_email"))
 
 
 class OAStatus(Enum):
@@ -263,7 +264,7 @@ async def check_oa_status_unpaywall(
 
     Args:
         doi: Paper DOI (required)
-        email: Email for Unpaywall API (required for polite access)
+        email: Contact email required by Unpaywall, or use SCHOLAR_EMAIL
         timeout: Request timeout in seconds
 
     Returns:
@@ -276,9 +277,18 @@ async def check_oa_status_unpaywall(
             source="no_doi",
         )
 
-    # Use config email if not provided
-    if email is None:
-        email = _get_unpaywall_email()
+    email = _get_unpaywall_email() if email is None else contact_email(email)
+    if not email:
+        logger.warning(
+            "Unpaywall requires a contact email. Set SCHOLAR_EMAIL "
+            "or pass your email to enable this lookup."
+        )
+        return OAResult(
+            is_open_access=False,
+            status=OAStatus.UNKNOWN,
+            source="unpaywall_email_required",
+            confidence=0.0,
+        )
 
     # Clean DOI
     doi = doi.strip()
@@ -287,12 +297,15 @@ async def check_oa_status_unpaywall(
     elif doi.lower().startswith("doi:"):
         doi = doi[4:]
 
-    url = f"https://api.unpaywall.org/v2/{doi}?email={email}"
+    url = f"https://api.unpaywall.org/v2/{doi}"
 
     try:
         async with aiohttp.ClientSession() as session:
             async with session.get(
-                url, timeout=aiohttp.ClientTimeout(total=timeout)
+                url,
+                params={"email": email},
+                headers={"User-Agent": USER_AGENT},
+                timeout=aiohttp.ClientTimeout(total=timeout)
             ) as resp:
                 if resp.status == 404:
                     return OAResult(

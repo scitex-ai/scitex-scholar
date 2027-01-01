@@ -105,7 +105,7 @@ OPENACCESS_JOURNALS:
   - "jmir"          # Journal of Medical Internet Research
 
 # Unpaywall API email (required for polite access)
-unpaywall_email: ${SCITEX_SCHOLAR_UNPAYWALL_EMAIL:-"research@scitex.io"}
+unpaywall_email: ${SCITEX_SCHOLAR_UNPAYWALL_EMAIL:-null}
 
 # ----------------------------------------
 # cache

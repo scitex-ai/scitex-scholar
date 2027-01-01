@@ -7,6 +7,10 @@ this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+- No default contact address any more. Set `SCHOLAR_EMAIL` or pass your own
+  address to supply contact details. Unpaywall lookups require an address.
+- Build citation graphs directly from OpenAlex using one or more starting DOIs.
+
 ## [1.38.1] - 2027-01-01
 
 - Third-party material removed.

@@ -30,7 +30,7 @@ logger = logging.getLogger(__name__)
 class URLDOIEngine(BaseDOIEngine):
     """Extract DOIs from URL fields - immediate recovery for papers."""
 
-    def __init__(self, email: str = "research@example.com"):
+    def __init__(self, email: str | None = None):
         super().__init__(email)
         self.api_key = resolve_env(
             "SCITEX_SCHOLAR_SEMANTIC_SCHOLAR_API_KEY",
@@ -327,7 +327,7 @@ class URLDOIEngine(BaseDOIEngine):
                     )
 
                 params = {"fields": "externalIds,title,authors"}
-                headers = {"User-Agent": f"SciTeX/1.0 (mailto:{self.email})"}
+                headers = {"User-Agent": self._get_user_agent()}
                 if self.api_key:
                     headers["x-api-key"] = self.api_key
 
@@ -374,7 +374,7 @@ if __name__ == "__main__":
     DOI = "10.1038/nature14539"
     URL = "https://doi.org/10.1002/hbm.26190"
 
-    engine = URLDOIEngine("test@example.com")
+    engine = URLDOIEngine()
     outputs = {}
 
     # Search by DOI

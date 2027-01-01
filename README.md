@@ -70,6 +70,11 @@ library; Playwright browser automation included). `[all]` adds the GUI server,
 MCP server, PDF text extraction, XLSX export, the library watcher and
 scitex-clew PDF hashing. Requires Python >= 3.10.
 
+Scholar sends no contact address by default. Set `SCHOLAR_EMAIL` or pass
+your email to an engine to supply your own contact details. Basic requests to
+PubMed, PMC, Crossref, and OpenAlex work without an email. Unpaywall requires
+one, so Scholar skips those lookups until you provide an address.
+
 ## Architecture
 
 ```mermaid

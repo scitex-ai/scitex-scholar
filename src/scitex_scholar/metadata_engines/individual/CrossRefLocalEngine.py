@@ -38,7 +38,7 @@ class CrossRefLocalEngine(BaseDOIEngine):
 
     def __init__(
         self,
-        email: str = "research@example.com",
+        email: str | None = None,
         api_url: str = "http://127.0.0.1:3333",
     ):
         super().__init__(email)
@@ -288,7 +288,7 @@ if __name__ == "__main__":
     logger.info("INTERNAL API EXAMPLE")
     logger.info("=" * 60)
     engine_internal = CrossRefLocalEngine(
-        "test@example.com", api_url="http://crossref:3333"
+        api_url="http://crossref:3333"
     )
     logger.info(f"API URL: {engine_internal.api_url}")
     logger.info(f"Is External: {engine_internal._is_external_api}")
@@ -299,7 +299,7 @@ if __name__ == "__main__":
     logger.info("EXTERNAL API EXAMPLE")
     logger.info("=" * 60)
     engine_external = CrossRefLocalEngine(
-        "test@example.com", api_url="https://scitex.ai/scholar/api/crossref"
+        api_url="https://scitex.ai/scholar/api/crossref"
     )
     logger.info(f"API URL: {engine_external.api_url}")
     logger.info(f"Is External: {engine_external._is_external_api}")

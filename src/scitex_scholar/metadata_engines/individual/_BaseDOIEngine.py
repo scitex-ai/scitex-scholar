@@ -29,6 +29,8 @@ from abc import ABC, abstractmethod
 import requests
 import scitex_logging as logging
 
+from scitex_scholar._utils._contact import contact_email, contact_user_agent
+
 from ..._utils.text._same_paper import is_same_paper
 from ..utils import (
     PubMedConverter,
@@ -43,9 +45,9 @@ logger = logging.getLogger(__name__)
 class BaseDOIEngine(ABC):
     """Abstract base class for DOI engines with enhanced rate limit handling."""
 
-    def __init__(self, email: str = "research@example.com"):
+    def __init__(self, email: str | None = None):
         """Initialize base engine."""
-        self.email = email
+        self.email = contact_email(email)
         self.rate_limit_handler = None  # Will be injected by SingleDOIResolver
         self.last_request_time = 0.0
         self._request_count = 0
@@ -95,7 +97,7 @@ class BaseDOIEngine(ABC):
     def pubmed_converter(self):
         """Get PubMedConverter utility with lazy loading."""
         if self._pubmed_converter is None:
-            self._pubmed_converter = PubMedConverter()
+            self._pubmed_converter = PubMedConverter(email=self.email)
         return self._pubmed_converter
 
     @property
@@ -107,7 +109,7 @@ class BaseDOIEngine(ABC):
 
     def _get_user_agent(self) -> str:
         """Get user agent string. Override in subclasses if needed."""
-        return f"SciTeX/1.0 (mailto:{self.email})"
+        return contact_user_agent(self.email)
 
     def _clean_query(self, query: str) -> str:
         """Clean query string by removing meta characters that might interfere with API search.

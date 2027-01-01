@@ -34,7 +34,7 @@ logger = logging.getLogger(__name__)
 class SemanticScholarEngine(S2BatchMixin, BaseDOIEngine):
     """Combined Semantic Scholar engine with enhanced features."""
 
-    def __init__(self, email: str = "research@example.com", api_key: str = None):
+    def __init__(self, email: str | None = None, api_key: str = None):
         super().__init__(email)
         self.api_key = api_key or resolve_env(
             "SCITEX_SCHOLAR_SEMANTIC_SCHOLAR_API_KEY",
@@ -44,7 +44,7 @@ class SemanticScholarEngine(S2BatchMixin, BaseDOIEngine):
         self._rate_limit_delay = 0.5 if self.api_key else 1.2
 
     def _get_user_agent(self) -> str:
-        return f"SciTeX/1.0 (mailto:{self.email})"
+        return super()._get_user_agent()
 
     @property
     def name(self) -> str:
@@ -393,7 +393,7 @@ if __name__ == "__main__":
     DOI = "10.1126/science.aao0702"
     CORPUS_ID = "276988304"
 
-    engine = SemanticScholarEngine("test@example.com")
+    engine = SemanticScholarEngine()
     outputs = {}
 
     # Search by title

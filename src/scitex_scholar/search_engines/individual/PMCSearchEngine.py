@@ -11,8 +11,13 @@ esummary, so results carry real titles/authors/journal/year.
 from typing import Any, Dict, List, Optional
 
 import requests
-
 import scitex_logging as logging
+
+from scitex_scholar._utils._contact import (
+    contact_email,
+    contact_params,
+    contact_user_agent,
+)
 
 from .._BaseSearchEngine import BaseSearchEngine
 
@@ -25,13 +30,13 @@ class PMCSearchEngine(BaseSearchEngine):
     #: Hub parity: per-request cap on the old-direct endpoint.
     MAX_RESULTS = 50
 
-    def __init__(self, email: str = "research@example.com"):
+    def __init__(self, email: str | None = None):
         """Initialize the PMC search engine.
 
         Args:
             email: Email for NCBI E-utilities (required for polite usage)
         """
-        self.email = email
+        self.email = contact_email(email)
         self._session = None
 
     @property
@@ -43,7 +48,7 @@ class PMCSearchEngine(BaseSearchEngine):
         if self._session is None:
             self._session = requests.Session()
             self._session.headers.update(
-                {"User-Agent": f"SciTeX/1.0 (mailto:{self.email})"}
+                {"User-Agent": contact_user_agent(self.email)}
             )
         return self._session
 
@@ -77,7 +82,7 @@ class PMCSearchEngine(BaseSearchEngine):
                     "retmax": cap,
                     "retmode": "json",
                     "sort": "relevance",
-                    "email": self.email,
+                    **contact_params(self.email, "email"),
                 },
                 timeout=60,
             )
@@ -105,7 +110,7 @@ class PMCSearchEngine(BaseSearchEngine):
         """Resolve one PMC ID through esummary to a standard dict."""
         response = self.session.get(
             "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esummary.fcgi",
-            params={"db": "pmc", "id": pmc_id, "retmode": "json", "email": self.email},
+            params={"db": "pmc", "id": pmc_id, "retmode": "json", **contact_params(self.email, "email")},
             timeout=30,
         )
         response.raise_for_status()

@@ -16,6 +16,8 @@ import requests
 import scitex_logging as logging
 from scitex_web.public_fetch import AddressRefused, BodyRefused, fetch_public
 
+from scitex_scholar._utils._contact import USER_AGENT
+
 logger = logging.getLogger(__name__)
 
 #: Largest PDF taken.
@@ -113,7 +115,7 @@ async def try_download_open_access_async(
         output_path.parent.mkdir(parents=True, exist_ok=True)
 
         headers = {
-            "User-Agent": "SciTeX/1.0 (Academic Research Tool; mailto:contact@scitex.io)",
+            "User-Agent": USER_AGENT,
             "Accept": "application/pdf,*/*",
         }
         fetched = await asyncio.to_thread(

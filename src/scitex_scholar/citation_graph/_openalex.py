@@ -6,6 +6,7 @@ from urllib.parse import quote
 
 import requests
 
+from .._utils._contact import contact_email, contact_params, contact_user_agent
 from .._utils.text._cite_keys import plain_doi
 from .models import CitationEdge, CitationGraph, PaperNode
 
@@ -46,6 +47,7 @@ def build_openalex_citation_graph(
     citing_per_seed: int = 25,
     publication_year: int | None = None,
     api_key: str | None = None,
+    email: str | None = None,
 ) -> CitationGraph:
     """Build a graph of papers that cite the given DOI or DOIs.
 
@@ -55,7 +57,8 @@ def build_openalex_citation_graph(
     optional publication year filters citing works and never filters seeds.
 
     An OpenAlex API key is optional for basic queries. No local bibliographic
-    database or server is required.
+    database or server is required. Set email or SCHOLAR_EMAIL to send a
+    contact address.
     """
     raw_dois = [seed_dois] if isinstance(seed_dois, str) else seed_dois
     dois = list(dict.fromkeys(plain_doi(doi) for doi in raw_dois))
@@ -68,12 +71,15 @@ def build_openalex_citation_graph(
     ):
         raise ValueError("publication_year must be a four-digit year.")
 
+    email = contact_email(email)
+    contact = contact_params(email, "mailto")
     works = {}
     seed_ids = {}
     with requests.Session() as session:
+        session.headers.update({"User-Agent": contact_user_agent(email)})
         for doi in dois:
             url = f"{_WORKS}/https://doi.org/{quote(doi, safe='/')}"
-            seed = _get_works(session, url, api_key)
+            seed = _get_works(session, url, api_key, **contact)
             if seed is None:
                 raise ValueError(f"Seed DOI not found in OpenAlex: {doi}")
             work_id = _work_id(seed["id"])
@@ -89,7 +95,7 @@ def build_openalex_citation_graph(
                 _WORKS,
                 api_key,
                 filter=filters,
-                **{"per-page": citing_per_seed, "sort": "cited_by_count:desc"},
+                **{"per-page": citing_per_seed, "sort": "cited_by_count:desc", **contact},
             )
             for work in page["results"][:citing_per_seed]:
                 if any(_work_id(ref) == work_id for ref in work["referenced_works"]):
