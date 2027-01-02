@@ -7,7 +7,9 @@ this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
-- The standard install now includes what you need to draw citation maps.
+## [1.39.1] - 2027-01-02
+
+- Draw citation maps after a standard `pip install scitex-scholar`.
 
 ## [1.39.0] - 2027-01-02
 

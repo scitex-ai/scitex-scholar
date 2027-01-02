@@ -42,6 +42,7 @@ Download the titles, abstracts, and citations of about 47 astronomy papers
 selected on 2027-01-02 from the public OpenAlex Works API (CC0 1.0).
 You need an internet connection for the download.
 Search titles and abstracts or draw the saved sample offline.
+SciTeX Scholar 1.39.1 includes citation-map support in the standard install.
 
 ```bash
 pip install scitex-scholar
