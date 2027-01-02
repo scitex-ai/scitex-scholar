@@ -105,7 +105,7 @@ OPENACCESS_JOURNALS:
   - "jmir"          # Journal of Medical Internet Research
 
 # Unpaywall API email (required for polite access)
-unpaywall_email: ${SCITEX_SCHOLAR_UNPAYWALL_EMAIL:-"research@scitex.io"}
+unpaywall_email: ${SCITEX_SCHOLAR_UNPAYWALL_EMAIL:-null}
 
 # ----------------------------------------
 # cache
@@ -145,7 +145,7 @@ sso_password: ${SCITEX_SCHOLAR_SSO_PASSWORD:-null}
 
 # Notification settings
 notification_email: ${UNIMELB_EMAIL:-null}
-notification_from_email: ${SCITEX_EMAIL_AGENT:-"agent@scitex.ai"}
+notification_from_email: ${SCITEX_SCHOLAR_FROM_EMAIL_ADDRESS:-null}
 
 # Screenshot settings
 capture_screenshots: ${SCITEX_SCHOLAR_CAPTURE_SCREENSHOTS:-true}

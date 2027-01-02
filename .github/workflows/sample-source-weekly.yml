@@ -1,0 +1,44 @@
+name: Sample source check
+
+on:
+  schedule:
+    - cron: "24 4 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  openalex-sample:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Check the fixed DOI list at OpenAlex
+        run: |
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          from urllib.parse import urlencode
+          from urllib.request import Request, urlopen
+
+          manifest = json.loads(Path("src/scitex_scholar/_sample_manifest.json").read_text())
+          query = urlencode({
+              "filter": "doi:" + "|".join(manifest["dois"]),
+              "per-page": manifest["expected_papers"],
+              "select": "doi",
+          })
+          url = f"{manifest['source']}?{query}"
+          request = Request(url, headers={
+              "User-Agent": "scitex-scholar (+https://github.com/scitex-ai/scitex-scholar)",
+          })
+          with urlopen(request, timeout=25) as response:
+              results = json.load(response)["results"]
+          found = {row["doi"].lower().removeprefix("https://doi.org/") for row in results}
+          missing = set(manifest["dois"]) - found
+          if missing:
+              raise SystemExit(f"OpenAlex did not return sample DOIs: {', '.join(sorted(missing))}")
+          print(f"OpenAlex returned all {manifest['expected_papers']} sample DOIs.")
+          PY

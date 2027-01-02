@@ -30,6 +30,7 @@ from typing import Any, Dict, List, Optional
 
 import scitex_logging as logging
 
+from scitex_scholar._utils._contact import contact_params
 from scitex_scholar.metadata_engines.individual.PubMedEngine import PubMedEngine
 
 from .._BaseSearchEngine import BaseSearchEngine
@@ -40,7 +41,7 @@ logger = logging.getLogger(__name__)
 class PubMedSearchEngine(PubMedEngine, BaseSearchEngine):
     """PubMed search engine for keyword-based paper discovery."""
 
-    def __init__(self, email: str = "research@example.com"):
+    def __init__(self, email: str | None = None):
         """Initialize PubMed search engine.
 
         Args:
@@ -88,7 +89,7 @@ class PubMedSearchEngine(PubMedEngine, BaseSearchEngine):
             "term": pubmed_query,
             "retmode": "json",
             "retmax": min(max_results, 100),  # PubMed API limit
-            "email": self.email,
+            **contact_params(self.email, "email"),
         }
 
         try:

@@ -561,7 +561,7 @@
 <span class="k">def</span><span class="w"> </span><span class="nf">_get_unpaywall_email</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Get Unpaywall API email from config."""</span>
     <span class="n">config</span> <span class="o">=</span> <span class="n">_get_config</span><span class="p">()</span>
-    <span class="k">return</span> <span class="n">config</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"unpaywall_email"</span><span class="p">)</span> <span class="ow">or</span> <span class="s2">"research@scitex.io"</span>
+    <span class="k">return</span> <span class="n">contact_email</span><span class="p">(</span><span class="n">config</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"unpaywall_email"</span><span class="p">))</span>
 
 
 <div class="viewcode-block" id="OAStatus">

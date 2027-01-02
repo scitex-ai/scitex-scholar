@@ -31,6 +31,7 @@ from typing import Any, Callable, Dict, List, Optional
 
 import scitex_logging as logging
 
+from scitex_scholar._utils._contact import contact_email
 from scitex_scholar.core import Paper, normalize_journal_name
 from scitex_scholar.pipelines._background import in_background
 from scitex_scholar.pipelines._engine_results import read_answer
@@ -95,7 +96,7 @@ class ScholarPipelineSearchParallel:
         self.max_workers = max_workers
         self.timeout_per_engine = timeout_per_engine
         self.use_cache = use_cache
-        self.email = email or "research@scitex.io"
+        self.email = contact_email(email)
         self.min_primary_results = min_primary_results
 
         # Initialize search engines with email for rate limit benefits.

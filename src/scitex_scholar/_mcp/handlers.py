@@ -1477,7 +1477,7 @@ async def parse_pdf_content_handler(
                 return parsed
 
             except ImportError:
-                # Fallback to pypdf if scitex.io not available
+                # Fallback to pypdf if scitex-io is unavailable
                 try:
                     from pypdf import PdfReader
                 except ImportError:

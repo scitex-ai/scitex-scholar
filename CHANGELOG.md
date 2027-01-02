@@ -5,7 +5,16 @@ All notable changes to `scitex-scholar` are documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and
 this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [1.39.0] - 2027-01-02
+
+- Download the Gaia sample from OpenAlex, then search its papers and draw
+  their citation links offline.
+- Draw a citation map from OpenAlex using the DOIs of papers you already know.
+- No default contact address any more. Set `SCHOLAR_EMAIL` or pass your own
+  address if you want to provide one. Unpaywall lookups require an address.
+- Sign-in email uses the sender you set in `SCITEX_SCHOLAR_FROM_EMAIL_ADDRESS`.
+  Without a sender, Scholar explains what to set and skips the email.
+- Require scitex-io 0.16.4 or newer to avoid losing earlier data when saving.
 
 ## [1.38.1] - 2027-01-01
 

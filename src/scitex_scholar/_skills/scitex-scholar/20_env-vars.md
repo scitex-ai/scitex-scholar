@@ -60,6 +60,7 @@ owning packages and only consumed read-only here.
 | `SCITEX_SCHOLAR_CROSSREF_LOCAL_API_URL` | DEPRECATED alias of `SCITEX_SCHOLAR_CROSSREF_API_URL` (read loudly; removed with the other legacy spellings). | — | URL |
 | `SCITEX_SCHOLAR_OPENALEX_API_URL` | openalex-local HTTP endpoint. | http://127.0.0.1:31292 | URL |
 | `SCITEX_SCHOLAR_PUBMED_API_KEY` | PubMed API key. | `—` | string |
+| `SCHOLAR_EMAIL` | Your optional contact address for scholarly APIs. Unpaywall requires an address. | `—` | string |
 | `SCITEX_SCHOLAR_PUBMED_EMAIL` | PubMed mailto. | `—` | string |
 | `SCITEX_SCHOLAR_SEMANTIC_SCHOLAR_API_KEY` | Semantic Scholar API key. | `—` | string |
 | `SCITEX_SCHOLAR_UNPAYWALL_EMAIL` | Unpaywall mailto. | `—` | string |

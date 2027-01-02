@@ -27,7 +27,7 @@ logger = logging.getLogger(__name__)
 class OpenAlexEngine(BaseDOIEngine):
     """OpenAlex - free and open alternative to proprietary databases."""
 
-    def __init__(self, email: str = "research@example.com"):
+    def __init__(self, email: str | None = None):
         super().__init__(email)
         self.base_url = "https://api.openalex.org/works"
 
@@ -316,7 +316,7 @@ if __name__ == "__main__":
     TITLE = "Attention is All You Need"
     DOI = "10.1038/nature14539"
 
-    engine = OpenAlexEngine("test@example.com")
+    engine = OpenAlexEngine()
     outputs = {}
 
     # Search by title

@@ -20,12 +20,17 @@ from typing import Dict, Optional, Set
 import aiohttp
 import scitex_logging as logging
 
+from scitex_scholar._utils._contact import (
+    contact_email,
+    contact_params,
+    contact_user_agent,
+)
+
 logger = logging.getLogger(__name__)
 
 # Cache settings
 CACHE_TTL_SECONDS = 86400  # 1 day
 OPENALEX_OA_SOURCES_URL = "https://api.openalex.org/sources"
-OPENALEX_POLITE_EMAIL = "research@scitex.io"
 
 
 def _get_default_cache_dir() -> Path:
@@ -130,20 +135,24 @@ class OASourcesCache:
         cursor = "*"
         pages_fetched = 0
 
-        async with aiohttp.ClientSession() as session:
+        email = contact_email()
+        async with aiohttp.ClientSession(
+            headers={"User-Agent": contact_user_agent(email)}
+        ) as session:
             while pages_fetched < max_pages:
-                url = (
-                    f"{OPENALEX_OA_SOURCES_URL}"
-                    f"?filter=is_oa:true"
-                    f"&per_page={per_page}"
-                    f"&cursor={cursor}"
-                    f"&mailto={OPENALEX_POLITE_EMAIL}"
-                    f"&select=display_name,issn"
-                )
+                params = {
+                    "filter": "is_oa:true",
+                    "per_page": per_page,
+                    "cursor": cursor,
+                    "select": "display_name,issn",
+                    **contact_params(email, "mailto"),
+                }
 
                 try:
                     async with session.get(
-                        url, timeout=aiohttp.ClientTimeout(total=30)
+                        OPENALEX_OA_SOURCES_URL,
+                        params=params,
+                        timeout=aiohttp.ClientTimeout(total=30),
                     ) as resp:
                         if resp.status != 200:
                             logger.warning(f"OpenAlex API returned {resp.status}")

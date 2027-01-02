@@ -9,8 +9,9 @@ capped results, open-access always true.
 from typing import Any, Dict, List, Optional
 
 import requests
-
 import scitex_logging as logging
+
+from scitex_scholar._utils._contact import contact_email, contact_user_agent
 
 from .._BaseSearchEngine import BaseSearchEngine
 
@@ -23,8 +24,9 @@ class DOAJSearchEngine(BaseSearchEngine):
     #: Hub parity: per-request cap on the old-direct endpoint.
     MAX_RESULTS = 50
 
-    def __init__(self):
+    def __init__(self, email: str | None = None):
         """Initialize the DOAJ search engine (no key needed)."""
+        self.email = contact_email(email)
         self._session = None
 
     @property
@@ -36,7 +38,7 @@ class DOAJSearchEngine(BaseSearchEngine):
         if self._session is None:
             self._session = requests.Session()
             self._session.headers.update(
-                {"User-Agent": "SciTeX/1.0 (mailto:research@example.com)"}
+                {"User-Agent": contact_user_agent(self.email)}
             )
         return self._session
 

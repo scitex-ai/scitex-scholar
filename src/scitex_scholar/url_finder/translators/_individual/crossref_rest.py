@@ -523,6 +523,10 @@ class CrossrefRESTTranslator(BaseTranslator):
         """
         import aiohttp
 
+        from scitex_scholar._utils._contact import contact_email, contact_user_agent
+
+        mailto = contact_email(mailto)
+
         # Handle list of DOIs
         if isinstance(doi, list):
             filter_param = "doi:" + ",doi:".join([d.strip() for d in doi if d])
@@ -536,7 +540,9 @@ class CrossrefRESTTranslator(BaseTranslator):
 
         url = f"https://api.crossref.org/works/{query}"
 
-        async with aiohttp.ClientSession() as session:
+        async with aiohttp.ClientSession(
+            headers={"User-Agent": contact_user_agent(mailto)}
+        ) as session:
             async with session.get(url) as response:
                 if response.status != 200:
                     return []
@@ -566,6 +572,10 @@ class CrossrefRESTTranslator(BaseTranslator):
         """
         import aiohttp
 
+        from scitex_scholar._utils._contact import contact_email, contact_user_agent
+
+        mailto = contact_email(mailto)
+
         query_param = f"?query.bibliographic={quote(query)}"
 
         if mailto:
@@ -573,7 +583,9 @@ class CrossrefRESTTranslator(BaseTranslator):
 
         url = f"https://api.crossref.org/works/{query_param}"
 
-        async with aiohttp.ClientSession() as session:
+        async with aiohttp.ClientSession(
+            headers={"User-Agent": contact_user_agent(mailto)}
+        ) as session:
             async with session.get(url) as response:
                 if response.status != 200:
                     return []

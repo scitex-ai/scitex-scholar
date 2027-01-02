@@ -16,6 +16,7 @@ from typing import Any, Dict, List, Optional
 
 import scitex_logging as logging
 
+from scitex_scholar._utils._contact import contact_params
 from scitex_scholar.metadata_engines.individual.CrossRefEngine import CrossRefEngine
 
 from .._BaseSearchEngine import BaseSearchEngine
@@ -78,7 +79,7 @@ class CrossRefSearchEngine(CrossRefEngine, BaseSearchEngine):
         A failure gives no works, or is raised if ``strict``.
         """
         query = str(next(iter(params.values())))
-        params = {**params, "mailto": self.email}
+        params = {**params, **contact_params(self.email, "mailto")}
 
         if filters.get("year_start"):
             filter_parts.append(f"from-pub-date:{filters['year_start']}")

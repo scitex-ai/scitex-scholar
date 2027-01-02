@@ -27,6 +27,8 @@ from typing import List, Optional, Tuple
 
 import scitex_logging as logging
 
+from scitex_scholar._utils._contact import contact_params
+
 from ..utils import standardize_metadata
 from ._BaseDOIEngine import BaseDOIEngine
 
@@ -79,7 +81,7 @@ def _pages(root) -> Tuple[Optional[str], Optional[str]]:
 class PubMedEngine(BaseDOIEngine):
     """PubMed DOI engine - free, no API key required."""
 
-    def __init__(self, email: str = "research@example.com"):
+    def __init__(self, email: str | None = None):
         super().__init__(email)  # Initialize base class to access utilities
         self._session = None
 
@@ -129,7 +131,7 @@ class PubMedEngine(BaseDOIEngine):
             "term": query,
             "retmode": "json",
             "retmax": 5,
-            "email": self.email,
+            **contact_params(self.email, "email"),
         }
         response = self.session.get(search_url, params=search_params, timeout=30)
         response.raise_for_status()
@@ -159,7 +161,7 @@ class PubMedEngine(BaseDOIEngine):
             "term": f'"{doi}"[doi]',
             "retmode": "json",
             "retmax": 1,
-            "email": self.email,
+            **contact_params(self.email, "email"),
         }
 
         response = self.session.get(search_url, params=search_params, timeout=30)
@@ -186,7 +188,7 @@ class PubMedEngine(BaseDOIEngine):
             "db": "pubmed",
             "id": pmid,
             "retmode": "xml",
-            "email": self.email,
+            **contact_params(self.email, "email"),
         }
 
         response = self.session.get(fetch_url, params=fetch_params, timeout=30)
@@ -325,7 +327,7 @@ if __name__ == "__main__":
     PMID = "29439023"
 
     # Example: PubMed search
-    engine = PubMedEngine("test@example.com")
+    engine = PubMedEngine()
     outputs = {}
 
     # Search by title

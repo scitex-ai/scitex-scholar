@@ -20,10 +20,17 @@ from typing import Callable, Dict, Optional
 import aiohttp
 import scitex_logging as logging
 
+from scitex_scholar._utils._contact import (
+    contact_email,
+    contact_params,
+    contact_user_agent,
+)
+
 logger = logging.getLogger(__name__)
 
 OPENALEX_SOURCES_URL = "https://api.openalex.org/sources"
-OPENALEX_POLITE_EMAIL = "research@scitex.io"
+# Kept for callers importing the former default. Requests use contact_email().
+OPENALEX_POLITE_EMAIL = None
 
 PER_PAGE = 200
 SELECT_FIELDS = (
@@ -56,20 +63,24 @@ async def fetch_journals_async(
     pages_fetched = 0
     filter_param = "is_oa:true" if filter_oa_only else "type:journal"
 
-    async with aiohttp.ClientSession() as session:
+    email = contact_email()
+    async with aiohttp.ClientSession(
+        headers={"User-Agent": contact_user_agent(email)}
+    ) as session:
         while pages_fetched < max_pages:
-            url = (
-                f"{OPENALEX_SOURCES_URL}"
-                f"?filter={filter_param}"
-                f"&per_page={PER_PAGE}"
-                f"&cursor={cursor}"
-                f"&mailto={OPENALEX_POLITE_EMAIL}"
-                f"&select={SELECT_FIELDS}"
-            )
+            params = {
+                "filter": filter_param,
+                "per_page": PER_PAGE,
+                "cursor": cursor,
+                "select": SELECT_FIELDS,
+                **contact_params(email, "mailto"),
+            }
 
             try:
                 async with session.get(
-                    url, timeout=aiohttp.ClientTimeout(total=30)
+                    OPENALEX_SOURCES_URL,
+                    params=params,
+                    timeout=aiohttp.ClientTimeout(total=30),
                 ) as resp:
                     if resp.status != 200:
                         logger.warning(f"OpenAlex API returned {resp.status}")

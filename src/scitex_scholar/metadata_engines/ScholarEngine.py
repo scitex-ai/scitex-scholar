@@ -49,8 +49,10 @@ class ScholarEngine:
         config: ScholarConfig = None,
         use_cache=True,
         clear_cache=False,
+        email: str | None = None,
     ):
         self.name = self.__class__.__name__
+        self.email = email
         self.config = config if config else ScholarConfig()
         _engines_resolved = self.config.resolve("engines", engines)
         self.engines: List[str] = (
@@ -253,14 +255,16 @@ class ScholarEngine:
             }
             if name in engine_classes:
                 if name == "url_doi_engine":
-                    self._engine_instances[name] = engine_classes[name]()
+                    self._engine_instances[name] = engine_classes[name](
+                        email=self.email
+                    )
                 elif name == "CrossRefLocal":
                     # Get API URL from config (supports SCITEX_SCHOLAR_CROSSREF_API_URL env var)
                     api_url = self.config.resolve(
                         "crossref_api_url", default="http://127.0.0.1:3333"
                     )
                     self._engine_instances[name] = engine_classes[name](
-                        "research@example.com", api_url=api_url
+                        email=self.email, api_url=api_url
                     )
                 elif name == "OpenAlexLocal":
                     # Get API URL from config (supports SCITEX_SCHOLAR_OPENALEX_API_URL env var)
@@ -268,11 +272,11 @@ class ScholarEngine:
                         "openalex_api_url", default="http://127.0.0.1:31292"
                     )
                     self._engine_instances[name] = engine_classes[name](
-                        "research@example.com", api_url=api_url
+                        email=self.email, api_url=api_url
                     )
                 else:
                     self._engine_instances[name] = engine_classes[name](
-                        "research@example.com"
+                        email=self.email
                     )
         return self._engine_instances.get(name)
 

@@ -32,6 +32,11 @@ import requests
 import scitex_logging as logging
 from tenacity import retry, stop_after_attempt, wait_exponential
 
+from scitex_scholar._utils._contact import (
+    contact_email,
+    contact_params,
+    contact_user_agent,
+)
 from scitex_scholar.config import ScholarConfig
 
 logger = logging.getLogger(__name__)
@@ -69,7 +74,7 @@ class PubMedConverter:
             api_key: NCBI API key (optional, increases rate limits)
         """
         self.config = config or ScholarConfig()
-        self.email = self.config.resolve("pubmed_email", email)
+        self.email = contact_email(self.config.resolve("pubmed_email", email))
         self.api_key = self.config.resolve("pubmed_api_key", api_key)
         self.last_request_time = 0
 
@@ -116,7 +121,7 @@ class PubMedConverter:
                 "retmode": "xml",
                 "rettype": "abstract",
                 "tool": "scitex-scholar",
-                "email": self.email,
+                **contact_params(self.email, "email"),
             }
 
             if self.api_key:
@@ -129,7 +134,7 @@ class PubMedConverter:
                 self.EFETCH_URL,
                 params=params,
                 timeout=30,
-                headers={"User-Agent": "SciTeX-Scholar/1.0"},
+                headers={"User-Agent": contact_user_agent(self.email)},
             )
 
             response.raise_for_status()
@@ -183,7 +188,7 @@ class PubMedConverter:
                 "retmode": "xml",
                 "rettype": "abstract",
                 "tool": "scitex-scholar",
-                "email": self.email,
+                **contact_params(self.email, "email"),
             }
 
             if self.api_key:
@@ -197,7 +202,7 @@ class PubMedConverter:
                     self.EFETCH_URL,
                     params=params,
                     timeout=aiohttp.ClientTimeout(total=30),
-                    headers={"User-Agent": "SciTeX-Scholar/1.0"},
+                    headers={"User-Agent": contact_user_agent(self.email)},
                 ) as response:
                     response.raise_for_status()
                     xml_content = await response.text()
@@ -397,7 +402,7 @@ def main():
     logger.info("PubMedConverter Test Suite")
     logger.info("=" * 60)
 
-    converter = PubMedConverter(email="test@example.com")
+    converter = PubMedConverter()
 
     # Test cases - using real PMIDs that should have DOIs
     test_pmids = [
