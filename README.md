@@ -38,12 +38,13 @@
 
 ## Try the Gaia citation map
 
-Download about 47 astronomy papers selected on 2027-01-02 from the public
-OpenAlex Works API (CC0 1.0). You need an internet connection for the download.
+Download the titles, abstracts, and citations of about 47 astronomy papers
+selected on 2027-01-02 from the public OpenAlex Works API (CC0 1.0).
+You need an internet connection for the download.
 Search titles and abstracts or draw the saved sample offline.
 
 ```bash
-pip install "scitex-scholar==1.39.0" networkx
+pip install scitex-scholar
 scitex-scholar fetch-sample --to gaia-sample --yes
 scitex-scholar search "black hole" --sample gaia-sample
 scitex-scholar plot-citation-map --sample gaia-sample --output gaia-citations.svg

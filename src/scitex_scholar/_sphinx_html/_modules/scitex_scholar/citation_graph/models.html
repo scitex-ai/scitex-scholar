@@ -617,17 +617,7 @@
 <span class="sd">            Directed graph with node attributes: title, short_title,</span>
 <span class="sd">            year, citations, similarity, journal.</span>
 <span class="sd">        """</span>
-        <span class="c1"># networkx is an optional graph backend, not a runtime requirement:</span>
-        <span class="c1"># this conversion (and the matplotlib rendering that consumes it) is</span>
-        <span class="c1"># the only thing that needs it. Guarded so a fresh install carries no</span>
-        <span class="c1"># graph library it never asked for; the use site still fails with the</span>
-        <span class="c1"># install line rather than a bare ModuleNotFoundError.</span>
-        <span class="k">try</span><span class="p">:</span>
-            <span class="kn">import</span><span class="w"> </span><span class="nn">networkx</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">nx</span>
-        <span class="k">except</span> <span class="ne">ImportError</span> <span class="k">as</span> <span class="n">exc</span><span class="p">:</span>  <span class="c1"># optional dependency</span>
-            <span class="k">raise</span> <span class="ne">ImportError</span><span class="p">(</span>
-                <span class="s2">"CitationGraph.to_networkx() needs networkx: pip install networkx"</span>
-            <span class="p">)</span> <span class="kn">from</span><span class="w"> </span><span class="nn">exc</span>
+        <span class="kn">import</span><span class="w"> </span><span class="nn">networkx</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">nx</span>
 
         <span class="n">G</span> <span class="o">=</span> <span class="n">nx</span><span class="o">.</span><span class="n">DiGraph</span><span class="p">()</span>
         <span class="k">for</span> <span class="n">node</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">nodes</span><span class="p">:</span>
