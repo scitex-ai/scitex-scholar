@@ -5,6 +5,12 @@ All notable changes to `scitex-scholar` are documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and
 this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+## [1.39.1] - 2027-01-02
+
+- Draw citation maps after a standard `pip install scitex-scholar`.
+
 ## [1.39.0] - 2027-01-02
 
 - Download the Gaia sample from OpenAlex, then search its papers and draw

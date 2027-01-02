@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "scitex-scholar"
-version = "1.39.0"
+version = "1.39.1"
 description = "Scientific paper search, enrichment, download, and management for the SciTeX ecosystem"
 readme = "README.md"
 license = "AGPL-3.0-only AND GPL-3.0-only AND Apache-2.0"
@@ -50,6 +50,7 @@ dependencies = [
     # trailers in storage/ + pdf_download/ would NameError.
     "scitex-session>=0.1.5",
     "matplotlib>=3.5.0",
+    "networkx>=3.0",
     # 0.7.2: BibTeX loader returns field values verbatim (no `--`/`~`/escape
     # rewriting), so load -> write round-trips byte-identically.
     "scitex-io>=0.16.4",
