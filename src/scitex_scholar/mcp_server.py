@@ -201,7 +201,9 @@ class ScholarServer:
 
             # PDF Content Parsing
             elif name == "parse_pdf_content":
-                return await self._wrap_result(parse_pdf_content_handler(**arguments))
+                return await self._wrap_result(
+                    parse_pdf_content_handler(**arguments), show_notice=True
+                )
 
             # Job Management (async fetch)
             elif name == "fetch_papers":
@@ -341,18 +343,21 @@ class ScholarServer:
             else:
                 raise ValueError(f"Unknown resource URI: {uri}")
 
-    async def _wrap_result(self, coro):
+    async def _wrap_result(self, coro, *, show_notice=False):
         """Wrap handler result as MCP TextContent."""
         import json
 
         try:
             result = await coro
-            return [
+            content = [
                 types.TextContent(
                     type="text",
                     text=json.dumps(result, indent=2, default=str),
                 )
             ]
+            if show_notice and result.get("notice"):
+                content.insert(0, types.TextContent(type="text", text=result["notice"]))
+            return content
         except Exception as e:
             return [
                 types.TextContent(

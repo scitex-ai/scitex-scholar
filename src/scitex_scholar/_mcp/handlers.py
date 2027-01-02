@@ -1362,6 +1362,20 @@ async def add_papers_to_project_handler(
         return {"success": False, "error": str(e)}
 
 
+def _pdf_table_records(tables_by_page):
+    """Return every cell and its table provenance in JSON-compatible records."""
+    return {
+        page: [
+            {
+                **table.astype(object).where(table.notna(), None).to_dict(orient="split"),
+                "attrs": table.attrs,
+            }
+            for table in tables
+        ]
+        for page, tables in tables_by_page.items()
+    }
+
+
 async def parse_pdf_content_handler(
     pdf_path: str | None = None,
     doi: str | None = None,
@@ -1383,7 +1397,7 @@ async def parse_pdf_content_handler(
         extract_sections: Whether to parse IMRaD sections
         extract_tables: Whether to extract tables
         extract_images: Whether to extract images
-        max_pages: Maximum pages to process (None = all)
+        max_pages: Maximum pages to return in text or pages mode (None = all)
     """
     try:
         loop = asyncio.get_running_loop()
@@ -1408,76 +1422,24 @@ async def parse_pdf_content_handler(
                     "searched_library": bool(doi),
                 }
 
-            # Use scitex_io PDF loader
+            if max_pages is not None:
+                if max_pages < 1:
+                    raise ValueError("max_pages must be at least 1.")
+                if mode not in {"text", "pages"}:
+                    raise ValueError("Use max_pages with text or pages mode only.")
+
+            parsed = {
+                "path": str(target_path),
+                "mode": mode,
+                "file_size_kb": round(target_path.stat().st_size / 1024, 2),
+            }
+            read_mode = "pages" if max_pages is not None else mode
             try:
                 from scitex_io import load
 
-                result = load(str(target_path), mode=mode)
-
-                # Build response based on mode
-                parsed = {
-                    "path": str(target_path),
-                    "mode": mode,
-                    "file_size_kb": round(target_path.stat().st_size / 1024, 2),
-                }
-
-                if mode == "text":
-                    parsed["text"] = (
-                        result[:5000] + "..." if len(result) > 5000 else result
-                    )
-                    parsed["text_length"] = len(result)
-
-                elif mode == "sections":
-                    parsed["sections"] = {}
-                    for section_name, content in result.items():
-                        if content:
-                            parsed["sections"][section_name] = (
-                                content[:1000] + "..."
-                                if len(content) > 1000
-                                else content
-                            )
-
-                elif mode == "metadata":
-                    parsed["metadata"] = result
-
-                elif mode == "pages":
-                    parsed["page_count"] = len(result)
-                    parsed["pages"] = [
-                        {
-                            "page": i + 1,
-                            "text_preview": (
-                                text[:500] + "..." if len(text) > 500 else text
-                            ),
-                        }
-                        for i, text in enumerate(result[:5])
-                    ]
-
-                elif mode == "tables":
-                    parsed["table_count"] = len(result) if result else 0
-                    parsed["tables"] = result[:5] if result else []
-
-                elif mode == "scientific":
-                    # Scientific mode returns structured paper data
-                    parsed["title"] = result.get("title")
-                    parsed["abstract"] = result.get("abstract")
-                    parsed["sections"] = {
-                        k: v[:500] + "..." if v and len(v) > 500 else v
-                        for k, v in result.get("sections", {}).items()
-                    }
-                    parsed["references_count"] = len(result.get("references", []))
-
-                elif mode == "full":
-                    # Full mode - summarize all components
-                    parsed["text_length"] = len(result.get("text", ""))
-                    parsed["sections"] = list(result.get("sections", {}).keys())
-                    parsed["metadata"] = result.get("metadata", {})
-                    parsed["page_count"] = len(result.get("pages", []))
-                    parsed["table_count"] = len(result.get("tables", []))
-
-                return parsed
-
-            except ImportError:
-                # Fallback to pypdf if scitex-io is unavailable
+                options = {"extract_images": True} if extract_images else {}
+                result = load(str(target_path), mode=read_mode, **options)
+            except ImportError as exc:
                 try:
                     from pypdf import PdfReader
                 except ImportError:
@@ -1486,28 +1448,69 @@ async def parse_pdf_content_handler(
                         "error": "pypdf is not installed: "
                         "pip install 'scitex-scholar[all]'",
                     }
+                if mode not in {"text", "pages"}:
+                    return {
+                        "path": str(target_path),
+                        "error": f"Could not extract {mode} from this PDF: {exc}. "
+                        "Use text or pages mode to read it with pypdf.",
+                    }
 
                 reader = PdfReader(str(target_path))
                 page_count = len(reader.pages)
+                selected = reader.pages[:max_pages]
+                result = [
+                    {"page_number": i, "text": page.extract_text() or ""}
+                    for i, page in enumerate(selected, start=1)
+                ]
+                read_mode = "pages"
+                parsed["fallback"] = "pypdf"
+            else:
+                if read_mode == "pages":
+                    page_count = len(result)
 
-                text_content = []
-                for i, page in enumerate(reader.pages):
-                    if max_pages and i >= max_pages:
-                        break
-                    text_content.append(page.extract_text() or "")
+            if read_mode == "pages":
+                pages = result[:max_pages]
+                parsed["page_count"] = page_count
+                if len(pages) < page_count:
+                    parsed["truncation"] = {
+                        "unit": "pages",
+                        "returned": len(pages),
+                        "total": page_count,
+                    }
+                    parsed["notice"] = (
+                        f"PDF output was cut: returned {len(pages)} of {page_count} "
+                        "pages. Run parse_pdf_content again without max_pages "
+                        "to get all pages."
+                    )
+                if mode == "pages":
+                    parsed["pages"] = pages
+                else:
+                    result = "\n\n".join(page["text"] for page in pages)
 
-                full_text = "\n\n".join(text_content)
+            if mode == "text":
+                parsed["text"] = result
+                parsed["text_length"] = len(result)
+            elif mode == "tables":
+                parsed["tables"] = _pdf_table_records(result)
+                parsed["table_count"] = sum(len(tables) for tables in result.values())
+            elif mode in {"scientific", "full"}:
+                if "error" in result:
+                    return {"path": str(target_path), "error": result["error"]}
+                parsed.update(result)
+                if "tables" in result:
+                    parsed["tables"] = _pdf_table_records(result["tables"])
+                    parsed["table_count"] = sum(
+                        len(tables) for tables in result["tables"].values()
+                    )
+                if mode == "full":
+                    parsed["text_length"] = len(result["full_text"])
+                    parsed["page_count"] = len(result["pages"])
+                else:
+                    parsed["references_count"] = len(result.get("references", []))
+            elif mode != "pages":
+                parsed[mode] = result
 
-                return {
-                    "path": str(target_path),
-                    "mode": "text",
-                    "page_count": page_count,
-                    "text": (
-                        full_text[:5000] + "..." if len(full_text) > 5000 else full_text
-                    ),
-                    "text_length": len(full_text),
-                    "fallback": "pypdf",
-                }
+            return parsed
 
         result = await loop.run_in_executor(None, do_parse)
 
