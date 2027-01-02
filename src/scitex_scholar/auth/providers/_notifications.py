@@ -9,6 +9,7 @@ Environment Variables:
         shall tell about a sign-in, e.g. "audio,emacs,email". Unset: no notice,
         except the mail with a screenshot described below.
     SCITEX_SCHOLAR_NOTIFICATION_EMAIL: Where the mails go.
+    SCITEX_SCHOLAR_FROM_EMAIL_ADDRESS: Sender address and SMTP account.
     SCITEX_SCHOLAR_FROM_EMAIL_SMTP_CA_FILE: Certificate file of the authority
         behind a private mail server. The server's certificate is verified.
 
@@ -61,19 +62,10 @@ class ScholarNotifier:
         """
         self.scholar_config = scholar_config
 
-    def _get_email_addresses(self) -> tuple[Optional[str], str]:
-        """Get to/from email addresses for notifications.
-
-        Note: SCITEX_SCHOLAR_FROM_EMAIL_ADDRESS is for SMTP auth, not From header.
-        The From header should always be noreply@scitex.ai for notifications.
-
-        Priority for to_email: env var → config → default
-        """
+    def _get_recipient(self) -> Optional[str]:
+        """Get the recipient from the environment or Scholar config."""
         # Check env var first (highest priority for runtime override)
         to_email = os.getenv("SCITEX_SCHOLAR_NOTIFICATION_EMAIL")
-
-        # From header is always noreply (SMTP auth uses different env var)
-        from_email = "noreply@scitex.ai"
 
         # Fall back to config if env var not set
         if not to_email and self.scholar_config:
@@ -82,12 +74,11 @@ class ScholarNotifier:
             )
             to_email = _resolved if isinstance(_resolved, str) else None
 
-        return to_email, from_email
+        return to_email
 
     async def _send_email(self, subject: str, message: str) -> None:
         """Send the detailed version as a mail; raise when it cannot be sent."""
-        to_email, _ = self._get_email_addresses()
-        await send_mail(subject, message, to_email, smtp_settings())
+        await send_mail(subject, message, self._get_recipient(), smtp_settings())
 
     async def notify_intervention_needed(
         self,
@@ -198,7 +189,7 @@ Time: {timestamp}
         email: Optional[str] = None,
     ) -> bool:
         """Send the screenshot to whoever set an address; False when not sent."""
-        if not self._get_email_addresses()[0]:
+        if not self._get_recipient():
             return False
         try:
             await self._deliver_screenshot(screenshot_data, email)
@@ -222,11 +213,12 @@ Time: {timestamp}
         from email.mime.multipart import MIMEMultipart
         from email.mime.text import MIMEText
 
-        to_email, from_email = self._get_email_addresses()
+        to_email = self._get_recipient()
         if not to_email:
             raise NoticeProblem(
                 "no address for the mail: set SCITEX_SCHOLAR_NOTIFICATION_EMAIL"
             )
+        smtp_server, smtp_port, smtp_user, smtp_password = smtp_settings()
 
         timestamp = screenshot_data.get("timestamp", "Unknown")
         url = screenshot_data.get("url", "Unknown")
@@ -235,7 +227,7 @@ Time: {timestamp}
         # Create multipart message with related content (for inline images)
         msg = MIMEMultipart("related")
         msg["Subject"] = f"SciTeX: Auth Screenshot - {timestamp}"
-        msg["From"] = from_email
+        msg["From"] = smtp_user
         msg["To"] = to_email
 
         # HTML body with CID reference to image
@@ -265,9 +257,6 @@ Time: {timestamp}
         image.add_header("Content-ID", "<screenshot>")
         image.add_header("Content-Disposition", "inline", filename="screenshot.png")
         msg.attach(image)
-
-        # Send email
-        smtp_server, smtp_port, smtp_user, smtp_password = smtp_settings()
 
         context = smtp_context()
 

@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import asyncio
 import json as _json
+from pathlib import Path
 
 import click
 
@@ -127,6 +128,11 @@ def _notes(metadata: dict) -> list:
 )
 @click.option("--year-min", type=int, help="First publication year.")
 @click.option("--year-max", type=int, help="Last publication year.")
+@click.option(
+    "--sample",
+    type=click.Path(path_type=Path),
+    help="Search a downloaded sample offline.",
+)
 @click.option("--dry-run", is_flag=True, help="Print plan without executing.")
 @click.option("--json", "as_json", is_flag=True, help="JSON output.")
 def search(
@@ -138,6 +144,7 @@ def search(
     mode,
     year_min,
     year_max,
+    sample,
     dry_run,
     as_json,
 ):
@@ -153,6 +160,8 @@ def search(
     QUERY may be empty ("") beside an author, title or journal.
     A paper of exactly the searched title comes first. With a year bound,
     papers whose year is unknown are left out; their number is shown.
+
+    With --sample, search the downloaded titles, abstracts, authors, journals and DOIs.
     """
     if year_min is not None and year_max is not None and year_min > year_max:
         raise click.UsageError("--year-min must not exceed --year-max")
@@ -166,15 +175,24 @@ def search(
             f"(mode={mode}, max_results={max_results}, "
             f"year_min={year_min}, year_max={year_max}"
             + "".join(f", {name}={value}" for name, value in words.items())
+            + (f" in sample {sample}" if sample is not None else "")
             + ")"
         )
         return
-    from scitex_scholar.search_engines.ScholarSearchEngine import ScholarSearchEngine
+    if sample is None:
+        from scitex_scholar.search_engines.ScholarSearchEngine import (
+            ScholarSearchEngine,
+        )
 
-    engine = ScholarSearchEngine(default_mode=mode)
-    payload = asyncio.run(
-        engine.search(query, mode=mode, max_results=max_results, filters=filters)
-    )
+        engine = ScholarSearchEngine(default_mode=mode)
+        payload = asyncio.run(
+            engine.search(query, mode=mode, max_results=max_results, filters=filters)
+        )
+    else:
+        try:
+            payload = _search_sample(sample, query, filters, max_results)
+        except ValueError as exc:
+            raise click.ClickException(str(exc)) from None
     if as_json:
         click.echo(_json.dumps(payload, indent=2, default=str))
         return
@@ -182,3 +200,71 @@ def search(
         click.echo(_format_row(index, paper if isinstance(paper, dict) else {}))
     for line in _notes(payload.get("metadata") or {}):
         click.echo(line, err=True)
+
+
+def _search_sample(folder, query, filters, max_results):
+    from .._sample import abstract_text, load_sample
+    from ..filters import apply_filters
+    from ..pipelines._search_thresholds import merge_filters, year_bounds
+    from ..pipelines.SearchQueryParser import SearchQueryParser
+
+    data = load_sample(folder)
+    parsed = SearchQueryParser.read(query)
+    combined = merge_filters(parsed, filters)
+    first, last = year_bounds(combined)
+    if any(
+        combined.get(name) is not None
+        for name in (
+            "open_access",
+            "document_type",
+            "min_impact_factor",
+            "max_impact_factor",
+        )
+    ):
+        raise ValueError(
+            "The offline sample has no access, article type or impact factor data."
+        )
+    papers = [
+        {
+            **row,
+            "doi": row["id"],
+            "citations": row["citation_count"],
+            "source": "OpenAlex",
+        }
+        for row in data["graph"]["nodes"]
+    ]
+    terms = [word.casefold() for word in parsed.get("positive_keywords", ())]
+    excluded = [word.casefold() for word in parsed.get("negative_keywords", ())]
+    matches = []
+    for paper in apply_filters(
+        papers,
+        filters=combined,
+        parsed_operators={**combined, "year_min": first, "year_max": last},
+    ):
+        abstract = abstract_text(data["graph"]["abstract_indexes"][paper["doi"]])
+        fields = [
+            paper["title"],
+            abstract,
+            paper["doi"],
+            paper["journal"],
+            *paper["authors"],
+        ]
+        haystack = " ".join(fields).casefold()
+        if all(term in haystack for term in terms) and not any(
+            term in haystack for term in excluded
+        ):
+            matches.append(paper)
+    matches.sort(
+        key=lambda paper: (
+            query.casefold().strip() != paper["title"].casefold(),
+            -paper["citations"],
+            paper["doi"],
+        )
+    )
+    return {
+        "results": matches[:max_results],
+        "metadata": {
+            "sample_date": data["snapshot_date"],
+            "literature_reach": {"OpenAlex sample": {"updated": data["snapshot_date"]}},
+        },
+    }

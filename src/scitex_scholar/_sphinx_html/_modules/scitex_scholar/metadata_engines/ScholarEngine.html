@@ -785,7 +785,7 @@
                         <span class="s2">"crossref_api_url"</span><span class="p">,</span> <span class="s2">"http://127.0.0.1:3333"</span>
                     <span class="p">)</span>
                     <span class="bp">self</span><span class="o">.</span><span class="n">_engine_instances</span><span class="p">[</span><span class="n">name</span><span class="p">]</span> <span class="o">=</span> <span class="n">engine_classes</span><span class="p">[</span><span class="n">name</span><span class="p">](</span>
-                        <span class="s2">"research@example.com"</span><span class="p">,</span> <span class="n">api_url</span><span class="o">=</span><span class="n">api_url</span>
+                        <span class="n">api_url</span><span class="o">=</span><span class="n">api_url</span>
                     <span class="p">)</span>
                 <span class="k">elif</span> <span class="n">name</span> <span class="o">==</span> <span class="s2">"OpenAlexLocal"</span><span class="p">:</span>
                     <span class="c1"># Get API URL from config (supports SCITEX_SCHOLAR_OPENALEX_API_URL env var)</span>
@@ -793,11 +793,10 @@
                         <span class="s2">"openalex_api_url"</span><span class="p">,</span> <span class="s2">"http://127.0.0.1:31292"</span>
                     <span class="p">)</span>
                     <span class="bp">self</span><span class="o">.</span><span class="n">_engine_instances</span><span class="p">[</span><span class="n">name</span><span class="p">]</span> <span class="o">=</span> <span class="n">engine_classes</span><span class="p">[</span><span class="n">name</span><span class="p">](</span>
-                        <span class="s2">"research@example.com"</span><span class="p">,</span> <span class="n">api_url</span><span class="o">=</span><span class="n">api_url</span>
+                        <span class="n">api_url</span><span class="o">=</span><span class="n">api_url</span>
                     <span class="p">)</span>
                 <span class="k">else</span><span class="p">:</span>
                     <span class="bp">self</span><span class="o">.</span><span class="n">_engine_instances</span><span class="p">[</span><span class="n">name</span><span class="p">]</span> <span class="o">=</span> <span class="n">engine_classes</span><span class="p">[</span><span class="n">name</span><span class="p">](</span>
-                        <span class="s2">"research@example.com"</span>
                     <span class="p">)</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_engine_instances</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">name</span><span class="p">)</span>
 

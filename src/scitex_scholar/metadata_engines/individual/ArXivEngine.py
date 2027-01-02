@@ -36,13 +36,13 @@ import json
 class ArXivEngine(BaseDOIEngine):
     """ArXiv engine for open access papers."""
 
-    def __init__(self, email: str = "research@example.com"):
+    def __init__(self, email: str | None = None):
         super().__init__(email)
         self.base_url = "http://export.arxiv.org/api/query"
 
     def _get_user_agent(self) -> str:
         """Get ArXiv-specific user agent."""
-        return f"SciTeX Scholar (mailto:{self.email})"
+        return super()._get_user_agent()
 
     @property
     def name(self) -> str:
@@ -367,7 +367,7 @@ if __name__ == "__main__":
     DOI = "https://doi.org/10.48550/arXiv.1706.03762"
 
     # Example: ArXiv search
-    engine = ArXivEngine("test@example.com")
+    engine = ArXivEngine()
 
     outputs = {}
 

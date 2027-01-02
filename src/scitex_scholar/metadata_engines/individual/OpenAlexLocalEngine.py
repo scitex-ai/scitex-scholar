@@ -33,7 +33,7 @@ class OpenAlexLocalEngine(BaseDOIEngine):
 
     def __init__(
         self,
-        email: str = "research@example.com",
+        email: str | None = None,
         api_url: str = "http://127.0.0.1:31292",
     ):
         super().__init__(email)
@@ -304,7 +304,7 @@ if __name__ == "__main__":
     logger.info("INTERNAL API EXAMPLE")
     logger.info("=" * 60)
     engine_internal = OpenAlexLocalEngine(
-        "test@example.com", api_url="http://openalex:31292"
+        api_url="http://openalex:31292"
     )
     logger.info(f"API URL: {engine_internal.api_url}")
     logger.info(f"Is External: {engine_internal._is_external_api}")
@@ -315,7 +315,7 @@ if __name__ == "__main__":
     logger.info("EXTERNAL API EXAMPLE")
     logger.info("=" * 60)
     engine_external = OpenAlexLocalEngine(
-        "test@example.com", api_url="https://scitex.ai/scholar/api/openalex"
+        api_url="https://scitex.ai/scholar/api/openalex"
     )
     logger.info(f"API URL: {engine_external.api_url}")
     logger.info(f"Is External: {engine_external._is_external_api}")
@@ -325,7 +325,7 @@ if __name__ == "__main__":
     logger.info("\n" + "=" * 60)
     logger.info("SEARCH TEST")
     logger.info("=" * 60)
-    engine = OpenAlexLocalEngine("test@example.com")
+    engine = OpenAlexLocalEngine()
     result = engine.search(doi=DOI)
     if result:
         logger.info(f"Title: {result.get('basic', {}).get('title')}")

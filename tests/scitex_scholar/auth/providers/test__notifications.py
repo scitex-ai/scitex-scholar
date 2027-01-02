@@ -2,6 +2,7 @@
 
 import asyncio
 import logging
+from email import message_from_string
 
 import pytest
 
@@ -170,6 +171,30 @@ def test_the_screenshot_goes_to_a_server_whose_authority_is_set(mail_server, sai
     _sign_in(screenshot)
     # Assert
     assert mail_server.logins == ["sender@example.org"]
+
+
+def test_the_screenshot_uses_the_configured_sender(mail_server, said):
+    # Arrange
+    screenshot = _SCREENSHOT
+    # Act
+    _sign_in(screenshot)
+    # Assert
+    assert message_from_string(mail_server.mails[0])["From"] == "sender@example.org"
+
+
+def test_the_screenshot_without_a_sender_explains_how_to_configure_it(
+    mail_server, environ, warned
+):
+    # Arrange
+    environ["SCITEX_SCHOLAR_FROM_EMAIL_ADDRESS"] = " "
+    # Act
+    sent = asyncio.run(ScholarNotifier()._send_screenshot_email(_SCREENSHOT))
+    # Assert
+    assert (sent, warned, mail_server.logins) == (
+        False,
+        ["No notification mail was sent: set SCITEX_SCHOLAR_FROM_EMAIL_ADDRESS."],
+        [],
+    )
 
 
 def test_an_unknown_certificate_gets_no_login(mail_server, environ, said):

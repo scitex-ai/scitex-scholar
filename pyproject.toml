@@ -52,7 +52,7 @@ dependencies = [
     "matplotlib>=3.5.0",
     # 0.7.2: BibTeX loader returns field values verbatim (no `--`/`~`/escape
     # rewriting), so load -> write round-trips byte-identically.
-    "scitex-io>=0.7.2",
+    "scitex-io>=0.16.4",
     "scitex-browser>=0.1.15",
     "scitex-logging>=0.2.1",
     # playwright is reached at top-level import (ScholarBrowserManager →
@@ -345,11 +345,14 @@ mcp_parity_exempt = true
 # key is a Zotero API key, and the constitution's rule is that a vendor token
 # in a name is correct when the thing really is vendor-specific.
 #
-# Scholar's OWN variables are NOT allowlisted -- they were renamed to
+# Scholar's own variables normally use SCITEX_SCHOLAR_*. Older names were renamed to
 # SCITEX_SCHOLAR_* in this same change, with the pre-convention spellings
 # still honoured behind a loud deprecation warning
 # (src/scitex_scholar/_utils/_env.py).
 env_allowlist = [
+  # Public contact setting specified for scholarly API requests.
+  "SCHOLAR_EMAIL",
+
   # --- Vendor-published names. PERMANENT. -------------------------------
   "ZOTERO_API_KEY",
   "ZOTERO_LIBRARY_ID",

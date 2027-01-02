@@ -70,6 +70,32 @@ library; Playwright browser automation included). `[all]` adds the GUI server,
 MCP server, PDF text extraction, XLSX export, the library watcher and
 scitex-clew PDF hashing. Requires Python >= 3.10.
 
+Scholar sends no contact address by default. Set `SCHOLAR_EMAIL` or pass
+your email to an engine to supply your own contact details. Basic requests to
+PubMed, PMC, Crossref, and OpenAlex work without an email. Unpaywall requires
+one, so Scholar skips those lookups until you provide an address.
+
+## Try the Gaia citation map
+
+Download about 47 astronomy papers selected on 2027-01-02 from the public
+OpenAlex Works API (CC0 1.0). You need an internet connection for the download.
+Search titles and abstracts or draw the saved sample offline.
+
+```bash
+pip install scitex-scholar networkx
+scitex-scholar fetch-sample --to gaia-sample --yes
+scitex-scholar search "black hole" --sample gaia-sample
+scitex-scholar plot-citation-map --sample gaia-sample --output gaia-citations.svg
+```
+
+In Python, `from scitex_scholar import fetch_sample` followed by
+`fetch_sample("gaia-sample")` downloads the same sample. Use `--dry-run`
+to see the plan and choose a new or empty folder. The list of DOIs is fixed,
+and OpenAlex may update the records. For the full index, use
+`scitex-scholar search` online without `--sample`. The
+[OpenAlex snapshot](https://help.openalex.org/access/snapshot/) takes about
+675 GB compressed for works alone and several terabytes when unpacked.
+
 ## Architecture
 
 ```mermaid
@@ -102,6 +128,11 @@ flowchart TB
 `Scholar` (enrich, download, save, library), `Paper` / `Papers` (records and
 export), `ScholarSearchEngine` (federated search), `to_bibtex` / `to_ris` /
 `to_endnote` (formats), `CitationGraphBuilder` (citation graph).
+
+[Find papers that cite a DOI](src/scitex_scholar/citation_graph/README.md#find-papers-citing-a-doi-with-openalex)
+using the public OpenAlex API. For citation-similarity analysis with
+`CitationGraphBuilder`, set up a
+[running crossref-local server](src/scitex_scholar/citation_graph/README.md#backend).
 `scitex-scholar list-python-apis -v` prints the full surface.
 
 **[Full API reference](https://scitex-scholar.readthedocs.io/en/latest/api/index.html)**

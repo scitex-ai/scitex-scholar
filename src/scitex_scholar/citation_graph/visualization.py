@@ -127,9 +127,9 @@ def _plot_scitex_plt(G, output=None, **kwargs):
     result = _stx_draw_graph(ax, G, **merged)
 
     if output:
-        import scitex_io as scitex_io
+        import scitex_io
 
-        scitex.io.save(fig, output)
+        scitex_io.save(fig, output)
 
     return {"fig": fig, "ax": ax, "pos": result["pos"], "backend": "scitex.plt"}
 

@@ -90,7 +90,7 @@ config/
 
 ## Loading Behavior
 
-The `scitex.io.load_configs()` function:
+The `scitex_io.load_configs()` function:
 1. Loads all `*.yaml` files from `config/` directory
 2. Also loads all `*.yaml` files from `config/categories/` if it exists
 3. Merges all configs into one `DotDict`
@@ -98,7 +98,7 @@ The `scitex.io.load_configs()` function:
 
 **Usage:**
 ```python
-from scitex.io import load_configs
+from scitex_io import load_configs
 
 # Loads both default.yaml and categories/*.yaml
 config = load_configs()

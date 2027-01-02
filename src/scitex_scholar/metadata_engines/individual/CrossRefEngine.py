@@ -17,6 +17,8 @@ from typing import Dict, List, Optional, Union
 
 import scitex_logging as logging
 
+from scitex_scholar._utils._contact import contact_params
+
 from ..utils import split_pages, standardize_metadata
 from ._BaseDOIEngine import BaseDOIEngine
 
@@ -26,7 +28,8 @@ logger = logging.getLogger(__name__)
 class CrossRefEngine(BaseDOIEngine):
     """CrossRef DOI engine - no API key required, generous rate limits."""
 
-    def __init__(self, email: str = "research@example.com"):
+
+    def __init__(self, email: str | None = None):
         super().__init__(email)
         self.base_url = "https://api.crossref.org/works"
 
@@ -95,7 +98,7 @@ class CrossRefEngine(BaseDOIEngine):
             "query.title": title,  # Use query.title for more precise title-based search
             "rows": max(5, max_results),
             "select": "DOI,title,subtitle,page,published-print,published-online,container-title,short-container-title,publisher,volume,issue,ISSN,abstract,author,is-referenced-by-count",
-            "mailto": self.email,
+            **contact_params(self.email, "mailto"),
         }
 
         if year:
@@ -238,7 +241,7 @@ if __name__ == "__main__":
         DOI = "10.1007/978-3-031-84300-6_13"
 
         # Example: CrossRef search
-        engine = CrossRefEngine("test@example.com")
+        engine = CrossRefEngine()
 
         outputs = {}
 

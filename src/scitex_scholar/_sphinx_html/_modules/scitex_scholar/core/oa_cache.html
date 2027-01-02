@@ -531,7 +531,6 @@
 <span class="c1"># Cache settings</span>
 <span class="n">CACHE_TTL_SECONDS</span> <span class="o">=</span> <span class="mi">86400</span>  <span class="c1"># 1 day</span>
 <span class="n">OPENALEX_OA_SOURCES_URL</span> <span class="o">=</span> <span class="s2">"https://api.openalex.org/sources"</span>
-<span class="n">OPENALEX_POLITE_EMAIL</span> <span class="o">=</span> <span class="s2">"research@scitex.io"</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_get_default_cache_dir</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="n">Path</span><span class="p">:</span>
@@ -662,7 +661,6 @@
                     <span class="sa">f</span><span class="s2">"?filter=is_oa:true"</span>
                     <span class="sa">f</span><span class="s2">"&amp;per_page=</span><span class="si">{</span><span class="n">per_page</span><span class="si">}</span><span class="s2">"</span>
                     <span class="sa">f</span><span class="s2">"&amp;cursor=</span><span class="si">{</span><span class="n">cursor</span><span class="si">}</span><span class="s2">"</span>
-                    <span class="sa">f</span><span class="s2">"&amp;mailto=</span><span class="si">{</span><span class="n">OPENALEX_POLITE_EMAIL</span><span class="si">}</span><span class="s2">"</span>
                     <span class="sa">f</span><span class="s2">"&amp;select=display_name,issn"</span>
                 <span class="p">)</span>
 

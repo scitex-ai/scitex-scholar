@@ -6,6 +6,6 @@
 # Notification Settings
 # ----------------------------------------
 notification_email: ${UNIMELB_EMAIL:-null}
-notification_from_email: ${SCITEX_EMAIL_AGENT:-"agent@scitex.ai"}
+notification_from_email: ${SCITEX_SCHOLAR_FROM_EMAIL_ADDRESS:-null}
 
 # EOF

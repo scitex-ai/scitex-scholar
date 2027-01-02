@@ -17,9 +17,10 @@ from typing import Any, Dict, List, Optional
 
 import scitex_logging as logging
 
+from scitex_scholar._utils._contact import contact_params
+from scitex_scholar._utils.text._title_match import title_words
 from scitex_scholar.metadata_engines.individual.OpenAlexEngine import OpenAlexEngine
 
-from scitex_scholar._utils.text._title_match import title_words
 from .._BaseSearchEngine import BaseSearchEngine
 
 logger = logging.getLogger(__name__)
@@ -70,7 +71,7 @@ class OpenAlexSearchEngine(OpenAlexEngine, BaseSearchEngine):
         params = {
             **params,
             "per-page": min(max_results, 200),  # OpenAlex max per page
-            "mailto": self.email,
+            **contact_params(self.email, "mailto"),
         }
 
         # Add filters
