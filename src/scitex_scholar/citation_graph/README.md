@@ -11,10 +11,10 @@ Build citation networks from OpenAlex or analyze citation similarity with crossr
 
 ## Find papers citing a DOI with OpenAlex
 
-Install Scholar and the graph plotting dependency:
+Install Scholar:
 
 ```sh
-pip install scitex-scholar networkx
+pip install scitex-scholar
 ```
 
 This example looks up the Gaia DR3 data paper and fetches up to 50 papers

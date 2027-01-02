@@ -135,18 +135,9 @@ def _plot_scitex_plt(G, output=None, **kwargs):
 
 
 def _plot_matplotlib(G, output=None, **kwargs):  # noqa: C901
-    """Render with raw matplotlib + networkx (no external deps)."""
+    """Render with Matplotlib and NetworkX."""
     import matplotlib.pyplot as plt
-
-    # networkx is the optional layout engine of this backend (the other
-    # backends draw through figrecipe / pyvis). Optional dependency: guarded
-    # so the failure names the install line.
-    try:
-        import networkx as nx
-    except ImportError as exc:  # optional dependency
-        raise ImportError(
-            "The 'matplotlib' backend needs networkx: pip install networkx"
-        ) from exc
+    import networkx as nx
 
     fig, ax = plt.subplots(1, 1, figsize=kwargs.pop("figsize", (8, 6)))
 
