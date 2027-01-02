@@ -1,0 +1,770 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>scitex_scholar._sample &mdash; SciTeX Scholar v1.39.1</title>
+      <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../../_static/copybutton.css?v=76b2166b" />
+
+  
+      <script src="../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../_static/documentation_options.js?v=d54d59e7"></script>
+      <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../../_static/copybutton.js?v=f281be69"></script>
+    <script src="../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../genindex.html" />
+    <link rel="search" title="Search" href="../../search.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../index.html" class="icon icon-home">
+            SciTeX Scholar
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Getting Started</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../installation.html">Installation</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../installation.html#requirements">Requirements</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../installation.html#basic-installation">Basic Installation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../installation.html#development">Development</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../quickstart.html">Quick Start</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../quickstart.html#python-api">Python API</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../quickstart.html#semantic-pdf-highlighting">Semantic PDF Highlighting</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../quickstart.html#cli">CLI</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../quickstart.html#next-steps">Next Steps</a></li>
+</ul>
+</li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">User Guide</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../cli.html">CLI Reference</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../cli.html#top-level-groups">Top-level groups</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../cli.html#paper">paper</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../cli.html#search">search</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../cli.html#bibtex">bibtex</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../cli.html#mcp">mcp</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../cli.html#pdf">pdf</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../cli.html#library">library</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="../../cli.html#daily">Daily</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../cli.html#layout">Layout</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../cli.html#share">Share</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../cli.html#citation-keys">Citation keys</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../cli.html#database-integrity">Database / integrity</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="../../cli.html#dev-skills">dev skills</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../cli.html#python-api-introspection">Python API introspection</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../cli.html#migration-from-pre-1-3-0">Migration from pre-1.3.0</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../mcp.html">MCP Server</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../mcp.html#installation">Installation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../mcp.html#starting-the-server">Starting the Server</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../mcp.html#mcp-client-configuration">MCP Client Configuration</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../mcp.html#available-scholar-tools">Available Scholar Tools</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../mcp.html#handler-integration">Handler Integration</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../semantic_highlight.html">Semantic PDF Highlighting</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../semantic_highlight.html#pipeline">Pipeline</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../semantic_highlight.html#four-interfaces">Four Interfaces</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../semantic_highlight.html#python-api">Python API</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../semantic_highlight.html#cli">CLI</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../semantic_highlight.html#mcp">MCP</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../semantic_highlight.html#skill">Skill</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../semantic_highlight.html#model-selection">Model Selection</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../semantic_highlight.html#known-limitations">Known Limitations</a></li>
+</ul>
+</li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">API Reference</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../api/index.html">API Reference</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../api/index.html#top-level-package">Top-level package</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/index.html#module-scitex_scholar.pdf_highlight">Semantic Highlighter</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../api/index.html#scitex_scholar.pdf_highlight.Block"><code class="docutils literal notranslate"><span class="pre">Block</span></code></a><ul>
+<li class="toctree-l4"><a class="reference internal" href="../../api/index.html#scitex_scholar.pdf_highlight.Block.id"><code class="docutils literal notranslate"><span class="pre">Block.id</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../api/index.html#scitex_scholar.pdf_highlight.Block.page"><code class="docutils literal notranslate"><span class="pre">Block.page</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../api/index.html#scitex_scholar.pdf_highlight.Block.bbox"><code class="docutils literal notranslate"><span class="pre">Block.bbox</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../api/index.html#scitex_scholar.pdf_highlight.Block.text"><code class="docutils literal notranslate"><span class="pre">Block.text</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../api/index.html#scitex_scholar.pdf_highlight.Block.category"><code class="docutils literal notranslate"><span class="pre">Block.category</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../api/index.html#scitex_scholar.pdf_highlight.Block.confidence"><code class="docutils literal notranslate"><span class="pre">Block.confidence</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../api/index.html#scitex_scholar.pdf_highlight.Block.__init__"><code class="docutils literal notranslate"><span class="pre">Block.__init__()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="../../api/index.html#scitex_scholar.pdf_highlight.HighlightResult"><code class="docutils literal notranslate"><span class="pre">HighlightResult</span></code></a><ul>
+<li class="toctree-l4"><a class="reference internal" href="../../api/index.html#scitex_scholar.pdf_highlight.HighlightResult.input_path"><code class="docutils literal notranslate"><span class="pre">HighlightResult.input_path</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../api/index.html#scitex_scholar.pdf_highlight.HighlightResult.output_path"><code class="docutils literal notranslate"><span class="pre">HighlightResult.output_path</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../api/index.html#scitex_scholar.pdf_highlight.HighlightResult.blocks"><code class="docutils literal notranslate"><span class="pre">HighlightResult.blocks</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../api/index.html#scitex_scholar.pdf_highlight.HighlightResult.pages"><code class="docutils literal notranslate"><span class="pre">HighlightResult.pages</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../api/index.html#scitex_scholar.pdf_highlight.HighlightResult.annotations_added"><code class="docutils literal notranslate"><span class="pre">HighlightResult.annotations_added</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../api/index.html#scitex_scholar.pdf_highlight.HighlightResult.counts"><code class="docutils literal notranslate"><span class="pre">HighlightResult.counts()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../api/index.html#scitex_scholar.pdf_highlight.HighlightResult.__init__"><code class="docutils literal notranslate"><span class="pre">HighlightResult.__init__()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="../../api/index.html#scitex_scholar.pdf_highlight.apply_classifications"><code class="docutils literal notranslate"><span class="pre">apply_classifications()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../api/index.html#scitex_scholar.pdf_highlight.extract_blocks"><code class="docutils literal notranslate"><span class="pre">extract_blocks()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../api/index.html#scitex_scholar.pdf_highlight.highlight_pdf"><code class="docutils literal notranslate"><span class="pre">highlight_pdf()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../api/index.html#scitex_scholar.pdf_highlight.save_with_highlights"><code class="docutils literal notranslate"><span class="pre">save_with_highlights()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../api/index.html#module-scitex_scholar.pdf_highlight._colors">Colour Scheme</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../api/index.html#module-scitex_scholar.pdf_highlight._blocks">Block Extraction</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="../../api/index.html#scitex_scholar.pdf_highlight._blocks.Block"><code class="docutils literal notranslate"><span class="pre">Block</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../api/index.html#scitex_scholar.pdf_highlight._blocks._split_sentences"><code class="docutils literal notranslate"><span class="pre">_split_sentences()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../api/index.html#scitex_scholar.pdf_highlight._blocks.extract_blocks"><code class="docutils literal notranslate"><span class="pre">extract_blocks()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="../../api/index.html#module-scitex_scholar.pdf_highlight._classifier">Classifier</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="../../api/index.html#scitex_scholar.pdf_highlight._classifier._available_models"><code class="docutils literal notranslate"><span class="pre">_available_models()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../api/index.html#scitex_scholar.pdf_highlight._classifier._model_not_found_error"><code class="docutils literal notranslate"><span class="pre">_model_not_found_error()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../api/index.html#scitex_scholar.pdf_highlight._classifier._retry_wait_seconds"><code class="docutils literal notranslate"><span class="pre">_retry_wait_seconds()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../api/index.html#scitex_scholar.pdf_highlight._classifier._classify_one_batch"><code class="docutils literal notranslate"><span class="pre">_classify_one_batch()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../api/index.html#scitex_scholar.pdf_highlight._classifier._apply_predictions"><code class="docutils literal notranslate"><span class="pre">_apply_predictions()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../api/index.html#scitex_scholar.pdf_highlight._classifier.classify_llm"><code class="docutils literal notranslate"><span class="pre">classify_llm()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../api/index.html#scitex_scholar.pdf_highlight._classifier.classify_stub"><code class="docutils literal notranslate"><span class="pre">classify_stub()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="../../api/index.html#module-scitex_scholar.pdf_highlight._annotator">Annotator</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="../../api/index.html#scitex_scholar.pdf_highlight._annotator._chunk_quads_for_sentence"><code class="docutils literal notranslate"><span class="pre">_chunk_quads_for_sentence()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../api/index.html#scitex_scholar.pdf_highlight._annotator._search_quads_for_sentence"><code class="docutils literal notranslate"><span class="pre">_search_quads_for_sentence()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../api/index.html#scitex_scholar.pdf_highlight._annotator.apply_highlights"><code class="docutils literal notranslate"><span class="pre">apply_highlights()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../api/index.html#scitex_scholar.pdf_highlight._annotator._corner_rect"><code class="docutils literal notranslate"><span class="pre">_corner_rect()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../api/index.html#scitex_scholar.pdf_highlight._annotator._draw_legend_overlay"><code class="docutils literal notranslate"><span class="pre">_draw_legend_overlay()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../api/index.html#scitex_scholar.pdf_highlight._annotator.add_legend"><code class="docutils literal notranslate"><span class="pre">add_legend()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../api/index.html#scitex_scholar.pdf_highlight._annotator.add_legend_page"><code class="docutils literal notranslate"><span class="pre">add_legend_page()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../api/index.html#scitex_scholar.pdf_highlight._annotator.add_legend_footer"><code class="docutils literal notranslate"><span class="pre">add_legend_footer()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="../../api/index.html#module-scitex_scholar.pdf_highlight._mcp">MCP Tool Spec</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="../../api/index.html#scitex_scholar.pdf_highlight._mcp.run_tool"><code class="docutils literal notranslate"><span class="pre">run_tool()</span></code></a></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../api/core.html">scitex_scholar.core</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../api/core.html#scitex_scholar.core.Paper"><code class="docutils literal notranslate"><span class="pre">Paper</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../api/core.html#scitex_scholar.core.Paper.model_dump"><code class="docutils literal notranslate"><span class="pre">Paper.model_dump()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../api/core.html#scitex_scholar.core.Paper.from_dict"><code class="docutils literal notranslate"><span class="pre">Paper.from_dict()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../api/core.html#scitex_scholar.core.Paper.to_dict"><code class="docutils literal notranslate"><span class="pre">Paper.to_dict()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../api/core.html#scitex_scholar.core.Paper.detect_open_access"><code class="docutils literal notranslate"><span class="pre">Paper.detect_open_access()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../api/core.html#scitex_scholar.core.Paper.is_open_access"><code class="docutils literal notranslate"><span class="pre">Paper.is_open_access</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/core.html#scitex_scholar.core.Papers"><code class="docutils literal notranslate"><span class="pre">Papers</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../api/core.html#scitex_scholar.core.Papers.__init__"><code class="docutils literal notranslate"><span class="pre">Papers.__init__()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../api/core.html#scitex_scholar.core.Papers.__len__"><code class="docutils literal notranslate"><span class="pre">Papers.__len__()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../api/core.html#scitex_scholar.core.Papers.__iter__"><code class="docutils literal notranslate"><span class="pre">Papers.__iter__()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../api/core.html#scitex_scholar.core.Papers.__getitem__"><code class="docutils literal notranslate"><span class="pre">Papers.__getitem__()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../api/core.html#scitex_scholar.core.Papers.__repr__"><code class="docutils literal notranslate"><span class="pre">Papers.__repr__()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../api/core.html#scitex_scholar.core.Papers.__str__"><code class="docutils literal notranslate"><span class="pre">Papers.__str__()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../api/core.html#scitex_scholar.core.Papers.__dir__"><code class="docutils literal notranslate"><span class="pre">Papers.__dir__()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../api/core.html#scitex_scholar.core.Papers.papers"><code class="docutils literal notranslate"><span class="pre">Papers.papers</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../api/core.html#scitex_scholar.core.Papers.append"><code class="docutils literal notranslate"><span class="pre">Papers.append()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../api/core.html#scitex_scholar.core.Papers.extend"><code class="docutils literal notranslate"><span class="pre">Papers.extend()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../api/core.html#scitex_scholar.core.Papers.to_list"><code class="docutils literal notranslate"><span class="pre">Papers.to_list()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../api/core.html#scitex_scholar.core.Papers.filter"><code class="docutils literal notranslate"><span class="pre">Papers.filter()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../api/core.html#scitex_scholar.core.Papers.sort_by"><code class="docutils literal notranslate"><span class="pre">Papers.sort_by()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../api/core.html#scitex_scholar.core.Papers.from_bibtex"><code class="docutils literal notranslate"><span class="pre">Papers.from_bibtex()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../api/core.html#scitex_scholar.core.Papers._bibtex_entry_to_paper"><code class="docutils literal notranslate"><span class="pre">Papers._bibtex_entry_to_paper()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../api/core.html#scitex_scholar.core.Papers.save"><code class="docutils literal notranslate"><span class="pre">Papers.save()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../api/core.html#scitex_scholar.core.Papers.to_dict"><code class="docutils literal notranslate"><span class="pre">Papers.to_dict()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../api/core.html#scitex_scholar.core.Papers.to_dataframe"><code class="docutils literal notranslate"><span class="pre">Papers.to_dataframe()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../api/core.html#scitex_scholar.core.Papers.summary"><code class="docutils literal notranslate"><span class="pre">Papers.summary()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/core.html#scitex_scholar.core.Scholar"><code class="docutils literal notranslate"><span class="pre">Scholar</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../api/core.html#scitex_scholar.core.Scholar.name"><code class="docutils literal notranslate"><span class="pre">Scholar.name</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../api/core.html#scitex_scholar.core.Scholar.__init__"><code class="docutils literal notranslate"><span class="pre">Scholar.__init__()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/core.html#scitex_scholar.core.OAStatus"><code class="docutils literal notranslate"><span class="pre">OAStatus</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../api/core.html#scitex_scholar.core.OAStatus.GOLD"><code class="docutils literal notranslate"><span class="pre">OAStatus.GOLD</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../api/core.html#scitex_scholar.core.OAStatus.GREEN"><code class="docutils literal notranslate"><span class="pre">OAStatus.GREEN</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../api/core.html#scitex_scholar.core.OAStatus.HYBRID"><code class="docutils literal notranslate"><span class="pre">OAStatus.HYBRID</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../api/core.html#scitex_scholar.core.OAStatus.BRONZE"><code class="docutils literal notranslate"><span class="pre">OAStatus.BRONZE</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../api/core.html#scitex_scholar.core.OAStatus.CLOSED"><code class="docutils literal notranslate"><span class="pre">OAStatus.CLOSED</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../api/core.html#scitex_scholar.core.OAStatus.UNKNOWN"><code class="docutils literal notranslate"><span class="pre">OAStatus.UNKNOWN</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/core.html#scitex_scholar.core.OAResult"><code class="docutils literal notranslate"><span class="pre">OAResult</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../api/core.html#scitex_scholar.core.OAResult.is_open_access"><code class="docutils literal notranslate"><span class="pre">OAResult.is_open_access</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../api/core.html#scitex_scholar.core.OAResult.status"><code class="docutils literal notranslate"><span class="pre">OAResult.status</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../api/core.html#scitex_scholar.core.OAResult.oa_url"><code class="docutils literal notranslate"><span class="pre">OAResult.oa_url</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../api/core.html#scitex_scholar.core.OAResult.source"><code class="docutils literal notranslate"><span class="pre">OAResult.source</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../api/core.html#scitex_scholar.core.OAResult.license"><code class="docutils literal notranslate"><span class="pre">OAResult.license</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../api/core.html#scitex_scholar.core.OAResult.confidence"><code class="docutils literal notranslate"><span class="pre">OAResult.confidence</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../api/core.html#scitex_scholar.core.OAResult.__init__"><code class="docutils literal notranslate"><span class="pre">OAResult.__init__()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/core.html#scitex_scholar.core.detect_oa_from_identifiers"><code class="docutils literal notranslate"><span class="pre">detect_oa_from_identifiers()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/core.html#scitex_scholar.core.check_oa_status"><code class="docutils literal notranslate"><span class="pre">check_oa_status()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/core.html#scitex_scholar.core.check_oa_status_async"><code class="docutils literal notranslate"><span class="pre">check_oa_status_async()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/core.html#scitex_scholar.core.is_open_access_source"><code class="docutils literal notranslate"><span class="pre">is_open_access_source()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/core.html#scitex_scholar.core.is_open_access_journal"><code class="docutils literal notranslate"><span class="pre">is_open_access_journal()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/core.html#scitex_scholar.core.is_arxiv_id"><code class="docutils literal notranslate"><span class="pre">is_arxiv_id()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/core.html#scitex_scholar.core.OASourcesCache"><code class="docutils literal notranslate"><span class="pre">OASourcesCache</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../api/core.html#scitex_scholar.core.OASourcesCache.__init__"><code class="docutils literal notranslate"><span class="pre">OASourcesCache.__init__()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../api/core.html#scitex_scholar.core.OASourcesCache.get_instance"><code class="docutils literal notranslate"><span class="pre">OASourcesCache.get_instance()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../api/core.html#scitex_scholar.core.OASourcesCache._is_cache_valid"><code class="docutils literal notranslate"><span class="pre">OASourcesCache._is_cache_valid()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../api/core.html#scitex_scholar.core.OASourcesCache._load_from_cache"><code class="docutils literal notranslate"><span class="pre">OASourcesCache._load_from_cache()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../api/core.html#scitex_scholar.core.OASourcesCache._save_to_cache"><code class="docutils literal notranslate"><span class="pre">OASourcesCache._save_to_cache()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../api/core.html#scitex_scholar.core.OASourcesCache._fetch_oa_sources_async"><code class="docutils literal notranslate"><span class="pre">OASourcesCache._fetch_oa_sources_async()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../api/core.html#scitex_scholar.core.OASourcesCache._fetch_oa_sources_sync"><code class="docutils literal notranslate"><span class="pre">OASourcesCache._fetch_oa_sources_sync()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../api/core.html#scitex_scholar.core.OASourcesCache._ensure_indexes"><code class="docutils literal notranslate"><span class="pre">OASourcesCache._ensure_indexes()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../api/core.html#scitex_scholar.core.OASourcesCache.refresh"><code class="docutils literal notranslate"><span class="pre">OASourcesCache.refresh()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../api/core.html#scitex_scholar.core.OASourcesCache.ensure_loaded"><code class="docutils literal notranslate"><span class="pre">OASourcesCache.ensure_loaded()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../api/core.html#scitex_scholar.core.OASourcesCache.is_oa_source"><code class="docutils literal notranslate"><span class="pre">OASourcesCache.is_oa_source()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../api/core.html#scitex_scholar.core.OASourcesCache.is_oa_issn"><code class="docutils literal notranslate"><span class="pre">OASourcesCache.is_oa_issn()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../api/core.html#scitex_scholar.core.OASourcesCache.source_count"><code class="docutils literal notranslate"><span class="pre">OASourcesCache.source_count</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../api/core.html#scitex_scholar.core.OASourcesCache.cache_age_hours"><code class="docutils literal notranslate"><span class="pre">OASourcesCache.cache_age_hours</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/core.html#scitex_scholar.core.get_oa_cache"><code class="docutils literal notranslate"><span class="pre">get_oa_cache()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/core.html#scitex_scholar.core.is_oa_journal_cached"><code class="docutils literal notranslate"><span class="pre">is_oa_journal_cached()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/core.html#scitex_scholar.core.refresh_oa_cache"><code class="docutils literal notranslate"><span class="pre">refresh_oa_cache()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/core.html#scitex_scholar.core.JournalNormalizer"><code class="docutils literal notranslate"><span class="pre">JournalNormalizer</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../api/core.html#scitex_scholar.core.JournalNormalizer.__init__"><code class="docutils literal notranslate"><span class="pre">JournalNormalizer.__init__()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../api/core.html#scitex_scholar.core.JournalNormalizer.get_instance"><code class="docutils literal notranslate"><span class="pre">JournalNormalizer.get_instance()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../api/core.html#scitex_scholar.core.JournalNormalizer._load_from_cache"><code class="docutils literal notranslate"><span class="pre">JournalNormalizer._load_from_cache()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../api/core.html#scitex_scholar.core.JournalNormalizer._save_to_cache"><code class="docutils literal notranslate"><span class="pre">JournalNormalizer._save_to_cache()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../api/core.html#scitex_scholar.core.JournalNormalizer._ensure_indexes"><code class="docutils literal notranslate"><span class="pre">JournalNormalizer._ensure_indexes()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../api/core.html#scitex_scholar.core.JournalNormalizer.refresh"><code class="docutils literal notranslate"><span class="pre">JournalNormalizer.refresh()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../api/core.html#scitex_scholar.core.JournalNormalizer.ensure_loaded"><code class="docutils literal notranslate"><span class="pre">JournalNormalizer.ensure_loaded()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../api/core.html#scitex_scholar.core.JournalNormalizer._add_journal"><code class="docutils literal notranslate"><span class="pre">JournalNormalizer._add_journal()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../api/core.html#scitex_scholar.core.JournalNormalizer.get_issn_l"><code class="docutils literal notranslate"><span class="pre">JournalNormalizer.get_issn_l()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../api/core.html#scitex_scholar.core.JournalNormalizer.normalize"><code class="docutils literal notranslate"><span class="pre">JournalNormalizer.normalize()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../api/core.html#scitex_scholar.core.JournalNormalizer.get_abbreviation"><code class="docutils literal notranslate"><span class="pre">JournalNormalizer.get_abbreviation()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../api/core.html#scitex_scholar.core.JournalNormalizer.get_journal_info"><code class="docutils literal notranslate"><span class="pre">JournalNormalizer.get_journal_info()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../api/core.html#scitex_scholar.core.JournalNormalizer.is_same_journal"><code class="docutils literal notranslate"><span class="pre">JournalNormalizer.is_same_journal()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../api/core.html#scitex_scholar.core.JournalNormalizer.is_open_access"><code class="docutils literal notranslate"><span class="pre">JournalNormalizer.is_open_access()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../api/core.html#scitex_scholar.core.JournalNormalizer.search"><code class="docutils literal notranslate"><span class="pre">JournalNormalizer.search()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../api/core.html#scitex_scholar.core.JournalNormalizer.journal_count"><code class="docutils literal notranslate"><span class="pre">JournalNormalizer.journal_count</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../api/core.html#scitex_scholar.core.JournalNormalizer.cache_age_hours"><code class="docutils literal notranslate"><span class="pre">JournalNormalizer.cache_age_hours</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/core.html#scitex_scholar.core.get_journal_normalizer"><code class="docutils literal notranslate"><span class="pre">get_journal_normalizer()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/core.html#scitex_scholar.core.normalize_journal_name"><code class="docutils literal notranslate"><span class="pre">normalize_journal_name()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/core.html#scitex_scholar.core.get_journal_issn_l"><code class="docutils literal notranslate"><span class="pre">get_journal_issn_l()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/core.html#scitex_scholar.core.is_same_journal"><code class="docutils literal notranslate"><span class="pre">is_same_journal()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/core.html#scitex_scholar.core.refresh_journal_cache"><code class="docutils literal notranslate"><span class="pre">refresh_journal_cache()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../api/auth.html">scitex_scholar.auth</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../api/auth.html#scitex_scholar.auth.ScholarAuthManager"><code class="docutils literal notranslate"><span class="pre">ScholarAuthManager</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../api/auth.html#scitex_scholar.auth.ScholarAuthManager.__init__"><code class="docutils literal notranslate"><span class="pre">ScholarAuthManager.__init__()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../api/auth.html#scitex_scholar.auth.ScholarAuthManager.ensure_authenticate_async"><code class="docutils literal notranslate"><span class="pre">ScholarAuthManager.ensure_authenticate_async()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../api/auth.html#scitex_scholar.auth.ScholarAuthManager.session_state_async"><code class="docutils literal notranslate"><span class="pre">ScholarAuthManager.session_state_async()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../api/auth.html#scitex_scholar.auth.ScholarAuthManager.is_authenticate_async"><code class="docutils literal notranslate"><span class="pre">ScholarAuthManager.is_authenticate_async()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../api/auth.html#scitex_scholar.auth.ScholarAuthManager.authenticate_async"><code class="docutils literal notranslate"><span class="pre">ScholarAuthManager.authenticate_async()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../api/auth.html#scitex_scholar.auth.ScholarAuthManager.get_auth_headers_async"><code class="docutils literal notranslate"><span class="pre">ScholarAuthManager.get_auth_headers_async()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../api/auth.html#scitex_scholar.auth.ScholarAuthManager.get_auth_options"><code class="docutils literal notranslate"><span class="pre">ScholarAuthManager.get_auth_options()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../api/auth.html#scitex_scholar.auth.ScholarAuthManager.get_auth_cookies_async"><code class="docutils literal notranslate"><span class="pre">ScholarAuthManager.get_auth_cookies_async()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../api/auth.html#scitex_scholar.auth.ScholarAuthManager._register_provider"><code class="docutils literal notranslate"><span class="pre">ScholarAuthManager._register_provider()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../api/auth.html#scitex_scholar.auth.ScholarAuthManager.set_active_provider"><code class="docutils literal notranslate"><span class="pre">ScholarAuthManager.set_active_provider()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../api/auth.html#scitex_scholar.auth.ScholarAuthManager.get_active_provider"><code class="docutils literal notranslate"><span class="pre">ScholarAuthManager.get_active_provider()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../api/auth.html#scitex_scholar.auth.ScholarAuthManager.logout_async"><code class="docutils literal notranslate"><span class="pre">ScholarAuthManager.logout_async()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../api/auth.html#scitex_scholar.auth.ScholarAuthManager.list_providers"><code class="docutils literal notranslate"><span class="pre">ScholarAuthManager.list_providers()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/auth.html#scitex_scholar.auth.AuthenticationGateway"><code class="docutils literal notranslate"><span class="pre">AuthenticationGateway</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../api/auth.html#scitex_scholar.auth.AuthenticationGateway.name"><code class="docutils literal notranslate"><span class="pre">AuthenticationGateway.name</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../api/auth.html#scitex_scholar.auth.AuthenticationGateway.__init__"><code class="docutils literal notranslate"><span class="pre">AuthenticationGateway.__init__()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../api/auth.html#scitex_scholar.auth.AuthenticationGateway.prepare_context_async"><code class="docutils literal notranslate"><span class="pre">AuthenticationGateway.prepare_context_async()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../api/auth.html#scitex_scholar.auth.AuthenticationGateway._resolve_publisher_url_async"><code class="docutils literal notranslate"><span class="pre">AuthenticationGateway._resolve_publisher_url_async()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../api/auth.html#scitex_scholar.auth.AuthenticationGateway._check_auth_requirements_from_doi"><code class="docutils literal notranslate"><span class="pre">AuthenticationGateway._check_auth_requirements_from_doi()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../api/auth.html#scitex_scholar.auth.AuthenticationGateway._check_auth_requirements"><code class="docutils literal notranslate"><span class="pre">AuthenticationGateway._check_auth_requirements()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../api/auth.html#scitex_scholar.auth.AuthenticationGateway._establish_authentication_async"><code class="docutils literal notranslate"><span class="pre">AuthenticationGateway._establish_authentication_async()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/auth.html#scitex_scholar.auth.URLContext"><code class="docutils literal notranslate"><span class="pre">URLContext</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../api/auth.html#scitex_scholar.auth.URLContext.doi"><code class="docutils literal notranslate"><span class="pre">URLContext.doi</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../api/auth.html#scitex_scholar.auth.URLContext.title"><code class="docutils literal notranslate"><span class="pre">URLContext.title</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../api/auth.html#scitex_scholar.auth.URLContext.url"><code class="docutils literal notranslate"><span class="pre">URLContext.url</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../api/auth.html#scitex_scholar.auth.URLContext.pdf_urls"><code class="docutils literal notranslate"><span class="pre">URLContext.pdf_urls</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../api/auth.html#scitex_scholar.auth.URLContext.requires_auth"><code class="docutils literal notranslate"><span class="pre">URLContext.requires_auth</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../api/auth.html#scitex_scholar.auth.URLContext.auth_provider"><code class="docutils literal notranslate"><span class="pre">URLContext.auth_provider</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../api/auth.html#scitex_scholar.auth.URLContext.auth_gateway_url"><code class="docutils literal notranslate"><span class="pre">URLContext.auth_gateway_url</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../api/auth.html#scitex_scholar.auth.URLContext.__init__"><code class="docutils literal notranslate"><span class="pre">URLContext.__init__()</span></code></a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../api/browser.html">scitex_scholar.browser</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../api/browser.html#scitex_scholar.browser.ScholarBrowserManager"><code class="docutils literal notranslate"><span class="pre">ScholarBrowserManager</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../api/browser.html#scitex_scholar.browser.ScholarBrowserManager.__init__"><code class="docutils literal notranslate"><span class="pre">ScholarBrowserManager.__init__()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../api/browser.html#scitex_scholar.browser.ScholarBrowserManager.get_authenticated_browser_and_context_async"><code class="docutils literal notranslate"><span class="pre">ScholarBrowserManager.get_authenticated_browser_and_context_async()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../api/browser.html#scitex_scholar.browser.ScholarBrowserManager._new_context_async"><code class="docutils literal notranslate"><span class="pre">ScholarBrowserManager._new_context_async()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../api/browser.html#scitex_scholar.browser.ScholarBrowserManager._free_profile"><code class="docutils literal notranslate"><span class="pre">ScholarBrowserManager._free_profile()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../api/browser.html#scitex_scholar.browser.ScholarBrowserManager._verify_xvfb_running"><code class="docutils literal notranslate"><span class="pre">ScholarBrowserManager._verify_xvfb_running()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../api/browser.html#scitex_scholar.browser.ScholarBrowserManager._load_auth_cookies_to_persistent_context_async"><code class="docutils literal notranslate"><span class="pre">ScholarBrowserManager._load_auth_cookies_to_persistent_context_async()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../api/browser.html#scitex_scholar.browser.ScholarBrowserManager.take_screenshot_async"><code class="docutils literal notranslate"><span class="pre">ScholarBrowserManager.take_screenshot_async()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../api/browser.html#scitex_scholar.browser.ScholarBrowserManager.start_periodic_screenshots_async"><code class="docutils literal notranslate"><span class="pre">ScholarBrowserManager.start_periodic_screenshots_async()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../api/browser.html#scitex_scholar.browser.ScholarBrowserManager.stop_periodic_screenshots_async"><code class="docutils literal notranslate"><span class="pre">ScholarBrowserManager.stop_periodic_screenshots_async()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../api/browser.html#scitex_scholar.browser.ScholarBrowserManager.close"><code class="docutils literal notranslate"><span class="pre">ScholarBrowserManager.close()</span></code></a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../api/config.html">scitex_scholar.config</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../api/config.html#scitex_scholar.config.ScholarConfig"><code class="docutils literal notranslate"><span class="pre">ScholarConfig</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../api/config.html#scitex_scholar.config.ScholarConfig.__init__"><code class="docutils literal notranslate"><span class="pre">ScholarConfig.__init__()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../api/config.html#scitex_scholar.config.ScholarConfig.__getattr__"><code class="docutils literal notranslate"><span class="pre">ScholarConfig.__getattr__()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../api/config.html#scitex_scholar.config.ScholarConfig.__dir__"><code class="docutils literal notranslate"><span class="pre">ScholarConfig.__dir__()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../api/config.html#scitex_scholar.config.ScholarConfig.resolve"><code class="docutils literal notranslate"><span class="pre">ScholarConfig.resolve()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../api/config.html#scitex_scholar.config.ScholarConfig.get"><code class="docutils literal notranslate"><span class="pre">ScholarConfig.get()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../api/config.html#scitex_scholar.config.ScholarConfig.print"><code class="docutils literal notranslate"><span class="pre">ScholarConfig.print()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../api/config.html#scitex_scholar.config.ScholarConfig.clear_log"><code class="docutils literal notranslate"><span class="pre">ScholarConfig.clear_log()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../api/config.html#scitex_scholar.config.ScholarConfig.load_yaml"><code class="docutils literal notranslate"><span class="pre">ScholarConfig.load_yaml()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../api/config.html#scitex_scholar.config.ScholarConfig.load"><code class="docutils literal notranslate"><span class="pre">ScholarConfig.load()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../api/config.html#scitex_scholar.config.ScholarConfig.paths"><code class="docutils literal notranslate"><span class="pre">ScholarConfig.paths</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/config.html#scitex_scholar.config.PublisherRules"><code class="docutils literal notranslate"><span class="pre">PublisherRules</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../api/config.html#scitex_scholar.config.PublisherRules.__init__"><code class="docutils literal notranslate"><span class="pre">PublisherRules.__init__()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../api/config.html#scitex_scholar.config.PublisherRules.get_config_for_url"><code class="docutils literal notranslate"><span class="pre">PublisherRules.get_config_for_url()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../api/config.html#scitex_scholar.config.PublisherRules.merge_with_config"><code class="docutils literal notranslate"><span class="pre">PublisherRules.merge_with_config()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../api/config.html#scitex_scholar.config.PublisherRules.is_valid_pdf_url"><code class="docutils literal notranslate"><span class="pre">PublisherRules.is_valid_pdf_url()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../api/config.html#scitex_scholar.config.PublisherRules.filter_pdf_urls"><code class="docutils literal notranslate"><span class="pre">PublisherRules.filter_pdf_urls()</span></code></a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../api/filters.html">scitex_scholar.filters</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../api/filters.html#scitex_scholar.filters._operator_bound"><code class="docutils literal notranslate"><span class="pre">_operator_bound()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/filters.html#scitex_scholar.filters.apply_filters"><code class="docutils literal notranslate"><span class="pre">apply_filters()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../api/formatting.html">scitex_scholar.formatting</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../api/formatting.html#scitex_scholar.formatting.clean_text"><code class="docutils literal notranslate"><span class="pre">clean_text()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/formatting.html#scitex_scholar.formatting.generate_cite_key"><code class="docutils literal notranslate"><span class="pre">generate_cite_key()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/formatting.html#scitex_scholar.formatting.paper_normalize"><code class="docutils literal notranslate"><span class="pre">paper_normalize()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/formatting.html#scitex_scholar.formatting.paper_from_search_result"><code class="docutils literal notranslate"><span class="pre">paper_from_search_result()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/formatting.html#scitex_scholar.formatting.make_citation_key"><code class="docutils literal notranslate"><span class="pre">make_citation_key()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/formatting.html#scitex_scholar.formatting.sanitize_filename"><code class="docutils literal notranslate"><span class="pre">sanitize_filename()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/formatting.html#scitex_scholar.formatting.to_bibtex"><code class="docutils literal notranslate"><span class="pre">to_bibtex()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/formatting.html#scitex_scholar.formatting.to_ris"><code class="docutils literal notranslate"><span class="pre">to_ris()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/formatting.html#scitex_scholar.formatting.to_endnote"><code class="docutils literal notranslate"><span class="pre">to_endnote()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/formatting.html#scitex_scholar.formatting.to_csv_row"><code class="docutils literal notranslate"><span class="pre">to_csv_row()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/formatting.html#scitex_scholar.formatting.to_text_citation"><code class="docutils literal notranslate"><span class="pre">to_text_citation()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/formatting.html#scitex_scholar.formatting.clean_bibtex_for_arxiv"><code class="docutils literal notranslate"><span class="pre">clean_bibtex_for_arxiv()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/formatting.html#scitex_scholar.formatting.papers_to_format"><code class="docutils literal notranslate"><span class="pre">papers_to_format()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/formatting.html#bibtex-plain-text">BibTeX plain text</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../api/citation_graph.html">scitex_scholar.citation_graph</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../api/citation_graph.html#scitex_scholar.citation_graph.CitationGraphBuilder"><code class="docutils literal notranslate"><span class="pre">CitationGraphBuilder</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../api/citation_graph.html#scitex_scholar.citation_graph.CitationGraphBuilder.__init__"><code class="docutils literal notranslate"><span class="pre">CitationGraphBuilder.__init__()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../api/citation_graph.html#scitex_scholar.citation_graph.CitationGraphBuilder.build"><code class="docutils literal notranslate"><span class="pre">CitationGraphBuilder.build()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../api/citation_graph.html#scitex_scholar.citation_graph.CitationGraphBuilder._create_paper_node"><code class="docutils literal notranslate"><span class="pre">CitationGraphBuilder._create_paper_node()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../api/citation_graph.html#scitex_scholar.citation_graph.CitationGraphBuilder._build_citation_edges"><code class="docutils literal notranslate"><span class="pre">CitationGraphBuilder._build_citation_edges()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../api/citation_graph.html#scitex_scholar.citation_graph.CitationGraphBuilder.build_from_dois"><code class="docutils literal notranslate"><span class="pre">CitationGraphBuilder.build_from_dois()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../api/citation_graph.html#scitex_scholar.citation_graph.CitationGraphBuilder.build_from_query"><code class="docutils literal notranslate"><span class="pre">CitationGraphBuilder.build_from_query()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../api/citation_graph.html#scitex_scholar.citation_graph.CitationGraphBuilder.export_json"><code class="docutils literal notranslate"><span class="pre">CitationGraphBuilder.export_json()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../api/citation_graph.html#scitex_scholar.citation_graph.CitationGraphBuilder.get_paper_summary"><code class="docutils literal notranslate"><span class="pre">CitationGraphBuilder.get_paper_summary()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/citation_graph.html#scitex_scholar.citation_graph.build_openalex_citation_graph"><code class="docutils literal notranslate"><span class="pre">build_openalex_citation_graph()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/citation_graph.html#scitex_scholar.citation_graph.PaperNode"><code class="docutils literal notranslate"><span class="pre">PaperNode</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../api/citation_graph.html#scitex_scholar.citation_graph.PaperNode.doi"><code class="docutils literal notranslate"><span class="pre">PaperNode.doi</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../api/citation_graph.html#scitex_scholar.citation_graph.PaperNode.title"><code class="docutils literal notranslate"><span class="pre">PaperNode.title</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../api/citation_graph.html#scitex_scholar.citation_graph.PaperNode.year"><code class="docutils literal notranslate"><span class="pre">PaperNode.year</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../api/citation_graph.html#scitex_scholar.citation_graph.PaperNode.authors"><code class="docutils literal notranslate"><span class="pre">PaperNode.authors</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../api/citation_graph.html#scitex_scholar.citation_graph.PaperNode.journal"><code class="docutils literal notranslate"><span class="pre">PaperNode.journal</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../api/citation_graph.html#scitex_scholar.citation_graph.PaperNode.citation_count"><code class="docutils literal notranslate"><span class="pre">PaperNode.citation_count</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../api/citation_graph.html#scitex_scholar.citation_graph.PaperNode.similarity_score"><code class="docutils literal notranslate"><span class="pre">PaperNode.similarity_score</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../api/citation_graph.html#scitex_scholar.citation_graph.PaperNode.is_seed"><code class="docutils literal notranslate"><span class="pre">PaperNode.is_seed</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../api/citation_graph.html#scitex_scholar.citation_graph.PaperNode.metadata"><code class="docutils literal notranslate"><span class="pre">PaperNode.metadata</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../api/citation_graph.html#scitex_scholar.citation_graph.PaperNode.to_dict"><code class="docutils literal notranslate"><span class="pre">PaperNode.to_dict()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../api/citation_graph.html#scitex_scholar.citation_graph.PaperNode.__init__"><code class="docutils literal notranslate"><span class="pre">PaperNode.__init__()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/citation_graph.html#scitex_scholar.citation_graph.CitationEdge"><code class="docutils literal notranslate"><span class="pre">CitationEdge</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../api/citation_graph.html#scitex_scholar.citation_graph.CitationEdge.source"><code class="docutils literal notranslate"><span class="pre">CitationEdge.source</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../api/citation_graph.html#scitex_scholar.citation_graph.CitationEdge.target"><code class="docutils literal notranslate"><span class="pre">CitationEdge.target</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../api/citation_graph.html#scitex_scholar.citation_graph.CitationEdge.edge_type"><code class="docutils literal notranslate"><span class="pre">CitationEdge.edge_type</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../api/citation_graph.html#scitex_scholar.citation_graph.CitationEdge.weight"><code class="docutils literal notranslate"><span class="pre">CitationEdge.weight</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../api/citation_graph.html#scitex_scholar.citation_graph.CitationEdge.to_dict"><code class="docutils literal notranslate"><span class="pre">CitationEdge.to_dict()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../api/citation_graph.html#scitex_scholar.citation_graph.CitationEdge.__init__"><code class="docutils literal notranslate"><span class="pre">CitationEdge.__init__()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/citation_graph.html#scitex_scholar.citation_graph.CitationGraph"><code class="docutils literal notranslate"><span class="pre">CitationGraph</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../api/citation_graph.html#scitex_scholar.citation_graph.CitationGraph.seed_doi"><code class="docutils literal notranslate"><span class="pre">CitationGraph.seed_doi</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../api/citation_graph.html#scitex_scholar.citation_graph.CitationGraph.seed_dois"><code class="docutils literal notranslate"><span class="pre">CitationGraph.seed_dois</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../api/citation_graph.html#scitex_scholar.citation_graph.CitationGraph.nodes"><code class="docutils literal notranslate"><span class="pre">CitationGraph.nodes</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../api/citation_graph.html#scitex_scholar.citation_graph.CitationGraph.edges"><code class="docutils literal notranslate"><span class="pre">CitationGraph.edges</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../api/citation_graph.html#scitex_scholar.citation_graph.CitationGraph.metadata"><code class="docutils literal notranslate"><span class="pre">CitationGraph.metadata</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../api/citation_graph.html#scitex_scholar.citation_graph.CitationGraph.to_dict"><code class="docutils literal notranslate"><span class="pre">CitationGraph.to_dict()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../api/citation_graph.html#scitex_scholar.citation_graph.CitationGraph.node_count"><code class="docutils literal notranslate"><span class="pre">CitationGraph.node_count</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../api/citation_graph.html#scitex_scholar.citation_graph.CitationGraph.edge_count"><code class="docutils literal notranslate"><span class="pre">CitationGraph.edge_count</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../api/citation_graph.html#scitex_scholar.citation_graph.CitationGraph.to_networkx"><code class="docutils literal notranslate"><span class="pre">CitationGraph.to_networkx()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../api/citation_graph.html#scitex_scholar.citation_graph.CitationGraph.__init__"><code class="docutils literal notranslate"><span class="pre">CitationGraph.__init__()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/citation_graph.html#scitex_scholar.citation_graph.plot_citation_graph"><code class="docutils literal notranslate"><span class="pre">plot_citation_graph()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/citation_graph.html#scitex_scholar.citation_graph.list_backends"><code class="docutils literal notranslate"><span class="pre">list_backends()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../api/impact_factor.html">scitex_scholar.impact_factor</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../api/impact_factor.html#scitex_scholar.impact_factor.ImpactFactorEngine"><code class="docutils literal notranslate"><span class="pre">ImpactFactorEngine</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../api/impact_factor.html#scitex_scholar.impact_factor.ImpactFactorEngine.__init__"><code class="docutils literal notranslate"><span class="pre">ImpactFactorEngine.__init__()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../api/impact_factor.html#scitex_scholar.impact_factor.ImpactFactorEngine._get_jcr_year"><code class="docutils literal notranslate"><span class="pre">ImpactFactorEngine._get_jcr_year()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../api/impact_factor.html#scitex_scholar.impact_factor.ImpactFactorEngine._get_metrics_uncached"><code class="docutils literal notranslate"><span class="pre">ImpactFactorEngine._get_metrics_uncached()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../api/impact_factor.html#scitex_scholar.impact_factor.ImpactFactorEngine.get_database_info"><code class="docutils literal notranslate"><span class="pre">ImpactFactorEngine.get_database_info()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/impact_factor.html#scitex_scholar.impact_factor.get_journal_metrics"><code class="docutils literal notranslate"><span class="pre">get_journal_metrics()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../api/metadata_engines.html">scitex_scholar.metadata_engines</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../api/metadata_engines.html#scitex_scholar.metadata_engines.ScholarEngine"><code class="docutils literal notranslate"><span class="pre">ScholarEngine</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../api/metadata_engines.html#scitex_scholar.metadata_engines.ScholarEngine.__init__"><code class="docutils literal notranslate"><span class="pre">ScholarEngine.__init__()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../api/metadata_engines.html#scitex_scholar.metadata_engines.ScholarEngine._setup_cache"><code class="docutils literal notranslate"><span class="pre">ScholarEngine._setup_cache()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../api/metadata_engines.html#scitex_scholar.metadata_engines.ScholarEngine._load_cache"><code class="docutils literal notranslate"><span class="pre">ScholarEngine._load_cache()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../api/metadata_engines.html#scitex_scholar.metadata_engines.ScholarEngine._save_cache"><code class="docutils literal notranslate"><span class="pre">ScholarEngine._save_cache()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../api/metadata_engines.html#scitex_scholar.metadata_engines.ScholarEngine._get_cache_key"><code class="docutils literal notranslate"><span class="pre">ScholarEngine._get_cache_key()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../api/metadata_engines.html#scitex_scholar.metadata_engines.ScholarEngine.search_async"><code class="docutils literal notranslate"><span class="pre">ScholarEngine.search_async()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../api/metadata_engines.html#scitex_scholar.metadata_engines.ScholarEngine.search_batch_async"><code class="docutils literal notranslate"><span class="pre">ScholarEngine.search_batch_async()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../api/metadata_engines.html#scitex_scholar.metadata_engines.ScholarEngine._search_engine_with_timeout"><code class="docutils literal notranslate"><span class="pre">ScholarEngine._search_engine_with_timeout()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../api/metadata_engines.html#scitex_scholar.metadata_engines.ScholarEngine._has_answer"><code class="docutils literal notranslate"><span class="pre">ScholarEngine._has_answer()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../api/metadata_engines.html#scitex_scholar.metadata_engines.ScholarEngine._is_what_was_asked"><code class="docutils literal notranslate"><span class="pre">ScholarEngine._is_what_was_asked()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../api/metadata_engines.html#scitex_scholar.metadata_engines.ScholarEngine._is_one_paper"><code class="docutils literal notranslate"><span class="pre">ScholarEngine._is_one_paper()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../api/metadata_engines.html#scitex_scholar.metadata_engines.ScholarEngine._combine_metadata"><code class="docutils literal notranslate"><span class="pre">ScholarEngine._combine_metadata()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../api/metadata_engines.html#scitex_scholar.metadata_engines.ScholarEngine._merge_metadata_structures"><code class="docutils literal notranslate"><span class="pre">ScholarEngine._merge_metadata_structures()</span></code></a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../api/migration.html">scitex_scholar.migration</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../api/migration.html#scitex_scholar.migration.from_connected_papers"><code class="docutils literal notranslate"><span class="pre">from_connected_papers()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/migration.html#scitex_scholar.migration.to_connected_papers"><code class="docutils literal notranslate"><span class="pre">to_connected_papers()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../api/pdf_download.html">scitex_scholar.pdf_download</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../api/pdf_download.html#scitex_scholar.pdf_download.ScholarPDFDownloader"><code class="docutils literal notranslate"><span class="pre">ScholarPDFDownloader</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../api/pdf_download.html#scitex_scholar.pdf_download.ScholarPDFDownloader.__init__"><code class="docutils literal notranslate"><span class="pre">ScholarPDFDownloader.__init__()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../api/pdf_download.html#scitex_scholar.pdf_download.ScholarPDFDownloader._time_to_sign_in"><code class="docutils literal notranslate"><span class="pre">ScholarPDFDownloader._time_to_sign_in()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../api/pdf_download.html#scitex_scholar.pdf_download.ScholarPDFDownloader.download_from_urls"><code class="docutils literal notranslate"><span class="pre">ScholarPDFDownloader.download_from_urls()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../api/pdf_download.html#scitex_scholar.pdf_download.ScholarPDFDownloader.download_open_access"><code class="docutils literal notranslate"><span class="pre">ScholarPDFDownloader.download_open_access()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../api/pdf_download.html#scitex_scholar.pdf_download.ScholarPDFDownloader.download_smart"><code class="docutils literal notranslate"><span class="pre">ScholarPDFDownloader.download_smart()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../api/pdf_download.html#scitex_scholar.pdf_download.ScholarPDFDownloader.download_from_url"><code class="docutils literal notranslate"><span class="pre">ScholarPDFDownloader.download_from_url()</span></code></a></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../index.html">SciTeX Scholar</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../index.html">Module code</a></li>
+      <li class="breadcrumb-item active">scitex_scholar._sample</li>
+      <li class="wy-breadcrumbs-aside">
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <h1>Source code for scitex_scholar._sample</h1><div class="highlight"><pre>
+<span></span><span class="sd">"""Download and read Scholar's fixed OpenAlex sample."""</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">hashlib</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">datetime</span><span class="w"> </span><span class="kn">import</span> <span class="n">datetime</span><span class="p">,</span> <span class="n">timezone</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">html</span><span class="w"> </span><span class="kn">import</span> <span class="n">unescape</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">tempfile</span><span class="w"> </span><span class="kn">import</span> <span class="n">TemporaryDirectory</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">time</span><span class="w"> </span><span class="kn">import</span> <span class="n">monotonic</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">requests</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">scitex_logging</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">._utils._contact</span><span class="w"> </span><span class="kn">import</span> <span class="n">contact_user_agent</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">._utils.text._cite_keys</span><span class="w"> </span><span class="kn">import</span> <span class="n">plain_doi</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.citation_graph._openalex</span><span class="w"> </span><span class="kn">import</span> <span class="n">_FIELDS</span><span class="p">,</span> <span class="n">_graph_from_works</span><span class="p">,</span> <span class="n">_work_id</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.citation_graph.models</span><span class="w"> </span><span class="kn">import</span> <span class="n">CitationEdge</span><span class="p">,</span> <span class="n">CitationGraph</span><span class="p">,</span> <span class="n">PaperNode</span>
+
+<span class="n">_MANIFEST</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="vm">__file__</span><span class="p">)</span><span class="o">.</span><span class="n">with_name</span><span class="p">(</span><span class="s2">"_sample_manifest.json"</span><span class="p">)</span>
+<span class="n">_FILENAME</span> <span class="o">=</span> <span class="s2">"openalex-sample.json"</span>
+<span class="n">_MAX_BYTES</span> <span class="o">=</span> <span class="mi">10_000_000</span>
+<span class="n">_ESTIMATED_MB</span> <span class="o">=</span> <span class="mi">3</span>
+<span class="n">_SAMPLE_FIELDS</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">_FIELDS</span><span class="si">}</span><span class="s2">,authorships,abstract_inverted_index"</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">sample_manifest</span><span class="p">():</span>
+    <span class="k">return</span> <span class="n">json</span><span class="o">.</span><span class="n">loads</span><span class="p">(</span><span class="n">_MANIFEST</span><span class="o">.</span><span class="n">read_text</span><span class="p">(</span><span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span><span class="p">))</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">sample_folder</span><span class="p">(</span><span class="n">to</span><span class="p">):</span>
+    <span class="k">return</span> <span class="n">Path</span><span class="p">(</span><span class="n">to</span> <span class="k">if</span> <span class="n">to</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="s2">"scholar-sample"</span><span class="p">)</span><span class="o">.</span><span class="n">expanduser</span><span class="p">()</span><span class="o">.</span><span class="n">absolute</span><span class="p">()</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">check_sample_folder</span><span class="p">(</span><span class="n">folder</span><span class="p">):</span>
+    <span class="k">if</span> <span class="n">folder</span><span class="o">.</span><span class="n">is_symlink</span><span class="p">()</span> <span class="ow">or</span> <span class="p">(</span>
+        <span class="n">folder</span><span class="o">.</span><span class="n">exists</span><span class="p">()</span> <span class="ow">and</span> <span class="p">(</span><span class="ow">not</span> <span class="n">folder</span><span class="o">.</span><span class="n">is_dir</span><span class="p">()</span> <span class="ow">or</span> <span class="nb">any</span><span class="p">(</span><span class="n">folder</span><span class="o">.</span><span class="n">iterdir</span><span class="p">()))</span>
+    <span class="p">):</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Sample destination must be an empty folder: </span><span class="si">{</span><span class="n">folder</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_digest</span><span class="p">(</span><span class="n">data</span><span class="p">):</span>
+    <span class="n">canonical</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">(</span>
+        <span class="n">data</span><span class="p">,</span> <span class="n">sort_keys</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">separators</span><span class="o">=</span><span class="p">(</span><span class="s2">","</span><span class="p">,</span> <span class="s2">":"</span><span class="p">),</span> <span class="n">ensure_ascii</span><span class="o">=</span><span class="kc">False</span>
+    <span class="p">)</span>
+    <span class="k">return</span> <span class="n">hashlib</span><span class="o">.</span><span class="n">sha256</span><span class="p">(</span><span class="n">canonical</span><span class="o">.</span><span class="n">encode</span><span class="p">(</span><span class="s2">"utf-8"</span><span class="p">))</span><span class="o">.</span><span class="n">hexdigest</span><span class="p">()</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_download</span><span class="p">(</span><span class="n">manifest</span><span class="p">,</span> <span class="n">session</span><span class="p">):</span>
+    <span class="n">dois</span> <span class="o">=</span> <span class="n">manifest</span><span class="p">[</span><span class="s2">"dois"</span><span class="p">]</span>
+    <span class="n">params</span> <span class="o">=</span> <span class="p">{</span>
+        <span class="s2">"filter"</span><span class="p">:</span> <span class="s2">"doi:"</span> <span class="o">+</span> <span class="s2">"|"</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">dois</span><span class="p">),</span>
+        <span class="s2">"per-page"</span><span class="p">:</span> <span class="nb">len</span><span class="p">(</span><span class="n">dois</span><span class="p">),</span>
+        <span class="s2">"select"</span><span class="p">:</span> <span class="n">_SAMPLE_FIELDS</span><span class="p">,</span>
+    <span class="p">}</span>
+    <span class="n">start</span> <span class="o">=</span> <span class="n">monotonic</span><span class="p">()</span>
+    <span class="n">body</span> <span class="o">=</span> <span class="nb">bytearray</span><span class="p">()</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="k">with</span> <span class="n">session</span><span class="o">.</span><span class="n">get</span><span class="p">(</span>
+            <span class="n">manifest</span><span class="p">[</span><span class="s2">"source"</span><span class="p">],</span>
+            <span class="n">params</span><span class="o">=</span><span class="n">params</span><span class="p">,</span>
+            <span class="n">headers</span><span class="o">=</span><span class="p">{</span><span class="s2">"User-Agent"</span><span class="p">:</span> <span class="n">contact_user_agent</span><span class="p">(</span><span class="s2">""</span><span class="p">)},</span>
+            <span class="n">timeout</span><span class="o">=</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">20</span><span class="p">),</span>
+            <span class="n">stream</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+            <span class="n">allow_redirects</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
+        <span class="p">)</span> <span class="k">as</span> <span class="n">response</span><span class="p">:</span>
+            <span class="k">if</span> <span class="n">response</span><span class="o">.</span><span class="n">status_code</span> <span class="o">!=</span> <span class="mi">200</span><span class="p">:</span>
+                <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span>
+                    <span class="sa">f</span><span class="s2">"OpenAlex sample request returned HTTP </span><span class="si">{</span><span class="n">response</span><span class="o">.</span><span class="n">status_code</span><span class="si">}</span><span class="s2">."</span>
+                <span class="p">)</span>
+            <span class="k">for</span> <span class="n">chunk</span> <span class="ow">in</span> <span class="n">response</span><span class="o">.</span><span class="n">iter_content</span><span class="p">(</span><span class="n">chunk_size</span><span class="o">=</span><span class="mi">65536</span><span class="p">):</span>
+                <span class="n">body</span><span class="o">.</span><span class="n">extend</span><span class="p">(</span><span class="n">chunk</span><span class="p">)</span>
+                <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">body</span><span class="p">)</span> <span class="o">&gt;</span> <span class="n">_MAX_BYTES</span><span class="p">:</span>
+                    <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span>
+                        <span class="s2">"OpenAlex sample exceeded the 10 MB download limit."</span>
+                    <span class="p">)</span>
+                <span class="k">if</span> <span class="n">monotonic</span><span class="p">()</span> <span class="o">-</span> <span class="n">start</span> <span class="o">&gt;</span> <span class="mi">140</span><span class="p">:</span>
+                    <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span><span class="s2">"OpenAlex sample download timed out. Try again."</span><span class="p">)</span>
+    <span class="k">except</span> <span class="n">requests</span><span class="o">.</span><span class="n">RequestException</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span>
+            <span class="s2">"Could not download the OpenAlex sample. Try again."</span>
+        <span class="p">)</span> <span class="kn">from</span><span class="w"> </span><span class="kc">None</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">json</span><span class="o">.</span><span class="n">loads</span><span class="p">(</span><span class="n">body</span><span class="p">)[</span><span class="s2">"results"</span><span class="p">]</span>
+    <span class="k">except</span> <span class="p">(</span><span class="ne">ValueError</span><span class="p">,</span> <span class="ne">KeyError</span><span class="p">,</span> <span class="ne">TypeError</span><span class="p">):</span>
+        <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span><span class="s2">"OpenAlex returned an unreadable sample response."</span><span class="p">)</span> <span class="kn">from</span><span class="w"> </span><span class="kc">None</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_sample_graph</span><span class="p">(</span><span class="n">manifest</span><span class="p">,</span> <span class="n">results</span><span class="p">):</span>
+    <span class="n">dois</span> <span class="o">=</span> <span class="n">manifest</span><span class="p">[</span><span class="s2">"dois"</span><span class="p">]</span>
+    <span class="n">by_doi</span> <span class="o">=</span> <span class="p">{</span><span class="n">plain_doi</span><span class="p">(</span><span class="n">work</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"doi"</span><span class="p">)):</span> <span class="n">work</span> <span class="k">for</span> <span class="n">work</span> <span class="ow">in</span> <span class="n">results</span><span class="p">}</span>
+    <span class="n">missing</span> <span class="o">=</span> <span class="nb">set</span><span class="p">(</span><span class="n">dois</span><span class="p">)</span> <span class="o">-</span> <span class="n">by_doi</span><span class="o">.</span><span class="n">keys</span><span class="p">()</span>
+    <span class="k">if</span> <span class="n">missing</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span>
+            <span class="sa">f</span><span class="s2">"OpenAlex no longer returned these sample DOIs: </span><span class="si">{</span><span class="s1">', '</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="nb">sorted</span><span class="p">(</span><span class="n">missing</span><span class="p">))</span><span class="si">}</span><span class="s2">."</span>
+        <span class="p">)</span>
+    <span class="n">works</span> <span class="o">=</span> <span class="p">{</span><span class="n">_work_id</span><span class="p">(</span><span class="n">by_doi</span><span class="p">[</span><span class="n">doi</span><span class="p">][</span><span class="s2">"id"</span><span class="p">]):</span> <span class="n">by_doi</span><span class="p">[</span><span class="n">doi</span><span class="p">]</span> <span class="k">for</span> <span class="n">doi</span> <span class="ow">in</span> <span class="n">dois</span><span class="p">}</span>
+    <span class="n">seed</span> <span class="o">=</span> <span class="n">manifest</span><span class="p">[</span><span class="s2">"seed"</span><span class="p">]</span>
+    <span class="n">graph</span> <span class="o">=</span> <span class="n">_graph_from_works</span><span class="p">(</span><span class="n">works</span><span class="p">,</span> <span class="p">{</span><span class="n">_work_id</span><span class="p">(</span><span class="n">by_doi</span><span class="p">[</span><span class="n">seed</span><span class="p">][</span><span class="s2">"id"</span><span class="p">]):</span> <span class="n">seed</span><span class="p">},</span> <span class="n">metadata</span><span class="o">=</span><span class="p">{})</span>
+    <span class="k">if</span> <span class="n">graph</span><span class="o">.</span><span class="n">node_count</span> <span class="o">!=</span> <span class="n">manifest</span><span class="p">[</span><span class="s2">"expected_papers"</span><span class="p">]:</span>
+        <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span>
+            <span class="s2">"OpenAlex changed the sample paper identities. The sample cannot be saved."</span>
+        <span class="p">)</span>
+    <span class="n">abstract_indexes</span> <span class="o">=</span> <span class="p">{}</span>
+    <span class="k">for</span> <span class="n">node</span> <span class="ow">in</span> <span class="n">graph</span><span class="o">.</span><span class="n">nodes</span><span class="p">:</span>
+        <span class="n">work</span> <span class="o">=</span> <span class="n">by_doi</span><span class="p">[</span><span class="n">node</span><span class="o">.</span><span class="n">doi</span><span class="p">]</span>
+        <span class="n">node</span><span class="o">.</span><span class="n">title</span> <span class="o">=</span> <span class="n">unescape</span><span class="p">(</span><span class="n">node</span><span class="o">.</span><span class="n">title</span><span class="p">)</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span>
+        <span class="n">node</span><span class="o">.</span><span class="n">journal</span> <span class="o">=</span> <span class="n">unescape</span><span class="p">(</span><span class="n">node</span><span class="o">.</span><span class="n">journal</span><span class="p">)</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span>
+        <span class="n">source</span> <span class="o">=</span> <span class="p">(</span><span class="n">work</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"primary_location"</span><span class="p">)</span> <span class="ow">or</span> <span class="p">{})</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"source"</span><span class="p">)</span> <span class="ow">or</span> <span class="p">{}</span>
+        <span class="n">index</span> <span class="o">=</span> <span class="n">work</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"abstract_inverted_index"</span><span class="p">)</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="p">(</span>
+            <span class="n">node</span><span class="o">.</span><span class="n">title</span>
+            <span class="ow">and</span> <span class="n">node</span><span class="o">.</span><span class="n">year</span>
+            <span class="ow">and</span> <span class="n">node</span><span class="o">.</span><span class="n">journal</span>
+            <span class="ow">and</span> <span class="n">source</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"type"</span><span class="p">)</span> <span class="o">==</span> <span class="s2">"journal"</span>
+            <span class="ow">and</span> <span class="n">index</span>
+        <span class="p">):</span>
+            <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span>
+                <span class="sa">f</span><span class="s2">"OpenAlex sample record lacks a title, year, journal or abstract: </span><span class="si">{</span><span class="n">node</span><span class="o">.</span><span class="n">doi</span><span class="si">}</span><span class="s2">."</span>
+            <span class="p">)</span>
+        <span class="n">abstract_indexes</span><span class="p">[</span><span class="n">node</span><span class="o">.</span><span class="n">doi</span><span class="p">]</span> <span class="o">=</span> <span class="n">index</span>
+        <span class="n">node</span><span class="o">.</span><span class="n">authors</span> <span class="o">=</span> <span class="p">[</span>
+            <span class="n">unescape</span><span class="p">(</span><span class="n">name</span><span class="p">)</span>
+            <span class="k">for</span> <span class="n">authorship</span> <span class="ow">in</span> <span class="n">work</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"authorships"</span><span class="p">)</span> <span class="ow">or</span> <span class="p">[]</span>
+            <span class="k">if</span> <span class="p">(</span><span class="n">name</span> <span class="o">:=</span> <span class="p">(</span><span class="n">authorship</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"author"</span><span class="p">)</span> <span class="ow">or</span> <span class="p">{})</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"display_name"</span><span class="p">))</span>
+        <span class="p">]</span>
+    <span class="n">data</span> <span class="o">=</span> <span class="n">graph</span><span class="o">.</span><span class="n">to_dict</span><span class="p">()</span>
+    <span class="n">data</span><span class="p">[</span><span class="s2">"abstract_indexes"</span><span class="p">]</span> <span class="o">=</span> <span class="n">abstract_indexes</span>
+    <span class="k">return</span> <span class="n">data</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">abstract_text</span><span class="p">(</span><span class="n">index</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Decode the OpenAlex word positions for local keyword matching."""</span>
+    <span class="n">tokens</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">(</span>
+        <span class="p">(</span><span class="n">position</span><span class="p">,</span> <span class="n">word</span><span class="p">)</span> <span class="k">for</span> <span class="n">word</span><span class="p">,</span> <span class="n">positions</span> <span class="ow">in</span> <span class="n">index</span><span class="o">.</span><span class="n">items</span><span class="p">()</span> <span class="k">for</span> <span class="n">position</span> <span class="ow">in</span> <span class="n">positions</span>
+    <span class="p">)</span>
+    <span class="k">return</span> <span class="s2">" "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">word</span> <span class="k">for</span> <span class="n">_</span><span class="p">,</span> <span class="n">word</span> <span class="ow">in</span> <span class="n">tokens</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_fetch_sample</span><span class="p">(</span><span class="n">folder</span><span class="p">,</span> <span class="n">manifest</span><span class="p">,</span> <span class="n">session</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Fetch into a sibling staging directory and publish the complete sample."""</span>
+    <span class="n">check_sample_folder</span><span class="p">(</span><span class="n">folder</span><span class="p">)</span>
+    <span class="n">results</span> <span class="o">=</span> <span class="n">_download</span><span class="p">(</span><span class="n">manifest</span><span class="p">,</span> <span class="n">session</span><span class="p">)</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="n">graph</span> <span class="o">=</span> <span class="n">_sample_graph</span><span class="p">(</span><span class="n">manifest</span><span class="p">,</span> <span class="n">results</span><span class="p">)</span>
+    <span class="k">except</span> <span class="p">(</span><span class="ne">AttributeError</span><span class="p">,</span> <span class="ne">KeyError</span><span class="p">,</span> <span class="ne">TypeError</span><span class="p">,</span> <span class="ne">ValueError</span><span class="p">):</span>
+        <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span><span class="s2">"OpenAlex returned incomplete sample records."</span><span class="p">)</span> <span class="kn">from</span><span class="w"> </span><span class="kc">None</span>
+    <span class="n">checksum</span> <span class="o">=</span> <span class="n">_digest</span><span class="p">(</span><span class="n">graph</span><span class="p">)</span>
+    <span class="k">if</span> <span class="p">(</span>
+        <span class="n">checksum</span> <span class="o">!=</span> <span class="n">manifest</span><span class="p">[</span><span class="s2">"baseline_sha256"</span><span class="p">]</span>
+        <span class="ow">or</span> <span class="nb">len</span><span class="p">(</span><span class="n">results</span><span class="p">)</span> <span class="o">!=</span> <span class="n">manifest</span><span class="p">[</span><span class="s2">"expected_papers"</span><span class="p">]</span>
+    <span class="p">):</span>
+        <span class="n">scitex_logging</span><span class="o">.</span><span class="n">getPlainConsole</span><span class="p">(</span><span class="vm">__name__</span><span class="p">)</span><span class="o">.</span><span class="n">emit</span><span class="p">(</span>
+            <span class="s2">"OpenAlex records changed since the sample date. Using the current records."</span><span class="p">,</span>
+            <span class="n">stream</span><span class="o">=</span><span class="n">sys</span><span class="o">.</span><span class="n">stderr</span><span class="p">,</span>
+        <span class="p">)</span>
+    <span class="n">data</span> <span class="o">=</span> <span class="p">{</span>
+        <span class="s2">"snapshot_date"</span><span class="p">:</span> <span class="n">manifest</span><span class="p">[</span><span class="s2">"date"</span><span class="p">],</span>
+        <span class="s2">"fetched_at"</span><span class="p">:</span> <span class="n">datetime</span><span class="o">.</span><span class="n">now</span><span class="p">(</span><span class="n">timezone</span><span class="o">.</span><span class="n">utc</span><span class="p">)</span><span class="o">.</span><span class="n">isoformat</span><span class="p">(),</span>
+        <span class="s2">"source"</span><span class="p">:</span> <span class="n">manifest</span><span class="p">[</span><span class="s2">"source"</span><span class="p">],</span>
+        <span class="s2">"license"</span><span class="p">:</span> <span class="s2">"CC0-1.0"</span><span class="p">,</span>
+        <span class="s2">"sha256"</span><span class="p">:</span> <span class="n">checksum</span><span class="p">,</span>
+        <span class="s2">"graph"</span><span class="p">:</span> <span class="n">graph</span><span class="p">,</span>
+    <span class="p">}</span>
+    <span class="n">folder</span><span class="o">.</span><span class="n">parent</span><span class="o">.</span><span class="n">mkdir</span><span class="p">(</span><span class="n">parents</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">exist_ok</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+    <span class="k">with</span> <span class="n">TemporaryDirectory</span><span class="p">(</span><span class="n">prefix</span><span class="o">=</span><span class="s2">".scholar-sample-"</span><span class="p">,</span> <span class="nb">dir</span><span class="o">=</span><span class="n">folder</span><span class="o">.</span><span class="n">parent</span><span class="p">)</span> <span class="k">as</span> <span class="n">staging</span><span class="p">:</span>
+        <span class="n">staged</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">staging</span><span class="p">)</span> <span class="o">/</span> <span class="s2">"sample"</span>
+        <span class="n">staged</span><span class="o">.</span><span class="n">mkdir</span><span class="p">()</span>
+        <span class="p">(</span><span class="n">staged</span> <span class="o">/</span> <span class="n">_FILENAME</span><span class="p">)</span><span class="o">.</span><span class="n">write_text</span><span class="p">(</span>
+            <span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">ensure_ascii</span><span class="o">=</span><span class="kc">False</span><span class="p">),</span> <span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span>
+        <span class="p">)</span>
+        <span class="n">check_sample_folder</span><span class="p">(</span><span class="n">folder</span><span class="p">)</span>
+        <span class="c1"># On Windows rename cannot replace an empty directory.</span>
+        <span class="k">if</span> <span class="n">sys</span><span class="o">.</span><span class="n">platform</span> <span class="o">==</span> <span class="s2">"win32"</span> <span class="ow">and</span> <span class="n">folder</span><span class="o">.</span><span class="n">is_dir</span><span class="p">():</span>
+            <span class="n">folder</span><span class="o">.</span><span class="n">rmdir</span><span class="p">()</span>
+        <span class="n">staged</span><span class="o">.</span><span class="n">rename</span><span class="p">(</span><span class="n">folder</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">folder</span>
+
+
+<div class="viewcode-block" id="fetch_sample">
+<a class="viewcode-back" href="../../api/index.html#scitex_scholar.fetch_sample">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">fetch_sample</span><span class="p">(</span><span class="n">to</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Path</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Fetch the OpenAlex sample into a new or empty folder and return its path."""</span>
+    <span class="k">with</span> <span class="n">requests</span><span class="o">.</span><span class="n">Session</span><span class="p">()</span> <span class="k">as</span> <span class="n">session</span><span class="p">:</span>
+        <span class="c1"># Keep this public request anonymous even when credentials are configured.</span>
+        <span class="n">session</span><span class="o">.</span><span class="n">trust_env</span> <span class="o">=</span> <span class="kc">False</span>
+        <span class="k">return</span> <span class="n">_fetch_sample</span><span class="p">(</span><span class="n">sample_folder</span><span class="p">(</span><span class="n">to</span><span class="p">),</span> <span class="n">sample_manifest</span><span class="p">(),</span> <span class="n">session</span><span class="p">)</span></div>
+
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">load_sample</span><span class="p">(</span><span class="n">folder</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Read a complete, verified sample saved by fetch_sample."""</span>
+    <span class="n">path</span> <span class="o">=</span> <span class="n">sample_folder</span><span class="p">(</span><span class="n">folder</span><span class="p">)</span> <span class="o">/</span> <span class="n">_FILENAME</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="n">data</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">loads</span><span class="p">(</span><span class="n">path</span><span class="o">.</span><span class="n">read_text</span><span class="p">(</span><span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span><span class="p">))</span>
+        <span class="n">graph</span> <span class="o">=</span> <span class="n">data</span><span class="p">[</span><span class="s2">"graph"</span><span class="p">]</span>
+        <span class="k">if</span> <span class="n">data</span><span class="p">[</span><span class="s2">"sha256"</span><span class="p">]</span> <span class="o">!=</span> <span class="n">_digest</span><span class="p">(</span><span class="n">graph</span><span class="p">):</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"checksum mismatch"</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">data</span>
+    <span class="k">except</span> <span class="p">(</span><span class="ne">OSError</span><span class="p">,</span> <span class="ne">ValueError</span><span class="p">,</span> <span class="ne">KeyError</span><span class="p">,</span> <span class="ne">TypeError</span><span class="p">)</span> <span class="k">as</span> <span class="n">exc</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+            <span class="sa">f</span><span class="s2">"Could not read a complete Scholar sample at </span><span class="si">{</span><span class="n">path</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="n">exc</span><span class="si">}</span><span class="s2">"</span>
+        <span class="p">)</span> <span class="kn">from</span><span class="w"> </span><span class="kc">None</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">sample_citation_graph</span><span class="p">(</span><span class="n">folder</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">CitationGraph</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Build the citation graph exclusively from the downloaded sample."""</span>
+    <span class="n">data</span> <span class="o">=</span> <span class="n">load_sample</span><span class="p">(</span><span class="n">folder</span><span class="p">)</span>
+    <span class="n">graph</span> <span class="o">=</span> <span class="n">data</span><span class="p">[</span><span class="s2">"graph"</span><span class="p">]</span>
+    <span class="n">nodes</span> <span class="o">=</span> <span class="p">[</span>
+        <span class="n">PaperNode</span><span class="p">(</span>
+            <span class="n">doi</span><span class="o">=</span><span class="n">row</span><span class="p">[</span><span class="s2">"id"</span><span class="p">],</span>
+            <span class="n">title</span><span class="o">=</span><span class="n">row</span><span class="p">[</span><span class="s2">"title"</span><span class="p">],</span>
+            <span class="n">year</span><span class="o">=</span><span class="n">row</span><span class="p">[</span><span class="s2">"year"</span><span class="p">],</span>
+            <span class="n">authors</span><span class="o">=</span><span class="n">row</span><span class="p">[</span><span class="s2">"authors"</span><span class="p">],</span>
+            <span class="n">journal</span><span class="o">=</span><span class="n">row</span><span class="p">[</span><span class="s2">"journal"</span><span class="p">],</span>
+            <span class="n">citation_count</span><span class="o">=</span><span class="n">row</span><span class="p">[</span><span class="s2">"citation_count"</span><span class="p">],</span>
+            <span class="n">is_seed</span><span class="o">=</span><span class="n">row</span><span class="p">[</span><span class="s2">"is_seed"</span><span class="p">],</span>
+        <span class="p">)</span>
+        <span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">graph</span><span class="p">[</span><span class="s2">"nodes"</span><span class="p">]</span>
+    <span class="p">]</span>
+    <span class="k">return</span> <span class="n">CitationGraph</span><span class="p">(</span>
+        <span class="n">seed_doi</span><span class="o">=</span><span class="n">graph</span><span class="p">[</span><span class="s2">"seed"</span><span class="p">],</span>
+        <span class="n">seed_dois</span><span class="o">=</span><span class="n">graph</span><span class="p">[</span><span class="s2">"seed_dois"</span><span class="p">],</span>
+        <span class="n">nodes</span><span class="o">=</span><span class="n">nodes</span><span class="p">,</span>
+        <span class="n">edges</span><span class="o">=</span><span class="p">[</span><span class="n">CitationEdge</span><span class="p">(</span><span class="n">edge</span><span class="p">[</span><span class="s2">"source"</span><span class="p">],</span> <span class="n">edge</span><span class="p">[</span><span class="s2">"target"</span><span class="p">])</span> <span class="k">for</span> <span class="n">edge</span> <span class="ow">in</span> <span class="n">graph</span><span class="p">[</span><span class="s2">"edges"</span><span class="p">]],</span>
+        <span class="n">metadata</span><span class="o">=</span><span class="p">{</span>
+            <span class="s2">"source"</span><span class="p">:</span> <span class="n">data</span><span class="p">[</span><span class="s2">"source"</span><span class="p">],</span>
+            <span class="s2">"snapshot_date"</span><span class="p">:</span> <span class="n">data</span><span class="p">[</span><span class="s2">"snapshot_date"</span><span class="p">],</span>
+            <span class="s2">"fetched_at"</span><span class="p">:</span> <span class="n">data</span><span class="p">[</span><span class="s2">"fetched_at"</span><span class="p">],</span>
+        <span class="p">},</span>
+    <span class="p">)</span>
+</pre></div>
+
+           </div>
+          </div>
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, Yusuke Watanabe.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>
