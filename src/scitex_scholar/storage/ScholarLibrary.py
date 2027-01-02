@@ -5,6 +5,7 @@
 # ----------------------------------------
 from __future__ import annotations
 
+import json
 import os
 
 __FILE__ = __file__
@@ -15,6 +16,7 @@ from copy import copy
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, Dict, List, Optional, Union
 
+from scitex_scholar._library_files import paper_name, read_text
 from scitex_scholar.config import ScholarConfig
 from scitex_scholar.config.core._PathManager import PathManager
 
@@ -70,8 +72,18 @@ class ScholarLibrary:
         self.bibtex_handler = BibTeXHandler(project=self.project, config=self.config)
 
     def load_paper(self, library_id: str) -> Dict[str, Any]:
-        """Load paper metadata from library."""
-        return self._cache_manager.load_paper_metadata(library_id)
+        """Read a stored metadata record by ID. Raise FileNotFoundError if absent."""
+        if (
+            not library_id
+            or library_id in {".", ".."}
+            or any(char in library_id for char in ("/", "\\", "\x00"))
+        ):
+            raise ValueError("Expected a single library ID")
+        root = self.config.path_manager.library_dir
+        record = json.loads(read_text(root, paper_name(library_id)))
+        if not isinstance(record, dict):
+            raise ValueError("Stored paper metadata must be a JSON object")
+        return record
 
     def _extract_primitive(self, value):
         """Extract primitive value from DotDict or nested structure."""
