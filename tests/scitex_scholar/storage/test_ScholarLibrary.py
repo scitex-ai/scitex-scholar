@@ -1,5 +1,7 @@
 """A library that is named by its folder."""
 
+from functools import partial
+
 import pytest
 
 from scitex_scholar.config import ScholarConfig
@@ -37,6 +39,47 @@ def test_the_settings_that_are_given_stay_as_they_are(tmp_path):
     ScholarLibrary(tmp_path / "other" / "library", config=config)
     # Assert
     assert config.path_manager.library_dir == before
+
+
+def test_load_paper_reads_a_record_saved_in_the_named_library(tmp_path):
+    # Arrange
+    config = ScholarConfig(scholar_dir=tmp_path / "default")
+    library = ScholarLibrary(tmp_path / "other" / "library", config=config)
+    library_id = library.save_paper(Paper.from_dict(PAPER))
+
+    # Act
+    record = library.load_paper(library_id)
+
+    # Assert
+    assert record["metadata"]["basic"]["title"] == "Sleep"
+
+
+def test_load_paper_preserves_a_legacy_record(tmp_path):
+    # Arrange
+    config = ScholarConfig(scholar_dir=tmp_path)
+    library = ScholarLibrary(config=config)
+    folder = config.path_manager.library_dir / "MASTER" / "DEADBEEF"
+    folder.mkdir(parents=True)
+    (folder / "metadata.json").write_text('{"title": "Sleep"}', encoding="utf-8")
+
+    # Act
+    record = library.load_paper("DEADBEEF")
+
+    # Assert
+    assert record == {"title": "Sleep"}
+
+
+def test_load_paper_raises_when_the_record_is_missing(tmp_path):
+    # Arrange
+    config = ScholarConfig(scholar_dir=tmp_path)
+    library = ScholarLibrary(config=config)
+
+    # Act
+    load_missing = partial(library.load_paper, "DEADBEEF")
+
+    # Assert
+    with pytest.raises(FileNotFoundError):
+        load_missing()
 
 
 # EOF
