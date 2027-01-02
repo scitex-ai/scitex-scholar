@@ -120,6 +120,103 @@ def test_parse_pdf_without_a_reader_names_the_install_command(
     assert "scitex-scholar[all]" in result["error"]
 
 
+@pytest.fixture(scope="module")
+def long_pdf(tmp_path_factory):
+    from matplotlib.backends.backend_pdf import PdfPages
+    from matplotlib.figure import Figure
+
+    path = tmp_path_factory.mktemp("long-pdf") / "paper.pdf"
+    with PdfPages(path) as pdf:
+        for number in range(1, 8):
+            figure = Figure(figsize=(9, 11))
+            if number == 1:
+                figure.text(0.06, 0.97, "Methods", va="top")
+            lines = [
+                f"Page {number} record {line:02d}: This is original synthetic material."
+                for line in range(20)
+            ]
+            figure.text(0.06, 0.94, "\n".join(lines), va="top")
+            axes = figure.add_axes([0.06, 0.35, 0.45, 0.12])
+            axes.set_axis_off()
+            axes.table(cellText=[[f"Table {number}", "Value"]], bbox=[0, 0, 1, 1])
+            pdf.savefig(figure)
+    return path
+
+
+def test_parse_pdf_returns_all_text_from_a_long_pdf(long_pdf):
+    # Arrange
+    from scitex_scholar._mcp.handlers import parse_pdf_content_handler
+
+    # Act
+    result = asyncio.run(parse_pdf_content_handler(pdf_path=str(long_pdf), mode="text"))
+
+    # Assert
+    assert "Page 7 record 19" in result["text"]
+
+
+def test_parse_pdf_returns_every_page_with_its_full_text(long_pdf):
+    # Arrange
+    from scitex_scholar._mcp.handlers import parse_pdf_content_handler
+
+    # Act
+    result = asyncio.run(parse_pdf_content_handler(pdf_path=str(long_pdf), mode="pages"))
+
+    # Assert
+    assert "Page 7 record 19" in result["pages"][6]["text"]
+
+
+@pytest.mark.parametrize("mode", ["sections", "scientific", "full"])
+def test_parse_pdf_returns_complete_sections(long_pdf, mode):
+    # Arrange
+    from scitex_scholar._mcp.handlers import parse_pdf_content_handler
+
+    # Act
+    result = asyncio.run(parse_pdf_content_handler(pdf_path=str(long_pdf), mode=mode))
+
+    # Assert
+    assert "Page 7 record 19" in result["sections"]["methods"]
+
+
+def test_parse_pdf_returns_every_cell_of_all_tables(long_pdf):
+    # Arrange
+    from scitex_scholar._mcp.handlers import parse_pdf_content_handler
+
+    # Act
+    result = asyncio.run(parse_pdf_content_handler(pdf_path=str(long_pdf), mode="tables"))
+    rows = [table["data"][0] for tables in result["tables"].values() for table in tables]
+
+    # Assert
+    assert rows == [[f"Table {number}", "Value"] for number in range(1, 8)]
+
+
+def test_pdf_page_limit_is_reported_in_the_result_and_to_the_reader(long_pdf):
+    # Arrange
+    from scitex_scholar._mcp.handlers import parse_pdf_content_handler
+    from scitex_scholar.mcp_server import ScholarServer
+
+    notice = (
+        "PDF output was cut: returned 2 of 7 pages. Run parse_pdf_content "
+        "again without max_pages to get all pages."
+    )
+
+    # Act
+    message, payload = asyncio.run(
+        ScholarServer()._wrap_result(
+            parse_pdf_content_handler(pdf_path=str(long_pdf), mode="pages", max_pages=2),
+            show_notice=True,
+        )
+    )
+    result = json.loads(payload.text)
+
+    # Assert
+    assert (message.text, result["truncation"], result["notice"], len(result["pages"])) == (
+        notice,
+        {"unit": "pages", "returned": 2, "total": 7},
+        notice,
+        2,
+    )
+
+
 def test_parse_pdf_finds_the_paper_of_a_doi_in_the_library():
     # Arrange
     from scitex_scholar._mcp.handlers import (

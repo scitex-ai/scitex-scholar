@@ -124,7 +124,8 @@ def get_pdf_tool_schemas() -> list[types.Tool]:
                 "figures', 'parse the abstract/results', 'turn this PDF into sections', or "
                 "is feeding a paper into an LLM prompt and needs it chunked by IMRaD. "
                 "Accepts a direct `pdf_path`, a `doi` (looks up in library), or "
-                "`project` + DOI."
+                "`project` + DOI. Returns all extracted content for the selected mode "
+                "unless max_pages is set. Show the user any notice about omitted pages."
             ),
             inputSchema={
                 "type": "object",
@@ -176,7 +177,11 @@ def get_pdf_tool_schemas() -> list[types.Tool]:
                     },
                     "max_pages": {
                         "type": "integer",
-                        "description": "Maximum pages to process (None = all)",
+                        "minimum": 1,
+                        "description": (
+                            "Maximum pages to return in text or pages mode. "
+                            "Omit to get the whole PDF."
+                        ),
                     },
                 },
             },

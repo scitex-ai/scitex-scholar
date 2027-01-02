@@ -7,6 +7,13 @@ this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.39.2] - 2027-01-02
+
+- Read saved papers by library ID from Python using `ScholarLibrary.load_paper()`.
+- PDF reading tools return the full extracted content for the selected mode.
+  If you set a page limit, the result says how many pages it returned and how
+  to get the rest.
+
 ## [1.39.1] - 2027-01-02
 
 - Draw citation maps after a standard `pip install scitex-scholar`.
